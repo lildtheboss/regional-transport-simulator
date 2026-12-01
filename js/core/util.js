@@ -1,4 +1,4 @@
-/* Le petit monde d'Ara — shared helpers.
+/* Mon petit quartier — shared helpers.
    Every script attaches to the single global namespace `ARA`.
    Classic scripts (no modules) so index.html also works from file:// */
 (function (root) {

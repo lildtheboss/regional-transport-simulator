@@ -25,7 +25,7 @@ const MONITOR = () => {
   await p.reload();
   const res = await p.evaluate(async () => {
     const out = { steps: 0, closing: 0, drawn: 0, problems: [] };
-    const S = ARA.store.active(); S.placement.done = true; ARA.store.save();
+    const S = ARA.store.add({ name: 'Test', grade: 'K' }); ARA.store.setActive(S.id); S.placement.done = true; ARA.store.save();
     for (let read = 0; read < 4; read++) {
       ARA.store.applySettings(S, { read, speak: read, vocab: Math.min(2, read), numMax: [10, 20, 50, 100][read] }, 'profile');
       for (const l of ARA.curriculum.lessons) {

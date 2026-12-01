@@ -25,13 +25,16 @@ const MONITOR = () => {
   const cur = () => p.evaluate(() => { const c = ARA.ui.context(); return c ? { lesson: c.lesson.id, idx: c.idx, step: c.steps[c.idx].id, type: c.steps[c.idx].type, side: !!c.side } : null; });
   const next = async () => { await p.waitForTimeout(350); await p.click('#btn-next', { force: true }); await p.waitForTimeout(200); };
 
-  console.log('1. Open the game: Ara is the default student');
+  console.log('1. Open the game: no built-in student; type a name to create a profile');
   await p.goto(URL); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await p.reload();
-  ok(await p.locator('.student.on b').innerText() === 'Ara', 'Ara selected by default');
+  ok(await p.locator('#w-name').count() === 1, 'welcome screen asks for a name');
+  ok(!(await p.content()).includes('Ara'), 'the name “Ara” appears nowhere');
+  await p.click('#w-go');
+  ok(await p.locator('#w-name.bad').count() === 1, 'an empty name is refused');
+  await p.fill('#w-name', 'Léa'); await p.click('.seg[data-set="grade"] button[data-v="K"]'); await p.fill('#w-name', 'Léa'); await p.click('#w-go');
   await p.screenshot({ path: OUT + '/w-home.png' });
 
   console.log('2. “Where shall we begin?” — try examples, skip familiar basics');
-  await p.click('#h-continue');
   ok(await p.locator('text=Où commence-t-on ?').count() > 0, 'placement shown for a brand-new student');
   await p.click('[data-go="1"] >> nth=0');
   await p.click('[data-read="1"]'); await p.click('text=Next →');
@@ -97,7 +100,7 @@ const MONITOR = () => {
   await p.click('#resume');
   ok(await p.locator('#pause.hidden').count() === 1, 'resumed');
 
-  console.log('7. Next session: remembers Ara and offers a review of something done with help');
+  console.log('7. Next session: remembers the student and offers a review of something done with help');
   await p.evaluate(() => {
     const s = ARA.store.active();
     s.sessions.forEach(x => { x.lastAt = new Date(Date.now() - 26 * 3600e3).toISOString(); });
@@ -105,7 +108,7 @@ const MONITOR = () => {
     s.progress.current.today = null; ARA.store.save();
   });
   await p.evaluate(() => sessionStorage.clear()); await p.reload();
-  ok((await p.locator('#h-continue').innerText()).indexOf('Continuer') >= 0, 'home offers “Continuer la leçon” for Ara');
+  ok((await p.locator('#h-continue').innerText()).indexOf('Continuer') >= 0, 'home offers “Continuer la leçon” for Léa');
   await p.click('#h-continue'); await p.waitForTimeout(200);
   c = await cur();
   ok(c.side === true && c.step === '_review', 'a Rappel review opens first (' + c.type + ')');
@@ -118,33 +121,66 @@ const MONITOR = () => {
   ok(c.lesson === back.lesson && c.step === back.step, 'after the Rappel, back exactly where we stopped');
   const araState = await p.evaluate(() => JSON.stringify(ARA.store.active().progress.current.idx) + '|' + ARA.store.active().progress.current.lessonId);
 
-  console.log('8. Another student, same mission at a different level; Ara untouched');
+  console.log('8. Another student, same mission at a different level; Léa untouched');
   await p.evaluate(() => sessionStorage.clear());
-  await p.click('#btn-home'); await p.click('#h-tutor'); await p.click('#st-add');
-  await p.fill('#pe-name', 'Maya');
+  const leaId = await p.evaluate(() => ARA.store.active().id);
+  await p.click('#btn-home'); await p.click('#h-add');
+  await p.fill('#w-name', 'Maya');
   await p.click('.seg[data-set="grade"] button[data-v="G3"]');
   await p.click('[data-hair="braids"]');
-  await p.click('#pe-save');
-  ok(await p.evaluate(() => ARA.store.active().profile.name) === 'Maya', 'Maya created and active');
+  await p.fill('#w-name', 'Maya'); await p.click('#w-go');
+  ok(await p.evaluate(() => ARA.store.active().profile.name) === 'Maya', 'Maya created by typing her name');
+  await p.click('#pl-skipall');
   await p.evaluate(() => { ARA.store.active().placement.done = true; ARA.store.save(); });
-  await p.click('[data-tab="curriculum"]');
-  await p.locator('details.unit >> nth=1').evaluate(d => { d.open = true; });
   await p.evaluate(() => ARA.ui.startLesson('u2l3', { noReview: true }));
   await p.evaluate(() => { const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(s => s.id === 'lettre')); });
   const mayaText = await p.locator('#stage .readtext').innerText();
   ok(/Bonjour Léo/.test(mayaText), 'Grade 3 note is a paragraph: «' + mayaText.slice(0, 60) + '…»');
   ok(await p.locator('#stage .opt').count() === 4, 'Grade 3 has four rabbits (extra distractor)');
   await p.screenshot({ path: OUT + '/w-maya-g3.png' });
-  await p.evaluate(() => ARA.store.setActive('ara'));
+  await p.evaluate((id) => ARA.store.setActive(id), leaId);
   await p.evaluate(() => ARA.ui.startLesson('u2l3', { noReview: true }));
   await p.evaluate(() => { const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(s => s.id === 'lettre')); });
   const araText = await p.locator('#stage .readtext').innerText();
-  ok(/Mon lapin porte un ruban bleu/.test(araText) && await p.locator('#stage .opt').count() === 3, 'Ara (Grade 1 reading) gets one sentence and three rabbits');
+  ok(/Mon lapin porte un ruban bleu/.test(araText) && await p.locator('#stage .opt').count() === 3, 'Léa (Grade 1 reading) gets one sentence and three rabbits');
   await p.screenshot({ path: OUT + '/w-ara-g1.png' });
   await p.evaluate(() => ARA.ui.startLesson('u1l2', { noReview: true }));
   const araAfter = await p.evaluate(() => JSON.stringify(ARA.store.active().progress.current.idx) + '|' + ARA.store.active().progress.current.lessonId);
-  ok(araAfter === araState, 'Ara’s saved position intact (' + araAfter + ')');
-  ok(await p.evaluate(() => ARA.store.db().students.ara.settings.read === 1 && ARA.store.list().find(s => s.profile.name === 'Maya').settings.read === 3), 'separate settings per student');
+  ok(araAfter === araState, 'Léa’s saved position intact (' + araAfter + ')');
+  ok(await p.evaluate((id) => ARA.store.db().students[id].settings.read === 1 && ARA.store.list().find(s => s.profile.name === 'Maya').settings.read === 3, leaId), 'separate settings per student');
+
+  console.log('8b. Tycoon: coins and XP from learning, shops to upgrade');
+  const eco = await p.evaluate(() => { const s = ARA.store.active(); return { coins: s.coins, xp: s.xp, level: s.level }; });
+  ok(eco.coins > 0 && (eco.xp > 0 || eco.level > 1), 'activities earned coins and XP (' + eco.coins + ' coins, level ' + eco.level + ')');
+  await p.evaluate(() => { const s = ARA.store.active(); s.coins += 200; ARA.store.save(); ARA.ui.go('location', { loc: 'boutique' }); });
+  await p.click('[data-up="etageres"]'); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => ARA.store.active().stations.boutique.etageres) === 1, 'a shop station was upgraded');
+  ok(await p.evaluate(() => ARA.progress.multiplier(ARA.store.active(), 'boutique') > 1), 'upgrades raise the coin multiplier for that place');
+  const cap = await p.evaluate(() => ARA.progress.maxStation(ARA.store.active(), 'refuge'));
+  ok(cap === 3, 'upgrades are capped until lessons in that unit are completed (cap ' + cap + ')');
+  await p.screenshot({ path: OUT + '/w-shop.png' });
+
+  console.log('8c. Révision (Rosetta Stone–style spaced review)');
+  await p.evaluate(() => { ARA.ui.go('home'); });
+  await p.click('#h-rev'); await p.waitForTimeout(200);
+  const nRounds = await p.evaluate(() => { const c = ARA.ui.context(); return c.holder.stepState._revision.rounds.length; });
+  ok(nRounds >= 4, 'review session has ' + nRounds + ' picture/word rounds');
+  for (let r = 0; r < nRounds; r++) { const a = await p.evaluate(() => { const c = ARA.ui.context(); const st = c.holder.stepState._revision; return st.rounds[st.i].ans; }); await p.click(`.opt[data-i="${a}"]`); await p.waitForTimeout(750); }
+  ok(await p.evaluate(() => Object.keys(ARA.store.active().items).length) >= nRounds, 'every answer updated the spaced-repetition boxes');
+  ok(!(await p.locator('#stage').innerText()).match(/\b(the|blue|red|cat)\b/i), 'no English on the student screen');
+  await next();
+  ok(await p.locator('.home').count() === 1, 'review returns home');
+
+  console.log('8d. Progress reports: each child, all children');
+  await p.evaluate((id) => { const s = ARA.store.db().students[id]; for (let i = 0; i < 5; i++) { ARA.progress.record(s.items, 'pos:derriere', false); ARA.progress.record(s.items, 'c:rouge', true); } ARA.store.save(); }, leaId);
+  await p.evaluate((id) => ARA.ui.go('progress', { id }), leaId);
+  const repText = await p.locator('.report').innerText();
+  ok(/Needs work/.test(repText) && /Positions/.test(repText) && /derrière/.test(repText), 'report names the weak area and the exact item (derrière)');
+  ok(/Solid/.test(repText) && /Colours/.test(repText), 'report shows solid areas');
+  await p.screenshot({ path: OUT + '/w-report.png', fullPage: true });
+  await p.evaluate(() => ARA.ui.go('classProgress'));
+  ok(await p.locator('table.grid tr').count() === 3, 'class overview lists every student');
+  await p.screenshot({ path: OUT + '/w-class.png', fullPage: true });
 
   console.log('9. Touch alternatives: tap-tap sorting and drag-and-drop');
   await p.evaluate(() => { ARA.ui.startLesson('u1l1', { single: 'tri' }); });
@@ -164,15 +200,16 @@ const MONITOR = () => {
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#bk-all')]);
   const file = OUT + '/backup.json'; await dl.saveAs(file);
   const bk = JSON.parse(fs.readFileSync(file, 'utf8'));
-  ok(bk.order.length === 2 && bk.students.ara.obs.length >= 1, 'backup file has both students and observations');
+  ok(bk.order.length === 2 && bk.students[leaId].obs.length >= 1, 'backup file has both students and observations');
+  await p.evaluate((id) => ARA.store.setActive(id), leaId); await p.evaluate(() => ARA.ui.go('tutor', { tab: 'backup' }));
   await p.click('#bk-clear');
   await p.click('#cf-yes');
-  ok(await p.evaluate(() => Object.keys(ARA.store.db().students.ara.progress.lessons).length) > 0, 'clearing refuses without typed confirmation');
-  await p.fill('#cf-in', 'Ara'); await p.click('#cf-yes');
-  ok(await p.evaluate(() => Object.keys(ARA.store.db().students.ara.progress.lessons).length === 0 && ARA.store.db().students.ara.obs.length === 0), 'progress cleared after confirmation');
+  ok(await p.evaluate(() => Object.keys(ARA.store.db().students[ARA.store.list().find(x => x.profile.name === 'Léa').id].progress.lessons).length) > 0, 'clearing refuses without typed confirmation');
+  await p.fill('#cf-in', 'Léa'); await p.click('#cf-yes');
+  ok(await p.evaluate(() => Object.keys(ARA.store.db().students[ARA.store.list().find(x => x.profile.name === 'Léa').id].progress.lessons).length === 0 && ARA.store.db().students[ARA.store.list().find(x => x.profile.name === 'Léa').id].obs.length === 0), 'progress cleared after confirmation');
   await p.setInputFiles('#bk-file', file);
   await p.click('#bk-import'); await p.waitForTimeout(200); await p.click('#cf-yes'); await p.waitForTimeout(200);
-  ok(await p.evaluate(() => ARA.store.db().students.ara.obs.length >= 1 && !!ARA.store.db().students.ara.progress.current), 'restored from backup');
+  ok(await p.evaluate(() => ARA.store.db().students[ARA.store.list().find(x => x.profile.name === 'Léa').id].obs.length >= 1 && !!ARA.store.db().students[ARA.store.list().find(x => x.profile.name === 'Léa').id].progress.current), 'restored from backup');
 
   console.log('11. Session summary');
   await p.evaluate(() => ARA.ui.go('summary'));
@@ -187,6 +224,12 @@ const MONITOR = () => {
   await p.click('[data-tab="atelier"]'); await p.click('[data-t="pc_etre"]');
   for (let k = 0; k < 4; k++) { if (await p.locator('#a-in').count()) { await p.fill('#a-in', 'je suis allé'); await p.click('#a-check'); } else await p.click('.opt >> nth=0'); await p.click('#a-next'); }
   ok(await p.evaluate(() => ARA.store.db().tutor.workshop.answered) === 4, 'grammar drills answered and scored');
+  ok(await p.evaluate(() => Object.keys(ARA.store.db().tutor.workshop.items).some(k => k.indexOf('tense:') === 0)), 'tutor answers tracked by tense and verb');
+  await p.evaluate(() => ARA.ui.go('myProgress'));
+  ok(/Needs work/.test(await p.locator('.report').innerText()), 'tutor “My progress” report shows what needs work');
+  await p.screenshot({ path: OUT + '/w-myprogress.png', fullPage: true });
+  await p.click('#m-smart'); await p.waitForTimeout(200);
+  ok(await p.locator('.drill').count() === 1, 'weak-spot review opens');
   await p.screenshot({ path: OUT + '/w-atelier.png' });
 
   const media = await p.evaluate(() => window.__media);

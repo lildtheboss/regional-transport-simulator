@@ -1,6 +1,6 @@
 {
-  "name": "Le petit monde d’Ara",
-  "short_name": "Petit monde",
+  "name": "Mon petit quartier",
+  "short_name": "Petit quartier",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",

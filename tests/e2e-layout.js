@@ -29,7 +29,12 @@ const SCREENS = [
   ['focus', `ARA.ui.startLesson('u2l3', { single: 'lettre' }); ARA.ui.openFocus('Mon lapin porte un ruban bleu.'); document.querySelector('.fw[data-w="1"]').click(); document.getElementById('t-syl').click(); document.getElementById('t-sil').click()`],
   ['tutor', `ARA.ui.go('tutor', { tab: 'curriculum' })`],
   ['placement', `ARA.ui.go('placement')`],
-  ['rewards', `ARA.ui.go('rewards')`]
+  ['rewards', `ARA.ui.go('rewards')`],
+  ['welcome', `ARA.ui.go('welcome', { adding: true })`],
+  ['shop', `ARA.ui.go('location', { loc: 'marche' })`],
+  ['report', `ARA.ui.go('progress')`],
+  ['class', `ARA.ui.go('classProgress')`],
+  ['revision', `ARA.ui.startReview()`]
 ];
 (async () => {
   const b = await chromium.launch();
@@ -38,7 +43,7 @@ const SCREENS = [
     const ctx = await b.newContext({ viewport: { width: sz.w, height: sz.h }, hasTouch: sz.touch, isMobile: sz.touch && sz.w < 900 });
     const p = await ctx.newPage();
     await p.goto(URL); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await p.reload();
-    await p.evaluate(() => { const s = ARA.store.active(); s.placement.done = true; s.settings.read = 2; ARA.store.save(); });
+    await p.evaluate(() => { const s = ARA.store.add({ name: 'Test', grade: 'G2' }); ARA.store.setActive(s.id); s.placement.done = true; s.coins = 500; ARA.store.save(); });
     const issues = [];
     for (const [name, js] of SCREENS) {
       await p.evaluate((code) => { document.getElementById('focus').classList.add('hidden'); ARA.ui.closeDrawer(); ARA.store.active().progress.side = null; eval(code); }, js);
@@ -50,7 +55,7 @@ const SCREENS = [
       });
       if (r.over > 1) issues.push(name + ': horizontal overflow ' + r.over + 'px');
       if (r.small.length) issues.push(name + ': small targets ' + r.small.join(', '));
-      if (['home', 'pick-rabbits', 'dress', 'place', 'drawer', 'focus', 'create-book'].indexOf(name) >= 0) await p.screenshot({ path: `${OUT}/l-${sz.name}-${name}.png` });
+      if (['home', 'pick-rabbits', 'dress', 'place', 'drawer', 'focus', 'create-book', 'shop', 'report', 'welcome', 'revision'].indexOf(name) >= 0) await p.screenshot({ path: `${OUT}/l-${sz.name}-${name}.png` });
     }
     console.log(sz.name, issues.length ? '\n   ' + issues.join('\n   ') : 'OK (no overflow, targets ≥ 40px)');
     bad += issues.filter(x => /overflow/.test(x)).length;

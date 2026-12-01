@@ -165,7 +165,7 @@
       const C = L.colors[c];
       const forms = [C.m, C.f, C.mp, C.fp];
       const right = FR.color(c, L.nouns[t].g, pl);
-      rounds.push({ text: cap(np) + ' ___', textOpts: r.shuffle(Array.from(new Set(forms))), right: right, pic: { t: t, c: c, single: false }, clue: { t: t, c: c } });
+      rounds.push({ text: cap(np) + ' ___', textOpts: r.shuffle(Array.from(new Set(forms))), right: right, pic: { t: t, c: c, single: false }, clue: { t: t, c: c }, akey: 'acc:' + L.nouns[t].g + (pl ? 'p' : 's') });
     }
     rounds.forEach(rd => { rd.ans = rd.textOpts.indexOf(rd.right); });
     return { rounds, textMode: true };

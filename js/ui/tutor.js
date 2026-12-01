@@ -12,13 +12,13 @@
   UI.screens.tutor = function (app, p) {
     const tab = (p && p.tab) || 'students';
     const db = ST.db();
-    const tabs = [['students', 'Students'], ['levels', 'Levels'], ['curriculum', 'Curriculum'], ['placement', 'Where shall we begin?'], ['sessions', 'Sessions'], ['backup', 'Backup']];
+    const tabs = [['students', 'Students'], ['progress', 'Progress'], ['levels', 'Levels'], ['curriculum', 'Curriculum'], ['placement', 'Where shall we begin?'], ['sessions', 'Sessions'], ['backup', 'Backup']];
     if (db.tutor.showWorkshop) tabs.push(['atelier', 'Atelier (for me)']);
-    app.innerHTML = `<div class="tutorscreen"><header class="topbar"><button class="icon-btn" id="t-home">🏠</button><div class="title"><b>Tutor settings</b><span class="loc">Active student: ${U.esc(ST.active().profile.name)}</span></div></header>
+    app.innerHTML = `<div class="tutorscreen"><header class="topbar"><button class="icon-btn" id="t-home">🏠</button><div class="title"><b>Tutor settings</b><span class="loc">Active student: ${ST.active() ? U.esc(ST.active().profile.name) : '—'}</span></div></header>
       <nav class="tabs">${tabs.map(([k, l]) => `<button class="${k === tab ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</nav><div id="tabbody"></div></div>`;
     U.$('#t-home').onclick = () => UI.go('home');
     U.$$('[data-tab]').forEach(b => b.onclick = () => {
-      if (b.dataset.tab === 'placement') UI.go('placement'); else if (b.dataset.tab === 'sessions') UI.go('summary'); else if (b.dataset.tab === 'atelier') UI.go('atelier'); else UI.go('tutor', { tab: b.dataset.tab });
+      if (b.dataset.tab === 'progress') UI.go('classProgress'); else if (b.dataset.tab === 'placement') UI.go('placement'); else if (b.dataset.tab === 'sessions') UI.go('summary'); else if (b.dataset.tab === 'atelier') UI.go('atelier'); else UI.go('tutor', { tab: b.dataset.tab });
     });
     const body = U.$('#tabbody');
     ({ students: tabStudents, levels: tabLevels, curriculum: tabCurriculum, backup: tabBackup }[tab] || tabStudents)(body, p || {});
@@ -27,14 +27,15 @@
   // ---------- students ----------
   function tabStudents(el) {
     const act = ST.active();
-    el.innerHTML = `<div class="cards">${ST.list().map(s => `<div class="stcard ${s.id === act.id ? 'on' : ''}">${UI.avatarSvg(s)}<div><b>${U.esc(s.profile.name)}</b><br><span class="muted">${U.esc(s.profile.grade)} · ${U.esc(UI.roleName(s))} · ⭐ ${s.stars.total} · ${Object.values(s.progress.lessons).filter(x => x.completedAt).length} missions done</span></div>
-      <div class="row"><button class="btn small" data-sel="${s.id}">${s.id === act.id ? 'Active ✓' : 'Select'}</button><button class="btn small" data-edit="${s.id}">Edit</button><button class="btn small ghost" data-reset="${s.id}">Reset progress</button><button class="btn small danger" data-del="${s.id}">Delete</button></div></div>`).join('')}</div>
+    el.innerHTML = `<div class="cards">${ST.list().map(s => `<div class="stcard ${s.id === act.id ? 'on' : ''}">${UI.avatarSvg(s)}<div><b>${U.esc(s.profile.name)}</b><br><span class="muted">${U.esc(s.profile.grade)} · ${U.esc(UI.roleName(s))} · Level ${s.level || 1} · 🪙 ${s.coins || 0} · ⭐ ${s.stars.total} · ${Object.values(s.progress.lessons).filter(x => x.completedAt).length} missions done</span></div>
+      <div class="row"><button class="btn small" data-sel="${s.id}">${s.id === act.id ? 'Active ✓' : 'Select'}</button><button class="btn small" data-prog="${s.id}">Progress report</button><button class="btn small" data-edit="${s.id}">Edit</button><button class="btn small ghost" data-reset="${s.id}">Reset progress</button><button class="btn small danger" data-del="${s.id}">Delete</button></div></div>`).join('')}</div>
       <button class="btn big" id="st-add">+ Add a student</button>`;
     U.$$('[data-sel]', el).forEach(b => b.onclick = () => { ST.setActive(b.dataset.sel); UI.go('tutor', { tab: 'students' }); });
     U.$$('[data-edit]', el).forEach(b => b.onclick = () => UI.go('profile', { id: b.dataset.edit }));
+    U.$$('[data-prog]', el).forEach(b => b.onclick = () => UI.go('progress', { id: b.dataset.prog }));
     U.$$('[data-reset]', el).forEach(b => b.onclick = () => { const s = ST.db().students[b.dataset.reset]; UI.confirm('Clear ' + s.profile.name + '’s progress?', 'Lesson positions, observations, stars, rewards and bookshelf for this student will be erased on this device. Profile and levels are kept. Consider exporting a backup first.', 'Clear progress', () => { ST.resetProgress(s.id); UI.go('tutor', { tab: 'students' }); }, s.profile.name); });
     U.$$('[data-del]', el).forEach(b => b.onclick = () => { const s = ST.db().students[b.dataset.del]; UI.confirm('Delete ' + s.profile.name + '?', 'The whole profile and all progress will be removed from this device.', 'Delete student', () => { ST.remove(s.id); if (!ST.list().length) ST.load(); UI.go('tutor', { tab: 'students' }); }, s.profile.name); });
-    U.$('#st-add').onclick = () => UI.go('profile', { id: null });
+    U.$('#st-add').onclick = () => UI.go('welcome', { adding: true });
   }
 
   UI.screens.profile = function (app, p) {

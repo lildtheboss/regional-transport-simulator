@@ -106,6 +106,7 @@
       setLs: (k, v) => { holder.ls[k] = v; ST.save(); },
       save: () => ST.save(),
       rerender: () => UI.renderLessonBody(),
+      item: (key, ok) => { ARA.progress.record(ARA.progress.ensure(s).items, key, ok); ST.save(); },
       saveCreation: (book) => { book.id = U.uid('bk'); book.created = new Date().toISOString(); book.lessonId = c.lesson.id; s.books.push(book); ST.save(); },
       complete: (o) => completeStep(c, step, o || {}),
       wrong: (msg) => {
@@ -152,6 +153,7 @@
     if (result === 'first' || o.creative) {
       if (ST.awardStar(c.s, c.lesson.id + ':' + step.id + ':' + set.read, step.skill)) UI.starBurst(step.skill);
     }
+    UI.coinPop(ARA.progress.rewardActivity(c.s, c.lesson.id + ':' + step.id, c.side && c.side.from === 'revision' ? 'cabane' : c.lesson.loc, result === 'first' || !!o.creative, set.read));
     UI.flagSupport(false);
     UI.renderNav();
   }
@@ -163,7 +165,33 @@
     setTimeout(() => el.remove(), 1500);
     UI.renderStars();
   };
-  UI.renderStars = function () { const e = U.$('#starcount'); if (e) e.textContent = ST.active().stars.total; };
+  UI.renderStars = function () { const h = U.$('#hud'); if (h) h.innerHTML = UI.hudHtml(ST.active()); };
+  UI.hudHtml = function (s) {
+    const PR = ARA.progress; PR.ensure(s);
+    const need = PR.xpNeed(s.level);
+    return `<span class="lvl" title="Niveau">Niv. ${s.level}<span class="xpbar"><i style="width:${Math.round(100 * s.xp / need)}%"></i></span></span><span class="coins">🪙 ${s.coins}</span><span class="starc">⭐ ${s.stars.total}</span>`;
+  };
+  // Floating "+coins +XP" and a level-up celebration
+  UI.coinPop = function (rw, title) {
+    if (!rw) return;
+    const el = U.h(`<div class="coinpop">${title ? `<b>${U.esc(title)}</b>` : ''}<span>+${rw.coins} 🪙</span><span>+${rw.xp} XP</span></div>`);
+    document.body.appendChild(el); setTimeout(() => el.remove(), 1700);
+    UI.renderStars();
+    if (rw.up) {
+      const s = ST.active();
+      setTimeout(() => UI.modal(`<div class="levelup"><div class="big">🎉</div><h2>Niveau ${s.level} !</h2><p>Bravo ${U.esc(s.profile.name)} ! Tu gagnes une étoile ⭐ pour tes récompenses.</p><button class="btn big" id="lv-ok">Super !</button></div>`, (m, close) => { U.$('#lv-ok', m).onclick = close; }), 600);
+    }
+  };
+  // Rosetta-style review as a side activity
+  UI.startReview = function (area) {
+    const s = ST.active();
+    UI.ensureSession(s);
+    const lessonId = (s.progress.current && s.progress.current.lessonId) || CUR.lessons[0].id;
+    const def = { id: '_revision', type: 'pick', gen: 'pickReview', opt: area ? { area } : {}, title: 'Révision', min: 8, skill: 'lecture',
+      tutor: { fr: 'Qu’est-ce que c’est ? Montre-moi.', en: 'Spaced review (Rosetta Stone style): French word or sentence ↔ picture, no translation. Items the student missed or has not seen for a while come back first. Ask them to say each answer aloud after choosing.', follow: 'Dis-le en français !' } };
+    s.progress.side = { lessonId, stepId: '_revision', stepDef: def, stepState: {}, ls: {}, run: Date.now() % 100000, from: 'revision' };
+    ST.save(); UI.go('lesson');
+  };
 
   // ---------- screen ----------
   UI.screens = UI.screens || {};
@@ -175,9 +203,9 @@
     app.innerHTML = `<div class="lesson-screen loc-${L.loc}">
       <header class="topbar">
         <button class="icon-btn" id="btn-home" aria-label="Accueil">🏠</button>
-        <div class="title"><span class="loc">${U.esc(unit.place)}</span><b>${U.esc(L.title)}</b></div>
+        <div class="title"><span class="loc">${c.side && c.side.from === 'revision' ? 'Mon petit quartier' : U.esc(unit.place)}</span><b>${c.side && c.side.from === 'revision' ? 'Révision' : U.esc(L.title)}</b></div>
         <div class="dots" id="dots"></div>
-        <div class="stars">⭐ <span id="starcount">${c.s.stars.total}</span></div>
+        <div class="hud" id="hud"></div>
         <button class="icon-btn" id="btn-pause" aria-label="Pause">⏸</button>
         <button class="tutor-btn" id="btn-tutor" aria-label="Tuteur">Tutor<span class="flag" id="supflag"></span></button>
       </header>
@@ -191,6 +219,7 @@
     U.$('#btn-prev').onclick = () => move(-1);
     U.$('#btn-next').onclick = () => move(1);
     UI.renderLessonBody();
+    UI.renderStars();
   };
 
   UI.currentStep = function () { const c = context(); if (!c) return null; return { c, step: c.steps[c.idx] }; };
@@ -220,7 +249,7 @@
     const st = c.holder.stepState[step.id] || {};
     const act = ARA.acts[step.type];
     const dots = U.$('#dots');
-    if (dots) dots.innerHTML = c.side ? `<span class="side-tag">${c.side.from === 'review' ? 'Rappel' : 'Activité seule'}</span>` : c.steps.map((s2, i) => `<span class="dot ${i < c.idx ? 'done' : i === c.idx ? 'cur' : ''}"></span>`).join('');
+    if (dots) dots.innerHTML = c.side ? `<span class="side-tag">${c.side.from === 'review' ? 'Rappel' : c.side.from === 'revision' ? 'Révision' : 'Activité seule'}</span>` : c.steps.map((s2, i) => `<span class="dot ${i < c.idx ? 'done' : i === c.idx ? 'cur' : ''}"></span>`).join('');
     const t = U.$('#step-title'); if (t) t.textContent = step.title || '';
     const nx = U.$('#btn-next'), pv = U.$('#btn-prev');
     if (!nx) return;
@@ -234,7 +263,7 @@
 
   function move(d) {
     const c = context(); if (!c) return;
-    if (c.side) { ST.active().progress.side = null; ST.save(); UI.closeDrawer(); if (c.side.from === 'extension' || c.side.from === 'review') UI.go('lesson'); else UI.go('tutor', { tab: 'curriculum' }); return; }
+    if (c.side) { ST.active().progress.side = null; ST.save(); UI.closeDrawer(); if (c.side.from === 'extension' || c.side.from === 'review') UI.go('lesson'); else if (c.side.from === 'revision') UI.go('home'); else UI.go('tutor', { tab: 'curriculum' }); return; }
     if (d > 0 && c.idx === c.steps.length - 1) { finishLesson(c); return; }
     c.cur.idx = U.clamp(c.idx + d, 0, c.steps.length - 1);
     ST.save();
@@ -251,6 +280,7 @@
     lp.completedAt = new Date().toISOString();
     lp.endCheck = lastRec ? (lastRec.result === 'first' ? 'independent' : 'with support') : 'not checked on screen';
     c.cur.finished = true;
+    UI.coinPop(ARA.progress.reward(c.s, ARA.progress.rates.lesson, ARA.progress.rates.xpLesson), 'Mission accomplie !');
     ST.save();
     UI.renderLessonBody();
   }
@@ -393,6 +423,8 @@
       const rv2 = step.type === 'speak' || step.review ? Object.assign({ kind: 'chunk', fr: (step.frames && (step.frames[set.speak] || step.frames.all || step.frames[1])) || (L.featured && L.featured.fr) || '' }, step.review || {}) : null;
       ST.logObs(s, { session: (c.cur || {}).sessionId || lastSession(s), lessonId: L.id, stepId: step.id, title: step.title, mark: mark, review: rv2, speak: set.speak });
       if (mark === 'indep') { if (ST.awardStar(s, L.id + ':' + step.id + ':speak' + set.speak, 'parole')) UI.starBurst('parole'); }
+      const pay = { indep: [10, 15], help: [5, 8], revisit: [2, 3] }[mark];
+      if (pay) UI.coinPop(ARA.progress.reward(s, pay[0], pay[1]));
       W.toast(true, { indep: 'Noted: independent', help: 'Noted: with help', revisit: 'Noted: revisit', cont: 'Continuing' }[mark]);
       UI.renderDrawer();
     });

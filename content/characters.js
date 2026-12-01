@@ -31,8 +31,9 @@
       { id: 'soigneuse', f: 'soigneuse', m: 'soigneur', en: 'animal caretaker' }
     ]
   };
+  // Template for new profiles (the name is always typed by the tutor)
   ARA.defaultStudent = {
-    name: 'Ara', grade: 'K', form: 'f', role: 'exploratrice',
+    name: '', grade: 'K', form: 'f', role: 'exploratrice',
     avatar: { skin: '#6b4226', hair: 'puffs', hairColor: '#1b1b1b', outfit: ['tshirt:jaune', 'jupe:violet', 'chaussures:blanc'] }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

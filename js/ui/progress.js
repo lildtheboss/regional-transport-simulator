@@ -1,0 +1,74 @@
+/* Progress reports (tutor-facing, English): one child, all children, and the tutor's own Atelier. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA;
+  const U = ARA.util, ST = ARA.store, CUR = ARA.curriculum, PR = ARA.progress, UI = ARA.ui;
+
+  const pill = (st) => `<span class="pill ${PR.STATUS[st].cls}">${PR.STATUS[st].en}</span>`;
+  const pct = (x) => Math.round(100 * (x || 0)) + '%';
+  const bar = (acc, st) => `<span class="accbar ${PR.STATUS[st].cls}"><i style="width:${pct(acc)}"></i></span>`;
+
+  // ---------- one child ----------
+  UI.screens.progress = function (app, p) {
+    const s = (p && p.id && ST.db().students[p.id]) || ST.active();
+    PR.ensure(s);
+    const rep = PR.studentReport(s);
+    const done = CUR.lessons.filter(l => s.progress.lessons[l.id] && s.progress.lessons[l.id].completedAt).length;
+    const scr = s.screen.length, first = s.screen.filter(r => r.result === 'first').length;
+    const areaRow = (a) => `<tr><td><b>${U.esc(a.en)}</b><br><span class="muted small">${U.esc(a.fr)}</span></td><td>${pill(a.status)}</td><td>${a.n ? bar(a.acc, a.status) + ' ' + pct(a.acc) : '—'}</td><td class="small">${a.n || 0}</td>
+      <td class="small">${a.detail ? U.esc(a.detail) : ''}${a.weak && a.weak.length ? '<b>Needs work:</b> ' + a.weak.slice(0, 6).map(i => U.esc(i.label)).join(', ') : ''}${a.strong && a.strong.length ? `${a.weak && a.weak.length ? '<br>' : ''}<span class="muted">Mastered: ${a.strong.slice(0, 6).map(i => U.esc(i.label)).join(', ')}</span>` : ''}</td>
+      <td>${a.id !== 'parole' && ARA.review.REVIEWABLE.some(k => Object.keys(s.items).some(x => x.indexOf(k + ':') === 0 && PR.areaOf(x) === a.id)) ? `<button class="btn small" data-rev="${a.id}">Review</button>` : ''}${(a.lessons || []).slice(0, 1).map(id => `<button class="btn small ghost" data-les="${id}">${U.esc(CUR.byId[id].title)}</button>`).join('')}</td></tr>`;
+    const need = rep.needs.slice(0, 3);
+    app.innerHTML = `<div class="tutorscreen"><header class="topbar"><button class="icon-btn" id="p-back">←</button><div class="title"><b>Progress · ${U.esc(s.profile.name)}</b><span class="loc">Level ${s.level} · 🪙 ${s.coins} · ⭐ ${s.stars.total} · ${done}/24 missions · ${rep.due} items due for review</span></div></header>
+      <div class="report">
+        <div class="cards3">
+          <div class="rcard work"><h3>Needs work</h3>${need.length ? '<ul>' + need.map(a => `<li><b>${U.esc(a.en)}</b> ${pill(a.status)}${a.weak && a.weak.length ? '<br><span class="small">' + a.weak.slice(0, 4).map(i => U.esc(i.label)).join(', ') + '</span>' : ''}</li>`).join('') + '</ul>' : '<p class="muted">Nothing flagged yet. Play a few missions to collect data.</p>'}</div>
+          <div class="rcard solid"><h3>Solid</h3>${rep.solid.length ? '<ul>' + rep.solid.map(a => `<li>${U.esc(a.en)} — ${pct(a.acc)}</li>`).join('') + '</ul>' : '<p class="muted">Not yet: an area becomes “solid” at 85%+ first-try accuracy.</p>'}</div>
+          <div class="rcard"><h3>Next steps</h3><ol>${need.map(a => `<li>${U.esc(a.en)}: ${a.lessons && a.lessons.length ? 'replay <b>' + U.esc(CUR.byId[a.lessons[0]].title) + '</b>' : 'use more speaking prompts'}${a.weak && a.weak.length ? ', focus on ' + U.esc(a.weak.slice(0, 2).map(i => i.label).join(' and ')) : ''}.</li>`).join('') || '<li>Continue with ' + U.esc(CUR.byId[CUR.nextLesson(s)].title) + '.</li>'}<li>Daily Révision: ${rep.due} item(s) due.</li></ol>
+            <button class="btn" id="p-rev">🔁 Start Révision for ${U.esc(s.profile.name)}</button></div>
+        </div>
+        <p class="muted">On-screen work: ${scr} activities, ${scr ? pct(first / scr) : '—'} right on the first try. Accuracy counts only the <b>first attempt</b> of each question (last 10 attempts per item). Speaking comes only from your marks. Items move up a box when right the first time and back to box 1 after a miss; box 4–5 = mastered.</p>
+        <table class="areas"><tr><th>Area</th><th>Status</th><th>First-try accuracy</th><th>Tries</th><th>Details</th><th>Practise</th></tr>${rep.list.slice().sort((a, b) => rep.order.indexOf(a.status) - rep.order.indexOf(b.status)).map(areaRow).join('')}</table>
+        <h3>Stars by skill</h3><p>${Object.keys(CUR.skillNames).map(k => `${CUR.skillNames[k]} ⭐ ${s.stars.bySkill[k] || 0}`).join(' · ')}</p>
+      </div></div>`;
+    U.$('#p-back').onclick = () => UI.go('classProgress');
+    U.$('#p-rev').onclick = () => { ST.setActive(s.id); UI.startReview(); };
+    U.$$('[data-rev]').forEach(b => b.onclick = () => { ST.setActive(s.id); UI.startReview(b.dataset.rev); });
+    U.$$('[data-les]').forEach(b => b.onclick = () => { ST.setActive(s.id); UI.startLesson(b.dataset.les); });
+  };
+
+  // ---------- all children ----------
+  UI.screens.classProgress = function (app) {
+    const list = ST.list().map(s => { PR.ensure(s); return { s, rep: PR.studentReport(s) }; });
+    const areas = Object.keys(ARA.areas);
+    app.innerHTML = `<div class="tutorscreen"><header class="topbar"><button class="icon-btn" id="c-back">←</button><div class="title"><b>Progress · all students</b><span class="loc">Tap a name for the full report</span></div></header>
+      <div class="report">${list.length ? `<div class="tablewrap"><table class="grid"><tr><th>Student</th><th>Level</th>${areas.map(a => `<th class="vert"><span>${U.esc(ARA.areas[a].en)}</span></th>`).join('')}</tr>
+        ${list.map(({ s, rep }) => `<tr><td><button class="linkish" data-id="${s.id}"><b>${U.esc(s.profile.name)}</b></button><br><span class="muted small">${U.esc(s.profile.grade)}</span></td><td>${s.level}</td>${areas.map(a => { const r = rep.list.find(x => x.id === a); return `<td class="cell-st ${PR.STATUS[r.status].cls}" title="${U.esc(ARA.areas[a].en)}: ${PR.STATUS[r.status].en}${r.n ? ' ' + pct(r.acc) : ''}">${r.n ? pct(r.acc) : '·'}</td>`; }).join('')}</tr>`).join('')}</table></div>
+        <p class="legend">${Object.keys(PR.STATUS).map(k => pill(k)).join(' ')}</p>` : '<p>No students yet.</p>'}
+        <h3>Each student’s top needs</h3><ul>${list.map(({ s, rep }) => `<li><b>${U.esc(s.profile.name)}</b>: ${rep.needs.slice(0, 3).map(a => U.esc(a.en)).join(', ') || 'nothing flagged yet'}</li>`).join('')}</ul>
+        ${ST.db().tutor.showWorkshop ? '<button class="btn" id="c-me">My own progress (Atelier)</button>' : ''}</div></div>`;
+    U.$('#c-back').onclick = () => UI.go('tutor', { tab: 'students' });
+    U.$$('[data-id]').forEach(b => b.onclick = () => UI.go('progress', { id: b.dataset.id }));
+    const me = U.$('#c-me'); if (me) me.onclick = () => UI.go('myProgress');
+  };
+
+  // ---------- the tutor's own grammar progress ----------
+  UI.screens.myProgress = function (app) {
+    const r = PR.tutorReport();
+    const rows = Object.keys(ARA.conj.tenses).map(t => { const g = r.tenses['tense:' + t]; return { t, g: g || { n: 0, acc: 0, status: 'new' } }; });
+    const order = ['work', 'progress', 'new', 'solid'];
+    rows.sort((a, b) => order.indexOf(a.g.status) - order.indexOf(b.g.status));
+    const topics = ARA.atelier.topics.map(t => ({ t, g: r.topics['topic:' + t.id] || { n: 0, acc: 0, status: 'new' } }));
+    app.innerHTML = `<div class="tutorscreen"><header class="topbar"><button class="icon-btn" id="m-back">←</button><div class="title"><b>My progress · Atelier du tuteur</b><span class="loc">${r.correct}/${r.answered} correct overall · ${r.due} item(s) due</span></div></header>
+      <div class="report">
+        <div class="cards3"><div class="rcard work"><h3>Needs work</h3><ul>${rows.filter(x => x.g.status === 'work' || x.g.status === 'progress').map(x => `<li>${U.esc(ARA.conj.tenses[x.t].fr)} — ${pct(x.g.acc)}</li>`).join('') || '<li class="muted">Nothing flagged yet</li>'}</ul>${r.weakVerbs.length ? '<p class="small"><b>Verbs to review:</b> ' + r.weakVerbs.slice(0, 12).map(U.esc).join(', ') + '</p>' : ''}</div>
+          <div class="rcard solid"><h3>Solid</h3><ul>${rows.filter(x => x.g.status === 'solid').map(x => `<li>${U.esc(ARA.conj.tenses[x.t].fr)} — ${pct(x.g.acc)}</li>`).join('') || '<li class="muted">Not yet (85%+ needed)</li>'}</ul>${r.strongVerbs.length ? '<p class="small muted">Mastered verbs: ' + r.strongVerbs.slice(0, 15).map(U.esc).join(', ') + '</p>' : ''}</div>
+          <div class="rcard"><h3>Practise</h3><button class="btn" id="m-smart">🔁 Review my weak spots</button><p class="small muted">Questions are weighted toward tenses below 85% and items that are due, the same spaced-repetition rule the children use.</p></div></div>
+        <table class="areas"><tr><th>Tense</th><th>Status</th><th>Accuracy</th><th>Tries</th></tr>${rows.map(x => `<tr><td><b>${U.esc(ARA.conj.tenses[x.t].fr)}</b><br><span class="muted small">${U.esc(ARA.conj.tenses[x.t].en)}</span></td><td>${pill(x.g.status)}</td><td>${x.g.n ? bar(x.g.acc, x.g.status) + ' ' + pct(x.g.acc) : '—'}</td><td>${x.g.n}</td></tr>`).join('')}</table>
+        <h3>By topic</h3><table class="areas"><tr><th>Topic</th><th>Status</th><th>Accuracy</th><th></th></tr>${topics.map(x => `<tr><td>${U.esc(x.t.title)}</td><td>${pill(x.g.status)}</td><td>${x.g.n ? pct(x.g.acc) : '—'}</td><td><button class="btn small ghost" data-t="${x.t.id}">Practise</button></td></tr>`).join('')}</table>
+      </div></div>`;
+    U.$('#m-back').onclick = () => UI.go('atelier');
+    U.$('#m-smart').onclick = () => UI.go('atelierTopic', { id: '_smart' });
+    U.$$('[data-t]').forEach(b => b.onclick = () => UI.go('atelierTopic', { id: b.dataset.t }));
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

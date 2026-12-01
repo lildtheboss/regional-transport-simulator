@@ -87,8 +87,10 @@
       const opts = r.textOpts ? `<div class="agree-pic">${W.pic(r.pic)}</div>` + W.options(r.textOpts, 'text') : W.options(r.opts);
       el.innerHTML = `<div class="pick">${prompt}${head}<div class="round-dots">${st.rounds.map((_, i) => `<span class="${i < st.i ? 'on' : i === st.i ? 'cur' : ''}"></span>`).join('')}</div>${opts}</div>`;
       W.bindReadText(el);
+      const keys = ACT.pick.keys(step, r);
       U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
         const i = +b.dataset.i;
+        W.track(api, st, 'r' + st.i, keys, i === r.ans);
         if (i === r.ans) {
           b.classList.add('right');
           st.chosen.push(r.textOpts ? Object.assign({}, r.pic) : r.opts[i]);
@@ -99,6 +101,18 @@
           setTimeout(() => { if (st.i >= st.rounds.length) api.complete(); api.rerender(); }, 650);
         } else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong(r.textOpts ? 'Regarde le nom : masculin ou féminin ? un ou plusieurs ?' : 'Relis l’indice.'); }
       }));
+    },
+    keys(step, r) {
+      if (r.akey) return [r.akey];
+      if (r.keys) return r.keys;
+      if (step.gen === 'pickColor') return ['c:' + r.clue.c, 'n:' + r.clue.t];
+      if (step.gen === 'pickAnimal') return ['n:' + r.clue.t, 'det:animal'];
+      const t = r.opts && r.opts[r.ans];
+      if (!t) return [];
+      if (t.scene) return t.scene.objects.map(o => 'pos:' + o.pos).concat(t.scene.objects.length > 1 ? ['det:scene'] : []);
+      if (t.person) return ['det:outfit'];
+      const sp = A.parse(t);
+      return ['n:' + sp.t].concat(sp.acc ? ['det:animal'] : []);
     },
     answers: (step, st) => { const r = st.rounds[Math.min(st.i, st.rounds.length - 1)]; if (!r) return []; return [r.say || (r.textOpts ? r.text.replace('___', r.right) : 'C’est ' + FR.animalOrNP(r.opts[r.ans]) + '.')]; }
   };
@@ -126,9 +140,12 @@
         `<button class="toggle-text small">${st.showText ? 'Cacher le texte' : 'Relire le texte'}</button>${passage}` +
         `<div class="qbox"><div class="round-dots">${t.qs.map((_, i) => `<span class="${i < st.i ? 'on' : i === st.i ? 'cur' : ''}"></span>`).join('')}</div>${qhtml}</div></div>`;
       U.$('.toggle-text', el).addEventListener('click', () => { st.showText = !st.showText; api.rerender(); });
+      const qkey = q ? (q.kind === 'evidence' ? 'q:ev' : q.kind === 'inference' ? 'q:inf' : 'q:lit') : null;
       U.$$('.sent', el).forEach(s => s.addEventListener('click', () => {
         if (q && q.kind === 'evidence') {
-          if ((Array.isArray(q.ev) ? q.ev : [q.ev]).indexOf(+s.dataset.i) >= 0) { s.classList.add('right'); next(); }
+          const good = (Array.isArray(q.ev) ? q.ev : [q.ev]).indexOf(+s.dataset.i) >= 0;
+          W.track(api, st, 'q' + st.i, [qkey], good);
+          if (good) { s.classList.add('right'); next(); }
           else { s.classList.add('wrong'); setTimeout(() => s.classList.remove('wrong'), 600); api.wrong('Relis le texte.'); }
         } else ARA.ui.openFocus(s.dataset.sent);
       }));
@@ -136,6 +153,7 @@
       U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
         const i = +b.dataset.i;
         const ok = q.kind === 'vf' ? (i === 0) === !!q.ans : (Array.isArray(q.ans) ? q.ans.indexOf(i) >= 0 : i === q.ans);
+        W.track(api, st, 'q' + st.i, [qkey], ok);
         if (ok) { b.classList.add('right'); next(); } else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Relis le texte.'); }
       }));
     },
@@ -163,6 +181,7 @@
       U.$$('.seq-bank .seq-card', el).forEach(c => c.addEventListener('dblclick', () => { const k = st.slots.indexOf(null); if (k >= 0) { st.slots[k] = +c.dataset.i; api.rerender(); } }));
       U.$('.check', el).addEventListener('click', () => {
         if (st.slots.some(s => s == null)) { W.toast(false, 'Place toutes les cartes.'); return; }
+        W.track(api, st, 'seq', ['seq'], st.slots.every((s, k) => s === k));
         if (st.slots.every((s, k) => s === k)) { W.toast(true); api.complete(); }
         else { st.slots = st.slots.map((s, k) => s === k ? s : null); api.wrong('Regarde l’ordre de l’histoire.'); api.rerender(); }
       });
@@ -211,7 +230,9 @@
       U.$('.check', el).addEventListener('click', () => {
         const words = st.line.map(id => st.bank.find(x => x.i === id).t);
         const goods = [s.tiles].concat(s.alt || []);
-        if (goods.some(g => g.length === words.length && g.every((w, k) => w === words[k]))) { W.toast(true); api.setLs(step.save || '_built', words.join(' ')); api.complete(); }
+        const good = goods.some(g => g.length === words.length && g.every((w, k) => w === words[k]));
+        W.track(api, st, 'build', ['build'], good);
+        if (good) { W.toast(true); api.setLs(step.save || '_built', words.join(' ')); api.complete(); }
         else { api.wrong('Relis ta phrase. Est-ce qu’elle a du sens ?'); }
       });
     },

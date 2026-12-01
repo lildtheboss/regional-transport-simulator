@@ -190,6 +190,7 @@
         const title = step.titles ? step.titles[f.title || 0] : (api.byBand(step.bookTitle) || step.bookTitle || 'Ma création');
         api.saveCreation({ type: step.kind, title: title, pages: pages });
         if (step.save) api.setLs(step.save, step.kind === 'outfit' ? C.outfit.list(f) : step.kind === 'list' ? C.list.lines(f) : step.kind === 'clue' ? C.clue.spec(f) : allText);
+        W.track(api, st, 'create', ['create'], true);
         st.saved = true; W.toast(true, 'Enregistré !'); api.complete({ creative: true }); api.rerender();
       });
     },

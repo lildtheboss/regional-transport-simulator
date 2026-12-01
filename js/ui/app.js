@@ -14,6 +14,8 @@
     U.$('#focus').classList.add('hidden');
     if (screen !== 'lesson') UI.closeDrawer();
     window.scrollTo(0, 0);
+    const free = ['welcome', 'tutor', 'profile', 'atelier', 'atelierTopic', 'atelierTables', 'myProgress', 'classProgress'];
+    if (!ST.active() && free.indexOf(screen) < 0) { screen = 'welcome'; }
     (UI.screens[screen] || UI.screens.home)(app, params);
   };
   UI.modal = function (html, onBind) {
@@ -39,22 +41,33 @@
   // ---------- HOME ----------
   UI.screens.home = function (app) {
     const s = ST.active();
+    if (!s) { UI.go('welcome'); return; }
+    const PR = ARA.progress; PR.ensure(s);
     const nextId = CUR.nextLesson(s);
     const nl = CUR.byId[nextId];
     const cur = s.progress.current;
     const resuming = cur && cur.lessonId === nextId && !cur.finished && cur.idx > 0;
+    const due = ARA.review.pickKeys(s, null, 6).filter(k => s.items[k] && (s.items[k].due || 0) <= Date.now()).length;
+    const pending = PR.pending(s);
+    const need = PR.xpNeed(s.level);
     app.innerHTML = `<div class="home">
-      <header class="home-top"><h1>Le petit monde d’Ara</h1><button class="tutor-btn" id="h-tutor">Tutor ⚙</button></header>
-      <div class="students">${ST.list().map(st => `<button class="student ${st.id === s.id ? 'on' : ''}" data-id="${st.id}">${avatarSvg(st)}<b>${U.esc(st.profile.name)}</b><span class="muted">${U.esc(roleName(st))}</span></button>`).join('')}</div>
+      <header class="home-top"><h1>Mon petit quartier</h1><button class="tutor-btn" id="h-tutor">Tutor ⚙</button></header>
+      <div class="students">${ST.list().map(st => `<button class="student ${st.id === s.id ? 'on' : ''}" data-id="${st.id}">${avatarSvg(st)}<b>${U.esc(st.profile.name)}</b><span class="muted">Niv. ${st.level || 1}</span></button>`).join('')}<button class="student add" id="h-add"><span class="plus-big">＋</span><b>Nouveau</b><span class="muted">Écris un prénom</span></button></div>
       <div class="home-main">
-        <div class="hero">${A.person(Object.assign({}, s.profile.avatar, { expr: 'joie' }))}</div>
+        <div class="hero">${A.person(Object.assign({}, s.profile.avatar, { expr: 'joie' }))}<div class="hero-name">${U.esc(s.profile.name)}</div></div>
         <div class="home-actions">
+          <div class="tycoon-card">
+            <div class="tc-row"><span class="tc-lvl">Niveau ${s.level}</span><span class="tc-coins">🪙 ${s.coins}</span><span class="tc-stars">⭐ ${s.stars.total}</span></div>
+            <div class="xpbar big"><i style="width:${Math.round(100 * s.xp / need)}%"></i></div><div class="muted small">${s.xp} / ${need} XP — plus tu apprends, plus ton quartier grandit !</div>
+            <div class="tc-row"><span class="muted">Recettes : 🪙 ${PR.incomePerHour(s)} / heure</span><button class="btn small ${pending ? 'pulse' : ''}" id="h-collect" ${pending ? '' : 'disabled'}>Encaisser 🪙 ${pending}</button></div>
+          </div>
           <button class="btn huge" id="h-continue">▶ ${resuming ? 'Continuer' : 'Commencer'} la leçon<small>${U.esc(nl.title)}${resuming ? ' — étape ' + (cur.idx + 1) : ''}</small></button>
-          <button class="btn huge alt" id="h-map">🗺 La carte du quartier</button>
-          <div class="home-small"><button class="btn" id="h-books">📚 Ma bibliothèque</button><button class="btn" id="h-rew">⭐ ${s.stars.total} · Récompenses</button><button class="btn" id="h-me">🪞 Mon personnage</button></div>
+          <div class="home-small"><button class="btn alt" id="h-map">🗺 Mon quartier</button><button class="btn rev" id="h-rev">🔁 Révision${due ? ' (' + due + ')' : ''}</button></div>
+          <div class="home-small"><button class="btn" id="h-books">📚 Bibliothèque</button><button class="btn" id="h-rew">⭐ Récompenses</button><button class="btn" id="h-me">🪞 Mon personnage</button></div>
         </div>
       </div></div>`;
-    U.$$('.student').forEach(b => b.onclick = () => { ST.setActive(b.dataset.id); UI.go('home'); });
+    U.$$('.student[data-id]').forEach(b => b.onclick = () => { ST.setActive(b.dataset.id); UI.go('home'); });
+    U.$('#h-add').onclick = () => UI.go('welcome', { adding: true });
     U.$('#h-tutor').onclick = () => UI.go('tutor');
     U.$('#h-continue').onclick = () => {
       const s2 = ST.active();
@@ -62,10 +75,45 @@
       if (fresh) UI.go('placement', { then: 'start' });
       else UI.startLesson(CUR.nextLesson(s2));
     };
+    U.$('#h-collect').onclick = () => { const c = PR.collect(s); UI.coinPop({ coins: c, xp: 0 }, 'Recettes du quartier'); UI.go('home'); };
     U.$('#h-map').onclick = () => UI.go('map');
+    U.$('#h-rev').onclick = () => UI.startReview();
     U.$('#h-books').onclick = () => UI.go('books');
     U.$('#h-rew').onclick = () => UI.go('rewards');
     U.$('#h-me').onclick = () => UI.go('avatar');
+  };
+
+  // ---------- WELCOME: type a name to create a profile ----------
+  UI.screens.welcome = function (app, p) {
+    const O = ARA.avatarOptions;
+    const d = { name: '', grade: 'K', form: 'f', avatar: { skin: O.skin[2], hair: 'curly', hairColor: '#1b1b1b', outfit: ['tshirt:jaune', 'pantalon:bleu', 'chaussures:rouge'] } };
+    const draw = () => {
+      app.innerHTML = `<div class="welcome"><h1>Bienvenue dans Mon petit quartier !</h1>
+        <div class="welcome-card"><div class="wc-pic">${A.person(Object.assign({}, d.avatar, { expr: 'joie' }))}</div>
+        <div class="wc-form"><label>Qui joue ? Écris ton prénom</label><input id="w-name" maxlength="24" autocomplete="off" placeholder="Prénom" value="${U.esc(d.name)}">
+          <label>Classe</label><div class="seg" data-set="grade">${['K', 'G1', 'G2', 'G3'].map(g => `<button class="${d.grade === g ? 'on' : ''}" data-v="${g}">${{ K: 'Maternelle', G1: '1re', G2: '2e', G3: '3e' }[g]}</button>`).join('')}</div>
+          <label>Je dis…</label><div class="seg" data-set="form"><button class="${d.form === 'f' ? 'on' : ''}" data-v="f">elle</button><button class="${d.form === 'm' ? 'on' : ''}" data-v="m">il</button></div>
+          <label>Peau</label><div class="chips">${O.skin.map(c => `<button class="chip sw ${d.avatar.skin === c ? 'on' : ''}" data-skin="${c}"><span class="swatch big" style="background:${c}"></span></button>`).join('')}</div>
+          <label>Cheveux</label><div class="chips">${O.hair.map(h => `<button class="chip ${d.avatar.hair === h ? 'on' : ''}" data-hair="${h}">${A.person(Object.assign({}, d.avatar, { hair: h, outfit: [] }), { vb: '40 0 120 110' })}</button>`).join('')}</div>
+          <label>Couleur des cheveux</label><div class="chips">${O.hairColor.map(c => `<button class="chip sw ${d.avatar.hairColor === c ? 'on' : ''}" data-hc="${c}"><span class="swatch big" style="background:${c}"></span></button>`).join('')}</div>
+          <div class="row"><button class="btn big" id="w-go">C’est parti ! ▶</button>${ST.list().length ? '<button class="btn big ghost" id="w-cancel">Annuler</button>' : ''}</div>
+          <p class="muted small">Each child gets a private profile on this device: their own levels, coins, shops, progress report and bookshelf.</p></div></div></div>`;
+      const inp = U.$('#w-name'); inp.oninput = (e) => { d.name = e.target.value; };
+      U.$$('.seg[data-set] button').forEach(b => b.onclick = () => { d[b.parentElement.dataset.set] = b.dataset.v; draw(); U.$('#w-name').focus(); });
+      U.$$('[data-skin]').forEach(b => b.onclick = () => { d.avatar.skin = b.dataset.skin; draw(); });
+      U.$$('[data-hair]').forEach(b => b.onclick = () => { d.avatar.hair = b.dataset.hair; draw(); });
+      U.$$('[data-hc]').forEach(b => b.onclick = () => { d.avatar.hairColor = b.dataset.hc; draw(); });
+      const c = U.$('#w-cancel'); if (c) c.onclick = () => UI.go('home');
+      U.$('#w-go').onclick = () => {
+        const name = (U.$('#w-name').value || '').trim();
+        if (!name) { U.$('#w-name').classList.add('bad'); U.$('#w-name').focus(); return; }
+        if (ST.list().some(x => x.profile.name.toLowerCase() === name.toLowerCase())) { W.toast(false, 'Ce prénom existe déjà.'); return; }
+        const st = ST.add({ name, grade: d.grade, form: d.form, role: 'exploratrice', avatar: d.avatar });
+        ST.setActive(st.id);
+        UI.go('placement', { then: 'start' });
+      };
+    };
+    draw();
   };
 
   // ---------- MAP ----------
@@ -75,8 +123,8 @@
     const locked = CUR.units.filter(u => open.indexOf(u.n) < 0).map(u => u.loc);
     const shown = (s.rewards.displayed || []).map(id => ARA.rewards.byId[id]).filter(Boolean);
     const svg = A.map({ locked: locked, improvements: shown.filter(r => r.kind === 'improvement').map(r => r.spec), animals: shown.filter(r => r.kind === 'animal').map(r => r.spec) });
-    app.innerHTML = `<div class="mapscreen"><header class="topbar"><button class="icon-btn" id="m-home">🏠</button><div class="title"><b>Le quartier</b></div><div class="stars">⭐ ${s.stars.total}</div></header>
-      <div class="map-wrap">${svg}${Object.keys(A.mapLocations).map(k => { const Lc = A.mapLocations[k]; const u = CUR.units.find(x => x.loc === k); const lab = u ? u.place : L.places[k].label; return `<button class="map-label ${locked.indexOf(k) >= 0 ? 'locked' : ''}" style="left:${Lc.x / 10}%;top:${(Lc.y + 70) / 6.4}%" data-loc="${k}">${U.esc(lab)}</button>`; }).join('')}</div>
+    app.innerHTML = `<div class="mapscreen"><header class="topbar"><button class="icon-btn" id="m-home">🏠</button><div class="title"><b>Le quartier</b></div><div class="hud">${UI.hudHtml(s)}</div></header>
+      <div class="map-wrap">${svg}${Object.keys(A.mapLocations).map(k => { const Lc = A.mapLocations[k]; const u = CUR.units.find(x => x.loc === k); const lab = u ? u.place : L.places[k].label; const lv = ARA.progress.locLevels(s, k); return `<button class="map-label ${locked.indexOf(k) >= 0 ? 'locked' : ''}" style="left:${Lc.x / 10}%;top:${(Lc.y + 70) / 6.4}%" data-loc="${k}">${U.esc(lab)}${lv ? ` <span class="badge-lv">Niv. ${lv}</span>` : ''}</button>`; }).join('')}</div>
       ${ST.db().tutor.teachAll ? '<p class="muted center">Teaching mode: every location is open.</p>' : ''}</div>`;
     U.$('#m-home').onclick = () => UI.go('home');
     const goLoc = (k) => {
@@ -91,15 +139,29 @@
   // ---------- LOCATION (missions of one unit) ----------
   UI.screens.location = function (app, p) {
     const s = ST.active();
+    const PR = ARA.progress; PR.ensure(s);
     const units = CUR.units.filter(u => u.loc === p.loc);
+    const stations = (ARA.tycoon.stations[p.loc] || []);
+    const lvls = s.stations[p.loc] || {};
+    const maxLv = PR.maxStation(s, p.loc);
+    // shop scene: every upgrade adds pictures and customers
+    const deco = [];
+    stations.forEach((stn, si) => { const n = Math.min(lvls[stn.id] || 0, 10); for (let i = 0; i < n; i++) { const sp = stn.deco[i % stn.deco.length]; deco.push({ spec: sp, x: 40 + ((si * 260 + i * 70) % 920), y: 120 + si * 70 + (i % 2) * 20, w: 64 }); } });
+    const total = PR.locLevels(s, p.loc);
+    const crowd = ['ines', 'sami', 'lila', 'karim', 'paul', 'leo'].slice(0, Math.min(6, Math.floor(total / 4)));
+    const people = (units[0] && units[0].host ? [{ who: units[0].host, x: 500, h: 300 }] : []).concat(crowd.filter(w => !units[0] || w !== units[0].host).map((w, i) => ({ who: w, x: 110 + i * 170, y: 540, h: 200 })));
     const extra = p.loc === 'cabane' ? `<button class="btn big" id="l-books">📚 Ma bibliothèque</button>` : '';
-    app.innerHTML = `<div class="locscreen"><header class="topbar"><button class="icon-btn" id="l-back">←</button><div class="title"><b>${U.esc(units[0] ? units[0].place : L.places[p.loc].label)}</b></div></header>
-      <div class="loc-bg">${W.storyScene({ bg: L.places[p.loc] ? L.places[p.loc].bg : p.loc, people: units[0] && units[0].host ? [{ who: units[0].host, x: 500 }] : [] }, s)}</div>
+    app.innerHTML = `<div class="locscreen"><header class="topbar"><button class="icon-btn" id="l-back">←</button><div class="title"><b>${U.esc(units[0] ? units[0].place : L.places[p.loc].label)}</b><span class="loc">Niveau du lieu : ${total} · gains ×${PR.multiplier(s, p.loc).toFixed(2)}</span></div><div class="hud">${UI.hudHtml(s)}</div></header>
+      <div class="loc-bg">${W.storyScene({ bg: L.places[p.loc] ? L.places[p.loc].bg : p.loc, people: people, items: deco }, s)}</div>
+      <h2 class="unit-h">Améliore ce lieu !</h2>
+      <div class="stations">${stations.map(stn => { const lv = lvls[stn.id] || 0; const cost = PR.cost(lv); const capped = lv >= maxLv; return `<div class="station"><div class="st-icon">${stn.icon}</div><b>${U.esc(stn.fr)}</b><div class="pips">${Array.from({ length: 10 }, (_, i) => `<i class="${i < lv ? 'on' : i < maxLv ? '' : 'lock'}"></i>`).join('')}</div>
+        ${lv >= 10 ? '<span class="muted">Niveau max ★</span>' : capped ? `<span class="muted small">🔒 Termine une mission ici pour monter plus haut</span>` : `<button class="btn small" data-up="${stn.id}" ${s.coins >= cost ? '' : 'disabled'}>Améliorer 🪙 ${cost}</button>`}</div>`; }).join('')}</div>
       ${extra}
       ${units.map(u => `<h2 class="unit-h">${U.esc(u.title)}</h2><div class="missions">${u.lessons.map(id => { const l = CUR.byId[id]; const lp = s.progress.lessons[id]; const curr = (s.progress.current && s.progress.current.lessonId === id && !s.progress.current.finished) || !!(lp && lp.saved); return `<button class="mission ${lp && lp.completedAt ? 'done' : ''} ${curr ? 'cur' : ''}" data-id="${id}"><span class="m-n">${u.n}.${l.n}</span><b>${U.esc(l.title)}</b><span>${U.esc(FR.typo(l.mission.fr))}</span>${lp && lp.completedAt ? '<span class="badge">✓</span>' : curr ? '<span class="badge">▶</span>' : ''}</button>`; }).join('')}</div>`).join('')}</div>`;
     U.$('#l-back').onclick = () => UI.go('map');
     const lb = U.$('#l-books'); if (lb) lb.onclick = () => UI.go('books');
     U.$$('.mission').forEach(b => b.onclick = () => UI.startLesson(b.dataset.id));
+    U.$$('[data-up]').forEach(b => b.onclick = () => { if (PR.upgrade(s, p.loc, b.dataset.up)) { W.toast(true, 'Amélioration !'); UI.go('location', p); } });
   };
 
   // ---------- REWARDS ----------
@@ -208,7 +270,8 @@
     let start = { screen: 'home', params: {} };
     try { const v = JSON.parse(sessionStorage.getItem('ara-screen') || 'null'); if (v && UI.screens[v.screen]) start = v; } catch (e) { /* ignore */ }
     const s = ST.active();
-    if (start.screen === 'lesson' && !(s.progress.current || s.progress.side)) start = { screen: 'home', params: {} };
+    if (!s) start = { screen: 'welcome', params: {} };
+    else if (start.screen === 'lesson' && !(s.progress.current || s.progress.side)) start = { screen: 'home', params: {} };
     UI.go(start.screen, start.params);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { U.$('#focus').classList.add('hidden'); U.$('#modal').classList.add('hidden'); UI.closeDrawer(); } });
   };

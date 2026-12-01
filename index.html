@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ff7eb9">
-<title>Le petit monde d’Ara</title>
+<title>Mon petit quartier</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/app.css">
@@ -23,6 +23,7 @@
 <script src="content/phonics-overrides.js"></script>
 <script src="content/characters.js"></script>
 <script src="content/extras.js"></script>
+<script src="content/tycoon.js"></script>
 <script src="js/core/french.js"></script>
 <script src="js/core/phonics.js"></script>
 <script src="js/core/store.js"></script>
@@ -36,6 +37,8 @@
 <!-- engine -->
 <script src="js/engine/generators.js"></script>
 <script src="js/engine/curriculum.js"></script>
+<script src="js/engine/progress.js"></script>
+<script src="js/engine/review.js"></script>
 <script src="js/activities/core.js"></script>
 <script src="js/activities/basic.js"></script>
 <script src="js/activities/manip.js"></script>
@@ -53,6 +56,7 @@
 <script src="js/ui/app.js"></script>
 <script src="js/ui/tutor.js"></script>
 <script src="js/ui/atelier.js"></script>
+<script src="js/ui/progress.js"></script>
 <script>
   ARA.ui.boot();
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {

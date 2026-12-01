@@ -182,5 +182,45 @@ eq(sil('un ours et un bus').join('|'), '||t||', 'ours/bus/et');
 eq(sil('ils portent').join('|'), 's|ent', 'verb -ent');
 eq(sil('le hibou').join('|'), '|h', 'h');
 
+// ---------- 8. Révision (spaced review) rounds and progress engine ----------
+const PR = ARA.progress, RV = ARA.review;
+const revKeys = Object.keys(L.colors).map(c => 'c:' + c).concat(Object.keys(L.nouns).filter(n => ['vet', 'ani', 'nour', 'obj'].indexOf(L.nouns[n].cat) >= 0).map(n => 'n:' + n))
+  .concat(Object.keys(L.positions).filter(p => p !== 'entre').map(p => 'pos:' + p)).concat(['1-5', '6-10', '11-20', '21-50', '51-100'].map(b => 'num:' + b))
+  .concat(Object.keys(L.habitats).map(h => 'hab:' + h)).concat(['chaud', 'froid', 'pluie', 'neige'].map(w => 'meteo:' + w)).concat(['acc:ms', 'acc:fs', 'acc:mp', 'acc:fp']);
+let built = 0;
+revKeys.forEach(k => { for (let b = 0; b < 4; b++) for (let seed = 1; seed <= 4; seed++) {
+  const r = RV.build(k, ctxFor(b, 2, 100, seed * 31 + b));
+  if (!r) continue; built++;
+  if (r.textOpts) { ok(r.textOpts.indexOf(r.right) >= 0, 'review agree ' + k); continue; }
+  ok(r.ans >= 0 && r.ans < r.opts.length, 'review answer index ' + k);
+  ok(r.keys[0] === k, 'review key ' + k);
+  const t = r.opts[r.ans];
+  if (k.startsWith('c:')) { ok(t.c === k.slice(2) && r.opts.filter(o => o.c === t.c).length === 1, 'review colour unique ' + k); ok(r.text.indexOf(FR.color(t.c, L.nouns[t.t].g, !!L.nouns[t.t].pair)) >= 0, 'review colour text ' + r.text); }
+  if (k.startsWith('n:')) ok(t.t === k.slice(2) && r.opts.filter(o => o.t === t.t).length === 1, 'review noun unique ' + k);
+  if (k.startsWith('num:')) { const [lo, hi] = k.slice(4).split('-').map(Number); ok(t.n >= lo && t.n <= hi && r.opts.filter(o => o.n === t.n).length === 1, 'review number ' + k + ' ' + t.n); }
+  if (k.startsWith('pos:')) ok(t.scene.objects[0].pos === k.slice(4) && r.opts.filter(o => o.scene.objects[0].pos === k.slice(4)).length === 1, 'review position ' + k);
+  if (k.startsWith('hab:')) ok(r.opts.filter(o => L.nouns[o.t].hab.indexOf(k.slice(4)) >= 0).length === 1, 'review habitat unique ' + k);
+  if (k.startsWith('meteo:')) ok(r.opts.filter(o => L.nouns[o.t].weather.indexOf(k.slice(6)) >= 0).length === 1, 'review weather unique ' + k);
+} });
+ok(built > 500, 'review rounds built: ' + built);
+const bag = {};
+PR.record(bag, 'c:rouge', true); PR.record(bag, 'c:rouge', true); PR.record(bag, 'c:rouge', true);
+eq(bag['c:rouge'].box, 4, 'Leitner: three first-try successes → box 4');
+PR.record(bag, 'c:rouge', false); eq(bag['c:rouge'].box, 1, 'Leitner: a miss → box 1');
+ok(PR.due(bag).indexOf('c:rouge') >= 0, 'missed item is due again');
+['c:x', 'n:pull', 'n:chat', 'n:pomme', 'hab:ferme', 'num:1-5', 'pos:sous', 'meteo:pluie', 'acc:fp', 'det:animal', 'q:inf', 'q:ev', 'q:lit', 'graph', 'build', 'seq', 'route', 'create'].forEach(k => ok(k === 'c:x' ? PR.areaOf(k) === 'couleurs' : ARA.areas[PR.areaOf(k)], 'area for ' + k));
+const fake = { items: {}, obs: [], progress: { lessons: {} }, placement: { familiar: [] }, stars: { total: 0, bySkill: {} } };
+PR.ensure(fake);
+for (let i = 0; i < 6; i++) PR.record(fake.items, 'pos:derriere', i > 3);
+for (let i = 0; i < 6; i++) PR.record(fake.items, 'c:rouge', true);
+const rep = PR.studentReport(fake);
+eq(rep.list.find(a => a.id === 'positions').status, 'work', 'positions flagged as needing work');
+eq(rep.list.find(a => a.id === 'couleurs').status, 'solid', 'colours solid');
+ok(rep.list.find(a => a.id === 'positions').weak.some(i => i.label === 'derrière'), 'weak item named: derrière');
+// tycoon: coins, repeats pay less, level-ups give stars, upgrades capped by lessons
+const r1 = PR.rewardActivity(fake, 'u1l1:tri', 'boutique', true, 0), r2 = PR.rewardActivity(fake, 'u1l1:tri', 'boutique', true, 0);
+ok(r2.coins < r1.coins && r2.xp < r1.xp, 'repeating the same activity the same day pays less');
+const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && fake.stars.total >= fake.level - lvBefore, 'levels up and earns stars');
+
 console.log(`\n${checks} checks, ${fails} failures`);
 process.exit(fails ? 1 : 0);

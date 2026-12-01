@@ -7,6 +7,13 @@
   const W = ARA.widgets = {};
 
   W.esc = U.esc;
+  // Record mastery for the FIRST attempt only of each tag (a later correct answer after a miss is not counted)
+  W.track = function (api, st, tag, keys, ok) {
+    st._trk = st._trk || {};
+    if (st._trk[tag]) return;
+    st._trk[tag] = 1;
+    (keys || []).filter(Boolean).forEach(k => api.item(k, ok));
+  };
   W.pic = function (spec, opts) {
     if (spec && spec.person) {
       const base = spec.person === 'self' ? (ARA.store.active().profile.avatar) : ARA.characters[spec.person];

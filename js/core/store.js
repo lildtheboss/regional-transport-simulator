@@ -44,12 +44,11 @@
     try { const raw = root.localStorage && localStorage.getItem(KEY); db = raw ? JSON.parse(raw) : null; } catch (e) { db = null; }
     if (!db || !db.students) db = blank();
     db.tutor = Object.assign(blank().tutor, db.tutor || {});
-    if (!db.order.length) {
-      const ara = ST.newStudent(Object.assign({ id: 'ara' }, ARA.defaultStudent));
-      db.students[ara.id] = ara; db.order.push(ara.id); db.activeId = ara.id;
-      ST.save();
-    }
-    if (!db.students[db.activeId]) db.activeId = db.order[0];
+    db.tutor.workshop.items = db.tutor.workshop.items || {};
+    // No built-in student: the tutor types each child's name to create a profile.
+    db.order = db.order.filter(id => db.students[id]);
+    db.order.forEach(id => { if (ARA.progress) ARA.progress.ensure(db.students[id]); });
+    if (!db.students[db.activeId]) db.activeId = db.order[0] || null;
     return db;
   };
   ST.save = function () { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { console.warn('save failed', e); } U.emit('saved'); };
@@ -57,12 +56,13 @@
   ST.active = () => db.students[db.activeId];
   ST.setActive = (id) => { if (db.students[id]) { db.activeId = id; ST.save(); } };
   ST.list = () => db.order.map(id => db.students[id]).filter(Boolean);
-  ST.add = function (p) { const s = ST.newStudent(p); db.students[s.id] = s; db.order.push(s.id); ST.save(); return s; };
+  ST.add = function (p) { const s = ST.newStudent(p); if (ARA.progress) ARA.progress.ensure(s); db.students[s.id] = s; db.order.push(s.id); ST.save(); return s; };
   ST.remove = function (id) { delete db.students[id]; db.order = db.order.filter(x => x !== id); if (db.activeId === id) db.activeId = db.order[0] || null; ST.save(); };
   ST.resetProgress = function (id) {
     const s = db.students[id]; if (!s) return;
     const fresh = ST.newStudent({ id: s.id, name: s.profile.name, grade: s.profile.grade, form: s.profile.form, role: s.profile.role, avatar: s.profile.avatar });
     fresh.settings = s.settings;
+    if (ARA.progress) ARA.progress.ensure(fresh);
     db.students[id] = fresh; ST.save();
   };
 
@@ -111,7 +111,7 @@
     const out = U.clone(db);
     if (onlyId) { out.students = { [onlyId]: db.students[onlyId] }; out.order = [onlyId]; out.activeId = onlyId; }
     out.exportedAt = new Date().toISOString();
-    out.app = 'Le petit monde d’Ara';
+    out.app = 'Mon petit quartier';
     return JSON.stringify(out, null, 1);
   };
   ST.validateImport = function (text) {

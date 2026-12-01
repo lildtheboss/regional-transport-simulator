@@ -13,13 +13,15 @@
     app.innerHTML = `<div class="tutorscreen atelier"><header class="topbar"><button class="icon-btn" id="a-back">←</button><div class="title"><b>Atelier du tuteur</b><span class="loc">Your own practice · ${w.correct}/${w.answered} correct overall</span></div></header>
       <div style="max-width:1000px;margin:0 auto">
       <p>Short explanations in English with French examples, a verb-table explorer and endless generated practice. Your scores are kept on this device (and in backups). Students never see this area.</p>
-      <div class="row"><button class="btn" id="a-mix">Mixed review (all tenses)</button><button class="btn ghost" id="a-tables">Verb tables</button></div>
+      <div class="row"><button class="btn" id="a-me">📊 My progress</button><button class="btn" id="a-smart">🔁 Review my weak spots</button><button class="btn ghost" id="a-mix">Mixed review (all tenses)</button><button class="btn ghost" id="a-tables">Verb tables</button></div>
       ${AT().topics.map(t => { const s = w.byTopic[t.id] || { a: 0, c: 0 }; return `<button class="topic btn block ghost" data-t="${t.id}"><b>${U.esc(t.title)}</b> <span class="muted">— ${U.esc(t.intro.slice(0, 90))}… ${s.a ? `· ${s.c}/${s.a}` : ''}</span></button>`; }).join('')}
       </div></div>`;
     U.$('#a-back').onclick = () => UI.go('tutor', { tab: 'levels' });
     U.$$('[data-t]').forEach(b => b.onclick = () => UI.go('atelierTopic', { id: b.dataset.t }));
     U.$('#a-mix').onclick = () => UI.go('atelierTopic', { id: '_mix' });
     U.$('#a-tables').onclick = () => UI.go('atelierTables', {});
+    U.$('#a-me').onclick = () => UI.go('myProgress');
+    U.$('#a-smart').onclick = () => UI.go('atelierTopic', { id: '_smart' });
   };
 
   UI.screens.atelierTables = function (app, p) {
@@ -38,7 +40,22 @@
   };
 
   // ----- question generation -----
-  function makeQuestion(topic, rng) {
+  function pickWeighted(rng, items, weight) { const ws = items.map(weight); const tot = ws.reduce((a, b) => a + b, 0); let x = rng() * tot; for (let i = 0; i < items.length; i++) { x -= ws[i]; if (x <= 0) return items[i]; } return items[items.length - 1]; }
+  // "Review my weak spots": favour tenses below 85% and due verbs
+  function smartTopic(rng) {
+    const w = stats(); w.items = w.items || {};
+    const all = Object.keys(CJ.tenses);
+    const tense = pickWeighted(rng, all, t => { const it = w.items['tense:' + t]; if (!it) return 2; const acc = it.hist.reduce((a, b) => a + b, 0) / Math.max(1, it.hist.length); return 0.5 + 5 * (1 - acc) + ((it.due || 0) <= Date.now() ? 1 : 0); });
+    const weakVerbs = Object.keys(w.items).filter(k => k.indexOf('verb:') === 0 && w.items[k].box <= 2).map(k => k.slice(5)).filter(v => CJ.verbs[v]);
+    return { id: '_smart', title: 'Review my weak spots', tenses: [tense], verbs: weakVerbs.length && rng() < 0.5 ? weakVerbs : null, drills: ['conj', 'conj', 'identify'] };
+  }
+  function makeQuestion(topic0, rng) {
+    const topic = topic0.id === '_smart' ? smartTopic(rng) : topic0;
+    const q = makeQ(topic, rng);
+    q.topic = topic0.id;
+    return q;
+  }
+  function makeQ(topic, rng) {
     const drills = topic.drills || ['conj', 'identify'];
     const kind = rng.pick(drills);
     const verbs = (topic.verbs || Object.keys(CJ.verbs)).filter(x => CJ.verbs[x]);
@@ -50,7 +67,7 @@
       const pool = verbs.concat(['manger', 'finir', 'prendre', 'voir', 'faire']);
       const inf = rng.pick(pool);
       const a = CJ.aux(CJ.verbs[inf]);
-      return { kind, prompt: 'Passé composé: which auxiliary does « ' + inf + ' » take?', answer: { text: a, alts: [] }, options: ['avoir', 'être'], why: a === 'être' ? inf + ' is one of the être verbs (movement / change of state).' : 'Most verbs use avoir.' };
+      return { kind, meta: { tense: 'passe_compose', verb: inf }, prompt: 'Passé composé: which auxiliary does « ' + inf + ' » take?', answer: { text: a, alts: [] }, options: ['avoir', 'être'], why: a === 'être' ? inf + ' is one of the être verbs (movement / change of state).' : 'Most verbs use avoir.' };
     }
     if (kind === 'ppr') {
       const inf = rng.pick(verbs);
@@ -68,16 +85,18 @@
     if (kind === 'identify') {
       const all = Object.keys(CJ.tenses).filter(t => t !== 'imperatif');
       const opts = rng.shuffle(U.uniq([tense].concat(rng.sample(all.filter(t => t !== tense), 3)))).map(t => CJ.tenses[t].fr);
-      return { kind, prompt: 'Which tense is « ' + f.text + ' » ?', answer: { text: CJ.tenses[tense].fr, alts: [] }, options: opts, why: '« ' + inf + ' » (' + CJ.verbs[inf].en + '), ' + CJ.tenses[tense].fr + '.' };
+      return { kind, prompt: 'Which tense is « ' + f.text + ' » ?', answer: { text: CJ.tenses[tense].fr, alts: [] }, options: opts, why: '« ' + inf + ' » (' + CJ.verbs[inf].en + '), ' + CJ.tenses[tense].fr + '.', meta: { tense, verb: inf } };
     }
     // conj: build distractors from other tenses / persons
     const others = U.uniq(Object.keys(CJ.tenses).map(t => CJ.form(inf, t, i, g)).filter(Boolean).map(x => x.text).filter(x => x !== f.text));
     const subj = tense === 'imperatif' ? ['', 'tu', '', 'nous', 'vous', ''][i] + ' (impératif)' : (g === 'f' && i === 2 ? 'elle' : g === 'f' && i === 5 ? 'elles' : CJ.subjects[i]);
-    return { kind, prompt: inf + ' · ' + subj + ' · ' + CJ.tenses[tense].fr, answer: f, options: rng.shuffle([f.text].concat(rng.sample(others, 3))), why: CJ.table(inf, tense, g).filter(Boolean).map(x => x.text).join(' · ') };
+    return { kind, meta: { tense, verb: inf }, prompt: inf + ' · ' + subj + ' · ' + CJ.tenses[tense].fr, answer: f, options: rng.shuffle([f.text].concat(rng.sample(others, 3))), why: CJ.table(inf, tense, g).filter(Boolean).map(x => x.text).join(' · ') };
   }
 
   UI.screens.atelierTopic = function (app, p) {
-    const topic = p.id === '_mix' ? { id: '_mix', title: 'Mixed review', tenses: Object.keys(CJ.tenses), verbs: null, drills: ['conj', 'identify'], intro: 'Questions from every tense.', how: [], uses: [], examples: [] } : AT().topics.find(t => t.id === p.id);
+    const topic = p.id === '_mix' ? { id: '_mix', title: 'Mixed review', tenses: Object.keys(CJ.tenses), verbs: null, drills: ['conj', 'identify'], intro: 'Questions from every tense.', how: [], uses: [], examples: [] }
+      : p.id === '_smart' ? { id: '_smart', title: 'Review my weak spots', tenses: [], intro: 'Questions weighted toward the tenses and verbs you miss most, plus anything due for spaced review.', how: [], uses: [], examples: [] }
+      : AT().topics.find(t => t.id === p.id);
     const rng = U.rng(Date.now() % 100000);
     const st = { q: makeQuestion(topic, rng), mode: 'type', feedback: null, n: 0, ok: 0, showInfo: p.id !== '_mix' };
     const draw = () => {
@@ -111,6 +130,11 @@
       st.feedback = { ok }; st.n++; if (ok) st.ok++;
       const w = stats(); w.answered++; if (ok) w.correct++;
       const bt = w.byTopic[topic.id] = w.byTopic[topic.id] || { a: 0, c: 0 }; bt.a++; if (ok) bt.c++;
+      w.items = w.items || {};
+      const q0 = st.q;
+      if (topic.id.charAt(0) !== '_') ARA.progress.record(w.items, 'topic:' + topic.id, ok);
+      if (q0.meta && q0.meta.tense) ARA.progress.record(w.items, 'tense:' + q0.meta.tense, ok);
+      if (q0.meta && q0.meta.verb) ARA.progress.record(w.items, 'verb:' + q0.meta.verb, ok);
       ST.save(); draw();
     };
     const next = () => { st.q = makeQuestion(topic, rng); st.feedback = null; draw(); };

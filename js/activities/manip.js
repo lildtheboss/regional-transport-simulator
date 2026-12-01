@@ -33,6 +33,9 @@
         itemSel: '.pile .item', dropSel: '.bin',
         onDrop: (itEl, bin) => {
           const it = st.items[+itEl.dataset.id]; const b = st.bins.find(x => x.key === bin.dataset.key);
+          const home = st.bins.find(x => SORT_TEST[x.kind](it, x.key)) || b;
+          const k = { color: 'c:' + it.c, hab: 'hab:' + home.key, weather: 'meteo:' + home.key, group: 'n:' + it.t, accord: 'acc:' + it.g + (it.pl ? 'p' : 's'), legs: 'n:' + it.t, type: 'n:' + it.t, cat: 'n:' + it.t }[b.kind];
+          W.track(api, st, 'i' + it.id, [k], SORT_TEST[b.kind](it, b.key));
           if (SORT_TEST[b.kind](it, b.key)) {
             st.placed[it.id] = b.key; api.save();
             if (Object.keys(st.placed).length === st.items.length) { W.toast(true); api.complete(); } else W.toast(true);
@@ -93,6 +96,7 @@
       });
       U.$('.check', el).addEventListener('click', () => {
         const res = ACT.dress.check(st);
+        W.track(api, st, 'dress', ['det:outfit'].concat(st.need.map(n => 'n:' + n.t)).concat(st.need.filter(n => n.c).map(n => 'c:' + n.c)), res.ok);
         if (res.ok) { st.ok = true; if (step.save) api.setLs(step.save, st.worn.slice()); W.toast(true, res.msg || 'Bravo !'); api.complete(); api.rerender(); }
         else api.wrong(res.msg);
       });
@@ -155,6 +159,7 @@
         U.$('.check', el).addEventListener('click', () => {
           const key = (l) => l.k || l.t;
           const ok = d.list.every(l => (st.basket[key(l)] || 0) === l.n) && Object.keys(st.basket).every(t => d.list.some(l => key(l) === t));
+          d.list.forEach((l, li) => W.track(api, st, 'l' + li, ['num:' + ARA.progress.numBucket(l.n), 'n:' + l.t].concat(l.c ? ['c:' + l.c] : []), (st.basket[key(l)] || 0) === l.n));
           if (ok) { if (step.save) api.setLs(step.save, d.list.map(l => Object.assign({ t: l.t, n: l.n }, l.c ? { c: l.c } : {}))); W.toast(true); api.complete(); }
           else {
             const extra = Object.keys(st.basket).find(t => !d.list.some(l => key(l) === t));
@@ -170,6 +175,7 @@
         el.innerHTML = `<div class="count"><p class="prompt">${U.esc(FR.typo(api.byBand(step.prompt) || 'Combien ?'))}</p><div class="count-pic">${A.item(r.spec)}</div>` +
           `<div class="round-dots">${d.rounds.map((_, i) => `<span class="${i < st.i ? 'on' : i === st.i ? 'cur' : ''}"></span>`).join('')}</div>` + W.options(r.labels, 'text') + `</div>`;
         U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
+          W.track(api, st, 'c' + st.i, ['num:' + ARA.progress.numBucket(r.spec.n), 'n:' + r.spec.t], +b.dataset.i === r.ans);
           if (+b.dataset.i === r.ans) { b.classList.add('right'); W.toast(true); st.i++; api.save(); setTimeout(() => { if (st.i >= d.rounds.length) api.complete(); api.rerender(); }, 600); }
           else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Compte encore. Touche chaque objet avec ton doigt.'); }
         }));
@@ -183,6 +189,8 @@
         U.$$('.shoplist .sent', el).forEach(s => s.addEventListener('click', () => ARA.ui.openFocus(s.dataset.sent)));
         U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
           const i = +b.dataset.i;
+          if (!st.pickT) W.track(api, st, 'mi', ['n:' + d.miss, 'det:compare'], d.itemOpts[i] === d.miss);
+          else W.track(api, st, 'mn', ['num:' + ARA.progress.numBucket(d.missingN)], d.nOpts[i] === d.missingN);
           if (!st.pickT) { if (d.itemOpts[i] === d.miss) { st.pickT = d.miss; W.toast(true, 'Oui ! Combien ?'); api.save(); api.rerender(); } else api.wrong('Compare la liste et le panier.'); }
           else { if (d.nOpts[i] === d.missingN) { W.toast(true, FR.cap(d.say)); api.complete(); api.rerender(); } else api.wrong('Compte encore.'); }
         }));
@@ -194,6 +202,7 @@
           [0, 1].map(k => `<button class="opt cmp" data-i="${k}"><div class="cmp-who">${A.person(Object.assign({}, who[k]), { vb: '20 0 160 130' })}<b>${U.esc(who[k].name)}</b></div>${ACT.pack.basketSvg([{ t: d.t, n: k ? d.b : d.a }])}</button>`).join('') + `</div></div>`;
         W.bindReadText(el);
         U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
+          W.track(api, st, 'cmp', ['graph', 'num:' + ARA.progress.numBucket(Math.max(d.a, d.b))], +b.dataset.i === d.ans);
           if (+b.dataset.i === d.ans) { b.classList.add('right'); W.toast(true); api.complete(); }
           else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Compte les deux paniers.'); }
         }));
@@ -268,7 +277,9 @@
           api.saveCreation({ type: 'cachette', title: 'Mon indice du parc', pages: [{ text: st.sentence, scene: { kind: 'place', bg: step.bg || 'parc', landmarks: d.landmarks, objects: [Object.assign({}, d.objects[0], st.pos[d.objects[0].id])] } }] });
           W.toast(true, 'Indice enregistré !'); api.complete(); return;
         }
-        const wrong = d.tasks.find(t => { const p = st.pos[t.obj]; return !p || p.pos !== t.pos || p.land !== t.land || (t.land2 && p.land2 !== t.land2); });
+        const bad = (t) => { const p = st.pos[t.obj]; return !p || p.pos !== t.pos || p.land !== t.land || (t.land2 && p.land2 !== t.land2); };
+        d.tasks.forEach((t, ti) => { if (st.pos[t.obj]) W.track(api, st, 't' + ti, ['pos:' + t.pos].concat(d.tasks.length > 1 ? ['route'] : []), !bad(t)); });
+        const wrong = d.tasks.find(bad);
         if (!wrong) { W.toast(true); api.complete(); return; }
         const p = st.pos[wrong.obj];
         if (!p) { api.wrong('Déplace ' + FR.np(d.objects.find(o => o.id === wrong.obj).spec, { det: 'le' }) + '.'); return; }
@@ -300,6 +311,7 @@
       W.bindReadText(el);
       U.$$('.node', el).forEach(g => g.addEventListener('click', () => {
         if (st.found) return;
+        W.track(api, st, 'n' + st.visited.length, st.visited.length === 0 ? ['route'] : [], g.dataset.id === next);
         if (g.dataset.id === next) {
           st.visited.push(next); st.at = next; W.toast(true);
           if (st.visited.length === r.path.length) { st.found = true; if (step.save) api.setLs(step.save, r.find); api.complete(); W.toast(true, r.foundMsg || 'Tu as trouvé !'); }
@@ -326,6 +338,7 @@
       W.bindReadText(el);
       U.$$('.sitem', el).forEach(g => g.addEventListener('click', () => {
         const i = +g.dataset.i; if (st.found.indexOf(i) >= 0) return;
+        W.track(api, st, 'f' + st.found.length, ['n:' + d.clue.t, 'c:' + d.clue.c, 'det:search'], !!d.items[i].target);
         if (d.items[i].target) { st.found.push(i); W.toast(true); api.save(); if (st.found.length === d.count) api.complete(); api.rerender(); }
         else api.wrong('Regarde : l’animal et la couleur.');
       }));
@@ -351,10 +364,12 @@
       U.$$('.cell', el).forEach(c => c.addEventListener('click', () => { if (st.phase !== 'build') return; const k = +c.dataset.k, h = +c.dataset.h; st.bars[k] = st.bars[k] === h ? h - 1 : h; api.save(); api.rerender(); }));
       const chk = U.$('.check', el);
       if (chk) chk.addEventListener('click', () => {
+        W.track(api, st, 'bars', ['graph'], st.bars.every((b, k) => b === d.counts[k]));
         if (st.bars.every((b, k) => b === d.counts[k])) { st.phase = 'ask'; W.toast(true, 'Bravo ! Maintenant, la question.'); api.save(); api.rerender(); }
         else api.wrong('Compte encore une colonne.');
       });
       U.$$('.qbox .opt', el).forEach(b => b.addEventListener('click', () => {
+        W.track(api, st, 'gq', ['graph'], +b.dataset.i === d.ans);
         if (+b.dataset.i === d.ans) { b.classList.add('right'); W.toast(true); api.complete(); }
         else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Compare les bandes.'); }
       }));
