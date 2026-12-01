@@ -1,0 +1,186 @@
+// Content & language checks (no browser). Run: node tests/content-check.js
+const ARA = require('./load-node.js');
+const { fr: FR, lex: L, art: A, gen: G, curriculum: CUR, util: U, conj: CJ, phonics: PH } = ARA;
+let fails = 0, checks = 0;
+const ok = (cond, msg) => { checks++; if (!cond) { fails++; console.log('FAIL', msg); } };
+const eq = (a, b, msg) => ok(a === b, msg + ' — got «' + a + '», expected «' + b + '»');
+
+// ---------- 1. French grammar reference phrases ----------
+eq(FR.np({ t: 'pull', c: 'bleu_clair' }, { det: 'le' }), 'le pull bleu clair', 'compound colour');
+eq(FR.np({ t: 'pull', c: 'bleu_fonce' }, { det: 'le' }), 'le pull bleu foncé', 'foncé');
+eq(FR.qty(2, 'robe', 'bleu'), 'deux robes bleues', 'plural feminine agreement');
+eq(FR.np({ t: 'pull', c: 'marron' }, { det: 'des' }), 'des pulls marron', 'marron invariable');
+eq(FR.np({ t: 'ruban', c: 'bleu_clair' }, { det: 'des' }), 'des rubans bleu clair', 'compound invariable plural');
+eq(FR.np({ t: 'chaussures', c: 'noir' }), 'des chaussures noires', 'pictured pair');
+eq(FR.np({ t: 'chaussures', single: true }), 'une chaussure', 'single shoe');
+eq(FR.np({ t: 'echarpe', c: 'rose' }, { det: 'le' }), 'l’écharpe rose', 'elision l\'');
+eq(FR.np({ t: 'echarpe' }, { det: 'mon' }), 'mon écharpe', 'mon before vowel feminine');
+eq(FR.np({ t: 'herisson' }, { det: 'le' }), 'le hérisson', 'h aspiré');
+eq(FR.np({ t: 'hibou' }, { det: 'le' }), 'le hibou', 'h aspiré hibou');
+eq(FR.np({ t: 'robe', c: 'violet' }), 'une robe violette', 'violette');
+eq(FR.np({ t: 'chemise', c: 'blanc' }, { det: 'le' }), 'la chemise blanche', 'blanche');
+eq(FR.qty(21, 'carotte'), 'vingt et une carottes', '21 feminine');
+eq(FR.qty(1, 'oeuf'), 'un œuf', 'un œuf');
+eq(FR.qty(2, 'bottes', 'rouge'), 'deux paires de bottes rouges', 'counted pairs');
+eq(FR.qty(1, 'gants'), 'une paire de gants', 'one pair');
+eq(FR.pos('cote', { t: 'arbre' }), 'à côté de l’arbre', 'à côté de l\'');
+eq(FR.pos('cote', { t: 'banc', c: 'vert' }), 'à côté du banc vert', 'du');
+eq(FR.pos('entre', { t: 'banc' }, { t: 'arbre' }), 'entre le banc et l’arbre', 'entre');
+eq(FR.np({ t: 'lapin', size: 'petit', c: 'blanc' }, { det: 'des' }), 'de petits lapins blancs', 'de + adjective');
+eq(FR.np({ t: 'arbre' }, { det: 'ce' }), 'cet arbre', 'cet');
+[[70, 'soixante-dix'], [71, 'soixante et onze'], [80, 'quatre-vingts'], [81, 'quatre-vingt-un'], [91, 'quatre-vingt-onze'], [99, 'quatre-vingt-dix-neuf'], [17, 'dix-sept'], [31, 'trente et un']].forEach(([n, w]) => eq(FR.num(n), w, 'number ' + n));
+// Every colour has four explicit forms; every noun has sg/pl/gender
+Object.keys(L.colors).forEach(c => ['m', 'f', 'mp', 'fp'].forEach(k => ok(L.colors[c][k], 'colour form ' + c + '.' + k)));
+Object.keys(L.nouns).forEach(n => ok(L.nouns[n].sg && L.nouns[n].pl && /^[mf]$/.test(L.nouns[n].g), 'noun forms ' + n));
+// Every apostrophe in generated text should be typographic or straight consistently: (FR uses straight ' in elision)
+
+// ---------- 2. Conjugation reference ----------
+const cj = (v, t, i, g) => CJ.form(v, t, i, g).text;
+eq(cj('manger', 'imparfait', 3), 'nous mangions', 'mangions');
+eq(cj('commencer', 'present', 3), 'nous commençons', 'commençons');
+eq(cj('aller', 'passe_compose', 2, 'f'), 'elle est allée', 'agreement');
+eq(cj('partir', 'passe_compose', 5, 'f'), 'elles sont parties', 'agreement pl');
+eq(cj('avoir', 'subjonctif', 0), 'que j’aie', 'que j’aie');
+eq(cj('faire', 'futur_simple', 3), 'nous ferons', 'ferons');
+eq(cj('voir', 'conditionnel', 0), 'je verrais', 'verrais');
+eq(cj('être', 'imparfait', 0), 'j’étais', 'étais');
+eq(cj('venir', 'passe_simple', 5), 'ils vinrent', 'vinrent');
+eq(cj('prendre', 'subjonctif', 3), 'que nous prenions', 'prenions');
+eq(cj('préférer', 'present', 5), 'ils préfèrent', 'préfèrent');
+eq(cj('appeler', 'futur_simple', 0), 'j’appellerai', 'appellerai');
+eq(cj('arriver', 'passe_recent', 0), 'je viens d’arriver', 'passé récent');
+eq(cj('manger', 'imperatif', 1), 'mange !', 'imperative -er');
+eq(cj('savoir', 'imperatif', 4), 'sachez !', 'sachez');
+eq(CJ.participePresent(CJ.verbs.savoir), 'sachant', 'sachant');
+ok(CJ.check('elle est allée', CJ.form('aller', 'passe_compose', 2, 'f')), 'answer checker');
+ok(CJ.check("j'ai mangé", CJ.form('manger', 'passe_compose', 0)), 'straight apostrophe accepted');
+// every verb × tense × person produces a form (or null only for imperative persons)
+Object.keys(CJ.verbs).forEach(v => Object.keys(CJ.tenses).forEach(t => [0, 1, 2, 3, 4, 5].forEach(i => { const f = CJ.form(v, t, i); if (t !== 'imperatif') ok(f && f.text && !/undefined/.test(f.text), 'conj ' + v + ' ' + t + ' ' + i); })));
+ARA.atelier.topics.forEach(t => ok(t.intro && t.how, 'atelier topic ' + t.id));
+
+// ---------- 3. Curriculum structure ----------
+eq(CUR.units.length, 6, 'six units');
+eq(CUR.lessons.length, 24, '24 lessons');
+const TYPES = Object.keys(ARA.acts);
+const titles = new Set(), missions = new Set();
+CUR.units.forEach(u => {
+  const ls = u.lessons.map(id => CUR.byId[id]);
+  eq(ls.map(l => l.purpose).join(','), 'discover,task,read,create', 'unit ' + u.n + ' purposes');
+});
+CUR.lessons.forEach(l => {
+  ['title', 'mission', 'story', 'speaking', 'reading', 'featured', 'newWords', 'review', 'endCheck', 'hands', 'outcome'].forEach(k => ok(l[k], l.id + ' has ' + k));
+  ok(!titles.has(l.title), 'unique title ' + l.title); titles.add(l.title);
+  ok(!missions.has(l.mission.fr), 'unique mission ' + l.id); missions.add(l.mission.fr);
+  ok(l.steps.length >= 7, l.id + ' has >= 7 steps');
+  const mins = CUR.minutes(l); ok(mins >= 45 && mins <= 75, l.id + ' full route minutes ' + mins);
+  ok(CUR.minutes(l, l.short) >= 15 && CUR.minutes(l, l.short) < mins, l.id + ' short route ' + CUR.minutes(l, l.short));
+  ok(l.extensions.length >= 2, l.id + ' extensions');
+  ok(l.steps.some(s => s.type === 'speak'), l.id + ' has a speaking step');
+  ok(l.steps.some(s => s.type === 'offscreen'), l.id + ' has an off-screen/movement step');
+  ok(l.steps[0].type === 'speak' || l.steps[0].type === 'place', l.id + ' starts with retrieval');
+  l.steps.concat(l.extensions).forEach(s => ok(TYPES.indexOf(s.type) >= 0, l.id + '/' + s.id + ' type ' + s.type));
+  // every band has authored reading in at least one step (texts differ by band)
+  const bt = {};
+  l.steps.forEach(s => { ['cap', 'texts', 'clues', 'routes', 'rounds', 'sentences', 'events', 'lists'].forEach(k => { if (s[k]) ['k', 'g1', 'g2', 'g3'].forEach(b => { if (s[k][b]) bt[b] = (bt[b] || 0) + 1; }); }); });
+  ['k', 'g1', 'g2', 'g3'].forEach(b => ok(bt[b] >= 2, l.id + ' authored reading for band ' + b + ' (' + (bt[b] || 0) + ')'));
+});
+
+// ---------- 4. Every spec in the content is drawable and consistent with the lexicon ----------
+const specs = [];
+const walk = (o, p) => {
+  if (!o || typeof o !== 'object') return;
+  if (Array.isArray(o)) { o.forEach((x, i) => walk(x, p + '[' + i + ']')); return; }
+  Object.keys(o).forEach(k => {
+    const v = o[k];
+    if (!(k === 'opts' && (o.q || o.s)) && ['opts', 'pics', 'need', 'avoid', 'items', 'wardrobe', 'bank', 'extra', 'extraShelf', 'outfit'].indexOf(k) >= 0 && Array.isArray(v)) v.forEach(x => { if (typeof x === 'string') specs.push([x, p + '.' + k]); });
+    if ((k === 'spec' || k === 'find' || k === 'item' || k === 'with') && typeof v === 'string') specs.push([v, p + '.' + k]);
+    if (k === 'any' && Array.isArray(v)) v.forEach(g => g.forEach(x => specs.push([x, p + '.any'])));
+    if (k === 'lists' || k === 'guess') Object.values(v).forEach(arr => (Array.isArray(arr[0]) ? arr.flat() : arr).forEach(x => { if (typeof x === 'string') specs.push([x, p + '.' + k]); }));
+    walk(v, p + '.' + k);
+  });
+};
+CUR.lessons.forEach(l => walk(l, l.id));
+let bad = 0;
+specs.forEach(([s, where]) => {
+  if (ARA.characters[s] || ['fontaine', 'arbre', 'mare', 'panier', 'invitation'].indexOf(s) >= 0 && L.nouns[s]) { if (ARA.characters[s]) return; }
+  const p = A.parse(s);
+  const n = L.nouns[p.t];
+  if (!n) { bad++; ok(false, 'unknown noun in spec ' + s + ' @ ' + where); return; }
+  if (p.c) { ok(L.colors[p.c], 'unknown colour ' + s + ' @ ' + where); if (n.cat === 'ani') ok(!n.colors || n.colors.indexOf(p.c) >= 0 || /^(lapin|chat)$/.test(p.t), 'animal colour drawn ' + s + ' @ ' + where); }
+  (p.acc || []).forEach(a => ok(L.nouns[a.t] && L.nouns[a.t].cat === 'acc', 'accessory ' + s));
+});
+ok(specs.length > 500, 'many specs checked: ' + specs.length);
+
+// ---------- 5. Generators at every level, many seeds: text and pictures agree ----------
+const ctxFor = (b, tier, numMax, seed, opt) => ({ rng: U.rng(seed), set: { read: b, speak: b, vocab: tier, numMax }, band: ['k', 'g1', 'g2', 'g3'][b], b, tier, numMax, opt: opt || {} });
+let genRuns = 0;
+for (let b = 0; b < 4; b++) for (const tier of [0, 1, 2]) for (const nm of [5, 10, 20, 50, 100]) for (let seed = 1; seed <= 12; seed++) {
+  const c = () => ctxFor(b, tier, nm, seed * 7919 + b * 13 + tier * 101 + nm);
+  // pickAnimal: exactly one option matches the whole clue; each distractor shares at least one detail
+  const pa = G.pickAnimal(c());
+  pa.rounds.forEach(r => {
+    const matches = r.opts.filter(o => A.matches(o, r.clue) && (o.acc || []).length === (r.clue.acc || []).length);
+    ok(matches.length === 1, 'pickAnimal unique answer ' + JSON.stringify(r.clue));
+    ok(r.ans >= 0 && A.matches(r.opts[r.ans], r.clue), 'pickAnimal answer index');
+    r.opts.forEach((o, i) => { if (i !== r.ans) ok(A.sharedDetails(o, r.clue).length >= 1, 'distractor shares a detail'); });
+    const nn = L.nouns[r.clue.t];
+    ok(r.text.indexOf(r.clue.acc ? FR.color(r.clue.acc[0].c, 'm') : FR.color(r.clue.c, nn.g)) >= 0, 'pickAnimal text names the colour: ' + r.text);
+  });
+  // pickColor: all options same noun, different colours; text contains the target colour form
+  G.pickColor(c()).rounds.forEach(r => {
+    ok(r.opts.every(o => o.t === r.clue.t), 'pickColor same object');
+    ok(new Set(r.opts.map(o => o.c)).size === r.opts.length, 'pickColor distinct colours');
+    ok(r.text.indexOf(FR.color(r.clue.c, L.nouns[r.clue.t].g, !!L.nouns[r.clue.t].pair)) >= 0, 'pickColor text has colour ' + r.text);
+  });
+  // counts in range; label words correct
+  G.countRound(c()).rounds.forEach(r => { ok(r.spec.n >= 1 && r.spec.n <= Math.max(nm, 5), 'count in range ' + r.spec.n + '/' + nm); ok(r.opts[r.ans] === r.spec.n, 'count answer'); });
+  const sl = G.shopList(c()); sl.list.forEach(l => ok(l.n >= 1 && l.n <= Math.max(nm, 2), 'list qty in range'));
+  const mr = G.missingRound(c()); ok(mr.missingN >= 1 && mr.basket.find(x => x.t === mr.miss).n === mr.list.find(x => x.t === mr.miss).n - mr.missingN, 'missing arithmetic');
+  const pr = G.placeRound(c()); ok(pr.tasks.length === [1, 1, 2, 3][b], 'place task count');
+  pr.tasks.forEach(t => { const lm = pr.landmarks.find(x => x.id === t.land); ok(t.pos === 'entre' || A.landmarks[lm.t].pos[t.pos], 'position drawable ' + t.pos + ' ' + lm.t); ok(pr.text.indexOf(FR.pos(t.pos, { t: lm.t, c: lm.c }, t.land2 ? (x => ({ t: x.t, c: x.c }))(pr.landmarks.find(x => x.id === t.land2)) : null)) >= 0, 'place text names the position: ' + pr.text); });
+  const sr = G.searchRound(c()); ok(sr.items.filter(i => i.target).length === sr.count && sr.items.filter(i => A.matches(i, sr.clue)).length === sr.count, 'search: only targets match');
+  const gr = G.graphRound(c()); ok(gr.ans >= 0 && gr.opts[gr.ans] !== undefined, 'graph answer');
+  ['sortColors', 'sortHabitat', 'sortWeather', 'sortGroups', 'sortAccord'].forEach(name => {
+    const s = G[name](c());
+    s.items.forEach(it => ok(s.bins.some(bn => ARA.sortTest[bn.kind](it, bn.key)), name + ' item has a bin ' + JSON.stringify(it)));
+  });
+  G.pickAgree(c()).rounds.forEach(r => ok(r.textOpts.indexOf(r.right) === r.ans, 'agree answer'));
+  genRuns++;
+}
+ok(genRuns === 4 * 3 * 5 * 12, 'generator sweep ran ' + genRuns);
+
+// ---------- 6. Authored pick rounds: answer index valid; animal clues unique ----------
+CUR.lessons.forEach(l => l.steps.concat(l.extensions).forEach(s => {
+  if (s.type === 'pick' && s.rounds) Object.keys(s.rounds).forEach(b => { const v = s.rounds[b]; (Array.isArray(v[0]) ? v.flat() : v).forEach(r => ok(r.ans >= 0 && r.ans < r.opts.length, l.id + '/' + s.id + ' ans index')); });
+  if (s.type === 'questions') Object.keys(s.texts).forEach(b => { const v = s.texts[b]; (Array.isArray(v) ? v : [v]).forEach(t => { const n = PH.sentences(t.text).length; t.qs.forEach(q => { if (q.kind === 'evidence') ok(q.ev < n, l.id + '/' + s.id + '/' + b + ' evidence index ' + q.ev + ' < ' + n); else if (q.kind !== 'vf') ok(q.ans < (q.opts || q.pics).length, l.id + '/' + s.id + ' q ans'); }); }); });
+  if (s.type === 'place' && s.rounds) Object.keys(s.rounds).forEach(b => {
+    const v = s.rounds[b];
+    (Array.isArray(v) ? v : [v]).forEach(r => r.tasks.forEach(t => {
+      const lm = r.landmarks.find(x => x.id === t.land);
+      ok(lm && (t.pos === 'entre' ? (r.pairs && r.pairs.length) : A.landmarks[lm.t].pos[t.pos]), l.id + '/' + s.id + ' drawable position ' + t.pos);
+      if (r.text) ok(r.text.indexOf(L.positions[t.pos].fr) >= 0, l.id + '/' + s.id + '/' + b + ' text mentions ' + t.pos);
+    }));
+  });
+  if (s.type === 'route') Object.keys(s.routes).forEach(b => { const v = s.routes[b]; (Array.isArray(v) ? v : [v]).forEach(r => r.path.forEach(id => ok(s.nodes.find(n => n.id === id), l.id + ' route node ' + id))); });
+}));
+// The rabbit mission matches the brief: two ribbons, two blue, one fits all
+const rab = CUR.byId.u2l3.steps.find(s => s.id === 'lettre').rounds.g1[0][0];
+const clue = { t: 'lapin', acc: [{ t: 'ruban', c: 'bleu' }] };
+eq(rab.opts.filter(o => A.parse(o).acc.some(a => a.t === 'ruban')).length, 2, 'two rabbits have ribbons');
+eq(rab.opts.filter(o => A.parse(o).acc.some(a => a.c === 'bleu')).length, 2, 'two rabbits wear something blue');
+eq(rab.opts.filter(o => A.matches(o, clue)).length, 1, 'only one fits the whole clue');
+
+// ---------- 7. Phonics: syllables rebuild the word; silent letters only in tested positions ----------
+const words = new Set();
+CUR.lessons.forEach(l => { const t = JSON.stringify(l); (t.match(/[A-Za-zÀ-ÿœ’']{2,}/g) || []).forEach(w => words.add(w)); });
+words.forEach(w => { const s = PH.syllables(w); ok(s.join('').replace(/[.,!?;:«»"()]/g, '') === w.replace(/[.,!?;:«»"()]/g, ''), 'syllables rebuild ' + w); });
+const sil = (sent) => { const t = PH.tokens(sent).filter(x => x.word); return t.map((x, i) => PH.silent(x.word, t[i + 1] && t[i + 1].word).map(k => x.word[k]).join('')); };
+eq(sil('Les chats noirs').join('|'), 's|ts|s', 'silent plural');
+eq(sil('les animaux').join('|'), '|x', 'liaison guard');
+eq(sil('six dix huit sept').join('|'), '|||p', 'numbers conservative');
+eq(sil('un ours et un bus').join('|'), '||t||', 'ours/bus/et');
+eq(sil('ils portent').join('|'), 's|ent', 'verb -ent');
+eq(sil('le hibou').join('|'), '|h', 'h');
+
+console.log(`\n${checks} checks, ${fails} failures`);
+process.exit(fails ? 1 : 0);

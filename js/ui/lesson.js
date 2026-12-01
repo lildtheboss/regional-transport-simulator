@@ -1,0 +1,427 @@
+/* Lesson player, tutor drawer, focus reader (phonics) and pause. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA;
+  const U = ARA.util, ST = ARA.store, CUR = ARA.curriculum, FR = ARA.fr, W = ARA.widgets, A = ARA.art;
+  const UI = ARA.ui = ARA.ui || {};
+
+  // ---------- session bookkeeping ----------
+  UI.ensureSession = function (s) {
+    const last = s.sessions[s.sessions.length - 1];
+    const now = Date.now();
+    if (last && !last.ended && last.lastAt && now - new Date(last.lastAt).getTime() < 3 * 3600 * 1000) { last.lastAt = new Date().toISOString(); return last; }
+    if (last && !last.ended) last.ended = last.lastAt || new Date().toISOString();
+    const sess = { id: U.uid('se'), start: new Date().toISOString(), lastAt: new Date().toISOString(), lessons: [] };
+    s.sessions.push(sess); ST.save();
+    return sess;
+  };
+
+  // ---------- start / resume ----------
+  UI.startLesson = function (lessonId, opts) {
+    opts = opts || {};
+    const s = ST.active();
+    const sess = UI.ensureSession(s);
+    const lesson = CUR.byId[lessonId];
+    if (opts.single) {
+      s.progress.side = { lessonId: lessonId, stepId: opts.single, stepState: {}, ls: {}, run: Date.now() % 1000, from: opts.from || 'single' };
+      ST.save(); UI.go('lesson'); return;
+    }
+    s.progress.side = null;
+    let cur = s.progress.current;
+    const today = cur && cur.today;
+    // Teaching out of order: park the unfinished lesson so it can be resumed exactly later
+    if (cur && cur.lessonId && cur.lessonId !== lessonId && !cur.finished) {
+      const prev = s.progress.lessons[cur.lessonId] = s.progress.lessons[cur.lessonId] || { runs: 1 };
+      prev.saved = Object.assign({}, cur, { today: null, paused: null });
+    }
+    const lpSaved = s.progress.lessons[lessonId] && s.progress.lessons[lessonId].saved;
+    if (lpSaved && !opts.fresh && (!cur || cur.lessonId !== lessonId)) {
+      cur = s.progress.current = Object.assign(lpSaved, { today: today });
+      delete s.progress.lessons[lessonId].saved;
+    }
+    if (opts.fresh && lpSaved) delete s.progress.lessons[lessonId].saved;
+    if (!cur || cur.lessonId !== lessonId || cur.finished || opts.fresh) {
+      const lp = s.progress.lessons[lessonId] = s.progress.lessons[lessonId] || { runs: 0 };
+      lp.runs = (lp.runs || 0) + 1;
+      const rec = opts.noReview ? null : CUR.reviewCandidate(s, lessonId);
+      cur = s.progress.current = { lessonId: lessonId, route: opts.route || 'full', idx: 0, run: lp.runs, stepState: {}, ls: {}, review: rec ? CUR.makeReview(rec) : null, paused: null, today: today, started: new Date().toISOString() };
+    }
+    // Resuming in a NEW session: first bring back something that needed help last time, in a new context
+    if (cur.sessionId && cur.sessionId !== sess.id && !opts.noReview && !opts.fresh) {
+      const rec = CUR.reviewCandidate(s, null);
+      const rv = rec ? CUR.makeReview(rec) : null;
+      if (rv) s.progress.side = { lessonId: lessonId, stepId: '_review', stepDef: rv, stepState: {}, ls: {}, run: 1, from: 'review' };
+    }
+    cur.sessionId = sess.id;
+    if (sess.lessons.indexOf(lessonId) < 0) sess.lessons.push(lessonId);
+    ST.save();
+    UI.go('lesson');
+  };
+
+  function context() {
+    const s = ST.active();
+    const side = s.progress.side;
+    if (side) {
+      const lesson = CUR.byId[side.lessonId];
+      return { s, side, lesson, steps: [side.stepDef || CUR.step(lesson, side.stepId)], idx: 0, holder: side };
+    }
+    const cur = s.progress.current;
+    if (!cur) return null;
+    const lesson = CUR.byId[cur.lessonId];
+    const steps = CUR.routeSteps(lesson, cur);
+    cur.idx = U.clamp(cur.idx || 0, 0, steps.length - 1);
+    return { s, cur, lesson, steps, idx: cur.idx, holder: cur };
+  }
+  UI.context = context;
+
+  function sigOf(set, meta) { return [set.read, set.vocab, set.numMax, set.speak, meta.support ? 1 : 0, meta.fresh || 0].join('-'); }
+
+  // Build the API object an activity uses
+  function makeApi(c, step) {
+    const s = c.s;
+    const set = ST.effective(s);
+    const holder = c.holder;
+    holder.stepState = holder.stepState || {};
+    holder.meta = holder.meta || {};
+    const meta = holder.meta[step.id] = holder.meta[step.id] || {};
+    const sig = sigOf(set, meta);
+    const band = ST.band(set);
+    const run = holder.run || 1;
+    const seed = U.hash([s.id, c.lesson.id, run, step.id, sig].join('|'));
+    const rng = U.rng(seed);
+    const b = U.clamp(set.read - (meta.support ? 1 : 0), 0, 3);
+    const ctx = { rng, set, band: ST.bands[b], b, tier: set.vocab, numMax: set.numMax, opt: {} };
+    const api = {
+      s, student: s, set, band: ST.bands[b], b, ctx, rng, support: !!meta.support, ver: (run - 1) + (meta.fresh || 0),
+      gen: (name, opt) => ARA.gen[name](Object.assign({}, ctx, { opt: opt || step.opt || {} })),
+      byBand: (obj) => {
+        if (obj == null) return null;
+        if (typeof obj === 'string') return obj;
+        const v = (obj.k || obj.g1 || obj.g2 || obj.g3) ? U.pickBand(obj, ST.bands[b]) : obj.all != null ? obj.all : obj;
+        if (Array.isArray(v) && v.length && v.every(x => typeof x === 'string')) return v[api.ver % v.length];
+        return v;
+      },
+      resolveScene: (sc) => sc,
+      ls: holder.ls = holder.ls || {},
+      setLs: (k, v) => { holder.ls[k] = v; ST.save(); },
+      save: () => ST.save(),
+      rerender: () => UI.renderLessonBody(),
+      saveCreation: (book) => { book.id = U.uid('bk'); book.created = new Date().toISOString(); book.lessonId = c.lesson.id; s.books.push(book); ST.save(); },
+      complete: (o) => completeStep(c, step, o || {}),
+      wrong: (msg) => {
+        const st = holder.stepState[step.id]; st._tries = (st._tries || 0) + 1; ST.save();
+        W.toast(false, msg);
+        if (st._tries >= 2) UI.flagSupport(true);
+      }
+    };
+    return { api, sig, meta };
+  }
+
+  function stateFor(c, step, act) {
+    const { api, sig, meta } = makeApi(c, step);
+    let st = c.holder.stepState[step.id];
+    // A completed activity is kept when levels change; unfinished ones regenerate at the new level.
+    if (!st || (st._sig !== sig && !st._done)) {
+      st = act.init(step, api) || {};
+      st._sig = sig; st._tries = 0; st._done = false; st.form = c.s.profile.form;
+      c.holder.stepState[step.id] = st;
+      ST.save();
+    }
+    return { st, api };
+  }
+
+  function reviewTag(step, st) {
+    if (step.review) return step.review;
+    if (step.type === 'place') return { kind: 'pos' };
+    if (step.type === 'pick' && step.gen === 'pickColor') return { kind: 'color', shades: !!(step.opt && step.opt.shades) };
+    if (step.type === 'pick' || step.type === 'questions') return { kind: 'read' };
+    if (step.type === 'pack' || step.type === 'graph') return { kind: 'num' };
+    if (step.type === 'sort' || step.type === 'search') return { kind: 'sort' };
+    if (step.type === 'dress') return { kind: 'color' };
+    return null;
+  }
+
+  function completeStep(c, step, o) {
+    const st = c.holder.stepState[step.id];
+    if (st._done) return;
+    st._done = true;
+    const meta = (c.holder.meta || {})[step.id] || {};
+    const result = meta.support ? 'support' : (st._tries || 0) === 0 ? 'first' : 'retry';
+    const set = ST.effective(c.s);
+    ST.logScreen(c.s, { session: (c.cur || {}).sessionId || lastSession(c.s), lessonId: c.lesson.id, stepId: step.id, title: step.title, skill: step.skill, result: result, tries: st._tries || 0, review: reviewTag(step, st), read: set.read });
+    if (result === 'first' || o.creative) {
+      if (ST.awardStar(c.s, c.lesson.id + ':' + step.id + ':' + set.read, step.skill)) UI.starBurst(step.skill);
+    }
+    UI.flagSupport(false);
+    UI.renderNav();
+  }
+  function lastSession(s) { const l = s.sessions[s.sessions.length - 1]; return l ? l.id : null; }
+
+  UI.starBurst = function (skill) {
+    const el = U.h(`<div class="starburst"><span>⭐</span><b>${U.esc(CUR.skillNames[skill] || '')}</b></div>`);
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1500);
+    UI.renderStars();
+  };
+  UI.renderStars = function () { const e = U.$('#starcount'); if (e) e.textContent = ST.active().stars.total; };
+
+  // ---------- screen ----------
+  UI.screens = UI.screens || {};
+  UI.screens.lesson = function (app) {
+    const c = context();
+    if (!c) { UI.go('home'); return; }
+    const L = c.lesson;
+    const unit = CUR.unit(L.unit);
+    app.innerHTML = `<div class="lesson-screen loc-${L.loc}">
+      <header class="topbar">
+        <button class="icon-btn" id="btn-home" aria-label="Accueil">🏠</button>
+        <div class="title"><span class="loc">${U.esc(unit.place)}</span><b>${U.esc(L.title)}</b></div>
+        <div class="dots" id="dots"></div>
+        <div class="stars">⭐ <span id="starcount">${c.s.stars.total}</span></div>
+        <button class="icon-btn" id="btn-pause" aria-label="Pause">⏸</button>
+        <button class="tutor-btn" id="btn-tutor" aria-label="Tuteur">Tutor<span class="flag" id="supflag"></span></button>
+      </header>
+      <main id="stage" class="stage"></main>
+      <footer class="navbar"><button class="btn ghost" id="btn-prev">←</button><div class="step-title" id="step-title"></div><button class="btn next" id="btn-next">Suivant →</button></footer>
+      <div id="pause" class="pause hidden"></div>
+    </div>`;
+    U.$('#btn-home').onclick = () => UI.go('home');
+    U.$('#btn-tutor').onclick = () => UI.toggleDrawer();
+    U.$('#btn-pause').onclick = () => UI.pause(true);
+    U.$('#btn-prev').onclick = () => move(-1);
+    U.$('#btn-next').onclick = () => move(1);
+    UI.renderLessonBody();
+  };
+
+  UI.currentStep = function () { const c = context(); if (!c) return null; return { c, step: c.steps[c.idx] }; };
+
+  UI.renderLessonBody = function () {
+    const c = context(); if (!c) return;
+    const step = c.steps[c.idx];
+    const stage = U.$('#stage'); if (!stage) return;
+    const act = ARA.acts[step.type];
+    const { st, api } = stateFor(c, step, act);
+    stage.className = 'stage act-' + step.type;
+    stage.innerHTML = '';
+    if (c.cur && c.cur.finished && !c.side) { UI.renderFinish(stage, c); }
+    else {
+      const el = document.createElement('div'); el.className = 'act';
+      stage.appendChild(el);
+      try { act.render(el, step, st, api); } catch (e) { console.error(e); el.innerHTML = '<p class="error">Oups — this activity could not be drawn. Use the tutor drawer to skip it.</p>'; }
+    }
+    UI.renderNav();
+    UI.renderPause();
+    if (UI.drawerOpen()) UI.renderDrawer();
+  };
+
+  UI.renderNav = function () {
+    const c = context(); if (!c) return;
+    const step = c.steps[c.idx];
+    const st = c.holder.stepState[step.id] || {};
+    const act = ARA.acts[step.type];
+    const dots = U.$('#dots');
+    if (dots) dots.innerHTML = c.side ? `<span class="side-tag">${c.side.from === 'review' ? 'Rappel' : 'Activité seule'}</span>` : c.steps.map((s2, i) => `<span class="dot ${i < c.idx ? 'done' : i === c.idx ? 'cur' : ''}"></span>`).join('');
+    const t = U.$('#step-title'); if (t) t.textContent = step.title || '';
+    const nx = U.$('#btn-next'), pv = U.$('#btn-prev');
+    if (!nx) return;
+    const finished = c.cur && c.cur.finished && !c.side;
+    const ready = act.free || st._done || (c.holder.meta && c.holder.meta[step.id] && c.holder.meta[step.id].skipped);
+    nx.disabled = !ready || finished;
+    nx.classList.toggle('pulse', !!(st._done && !act.free));
+    nx.textContent = c.side ? (c.side.from === 'review' ? 'On continue →' : 'Terminer ✓') : (c.idx === c.steps.length - 1 ? 'Fin de la mission ✓' : 'Suivant →');
+    pv.disabled = c.side || c.idx === 0 || finished;
+  };
+
+  function move(d) {
+    const c = context(); if (!c) return;
+    if (c.side) { ST.active().progress.side = null; ST.save(); UI.closeDrawer(); if (c.side.from === 'extension' || c.side.from === 'review') UI.go('lesson'); else UI.go('tutor', { tab: 'curriculum' }); return; }
+    if (d > 0 && c.idx === c.steps.length - 1) { finishLesson(c); return; }
+    c.cur.idx = U.clamp(c.idx + d, 0, c.steps.length - 1);
+    ST.save();
+    UI.renderLessonBody();
+    const stage = U.$('#stage'); if (stage) stage.scrollTop = 0;
+  }
+  UI.move = move;
+  UI.jump = function (i) { const c = context(); if (!c || c.side) return; c.cur.idx = i; c.cur.finished = false; ST.save(); UI.renderLessonBody(); };
+
+  function finishLesson(c) {
+    const lp = c.s.progress.lessons[c.lesson.id] = c.s.progress.lessons[c.lesson.id] || { runs: 1 };
+    const last = c.steps[c.steps.length - 1];
+    const lastRec = c.s.screen.filter(r => r.lessonId === c.lesson.id && r.stepId === last.id).pop();
+    lp.completedAt = new Date().toISOString();
+    lp.endCheck = lastRec ? (lastRec.result === 'first' ? 'independent' : 'with support') : 'not checked on screen';
+    c.cur.finished = true;
+    ST.save();
+    UI.renderLessonBody();
+  }
+
+  UI.renderFinish = function (stage, c) {
+    const L = c.lesson;
+    const scene = L.outcome && L.outcome.scene ? W.storyScene(L.outcome.scene, c.s, c.cur.ls) : '';
+    const cap = L.outcome ? (U.pickBand(L.outcome.cap, ST.band(ST.effective(c.s))) || '') : '';
+    stage.innerHTML = `<div class="finish">${scene}<h2>Mission accomplie !</h2>${cap ? W.readText(Array.isArray(cap) ? cap[0] : cap, 'big') : ''}
+      <p class="stars-line">⭐ ${c.s.stars.total} — ${ST.available(c.s)} à dépenser</p>
+      <div class="finish-btns"><button class="btn big" id="f-rew">Choisir une récompense</button><button class="btn big ghost" id="f-map">La carte</button><button class="btn big ghost" id="f-books">Ma bibliothèque</button></div></div>`;
+    W.bindReadText(stage);
+    U.$('#f-rew').onclick = () => UI.go('rewards');
+    U.$('#f-map').onclick = () => UI.go('map');
+    U.$('#f-books').onclick = () => UI.go('books');
+  };
+
+  // ---------- pause for off-screen work ----------
+  UI.pause = function (on, note) {
+    const c = context(); if (!c) return;
+    const h = c.side || c.cur;
+    h.paused = on ? { at: new Date().toISOString(), note: note || '' } : null;
+    ST.save(); UI.renderPause();
+  };
+  UI.renderPause = function () {
+    const c = context(); const p = U.$('#pause'); if (!p || !c) return;
+    const h = c.side || c.cur;
+    if (!h.paused) { p.classList.add('hidden'); return; }
+    const step = c.steps[c.idx];
+    p.classList.remove('hidden');
+    p.innerHTML = `<div class="pause-card"><div class="off-icon">🃏</div><h2>Pause !</h2><p>On travaille avec les cartes.</p><p class="return">On revient ici :<br><b>${U.esc(c.lesson.title)} — ${U.esc(step.title || '')}</b></p>${h.paused.note ? `<p class="hint">${U.esc(h.paused.note)}</p>` : ''}<button class="btn big" id="resume">Reprendre ▶</button></div>`;
+    U.$('#resume').onclick = () => UI.pause(false);
+  };
+
+  // ---------- focus reader (tutor-controlled visual phonics) ----------
+  UI.openFocus = function (sentence) {
+    const f = U.$('#focus');
+    const toks = ARA.phonics.tokens(sentence);
+    const words = toks.filter(t => t.word);
+    let hi = -1, syl = false, sil = false;
+    const draw = () => {
+      let wi = -1;
+      const line = toks.map(t => {
+        if (t.space) return ' ';
+        if (t.punct) return `<span class="punct">${U.esc(t.punct)}</span>`;
+        wi++;
+        return `<button class="fw ${wi === hi ? 'hi' : ''}" data-w="${wi}">${U.esc(t.word)}</button>`;
+      }).join('');
+      let sup = '';
+      if (hi >= 0) {
+        const w = words[hi].word, next = words[hi + 1] ? words[hi + 1].word : null;
+        sup += `<div class="fw-normal">${U.esc(w)}</div>`;
+        if (syl) { const ch = ARA.phonics.syllables(w); sup += `<div class="fw-syl">${ch.map((c2, i) => `<span class="syl s${i % 2}">${U.esc(c2)}</span>`).join('<span class="sdot">·</span>')}</div>`; }
+        if (sil) { const idx = ARA.phonics.silent(w, next); sup += `<div class="fw-sil">${w.split('').map((ch, i) => idx.indexOf(i) >= 0 ? `<span class="mute">${U.esc(ch)}</span>` : U.esc(ch)).join('')}</div>${idx.length ? '' : '<div class="hint">No silent letter marked in this word here.</div>'}`; }
+      }
+      f.innerHTML = `<div class="focus-card"><div class="focus-tools"><span class="tool-lab">Tutor tools:</span><button class="chip ${syl ? 'on' : ''}" id="t-syl">Syllabes</button><button class="chip ${sil ? 'on' : ''}" id="t-sil">Lettres muettes</button><button class="chip" id="t-clear">Effacer</button><button class="icon-btn" id="t-close" aria-label="Fermer">✕</button></div>
+        <div class="focus-line">${line}</div><div class="focus-support">${sup || '<span class="hint">Tap the word you are reading to highlight it.</span>'}</div></div>`;
+      U.$$('.fw', f).forEach(b => b.onclick = () => { hi = +b.dataset.w; draw(); });
+      U.$('#t-syl').onclick = () => { syl = !syl; draw(); };
+      U.$('#t-sil').onclick = () => { sil = !sil; draw(); };
+      U.$('#t-clear').onclick = () => { hi = -1; syl = false; sil = false; draw(); };
+      U.$('#t-close').onclick = () => f.classList.add('hidden');
+    };
+    f.classList.remove('hidden');
+    draw();
+  };
+
+  // ---------- tutor drawer ----------
+  let drawerFlag = false;
+  UI.flagSupport = function (on) { drawerFlag = on; const fl = U.$('#supflag'); if (fl) fl.classList.toggle('on', on); if (UI.drawerOpen()) UI.renderDrawer(); };
+  UI.drawerOpen = () => U.$('#drawer').classList.contains('open');
+  UI.toggleDrawer = () => { if (UI.drawerOpen()) UI.closeDrawer(); else { U.$('#drawer').classList.add('open'); U.$('#drawer').setAttribute('aria-hidden', 'false'); UI.renderDrawer(); } };
+  UI.closeDrawer = () => { U.$('#drawer').classList.remove('open'); U.$('#drawer').setAttribute('aria-hidden', 'true'); };
+  const reveal = {};
+
+  UI.renderDrawer = function () {
+    const d = U.$('#drawer');
+    const c = context();
+    if (!c) { d.innerHTML = ''; return; }
+    const step = c.steps[c.idx];
+    const s = c.s;
+    const set = ST.effective(s);
+    const act = ARA.acts[step.type];
+    const st = c.holder.stepState[step.id] || {};
+    const { api } = makeApi(c, step);
+    const t = step.tutor || {};
+    let answers = (t.answers || []).slice();
+    try { if (act.answers) answers = answers.concat(act.answers(step, st, api) || []); } catch (e) { /* ignore */ }
+    answers = U.uniq(answers.filter(Boolean));
+    const L = c.lesson;
+    const tries = st._tries || 0;
+    const meta = (c.holder.meta || {})[step.id] || {};
+    const textForFocus = act.text ? act.text(step, st) : (st.rounds && st.rounds[st.i] ? st.rounds[st.i].text : st.d && st.d.text ? st.d.text : st.clue ? st.clue.text : st.r ? st.r.text : api.byBand(step.cap));
+    const rv = (k, label, body) => body ? `<div class="reveal"><button class="chip ${reveal[k] ? 'on' : ''}" data-rv="${k}">${label}</button>${reveal[k] ? `<div class="rv-body">${body}</div>` : ''}</div>` : '';
+    const seg = (name, vals, cur, labels) => `<div class="seg" data-set="${name}">${vals.map((v, i) => `<button class="${String(v) === String(cur) ? 'on' : ''}" data-v="${v}" title="${U.esc(labels ? labels[i] : v)}">${labels ? labels[i] : v}</button>`).join('')}</div>`;
+    const steps = c.steps;
+    d.innerHTML = `<div class="drawer-head"><b>Tutor</b> · ${U.esc(s.profile.name)} <span class="muted">(${U.esc(s.profile.grade)})</span><button class="icon-btn" id="d-close" aria-label="Close">✕</button></div>
+    <div class="drawer-body">
+      <section><h4>${U.esc(step.title || '')} <span class="muted">· ${step.type} · ~${step.min} min · ${U.esc(CUR.skillNames[step.skill] || '')}</span></h4>
+        ${step.goal ? `<p class="muted">${U.esc(step.goal)}</p>` : ''}
+        ${t.fr ? `<div class="say"><span class="lab">Say</span> ${U.esc(FR.typo(t.fr))}</div>` : ''}
+        ${act.tutorInfo ? act.tutorInfo(step, st) : ''}
+        ${rv('en', 'English', t.en ? U.esc(t.en) : '')}
+        ${rv('fol', 'Follow-up', t.follow ? U.esc(FR.typo(t.follow)) : '')}
+        ${rv('ans', 'Sample answers', answers.length ? '<ul>' + answers.map(a => `<li>${U.esc(FR.typo(a))}</li>`).join('') + '</ul>' + (t.alt ? `<p class="muted">Also fine: ${U.esc(t.alt)}</p>` : '') : '')}
+        ${rv('hands', 'Hands-on idea', t.hands ? U.esc(t.hands) : '')}
+        ${(act.tutorButtons ? act.tutorButtons(step, st) : []).map(b => `<button class="btn small" data-tb="${b.id}">${U.esc(b.label)}</button>`).join('')}
+      </section>
+      <section class="${step.type === 'speak' ? 'hl' : ''}"><h4>Spoken French (your judgement)</h4>
+        <div class="marks"><button class="mark" data-mark="indep">Independent</button><button class="mark" data-mark="help">With help</button><button class="mark" data-mark="revisit">Revisit</button><button class="mark ghost" data-mark="cont">Just continue</button></div>
+        <p class="muted small">${lastMark(s, L.id, step.id)}</p>
+      </section>
+      <section class="${drawerFlag || tries >= 2 ? 'hl warn' : ''}"><h4>Support ${tries ? `<span class="muted">· ${tries} tries</span>` : ''}</h4>
+        <div class="row"><button class="btn small" id="d-simpler">${meta.support ? 'Back to normal level' : 'Simpler version'}</button><button class="btn small" id="d-fresh">New examples</button><button class="btn small" id="d-skip">Allow moving on</button></div>
+        ${textForFocus ? `<button class="btn small" id="d-focus">Open focus reader (syllables / silent letters)</button>` : ''}
+      </section>
+      <section><h4>Levels <span class="muted">(${s.progress.current && s.progress.current.today && s.progress.current.today.date === U.today() ? 'today’s settings active' : 'profile settings'})</span></h4>
+        <label>Reading</label>${seg('read', [0, 1, 2, 3], set.read, ['K', '1', '2', '3'])}
+        <label>Speaking</label>${seg('speak', [0, 1, 2, 3], set.speak, ['K', '1', '2', '3'])}
+        <label>Vocabulary</label>${seg('vocab', [0, 1, 2], set.vocab, ['Fam', 'Exp', 'Ext'])}
+        <label>Number range (up to)</label>${seg('numMax', ST.numRanges, set.numMax)}
+        <div class="row"><label class="inline"><input type="radio" name="scope" value="today" checked> Just for today</label><label class="inline"><input type="radio" name="scope" value="profile"> Save to profile</label></div>
+        <div class="row">${Object.keys(ST.presets).map(k => `<button class="chip" data-preset="${k}">${k}</button>`).join('')}</div>
+        <p class="muted small">Changing levels keeps the mission and saved progress; only the current activity is regenerated at the new level.</p>
+      </section>
+      ${c.side ? `<section><h4>Single activity</h4><button class="btn small" id="d-endside">Close this activity</button></section>` : `
+      <section><h4>Route</h4><div class="seg" id="d-route"><button class="${c.cur.route !== 'short' ? 'on' : ''}" data-r="full">Full ~${CUR.minutes(L)} min</button><button class="${c.cur.route === 'short' ? 'on' : ''}" data-r="short">Short ~${CUR.minutes(L, L.short)} min</button></div>
+        <ol class="steplist">${steps.map((s2, i) => { const done = (c.holder.stepState[s2.id] || {})._done; return `<li class="${i === c.idx ? 'cur' : ''}"><button data-jump="${i}">${done ? '✓ ' : ''}${U.esc(s2.title || s2.id)} <span class="muted">${s2.min}′</span></button></li>`; }).join('')}</ol>
+      </section>
+      <section><h4>Extra challenges (open now)</h4>${L.extensions.length ? L.extensions.map(x => `<button class="btn small block" data-ext="${x.id}">${U.esc(x.title)} <span class="muted">· ${x.type}</span></button>`).join('') : '<p class="muted">—</p>'}</section>
+      <section><h4>Off-screen</h4><button class="btn small" id="d-pause">Pause for cards / movement</button>
+        ${L.hands ? `<p class="small">${U.esc(L.hands)}</p>` : ''}</section>`}
+      <section><h4>Session</h4><div class="row"><button class="btn small" id="d-summary">End session · summary</button><button class="btn small ghost" id="d-tutorhub">Tutor settings</button></div></section>
+    </div>`;
+    U.$('#d-close').onclick = UI.closeDrawer;
+    U.$$('[data-rv]', d).forEach(b => b.onclick = () => { reveal[b.dataset.rv] = !reveal[b.dataset.rv]; UI.renderDrawer(); });
+    U.$$('[data-tb]', d).forEach(b => b.onclick = () => { const bt = act.tutorButtons(step, st).find(x => x.id === b.dataset.tb); bt.fn(st); ST.save(); UI.renderLessonBody(); });
+    U.$$('[data-mark]', d).forEach(b => b.onclick = () => {
+      const mark = b.dataset.mark;
+      const rv2 = step.type === 'speak' || step.review ? Object.assign({ kind: 'chunk', fr: (step.frames && (step.frames[set.speak] || step.frames.all || step.frames[1])) || (L.featured && L.featured.fr) || '' }, step.review || {}) : null;
+      ST.logObs(s, { session: (c.cur || {}).sessionId || lastSession(s), lessonId: L.id, stepId: step.id, title: step.title, mark: mark, review: rv2, speak: set.speak });
+      if (mark === 'indep') { if (ST.awardStar(s, L.id + ':' + step.id + ':speak' + set.speak, 'parole')) UI.starBurst('parole'); }
+      W.toast(true, { indep: 'Noted: independent', help: 'Noted: with help', revisit: 'Noted: revisit', cont: 'Continuing' }[mark]);
+      UI.renderDrawer();
+    });
+    const doSupport = (fn) => { c.holder.meta = c.holder.meta || {}; const m = c.holder.meta[step.id] = c.holder.meta[step.id] || {}; fn(m); ST.save(); UI.renderLessonBody(); };
+    U.$('#d-simpler').onclick = () => doSupport(m => { m.support = !m.support; });
+    U.$('#d-fresh').onclick = () => doSupport(m => { m.fresh = (m.fresh || 0) + 1; });
+    U.$('#d-skip').onclick = () => doSupport(m => { m.skipped = true; });
+    const fb = U.$('#d-focus'); if (fb) fb.onclick = () => { const sents = ARA.phonics.sentences(textForFocus); UI.openFocus(sents[0] || textForFocus); };
+    U.$$('.seg[data-set] button', d).forEach(b => b.onclick = () => {
+      const name = b.parentElement.dataset.set; const scope = (U.$('input[name=scope]:checked', d) || {}).value || 'today';
+      ST.applySettings(s, { [name]: +b.dataset.v }, scope); UI.renderLessonBody();
+    });
+    U.$$('[data-preset]', d).forEach(b => b.onclick = () => { const p = ST.presets[b.dataset.preset]; const scope = (U.$('input[name=scope]:checked', d) || {}).value || 'today'; ST.applySettings(s, { read: p.read, speak: p.speak, vocab: p.vocab, numMax: p.numMax }, scope); UI.renderLessonBody(); });
+    if (!c.side) {
+      U.$$('#d-route button', d).forEach(b => b.onclick = () => {
+        const cur = c.cur; const curStep = c.steps[c.idx];
+        cur.route = b.dataset.r;
+        const ns = CUR.routeSteps(L, cur); const k = ns.findIndex(x => x.id === curStep.id);
+        cur.idx = k >= 0 ? k : Math.min(cur.idx, ns.length - 1); ST.save(); UI.renderLessonBody();
+      });
+      U.$$('[data-jump]', d).forEach(b => b.onclick = () => UI.jump(+b.dataset.jump));
+      U.$$('[data-ext]', d).forEach(b => b.onclick = () => UI.startLesson(L.id, { single: b.dataset.ext, from: 'extension' }));
+      U.$('#d-pause').onclick = () => { UI.pause(true); };
+    } else U.$('#d-endside').onclick = () => move(1);
+    U.$('#d-summary').onclick = () => { UI.closeDrawer(); UI.go('summary'); };
+    U.$('#d-tutorhub').onclick = () => { UI.closeDrawer(); UI.go('tutor'); };
+  };
+  function lastMark(s, lid, sid) {
+    const o = s.obs.filter(x => x.lessonId === lid && x.stepId === sid).pop();
+    return o ? 'Last mark: ' + ({ indep: 'Independent', help: 'With help', revisit: 'Revisit', cont: 'Continued' }[o.mark]) + ' · ' + U.fmtDate(o.t) : 'Not marked yet. “Just continue” is never counted as independent.';
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

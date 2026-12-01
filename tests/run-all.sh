@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Runs every automated check. Needs Node + Playwright (Chromium) and Python 3.
+set -e
+cd "$(dirname "$0")/.."
+python3 tests/serve.py 8765 & SERVER=$!
+trap "kill $SERVER" EXIT
+sleep 1
+node tests/content-check.js
+node tests/e2e-lessons.js
+node tests/e2e-workflows.js
+node tests/e2e-layout.js

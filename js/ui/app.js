@@ -1,0 +1,215 @@
+/* App shell: router, home, map, location, rewards, bookshelf, "Mon personnage", summary. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA;
+  const U = ARA.util, ST = ARA.store, CUR = ARA.curriculum, FR = ARA.fr, W = ARA.widgets, A = ARA.art, L = ARA.lex;
+  const UI = ARA.ui = ARA.ui || {};
+  UI.screens = UI.screens || {};
+  let current = 'home', params = {};
+
+  UI.go = function (screen, p) {
+    current = screen; params = p || {};
+    try { sessionStorage.setItem('ara-screen', JSON.stringify({ screen, params })); } catch (e) { /* ignore */ }
+    const app = U.$('#app');
+    U.$('#focus').classList.add('hidden');
+    if (screen !== 'lesson') UI.closeDrawer();
+    window.scrollTo(0, 0);
+    (UI.screens[screen] || UI.screens.home)(app, params);
+  };
+  UI.modal = function (html, onBind) {
+    const m = U.$('#modal');
+    m.innerHTML = `<div class="modal-card">${html}</div>`;
+    m.classList.remove('hidden');
+    const close = () => m.classList.add('hidden');
+    if (onBind) onBind(m, close);
+    return close;
+  };
+  UI.confirm = function (title, body, okLabel, onOk, needText) {
+    UI.modal(`<h3>${U.esc(title)}</h3><p>${U.esc(body)}</p>${needText ? `<p>Type <b>${U.esc(needText)}</b> to confirm:</p><input id="cf-in" autocomplete="off">` : ''}<div class="row"><button class="btn ghost" id="cf-no">Cancel</button><button class="btn danger" id="cf-yes">${U.esc(okLabel)}</button></div>`, (m, close) => {
+      U.$('#cf-no', m).onclick = close;
+      U.$('#cf-yes', m).onclick = () => { if (needText && U.$('#cf-in', m).value.trim() !== needText) { U.$('#cf-in', m).classList.add('bad'); return; } close(); onOk(); };
+    });
+  };
+
+  const avatarSvg = (s, vb) => A.person(Object.assign({}, s.profile.avatar, { expr: 'joie' }), { vb: vb || '30 0 140 130' });
+  UI.avatarSvg = avatarSvg;
+  const roleName = (s) => { const r = ARA.avatarOptions.roles.find(x => x.id === s.profile.role); return r ? r[s.profile.form === 'm' ? 'm' : 'f'] : ''; };
+  UI.roleName = roleName;
+
+  // ---------- HOME ----------
+  UI.screens.home = function (app) {
+    const s = ST.active();
+    const nextId = CUR.nextLesson(s);
+    const nl = CUR.byId[nextId];
+    const cur = s.progress.current;
+    const resuming = cur && cur.lessonId === nextId && !cur.finished && cur.idx > 0;
+    app.innerHTML = `<div class="home">
+      <header class="home-top"><h1>Le petit monde d’Ara</h1><button class="tutor-btn" id="h-tutor">Tutor ⚙</button></header>
+      <div class="students">${ST.list().map(st => `<button class="student ${st.id === s.id ? 'on' : ''}" data-id="${st.id}">${avatarSvg(st)}<b>${U.esc(st.profile.name)}</b><span class="muted">${U.esc(roleName(st))}</span></button>`).join('')}</div>
+      <div class="home-main">
+        <div class="hero">${A.person(Object.assign({}, s.profile.avatar, { expr: 'joie' }))}</div>
+        <div class="home-actions">
+          <button class="btn huge" id="h-continue">▶ ${resuming ? 'Continuer' : 'Commencer'} la leçon<small>${U.esc(nl.title)}${resuming ? ' — étape ' + (cur.idx + 1) : ''}</small></button>
+          <button class="btn huge alt" id="h-map">🗺 La carte du quartier</button>
+          <div class="home-small"><button class="btn" id="h-books">📚 Ma bibliothèque</button><button class="btn" id="h-rew">⭐ ${s.stars.total} · Récompenses</button><button class="btn" id="h-me">🪞 Mon personnage</button></div>
+        </div>
+      </div></div>`;
+    U.$$('.student').forEach(b => b.onclick = () => { ST.setActive(b.dataset.id); UI.go('home'); });
+    U.$('#h-tutor').onclick = () => UI.go('tutor');
+    U.$('#h-continue').onclick = () => {
+      const s2 = ST.active();
+      const fresh = !s2.placement.done && !Object.keys(s2.progress.lessons).length;
+      if (fresh) UI.go('placement', { then: 'start' });
+      else UI.startLesson(CUR.nextLesson(s2));
+    };
+    U.$('#h-map').onclick = () => UI.go('map');
+    U.$('#h-books').onclick = () => UI.go('books');
+    U.$('#h-rew').onclick = () => UI.go('rewards');
+    U.$('#h-me').onclick = () => UI.go('avatar');
+  };
+
+  // ---------- MAP ----------
+  UI.screens.map = function (app) {
+    const s = ST.active();
+    const open = CUR.unlockedUnits(s);
+    const locked = CUR.units.filter(u => open.indexOf(u.n) < 0).map(u => u.loc);
+    const shown = (s.rewards.displayed || []).map(id => ARA.rewards.byId[id]).filter(Boolean);
+    const svg = A.map({ locked: locked, improvements: shown.filter(r => r.kind === 'improvement').map(r => r.spec), animals: shown.filter(r => r.kind === 'animal').map(r => r.spec) });
+    app.innerHTML = `<div class="mapscreen"><header class="topbar"><button class="icon-btn" id="m-home">🏠</button><div class="title"><b>Le quartier</b></div><div class="stars">⭐ ${s.stars.total}</div></header>
+      <div class="map-wrap">${svg}${Object.keys(A.mapLocations).map(k => { const Lc = A.mapLocations[k]; const u = CUR.units.find(x => x.loc === k); const lab = u ? u.place : L.places[k].label; return `<button class="map-label ${locked.indexOf(k) >= 0 ? 'locked' : ''}" style="left:${Lc.x / 10}%;top:${(Lc.y + 70) / 6.4}%" data-loc="${k}">${U.esc(lab)}</button>`; }).join('')}</div>
+      ${ST.db().tutor.teachAll ? '<p class="muted center">Teaching mode: every location is open.</p>' : ''}</div>`;
+    U.$('#m-home').onclick = () => UI.go('home');
+    const goLoc = (k) => {
+      if (k === 'cabane' && !CUR.units.find(u => u.loc === 'cabane')) { UI.go('books'); return; }
+      if (locked.indexOf(k) >= 0) { W.toast(false, 'Bientôt ! Termine des missions pour ouvrir.'); return; }
+      UI.go('location', { loc: k });
+    };
+    U.$$('.map-label').forEach(b => b.onclick = () => goLoc(b.dataset.loc));
+    U.$$('.maploc').forEach(g => g.addEventListener('click', () => goLoc(g.dataset.loc)));
+  };
+
+  // ---------- LOCATION (missions of one unit) ----------
+  UI.screens.location = function (app, p) {
+    const s = ST.active();
+    const units = CUR.units.filter(u => u.loc === p.loc);
+    const extra = p.loc === 'cabane' ? `<button class="btn big" id="l-books">📚 Ma bibliothèque</button>` : '';
+    app.innerHTML = `<div class="locscreen"><header class="topbar"><button class="icon-btn" id="l-back">←</button><div class="title"><b>${U.esc(units[0] ? units[0].place : L.places[p.loc].label)}</b></div></header>
+      <div class="loc-bg">${W.storyScene({ bg: L.places[p.loc] ? L.places[p.loc].bg : p.loc, people: units[0] && units[0].host ? [{ who: units[0].host, x: 500 }] : [] }, s)}</div>
+      ${extra}
+      ${units.map(u => `<h2 class="unit-h">${U.esc(u.title)}</h2><div class="missions">${u.lessons.map(id => { const l = CUR.byId[id]; const lp = s.progress.lessons[id]; const curr = (s.progress.current && s.progress.current.lessonId === id && !s.progress.current.finished) || !!(lp && lp.saved); return `<button class="mission ${lp && lp.completedAt ? 'done' : ''} ${curr ? 'cur' : ''}" data-id="${id}"><span class="m-n">${u.n}.${l.n}</span><b>${U.esc(l.title)}</b><span>${U.esc(FR.typo(l.mission.fr))}</span>${lp && lp.completedAt ? '<span class="badge">✓</span>' : curr ? '<span class="badge">▶</span>' : ''}</button>`; }).join('')}</div>`).join('')}</div>`;
+    U.$('#l-back').onclick = () => UI.go('map');
+    const lb = U.$('#l-books'); if (lb) lb.onclick = () => UI.go('books');
+    U.$$('.mission').forEach(b => b.onclick = () => UI.startLesson(b.dataset.id));
+  };
+
+  // ---------- REWARDS ----------
+  UI.screens.rewards = function (app) {
+    const s = ST.active();
+    const R = ARA.rewards;
+    const doneUnits = CUR.units.filter(u => u.lessons.some(id => s.progress.lessons[id] && s.progress.lessons[id].completedAt)).map(u => u.n);
+    const avail = ST.available(s);
+    const card = (r) => {
+      const have = s.rewards.unlocked.indexOf(r.id) >= 0;
+      const open = !r.unit || doneUnits.indexOf(r.unit) >= 0 || ST.db().tutor.teachAll;
+      const skillOk = !r.skill || (s.stars.bySkill[r.skill] || 0) >= (r.skillMin || 1);
+      const can = !have && open && skillOk && avail >= r.cost;
+      const shown = (s.rewards.displayed || []).indexOf(r.id) >= 0;
+      let pic = r.kind === 'improvement' ? `<div class="rew-icon">${r.icon}</div>` : W.pic(r.spec);
+      return `<div class="reward ${have ? 'have' : ''} ${!open || !skillOk ? 'locked' : ''}">${pic}<b>${U.esc(r.fr)}</b>
+        ${have ? ((r.kind === 'improvement' || r.kind === 'animal') ? `<button class="btn small" data-show="${r.id}">${shown ? 'Ranger' : 'Montrer sur la carte'}</button>` : '<span class="muted">À toi !</span>') :
+          (!open ? `<span class="muted">🔒 Mission ${r.unit}</span>` : !skillOk ? `<span class="muted">🔒 ${U.esc(CUR.skillNames[r.skill])}</span>` : `<button class="btn small" ${can ? '' : 'disabled'} data-buy="${r.id}">⭐ ${r.cost}</button>`)}</div>`;
+    };
+    app.innerHTML = `<div class="rewscreen"><header class="topbar"><button class="icon-btn" id="r-back">🏠</button><div class="title"><b>Mes récompenses</b></div><div class="stars">⭐ ${avail} à dépenser</div></header>
+      <p class="center">Choisis ce que tu veux. Les animaux et les décorations vont dans le quartier. Les vêtements vont dans ton armoire.</p>
+      <div class="skills">${Object.keys(CUR.skillNames).map(k => `<span class="skill">${U.esc(CUR.skillNames[k])} ⭐ ${s.stars.bySkill[k] || 0}</span>`).join('')}</div>
+      ${['outfit', 'animal', 'improvement', 'sticker'].map(k => `<h3>${{ outfit: 'Vêtements et accessoires', animal: 'Animaux à adopter', improvement: 'Le quartier', sticker: 'Images pour mes livres' }[k]}</h3><div class="rewards">${R.list.filter(r => r.kind === k).map(card).join('')}</div>`).join('')}</div>`;
+    U.$('#r-back').onclick = () => UI.go('home');
+    U.$$('[data-buy]').forEach(b => b.onclick = () => {
+      const r = R.byId[b.dataset.buy];
+      if (ST.available(s) < r.cost) return;
+      s.stars.spent = (s.stars.spent || 0) + r.cost; s.rewards.unlocked.push(r.id);
+      if (r.kind === 'improvement' || r.kind === 'animal') s.rewards.displayed.push(r.id);
+      ST.save(); W.toast(true, 'Bravo ! C’est à toi.'); UI.go('rewards');
+    });
+    U.$$('[data-show]').forEach(b => b.onclick = () => { const id = b.dataset.show; const d = s.rewards.displayed; const i = d.indexOf(id); if (i >= 0) d.splice(i, 1); else d.push(id); ST.save(); UI.go('rewards'); });
+  };
+
+  // ---------- MON PERSONNAGE (dress the avatar with base + unlocked clothes) ----------
+  UI.screens.avatar = function (app) {
+    const s = ST.active();
+    const base = ['tshirt:jaune', 'tshirt:rouge', 'pull:bleu', 'robe:violet', 'robe:rose', 'jupe:vert', 'pantalon:bleu', 'short:orange', 'chaussures:blanc', 'chaussures:rouge', 'bottes:noir', 'chapeau:jaune', 'bonnet:rouge'].map(A.parse);
+    const unlocked = s.rewards.unlocked.map(id => ARA.rewards.byId[id]).filter(r => r && r.kind === 'outfit').map(r => A.parse(r.spec));
+    const all = base.concat(unlocked);
+    const worn = (s.profile.avatar.outfit || []).map(A.parse);
+    app.innerHTML = `<div class="avscreen"><header class="topbar"><button class="icon-btn" id="a-back">🏠</button><div class="title"><b>Mon personnage</b></div></header>
+      <div class="dress-main"><div class="model">${A.person(Object.assign({}, s.profile.avatar, { expr: 'joie' }))}</div>
+      <div class="wardrobe">${all.map((w, i) => `<button class="card ward ${worn.some(x => A.key(x) === A.key(w)) ? 'on' : ''} ${i >= base.length ? 'prize' : ''}" data-i="${i}">${W.pic(w)}</button>`).join('')}</div></div>
+      <p class="center">${U.esc(FR.wears(s.profile.name, worn.length ? worn : [{ t: 'tshirt', c: 'blanc' }]))}</p></div>`;
+    U.$('#a-back').onclick = () => UI.go('home');
+    U.$$('.ward').forEach(b => b.onclick = () => {
+      const w = all[+b.dataset.i]; const k = A.key(w);
+      let o = (s.profile.avatar.outfit || []).map(A.parse);
+      if (o.some(x => A.key(x) === k)) o = o.filter(x => A.key(x) !== k);
+      else { const slot = L.nouns[w.t].slot; o = o.filter(x => { const s2 = L.nouns[x.t].slot; return s2 !== slot && !(slot === 'full' && (s2 === 'top' || s2 === 'bottom')) && !(s2 === 'full' && (slot === 'top' || slot === 'bottom')); }); o.push(w); }
+      s.profile.avatar.outfit = o.map(A.key); ST.save(); UI.go('avatar');
+    });
+  };
+
+  // ---------- BOOKSHELF ----------
+  const pagePic = (pg, s) => pg.scene && pg.scene.kind === 'place' ? A.scene(pg.scene).svg : pg.scene ? W.storyScene(pg.scene, s) : pg.item ? `<div class="big-pic">${W.pic(pg.item)}</div>` : pg.person ? `<div class="big-pic person-pic">${A.person(pg.person)}</div>` : pg.basket ? ARA.acts.pack.basketSvg(pg.basket) : '';
+  UI.screens.books = function (app) {
+    const s = ST.active();
+    app.innerHTML = `<div class="books"><header class="topbar"><button class="icon-btn" id="b-back">🏠</button><div class="title"><b>Ma bibliothèque</b></div></header>
+      <div class="shelf-wrap">${s.books.length ? s.books.slice().reverse().map(b => `<button class="book" data-id="${b.id}"><div class="book-cover">${pagePic(b.pages[0] || {}, s)}</div><b>${U.esc(b.title)}</b><span class="muted">${U.esc(U.fmtDate(b.created))}</span></button>`).join('') : '<p class="center">Ta bibliothèque est vide. Crée un indice, une liste ou un livre pendant une mission !</p>'}</div></div>`;
+    U.$('#b-back').onclick = () => UI.go('home');
+    U.$$('.book').forEach(b => b.onclick = () => UI.go('book', { id: b.dataset.id, page: 0 }));
+  };
+  UI.screens.book = function (app, p) {
+    const s = ST.active();
+    const b = s.books.find(x => x.id === p.id); if (!b) { UI.go('books'); return; }
+    const i = U.clamp(p.page || 0, 0, b.pages.length - 1);
+    const pg = b.pages[i];
+    app.innerHTML = `<div class="bookview"><header class="topbar"><button class="icon-btn" id="bv-back">←</button><div class="title"><b>${U.esc(b.title)}</b><span class="loc">Page ${i + 1} / ${b.pages.length}</span></div><button class="icon-btn" id="bv-del" title="Delete (tutor)">🗑</button></header>
+      <div class="page">${pagePic(pg, s)}<div class="page-text">${W.readText(pg.text, 'big')}</div></div>
+      <div class="navbar"><button class="btn" id="bv-prev" ${i === 0 ? 'disabled' : ''}>←</button><button class="btn" id="bv-next" ${i >= b.pages.length - 1 ? 'disabled' : ''}>→</button></div></div>`;
+    W.bindReadText(app);
+    U.$('#bv-back').onclick = () => UI.go('books');
+    U.$('#bv-prev').onclick = () => UI.go('book', { id: b.id, page: i - 1 });
+    U.$('#bv-next').onclick = () => UI.go('book', { id: b.id, page: i + 1 });
+    U.$('#bv-del').onclick = () => UI.confirm('Delete this creation?', 'This removes “' + b.title + '” from the bookshelf on this device.', 'Delete', () => { s.books = s.books.filter(x => x.id !== b.id); ST.save(); UI.go('books'); });
+  };
+
+  // ---------- SESSION SUMMARY (tutor) ----------
+  UI.screens.summary = function (app, p) {
+    const s = ST.active();
+    const sm = CUR.summary(s, p && p.id);
+    const list = (arr) => arr.length ? '<ul>' + arr.map(x => `<li>${U.esc(x)}</li>`).join('') + '</ul>' : '<p class="muted">—</p>';
+    app.innerHTML = `<div class="tutorscreen"><header class="topbar"><button class="icon-btn" id="s-back">←</button><div class="title"><b>Session summary · ${U.esc(s.profile.name)}</b></div></header>
+      ${sm ? `<div class="summary">
+        <p class="muted">${U.esc(U.fmtDate(sm.sess.start))} · settings: reading ${ST.effective(s).read}, speaking ${ST.effective(s).speak}, vocabulary ${ST.effective(s).vocab}, numbers to ${ST.effective(s).numMax}</p>
+        <h3>What we practised</h3>${list(sm.practiced)}
+        <h3>Completed independently</h3>${list(sm.indep)}
+        <h3>Needed support</h3>${list(sm.support)}
+        ${sm.continued.length ? `<h3>Continued without a speaking mark</h3>${list(sm.continued)}` : ''}
+        <h3>Where we stopped</h3><p>${U.esc(sm.stopped)}</p>
+        <h3>Suggested start next time</h3><p>${U.esc(sm.suggestion)}</p>
+        <p class="muted">On-screen answers and your spoken-French observations are tracked separately.</p>
+        <div class="row"><button class="btn" id="s-end">Close session</button><button class="btn ghost" id="s-copy">Copy as text</button></div></div>` : '<p>No session yet.</p>'}
+      <h3>Earlier sessions</h3><ul>${s.sessions.slice().reverse().slice(0, 12).map(x => `<li><button class="linkish" data-sid="${x.id}">${U.esc(U.fmtDate(x.start))} · ${x.lessons.map(id => CUR.byId[id] ? CUR.byId[id].title : id).join(', ')}</button></li>`).join('')}</ul></div>`;
+    U.$('#s-back').onclick = () => history.length && UI.go(s.progress.current && !s.progress.current.finished ? 'lesson' : 'home');
+    const e = U.$('#s-end'); if (e) e.onclick = () => { sm.sess.ended = new Date().toISOString(); ST.save(); UI.go('home'); };
+    const cp = U.$('#s-copy'); if (cp) cp.onclick = () => { const t = U.$('.summary').innerText; try { navigator.clipboard.writeText(t); W.toast(true, 'Copied'); } catch (x) { W.toast(false, 'Copy not available'); } };
+    U.$$('[data-sid]').forEach(b => b.onclick = () => UI.go('summary', { id: b.dataset.sid }));
+  };
+
+  // ---------- boot ----------
+  UI.boot = function () {
+    ST.load();
+    let start = { screen: 'home', params: {} };
+    try { const v = JSON.parse(sessionStorage.getItem('ara-screen') || 'null'); if (v && UI.screens[v.screen]) start = v; } catch (e) { /* ignore */ }
+    const s = ST.active();
+    if (start.screen === 'lesson' && !(s.progress.current || s.progress.side)) start = { screen: 'home', params: {} };
+    UI.go(start.screen, start.params);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { U.$('#focus').classList.add('hidden'); U.$('#modal').classList.add('hidden'); UI.closeDrawer(); } });
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

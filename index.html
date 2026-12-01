@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff7eb9">
+<title>Le petit monde d’Ara</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<aside id="drawer" class="drawer" aria-hidden="true" aria-label="Tutor drawer"></aside>
+<div id="focus" class="focus hidden" role="dialog" aria-label="Lecteur"></div>
+<div id="modal" class="modal hidden" role="dialog"></div>
+<div id="toast" class="toast" role="status"></div>
+
+<!-- core -->
+<script src="js/core/util.js"></script>
+<!-- language data (edit content/ to change words and lessons) -->
+<script src="content/lexicon.js"></script>
+<script src="content/phonics-overrides.js"></script>
+<script src="content/characters.js"></script>
+<script src="content/extras.js"></script>
+<script src="js/core/french.js"></script>
+<script src="js/core/phonics.js"></script>
+<script src="js/core/store.js"></script>
+<script src="js/core/conjugate.js"></script>
+<!-- illustrations -->
+<script src="js/art/core.js"></script>
+<script src="js/art/people.js"></script>
+<script src="js/art/animals.js"></script>
+<script src="js/art/things.js"></script>
+<script src="js/art/scenes.js"></script>
+<!-- engine -->
+<script src="js/engine/generators.js"></script>
+<script src="js/engine/curriculum.js"></script>
+<script src="js/activities/core.js"></script>
+<script src="js/activities/basic.js"></script>
+<script src="js/activities/manip.js"></script>
+<script src="js/activities/create.js"></script>
+<!-- curriculum: six units, 24 lessons -->
+<script src="content/lessons/u1-boutique.js"></script>
+<script src="content/lessons/u2-refuge.js"></script>
+<script src="content/lessons/u3-marche.js"></script>
+<script src="content/lessons/u4-sortir.js"></script>
+<script src="content/lessons/u5-parc.js"></script>
+<script src="content/lessons/u6-fete.js"></script>
+<script src="content/grammar-atelier.js"></script>
+<!-- interface -->
+<script src="js/ui/lesson.js"></script>
+<script src="js/ui/app.js"></script>
+<script src="js/ui/tutor.js"></script>
+<script src="js/ui/atelier.js"></script>
+<script>
+  ARA.ui.boot();
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+</script>
+</body>
+</html>

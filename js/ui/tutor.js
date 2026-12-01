@@ -1,0 +1,238 @@
+/* Tutor area (English): students, levels, curriculum preview, "Where shall we begin?", backup. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA;
+  const U = ARA.util, ST = ARA.store, CUR = ARA.curriculum, FR = ARA.fr, W = ARA.widgets, A = ARA.art, L = ARA.lex;
+  const UI = ARA.ui;
+  const PURPOSE = { discover: 'Discover & sort', task: 'Use language to do a task', read: 'Read to solve a problem', create: 'Create or explain' };
+  UI.PURPOSE = PURPOSE;
+
+  const seg = (name, vals, cur, labels) => `<div class="seg wide" data-set="${name}">${vals.map((v, i) => `<button class="${String(v) === String(cur) ? 'on' : ''}" data-v="${v}">${U.esc(labels ? labels[i] : v)}</button>`).join('')}</div>`;
+
+  UI.screens.tutor = function (app, p) {
+    const tab = (p && p.tab) || 'students';
+    const db = ST.db();
+    const tabs = [['students', 'Students'], ['levels', 'Levels'], ['curriculum', 'Curriculum'], ['placement', 'Where shall we begin?'], ['sessions', 'Sessions'], ['backup', 'Backup']];
+    if (db.tutor.showWorkshop) tabs.push(['atelier', 'Atelier (for me)']);
+    app.innerHTML = `<div class="tutorscreen"><header class="topbar"><button class="icon-btn" id="t-home">🏠</button><div class="title"><b>Tutor settings</b><span class="loc">Active student: ${U.esc(ST.active().profile.name)}</span></div></header>
+      <nav class="tabs">${tabs.map(([k, l]) => `<button class="${k === tab ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</nav><div id="tabbody"></div></div>`;
+    U.$('#t-home').onclick = () => UI.go('home');
+    U.$$('[data-tab]').forEach(b => b.onclick = () => {
+      if (b.dataset.tab === 'placement') UI.go('placement'); else if (b.dataset.tab === 'sessions') UI.go('summary'); else if (b.dataset.tab === 'atelier') UI.go('atelier'); else UI.go('tutor', { tab: b.dataset.tab });
+    });
+    const body = U.$('#tabbody');
+    ({ students: tabStudents, levels: tabLevels, curriculum: tabCurriculum, backup: tabBackup }[tab] || tabStudents)(body, p || {});
+  };
+
+  // ---------- students ----------
+  function tabStudents(el) {
+    const act = ST.active();
+    el.innerHTML = `<div class="cards">${ST.list().map(s => `<div class="stcard ${s.id === act.id ? 'on' : ''}">${UI.avatarSvg(s)}<div><b>${U.esc(s.profile.name)}</b><br><span class="muted">${U.esc(s.profile.grade)} · ${U.esc(UI.roleName(s))} · ⭐ ${s.stars.total} · ${Object.values(s.progress.lessons).filter(x => x.completedAt).length} missions done</span></div>
+      <div class="row"><button class="btn small" data-sel="${s.id}">${s.id === act.id ? 'Active ✓' : 'Select'}</button><button class="btn small" data-edit="${s.id}">Edit</button><button class="btn small ghost" data-reset="${s.id}">Reset progress</button><button class="btn small danger" data-del="${s.id}">Delete</button></div></div>`).join('')}</div>
+      <button class="btn big" id="st-add">+ Add a student</button>`;
+    U.$$('[data-sel]', el).forEach(b => b.onclick = () => { ST.setActive(b.dataset.sel); UI.go('tutor', { tab: 'students' }); });
+    U.$$('[data-edit]', el).forEach(b => b.onclick = () => UI.go('profile', { id: b.dataset.edit }));
+    U.$$('[data-reset]', el).forEach(b => b.onclick = () => { const s = ST.db().students[b.dataset.reset]; UI.confirm('Clear ' + s.profile.name + '’s progress?', 'Lesson positions, observations, stars, rewards and bookshelf for this student will be erased on this device. Profile and levels are kept. Consider exporting a backup first.', 'Clear progress', () => { ST.resetProgress(s.id); UI.go('tutor', { tab: 'students' }); }, s.profile.name); });
+    U.$$('[data-del]', el).forEach(b => b.onclick = () => { const s = ST.db().students[b.dataset.del]; UI.confirm('Delete ' + s.profile.name + '?', 'The whole profile and all progress will be removed from this device.', 'Delete student', () => { ST.remove(s.id); if (!ST.list().length) ST.load(); UI.go('tutor', { tab: 'students' }); }, s.profile.name); });
+    U.$('#st-add').onclick = () => UI.go('profile', { id: null });
+  }
+
+  UI.screens.profile = function (app, p) {
+    const existing = p.id ? ST.db().students[p.id] : null;
+    const d = U.clone(existing ? existing.profile : { name: '', grade: 'G1', form: 'f', role: 'exploratrice', avatar: { skin: '#8d5a3b', hair: 'curly', hairColor: '#1b1b1b', outfit: ['tshirt:vert', 'pantalon:bleu', 'chaussures:rouge'] } });
+    const O = ARA.avatarOptions;
+    const draw = () => {
+      app.innerHTML = `<div class="tutorscreen"><header class="topbar"><button class="icon-btn" id="p-back">←</button><div class="title"><b>${existing ? 'Edit student' : 'New student'}</b></div></header>
+      <div class="profile-ed"><div class="pe-preview">${A.person(Object.assign({}, d.avatar, { expr: 'joie' }))}</div><div class="pe-fields">
+        <label>Displayed name</label><input id="pe-name" value="${U.esc(d.name)}" maxlength="24">
+        <label>French forms for this student</label>${seg('form', ['f', 'm'], d.form, ['elle (exploratrice…)', 'il (explorateur…)'])}
+        <label>Grade (sets starting levels; adjust any time)</label>${seg('grade', ['K', 'G1', 'G2', 'G3'], d.grade, ['Kindergarten', 'Grade 1', 'Grade 2', 'Grade 3'])}
+        ${existing ? '<label class="inline"><input type="checkbox" id="pe-apply"> Also reset levels to this grade’s preset</label>' : ''}
+        <label>Role in the neighbourhood</label>${seg('role', O.roles.map(r => r.id), d.role, O.roles.map(r => r[d.form === 'm' ? 'm' : 'f'] + ' (' + r.en + ')'))}
+        <label>Skin</label><div class="chips">${O.skin.map(c => `<button class="chip sw ${d.avatar.skin === c ? 'on' : ''}" data-skin="${c}"><span class="swatch big" style="background:${c}"></span></button>`).join('')}</div>
+        <label>Hair</label><div class="chips">${O.hair.map(h => `<button class="chip ${d.avatar.hair === h ? 'on' : ''}" data-hair="${h}">${A.person(Object.assign({}, d.avatar, { hair: h, outfit: [] }), { vb: '40 0 120 110' })}</button>`).join('')}</div>
+        <label>Hair colour</label><div class="chips">${O.hairColor.map(c => `<button class="chip sw ${d.avatar.hairColor === c ? 'on' : ''}" data-hc="${c}"><span class="swatch big" style="background:${c}"></span></button>`).join('')}</div>
+        <div class="row"><button class="btn big" id="pe-save">Save</button></div></div></div></div>`;
+      U.$('#p-back').onclick = () => UI.go('tutor', { tab: 'students' });
+      U.$('#pe-name').oninput = (e) => { d.name = e.target.value; };
+      U.$$('.seg[data-set] button').forEach(b => b.onclick = () => { d[b.parentElement.dataset.set] = b.dataset.v; draw(); });
+      U.$$('[data-skin]').forEach(b => b.onclick = () => { d.avatar.skin = b.dataset.skin; draw(); });
+      U.$$('[data-hair]').forEach(b => b.onclick = () => { d.avatar.hair = b.dataset.hair; draw(); });
+      U.$$('[data-hc]').forEach(b => b.onclick = () => { d.avatar.hairColor = b.dataset.hc; draw(); });
+      U.$('#pe-save').onclick = () => {
+        d.name = (U.$('#pe-name').value || '').trim() || 'Élève';
+        if (existing) {
+          const apply = U.$('#pe-apply') && U.$('#pe-apply').checked;
+          existing.profile = d;
+          if (apply) Object.assign(existing.settings, ST.presets[d.grade]);
+          ST.save();
+        } else { const s = ST.add(d); ST.setActive(s.id); }
+        UI.go('tutor', { tab: 'students' });
+      };
+    };
+    draw();
+  };
+
+  // ---------- levels ----------
+  function tabLevels(el) {
+    const s = ST.active(); const db = ST.db();
+    const set = ST.effective(s);
+    const today = s.progress.current && s.progress.current.today && s.progress.current.today.date === U.today();
+    el.innerHTML = `<div class="levels">
+      <p>${today ? '<b>Today-only settings are active</b> for ' + U.esc(s.profile.name) + '. <button class="btn small" id="lv-clear">Return to profile settings</button>' : 'Showing ' + U.esc(s.profile.name) + '’s profile settings.'}</p>
+      <label>Grade preset</label><div class="row">${Object.keys(ST.presets).map(k => `<button class="chip" data-preset="${k}">${ST.presets[k].label}</button>`).join('')}</div>
+      <label>Reading</label>${seg('read', [0, 1, 2, 3], set.read, ST.readLabels)}
+      <label>Speaking</label>${seg('speak', [0, 1, 2, 3], set.speak, ST.speakLabels)}
+      <label>Vocabulary familiarity</label>${seg('vocab', [0, 1, 2], set.vocab, ST.vocabLabels)}
+      <label>Number range: up to</label>${seg('numMax', ST.numRanges, set.numMax)}
+      <div class="row"><label class="inline"><input type="radio" name="scope" value="today"> Just for today</label><label class="inline"><input type="radio" name="scope" value="profile" checked> Save to profile</label></div>
+      <hr><label class="inline big"><input type="checkbox" id="lv-teach" ${db.tutor.teachAll ? 'checked' : ''}> Teaching override: open every location and activity</label>
+      <label class="inline big"><input type="checkbox" id="lv-ws" ${db.tutor.showWorkshop ? 'checked' : ''}> Show the Atelier du tuteur (my own grammar practice)</label></div>`;
+    const scope = () => (U.$('input[name=scope]:checked', el) || {}).value || 'profile';
+    U.$$('.seg[data-set] button', el).forEach(b => b.onclick = () => { ST.applySettings(s, { [b.parentElement.dataset.set]: +b.dataset.v }, scope()); UI.go('tutor', { tab: 'levels' }); });
+    U.$$('[data-preset]', el).forEach(b => b.onclick = () => { const p = ST.presets[b.dataset.preset]; ST.applySettings(s, { read: p.read, speak: p.speak, vocab: p.vocab, numMax: p.numMax }, scope()); UI.go('tutor', { tab: 'levels' }); });
+    const c = U.$('#lv-clear', el); if (c) c.onclick = () => { s.progress.current.today = null; ST.save(); UI.go('tutor', { tab: 'levels' }); };
+    U.$('#lv-teach', el).onchange = (e) => { db.tutor.teachAll = e.target.checked; ST.save(); };
+    U.$('#lv-ws', el).onchange = (e) => { db.tutor.showWorkshop = e.target.checked; ST.save(); UI.go('tutor', { tab: 'levels' }); };
+  }
+
+  // ---------- curriculum preview ----------
+  function bandTexts(step) {
+    // collect the reading material of a step for each band (for preview)
+    const out = {};
+    const grab = (obj, f) => { if (!obj) return; ['k', 'g1', 'g2', 'g3'].forEach(b => { if (obj[b] == null) return; const v = obj[b]; const arr = Array.isArray(v) ? v : [v]; out[b] = (out[b] || []).concat(arr.map(f).flat().filter(Boolean)); }); };
+    grab(step.cap, x => typeof x === 'string' ? x : null);
+    grab(step.texts, x => x.text);
+    grab(step.clues, x => x.text);
+    grab(step.routes, x => x.text);
+    grab(step.rounds, x => Array.isArray(x) ? x.map(r => r.text) : x.text);
+    grab(step.sentences, x => x.tiles ? x.tiles.join(' ') : null);
+    grab(step.events, x => Array.isArray(x) ? x.map(e => e.cap).join(' / ') : x.cap);
+    return out;
+  }
+  UI.bandTexts = bandTexts;
+  function tabCurriculum(el) {
+    const s = ST.active();
+    el.innerHTML = `<p>Every lesson is ready to teach: press <b>Teach</b> to start or continue, <b>Repeat fresh</b> for new examples and the next text version, or open any single activity. Lessons can be taught in any order.</p>` +
+      CUR.units.map(u => `<details class="unit" ${u.n === (CUR.byId[CUR.nextLesson(s)] || {}).unit ? 'open' : ''}><summary><b>Unit ${u.n} · ${U.esc(u.title)}</b> <span class="muted">${U.esc(u.place)} · ${U.esc(u.en)}</span></summary>
+        <p class="muted">${U.esc(u.goal)}</p>${u.school ? `<p class="school"><b>School links (PGCPS French immersion):</b> ${U.esc(u.school)}</p>` : ''}
+        ${u.lessons.map(id => lessonCard(CUR.byId[id], s)).join('')}</details>`).join('');
+    U.$$('[data-teach]', el).forEach(b => b.onclick = () => UI.startLesson(b.dataset.teach));
+    U.$$('[data-fresh]', el).forEach(b => b.onclick = () => UI.startLesson(b.dataset.fresh, { fresh: true }));
+    U.$$('[data-short]', el).forEach(b => b.onclick = () => UI.startLesson(b.dataset.short, { fresh: true, route: 'short' }));
+    U.$$('[data-one]', el).forEach(b => { const [lid, sid] = b.dataset.one.split('|'); b.onclick = () => UI.startLesson(lid, { single: sid }); });
+  }
+  function lessonCard(l, s) {
+    const lp = s.progress.lessons[l.id];
+    const bt = {};
+    l.steps.concat(l.extensions).forEach(st => { const t = bandTexts(st); Object.keys(t).forEach(b => { bt[b] = (bt[b] || []).concat(t[b].map(x => '[' + st.title + '] ' + x)); }); });
+    return `<details class="lesson-card"><summary><b>${l.unit}.${l.n} ${U.esc(l.title)}</b> <span class="tag">${PURPOSE[l.purpose]}</span> ${lp && lp.completedAt ? '<span class="tag ok">done · end check ' + U.esc(lp.endCheck || '') + '</span>' : ''}</summary>
+      <div class="row"><button class="btn small" data-teach="${l.id}">Teach</button><button class="btn small" data-fresh="${l.id}">Repeat fresh</button><button class="btn small ghost" data-short="${l.id}">Short route (~${CUR.minutes(l, l.short)} min)</button></div>
+      <dl class="meta">
+        <dt>Mission</dt><dd>${U.esc(l.mission.en)}<br><i>${U.esc(FR.typo(l.mission.fr))}</i></dd>
+        <dt>Story</dt><dd>Beginning: ${U.esc(l.story.start)}<br>Problem: ${U.esc(l.story.problem)}<br>Outcome: ${U.esc(l.story.outcome)}</dd>
+        <dt>Speaking goal</dt><dd>${U.esc(l.speaking.en)} — <i>${U.esc(l.speaking.frames.map(FR.typo).join(' | '))}</i></dd>
+        <dt>Reading goal</dt><dd>${U.esc(l.reading)}</dd>
+        <dt>Featured</dt><dd><b>${U.esc(FR.typo(l.featured.fr))}</b> — ${U.esc(l.featured.en)}</dd>
+        <dt>New words</dt><dd>${U.esc(l.newWords.join(', '))}</dd>
+        <dt>Review targets</dt><dd>${U.esc(l.review.join(', '))}</dd>
+        <dt>End check</dt><dd>${U.esc(l.endCheck)}</dd>
+        ${l.school ? `<dt>School links</dt><dd>${U.esc(l.school)}</dd>` : ''}
+        ${l.hands ? `<dt>Hands-on</dt><dd>${U.esc(l.hands)}</dd>` : ''}
+      </dl>
+      <h4>Plan (~${CUR.minutes(l)} min full · ~${CUR.minutes(l, l.short)} min short)</h4>
+      <table class="plan"><tr><th>Step</th><th>Activity</th><th>Min</th><th>Short</th><th></th></tr>${l.steps.map(st => `<tr><td>${U.esc(st.title)}</td><td>${st.type}${st.goal ? ' — ' + U.esc(st.goal) : ''}</td><td>${st.min}</td><td>${l.short.indexOf(st.id) >= 0 ? '✓' : ''}</td><td><button class="btn small ghost" data-one="${l.id}|${st.id}">Open alone</button></td></tr>`).join('')}</table>
+      <h4>Extra challenges</h4><ul>${l.extensions.map(x => `<li>${U.esc(x.title)} (${x.type}) <button class="btn small ghost" data-one="${l.id}|${x.id}">Open</button></li>`).join('')}</ul>
+      <h4>Reading material by band</h4>${['k', 'g1', 'g2', 'g3'].map(b => bt[b] ? `<details><summary>${{ k: 'Kindergarten', g1: 'Grade 1', g2: 'Grade 2', g3: 'Grade 3' }[b]} (${bt[b].length})</summary><ul class="texts">${bt[b].map(t => `<li>${U.esc(FR.typo(t))}</li>`).join('')}</ul></details>` : '').join('')}
+      <p class="muted small">Generated activities (sorting, counting, positions, scene search, graphs) build fresh examples from the word bank at the current level each time.</p></details>`;
+  }
+
+  // ---------- backup ----------
+  function download(name, text) {
+    const blob = new Blob([text], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  UI.download = download;
+  function tabBackup(el) {
+    const s = ST.active();
+    el.innerHTML = `<div class="backup">
+      <p>Everything is saved on this device only (no account, no internet). Export a backup file to keep it safe or move it to another device.</p>
+      <div class="row"><button class="btn" id="bk-all">Export all students</button><button class="btn" id="bk-one">Export ${U.esc(s.profile.name)} only</button></div>
+      <h3>Restore</h3><input type="file" id="bk-file" accept="application/json,.json">
+      <div class="row"><label class="inline"><input type="radio" name="imode" value="merge" checked> Add / update these students (keep others)</label><label class="inline"><input type="radio" name="imode" value="replace"> Replace everything on this device</label></div>
+      <button class="btn" id="bk-import">Import backup</button><p id="bk-msg" class="muted"></p>
+      <h3>Clear progress</h3><button class="btn danger" id="bk-clear">Clear ${U.esc(s.profile.name)}’s progress…</button></div>`;
+    const stamp = () => new Date().toISOString().slice(0, 10);
+    U.$('#bk-all').onclick = () => download('petit-monde-backup-' + stamp() + '.json', ST.exportJSON());
+    U.$('#bk-one').onclick = () => download('petit-monde-' + s.profile.name.replace(/\W+/g, '_') + '-' + stamp() + '.json', ST.exportJSON(s.id));
+    U.$('#bk-import').onclick = () => {
+      const f = U.$('#bk-file').files[0]; const msg = U.$('#bk-msg');
+      if (!f) { msg.textContent = 'Choose a backup file first.'; return; }
+      const mode = U.$('input[name=imode]:checked').value;
+      const rd = new FileReader();
+      rd.onload = () => {
+        let d; try { d = ST.validateImport(rd.result); } catch (e) { msg.textContent = 'Could not import: ' + e.message; return; }
+        const names = d.order.map(id => d.students[id].profile.name).join(', ');
+        UI.confirm(mode === 'replace' ? 'Replace everything?' : 'Import students?', (mode === 'replace' ? 'All students on this device will be replaced by: ' : 'These students will be added or updated: ') + names, 'Import', () => { ST.importData(d, mode); msg.textContent = 'Imported: ' + names; W.toast(true, 'Import OK'); UI.go('tutor', { tab: 'students' }); });
+      };
+      rd.readAsText(f);
+    };
+    U.$('#bk-clear').onclick = () => UI.confirm('Clear ' + s.profile.name + '’s progress?', 'This erases lesson positions, observations, stars, rewards and books for this student on this device.', 'Clear progress', () => { ST.resetProgress(s.id); UI.go('tutor', { tab: 'backup' }); }, s.profile.name);
+  }
+
+  // ---------- "Où commence-t-on ?" placement ----------
+  UI.screens.placement = function (app, p) {
+    const s = ST.active();
+    const P = ARA.placement;
+    const st = { i: 0, res: { read: null, numMax: null, speak: null, vocab: null }, named: [], familiar: (s.placement.familiar || []).slice() };
+    const steps = ['intro', 'read', 'numbers', 'speak', 'vocab', 'familiar', 'result'];
+    const draw = () => {
+      const k = steps[st.i];
+      let h = '';
+      if (k === 'intro') h = `<h2>Où commence-t-on ?</h2><p>A 5-minute check to choose ${U.esc(s.profile.name)}’s starting levels. Try a few examples together; tap what the student can do comfortably. Skip any part.</p><div class="row"><button class="btn big" data-go="1">Start</button><button class="btn big ghost" id="pl-skipall">Skip — use the ${U.esc(ST.presets[s.profile.grade].label)} preset</button></div>`;
+      if (k === 'read') h = `<h2>Lecture</h2><p class="muted">Student view below. Ask: « Lis avec moi. » Tap the hardest card the student reads comfortably (help with one word is fine).</p><div class="pl-cards">${P.read.map((r, i) => `<button class="pl-card ${st.res.read === i ? 'on' : ''}" data-read="${i}">${r.pic ? `<div class="pl-pic">${W.pic(r.pic)}</div>` : ''}<div class="readtext">${U.esc(FR.typo(r.text))}</div><span class="muted">${U.esc(r.en)}</span></button>`).join('')}</div>`;
+      if (k === 'numbers') h = `<h2>Nombres</h2><p class="muted">Ask the student to count, then show and read a number: « Compte jusqu’à… », « Montre-moi dix-sept. » Tap the highest range handled comfortably.</p><div class="pl-cards">${P.numbers.map(n => `<button class="pl-card ${st.res.numMax === n.max ? 'on' : ''}" data-num="${n.max}"><div class="pl-pic">${A.item({ t: 'pomme', n: Math.min(n.show, 100) })}</div><b class="big-num">${n.show}</b><span class="muted">${U.esc(n.en)}</span></button>`).join('')}</div>`;
+      if (k === 'speak') h = `<h2>Parole</h2><p class="muted">Ask: « Qu’est-ce que tu vois ? Qu’est-ce que le chat fait ? » Tap the description closest to what the student said unaided.</p><div class="pl-scene">${A.scene({ bg: 'parc', landmarks: [{ id: 'L0', t: 'banc', c: 'vert', x: 360 }, { id: 'L1', t: 'arbre', x: 700 }], objects: [{ id: 'a', spec: 'chat:noir+collier:rouge', pos: 'sous', land: 'L0' }, { id: 'b', spec: 'oiseau:jaune', pos: 'dans', land: 'L1' }] }).svg}</div><div class="pl-cards">${P.speak.map((sp, i) => `<button class="pl-card ${st.res.speak === i ? 'on' : ''}" data-speak="${i}"><b>${U.esc(sp.en)}</b><i>${U.esc(FR.typo(sp.ex))}</i></button>`).join('')}</div>`;
+      if (k === 'vocab') h = `<h2>Vocabulaire</h2><p class="muted">Point to each picture: « Qu’est-ce que c’est ? » Tap the ones the student names in French.</p><div class="pl-grid">${P.vocab.map((v, i) => `<button class="pl-card ${st.named.indexOf(i) >= 0 ? 'on' : ''}" data-voc="${i}">${W.pic(v.spec)}<span class="muted">${U.esc(v.word)}</span></button>`).join('')}</div>`;
+      if (k === 'familiar') h = `<h2>Familiar work</h2><p class="muted">Tick lessons that would be pure review so they are skipped (they stay available in the curriculum).</p><div class="pl-fam">${CUR.lessons.map(l => `<label class="inline"><input type="checkbox" data-fam="${l.id}" ${st.familiar.indexOf(l.id) >= 0 ? 'checked' : ''}> ${l.unit}.${l.n} ${U.esc(l.title)} <span class="muted">— ${U.esc(l.mission.en.slice(0, 70))}…</span></label>`).join('')}</div>`;
+      if (k === 'result') {
+        const r = result();
+        h = `<h2>Starting settings</h2><ul><li>Reading: <b>${U.esc(ST.readLabels[r.read])}</b></li><li>Speaking: <b>${U.esc(ST.speakLabels[r.speak])}</b></li><li>Vocabulary: <b>${U.esc(ST.vocabLabels[r.vocab])}</b></li><li>Numbers up to: <b>${r.numMax}</b></li><li>Skipping: ${st.familiar.length ? U.esc(st.familiar.map(id => CUR.byId[id].title).join(', ')) : 'nothing'}</li><li>First mission: <b>${U.esc(CUR.byId[r.start].title)}</b></li></ul>
+          <p class="muted">These are starting points; change them any time from the tutor drawer.</p><div class="row"><button class="btn big" id="pl-save">Save and start</button><button class="btn big ghost" id="pl-saveonly">Save only</button></div>`;
+      }
+      app.innerHTML = `<div class="tutorscreen placement"><header class="topbar"><button class="icon-btn" id="pl-x">✕</button><div class="title"><b>Where shall we begin?</b><span class="loc">${U.esc(s.profile.name)} · ${st.i}/${steps.length - 1}</span></div></header><div class="pl-body">${h}</div>
+        ${k !== 'intro' ? `<footer class="navbar"><button class="btn ghost" data-go="-1">←</button>${k !== 'result' ? '<button class="btn ghost" data-go="1">Skip this part</button><button class="btn" data-go="1">Next →</button>' : ''}</footer>` : ''}</div>`;
+      U.$('#pl-x').onclick = () => UI.go('home');
+      U.$$('[data-go]').forEach(b => b.onclick = () => { st.i = U.clamp(st.i + +b.dataset.go, 0, steps.length - 1); draw(); });
+      U.$$('[data-read]').forEach(b => b.onclick = () => { st.res.read = +b.dataset.read; draw(); });
+      U.$$('[data-num]').forEach(b => b.onclick = () => { st.res.numMax = +b.dataset.num; draw(); });
+      U.$$('[data-speak]').forEach(b => b.onclick = () => { st.res.speak = +b.dataset.speak; draw(); });
+      U.$$('[data-voc]').forEach(b => b.onclick = () => { const i = +b.dataset.voc; const k2 = st.named.indexOf(i); if (k2 >= 0) st.named.splice(k2, 1); else st.named.push(i); draw(); });
+      U.$$('[data-fam]').forEach(b => b.onchange = () => { const id = b.dataset.fam; const k2 = st.familiar.indexOf(id); if (b.checked && k2 < 0) st.familiar.push(id); if (!b.checked && k2 >= 0) st.familiar.splice(k2, 1); });
+      const sk = U.$('#pl-skipall'); if (sk) sk.onclick = () => { s.placement.done = true; ST.save(); if (p && p.then === 'start') UI.startLesson(CUR.nextLesson(s)); else UI.go('home'); };
+      const sv = U.$('#pl-save'); if (sv) sv.onclick = () => save(true);
+      const so = U.$('#pl-saveonly'); if (so) so.onclick = () => save(false);
+    };
+    function result() {
+      const pre = ST.presets[s.profile.grade];
+      let vocab = pre.vocab;
+      if (st.named.length) {
+        const t1 = P.vocab.filter((v, i) => v.tier === 1 && st.named.indexOf(i) >= 0).length, t1n = P.vocab.filter(v => v.tier === 1).length;
+        const t2 = P.vocab.filter((v, i) => v.tier === 2 && st.named.indexOf(i) >= 0).length, t2n = P.vocab.filter(v => v.tier === 2).length;
+        vocab = t2 >= t2n / 2 ? 2 : t1 >= t1n / 2 ? 1 : 0;
+      }
+      const r = { read: st.res.read != null ? st.res.read : pre.read, speak: st.res.speak != null ? st.res.speak : pre.speak, vocab: vocab, numMax: st.res.numMax || pre.numMax };
+      r.start = (CUR.lessons.find(l => st.familiar.indexOf(l.id) < 0 && !(s.progress.lessons[l.id] && s.progress.lessons[l.id].completedAt)) || CUR.lessons[0]).id;
+      return r;
+    }
+    function save(start) {
+      const r = result();
+      Object.assign(s.settings, { read: r.read, speak: r.speak, vocab: r.vocab, numMax: r.numMax });
+      s.placement = { done: true, familiar: st.familiar, at: new Date().toISOString() };
+      ST.save();
+      if (start) UI.startLesson(r.start, { noReview: true }); else UI.go('home');
+    }
+    draw();
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,132 @@
+/* Activity registry and shared student-facing widgets. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA = root.ARA || {};
+  const U = ARA.util, A = ARA.art, FR = ARA.fr;
+  const ACT = ARA.acts = {};
+  const W = ARA.widgets = {};
+
+  W.esc = U.esc;
+  W.pic = function (spec, opts) {
+    if (spec && spec.person) {
+      const base = spec.person === 'self' ? (ARA.store.active().profile.avatar) : ARA.characters[spec.person];
+      return A.person(Object.assign({}, base, { outfit: spec.outfit || base.outfit, expr: spec.expr || 'sourire' }), { vb: '-6 -8 212 312' });
+    }
+    if (spec && spec.scene) return A.scene(Object.assign({ bg: 'parc' }, spec.scene)).svg;
+    return A.item(spec, opts || {});
+  };
+
+  // Brief French feedback (never spoken aloud — visual only)
+  const GOOD = ['Bravo !', 'Oui !', 'Super !', 'Bien joué !', 'Exact !'];
+  const TRY = ['Regarde encore.', 'Relis l’indice.', 'Presque ! Essaie encore.', 'Pas tout à fait.'];
+  W.toast = function (ok, msg) {
+    const t = U.$('#toast');
+    if (!t) return;
+    t.textContent = FR.typo(msg || (ok ? GOOD[Math.floor(Math.random() * GOOD.length)] : TRY[Math.floor(Math.random() * TRY.length)]));
+    t.className = 'toast show ' + (ok ? 'ok' : 'no');
+    clearTimeout(W._tt);
+    W._tt = setTimeout(() => { t.className = 'toast'; }, 1600);
+  };
+
+  /* Reading text: each sentence is tappable to open the focus reader (tutor phonics tools).
+     Returns HTML. */
+  W.readText = function (text, cls) {
+    const sents = ARA.phonics.sentences(text);
+    return `<div class="readtext ${cls || ''}">` + sents.map((s, i) => `<span class="sent" data-sent="${U.esc(s)}" role="button" tabindex="0">${U.esc(FR.typo(s))}</span>`).join(' ') + `</div>`;
+  };
+  W.bindReadText = function (rootEl) {
+    U.$$('.sent', rootEl).forEach(s => s.addEventListener('click', (e) => { e.stopPropagation(); ARA.ui.openFocus(s.dataset.sent); }));
+  };
+
+  /* Tap-or-drag: every draggable element also works with two taps
+     (tap the item, then tap the destination). */
+  W.dragTap = function (container, opts) {
+    // opts: itemSel, dropSel, onDrop(itemEl, dropEl, point), onSelect(itemEl)
+    let sel = null, drag = null;
+    const clear = () => { U.$$(opts.itemSel, container).forEach(x => x.classList.remove('selected')); container.classList.remove('has-sel'); sel = null; };
+    container.addEventListener('pointerdown', (e) => {
+      const it = e.target.closest(opts.itemSel);
+      if (!it || !container.contains(it) || it.classList.contains('locked')) return;
+      drag = { el: it, x: e.clientX, y: e.clientY, moved: false, ghost: null, id: e.pointerId };
+    });
+    container.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) > 10) {
+        drag.moved = true;
+        const r = drag.el.getBoundingClientRect();
+        const g = drag.el.cloneNode(true);
+        g.classList.add('drag-ghost'); g.style.width = r.width + 'px'; g.style.height = r.height + 'px';
+        document.body.appendChild(g); drag.ghost = g; drag.ox = e.clientX - r.left; drag.oy = e.clientY - r.top;
+        try { container.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
+        clear(); drag.el.classList.add('dragging'); container.classList.add('has-sel');
+      }
+      if (drag.moved) { drag.ghost.style.left = (e.clientX - drag.ox) + 'px'; drag.ghost.style.top = (e.clientY - drag.oy) + 'px'; e.preventDefault(); }
+    });
+    const end = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag; drag = null;
+      if (d.moved) {
+        d.ghost.remove(); d.el.classList.remove('dragging'); container.classList.remove('has-sel');
+        const under = document.elementFromPoint(e.clientX, e.clientY);
+        const drop = under && under.closest(opts.dropSel);
+        if (drop) opts.onDrop(d.el, drop, { x: e.clientX, y: e.clientY });
+        return;
+      }
+    };
+    container.addEventListener('pointerup', end);
+    container.addEventListener('pointercancel', (e) => { if (drag && drag.ghost) drag.ghost.remove(); drag = null; container.classList.remove('has-sel'); });
+    container.addEventListener('click', (e) => {
+      const it = e.target.closest(opts.itemSel);
+      if (it && container.contains(it) && !it.classList.contains('locked')) {
+        if (sel === it) { clear(); return; }
+        clear(); sel = it; it.classList.add('selected'); container.classList.add('has-sel');
+        if (opts.onSelect) opts.onSelect(it);
+        return;
+      }
+      const drop = e.target.closest(opts.dropSel);
+      if (drop && sel) { const s = sel; clear(); opts.onDrop(s, drop, { x: e.clientX, y: e.clientY }); }
+    });
+    return { clear };
+  };
+
+  // Option cards (pictures or text) — returns HTML
+  W.options = function (opts, kind) {
+    return `<div class="opts n${opts.length}">` + opts.map((o, i) => `<button class="opt" data-i="${i}">${kind === 'text' ? `<span class="opt-text">${U.esc(FR.typo(o))}</span>` : (o.html || W.pic(o))}</button>`).join('') + `</div>`;
+  };
+
+  // Sentence frame for speaking (visual only)
+  W.frame = function (frame) {
+    return `<div class="frame">${U.esc(FR.typo(frame)).replace(/___/g, '<span class="blank">&nbsp;</span>')}</div>`;
+  };
+
+  // Scene picture from a story scene spec
+  W.storyScene = function (sc, student, ls) {
+    sc = sc || {};
+    let s = A.background(sc.bg || 'place');
+    if (sc.weather) s += A.weather(sc.weather);
+    const ppl = sc.people || [];
+    const n = ppl.length;
+    ppl.forEach((p, i) => {
+      const who = p.who === 'self' ? Object.assign({}, student.profile.avatar) : Object.assign({}, ARA.characters[p.who] || {});
+      if (p.outfit) who.outfit = p.outfit;
+      if (p.outfitFrom && ls && ls[p.outfitFrom]) who.outfit = ls[p.outfitFrom];
+      who.expr = p.expr || 'sourire';
+      const x = p.x != null ? p.x : (1000 / (n + 1)) * (i + 1);
+      const h = p.h || 330;
+      s += `<svg x="${x - h * 0.33}" y="${(p.y || 470) - h}" width="${h * 0.66}" height="${h}" viewBox="-6 -8 212 312">${A.person(who, { raw: true })}</svg>`;
+    });
+    (sc.items || []).forEach(it => {
+      let spec = it.spec;
+      if (it.from && ls && ls[it.from]) spec = ls[it.from];
+      if (!spec) return;
+      const arr = Array.isArray(spec) ? spec : [spec];
+      arr.forEach((sp, k) => {
+        const p = A.parse(sp);
+        if (p.n != null && p.n > 1) { const g = A.groupInner(p); const w = it.w || 180; const scale = w / g.w; s += `<g transform="translate(${it.x + k * (w + 10)} ${it.y}) scale(${scale})">${g.svg}</g>`; }
+        else s += A.place(p, (it.x || 500) + k * ((it.w || 110) + 8), it.y || 360, it.w || 110);
+      });
+    });
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" class="scene" preserveAspectRatio="xMidYMid meet">${s}</svg>`;
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
