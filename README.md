@@ -6,6 +6,8 @@ Everything runs in the browser with no account, server, API key or internet conn
 
 ## Launch
 
+**Easiest: one file.** `dist/mon-petit-quartier.html` contains the whole app (lessons, pictures, fonts). Download it and double-click it, or open it in Chrome on a tablet from the Downloads / Files app. Progress is saved in that browser on that device. Rebuild it after editing lessons with `python3 tools/build-single.py`.
+
 **Laptop (quickest):** double-click `index.html` (Chrome, Edge or Firefox). That’s all.
 
 **Laptop with offline caching:** from this folder run `python3 -m http.server 8000` and open <http://localhost:8000>.

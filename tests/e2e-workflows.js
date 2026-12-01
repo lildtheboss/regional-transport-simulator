@@ -28,7 +28,7 @@ const MONITOR = () => {
   console.log('1. Open the game: no built-in student; type a name to create a profile');
   await p.goto(URL); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await p.reload();
   ok(await p.locator('#w-name').count() === 1, 'welcome screen asks for a name');
-  ok(!(await p.content()).includes('Ara'), 'the name “Ara” appears nowhere');
+  ok(!(await p.locator('body').innerText()).includes('Ara') && !/\bAra\b/.test((await p.content()).replace(/base64,[^)"']+/g, '')), 'the name “Ara” appears nowhere');
   await p.click('#w-go');
   ok(await p.locator('#w-name.bad').count() === 1, 'an empty name is refused');
   await p.fill('#w-name', 'Léa'); await p.click('.seg[data-set="grade"] button[data-v="K"]'); await p.fill('#w-name', 'Léa'); await p.click('#w-go');
