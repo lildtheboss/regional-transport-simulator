@@ -8,6 +8,8 @@ Everything runs in the browser with no account, server, API key or internet conn
 
 **Easiest: one file.** `dist/mon-petit-quartier.html` contains the whole app (lessons, pictures, fonts). Download it and double-click it, or open it in Chrome on a tablet from the Downloads / Files app. Progress is saved in that browser on that device. Rebuild it after editing lessons with `python3 tools/build-single.py`.
 
+**Android app (APK):** `dist/mon-petit-quartier.apk` (Android 5.0 and later, fully offline, no permissions). Copy it to the phone or tablet, tap it, and allow *Install unknown apps* for your Files app or browser when Android asks. Inside the app, 🔊 on the tutor side uses Android’s French text-to-speech (*Settings › Text-to-speech*; install a French voice if it sounds English), backups open Android’s “save as” and file picker, and the Back button goes back one screen. The app keeps its own progress, separate from any browser copy: move it with *Tutor settings › Backup*. Rebuild with `bash tools/build-apk.sh` (needs `sudo apt-get install aapt zipalign apksigner android-sdk-platform-23 dalvik-exchange` and a JDK). The first build creates `android/release.keystore` (not committed): keep a copy, because Android only installs an update over an existing install when it is signed with the same key.
+
 **Laptop (quickest):** double-click `index.html` (Chrome, Edge or Firefox). That’s all.
 
 **Laptop with offline caching:** from this folder run `python3 -m http.server 8000` and open <http://localhost:8000>.

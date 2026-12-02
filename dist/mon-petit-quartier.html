@@ -2016,8 +2016,11 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
   // ---------- audio (tutor section only, on tap) ----------
   const AU = ARA.audio = {};
   AU.rate = 0.9;
-  AU.available = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
+  // Inside the Android app (android/), speech goes through Android's own text-to-speech (window.AndroidBridge).
+  const bridge = () => typeof window !== 'undefined' && window.AndroidBridge;
+  AU.available = () => typeof window !== 'undefined' && (!!bridge() || 'speechSynthesis' in window);
   AU.say = function (text) {
+    if (bridge()) { try { bridge().speak(String(text).replace(/___/g, '…'), AU.rate); } catch (e) { /* ignore */ } return; }
     if (!AU.available()) { if (ARA.widgets) ARA.widgets.toast(false, 'No French voice on this device'); return; }
     try {
       window.speechSynthesis.cancel();
@@ -9266,6 +9269,18 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
     U.$$('[data-sid]').forEach(b => b.onclick = () => UI.go('summary', { id: b.dataset.sid }));
   };
 
+  // Android Back button (android/ app): close what is open, otherwise press the screen's own ← button.
+  // Returns false on the home screen so Android can leave the app.
+  UI.androidBack = function () {
+    for (const id of ['#modal', '#focus']) { const el = U.$(id); if (el && !el.classList.contains('hidden')) { el.classList.add('hidden'); return true; } }
+    const dr = U.$('#drawer'); if (dr && dr.classList.contains('open')) { UI.closeDrawer(); return true; }
+    const pop = document.getElementById('glosspop'); if (pop && pop.classList.contains('show')) { pop.classList.remove('show'); return true; }
+    const back = U.$('#app .topbar .icon-btn');
+    if (back) { back.click(); return true; }
+    if (current !== 'home' && ST.active()) { UI.go('home'); return true; }
+    return false;
+  };
+
   // ---------- boot ----------
   UI.boot = function () {
     ST.load();
@@ -9435,6 +9450,7 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
 
   // ---------- backup ----------
   function download(name, text) {
+    if (window.AndroidBridge) { window.AndroidBridge.saveFile(name, text); return; } // Android app: system “save as” dialog
     const blob = new Blob([text], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);

@@ -266,6 +266,18 @@
     U.$$('[data-sid]').forEach(b => b.onclick = () => UI.go('summary', { id: b.dataset.sid }));
   };
 
+  // Android Back button (android/ app): close what is open, otherwise press the screen's own ← button.
+  // Returns false on the home screen so Android can leave the app.
+  UI.androidBack = function () {
+    for (const id of ['#modal', '#focus']) { const el = U.$(id); if (el && !el.classList.contains('hidden')) { el.classList.add('hidden'); return true; } }
+    const dr = U.$('#drawer'); if (dr && dr.classList.contains('open')) { UI.closeDrawer(); return true; }
+    const pop = document.getElementById('glosspop'); if (pop && pop.classList.contains('show')) { pop.classList.remove('show'); return true; }
+    const back = U.$('#app .topbar .icon-btn');
+    if (back) { back.click(); return true; }
+    if (current !== 'home' && ST.active()) { UI.go('home'); return true; }
+    return false;
+  };
+
   // ---------- boot ----------
   UI.boot = function () {
     ST.load();

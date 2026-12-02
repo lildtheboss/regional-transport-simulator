@@ -115,8 +115,11 @@
   // ---------- audio (tutor section only, on tap) ----------
   const AU = ARA.audio = {};
   AU.rate = 0.9;
-  AU.available = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
+  // Inside the Android app (android/), speech goes through Android's own text-to-speech (window.AndroidBridge).
+  const bridge = () => typeof window !== 'undefined' && window.AndroidBridge;
+  AU.available = () => typeof window !== 'undefined' && (!!bridge() || 'speechSynthesis' in window);
   AU.say = function (text) {
+    if (bridge()) { try { bridge().speak(String(text).replace(/___/g, '…'), AU.rate); } catch (e) { /* ignore */ } return; }
     if (!AU.available()) { if (ARA.widgets) ARA.widgets.toast(false, 'No French voice on this device'); return; }
     try {
       window.speechSynthesis.cancel();

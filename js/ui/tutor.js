@@ -152,6 +152,7 @@
 
   // ---------- backup ----------
   function download(name, text) {
+    if (window.AndroidBridge) { window.AndroidBridge.saveFile(name, text); return; } // Android app: system “save as” dialog
     const blob = new Blob([text], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
