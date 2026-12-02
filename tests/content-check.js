@@ -59,14 +59,15 @@ Object.keys(CJ.verbs).forEach(v => Object.keys(CJ.tenses).forEach(t => [0, 1, 2,
 ARA.atelier.topics.forEach(t => ok(t.intro && t.how, 'atelier topic ' + t.id));
 
 // ---------- 3. Curriculum structure ----------
-eq(CUR.units.length, 6, 'six units');
-eq(CUR.lessons.length, 24, '24 lessons');
+eq(CUR.units.length, 7, 'seven units (unit 7: On parle pour de vrai !)');
+eq(CUR.lessons.length, 30, '30 lessons');
 const TYPES = Object.keys(ARA.acts);
 const titles = new Set(), missions = new Set();
-CUR.units.forEach(u => {
+CUR.units.filter(u => u.n <= 6).forEach(u => {
   const ls = u.lessons.map(id => CUR.byId[id]);
   eq(ls.map(l => l.purpose).join(','), 'discover,task,read,create', 'unit ' + u.n + ' purposes');
 });
+ARA.store.load(); ok(CUR.unit(7).open && CUR.unlockedUnits({ progress: { lessons: {} }, placement: { familiar: [] } }).indexOf(7) >= 0, 'unit 7 is open from the start');
 CUR.lessons.forEach(l => {
   ['title', 'mission', 'story', 'speaking', 'reading', 'featured', 'newWords', 'review', 'endCheck', 'hands', 'outcome'].forEach(k => ok(l[k], l.id + ' has ' + k));
   ok(!titles.has(l.title), 'unique title ' + l.title); titles.add(l.title);
@@ -277,6 +278,49 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   eq(ARA.progress.maxStation(st, 'cafe'), 10, 'shop cap in the tutor’s town follows missions done');
   AD.rate(st, 'chunk:a1-merci', 1); eq(st.items['chunk:a1-merci'].box, 3, '“almost” keeps the card in its box');
   AD.rate(st, 'chunk:a1-merci', 0); eq(st.items['chunk:a1-merci'].box, 1, '“didn’t know” sends the card back to box 1');
+}
+
+// ---------- « Ce qu’on veut dire »: six lessons for the tutor, paired with unit 7 ----------
+{
+  const DI = ARA.dire;
+  eq(DI.lessons.length, 6, 'six tutor lessons');
+  ok(DI.lessons.every(l => CUR.byId[l.kids] && CUR.byId[l.kids].dire === l.id), 'each tutor lesson is paired with a unit-7 mission (both ways)');
+  const seenFocus = {};
+  DI.lessons.forEach((l, li) => {
+    ok(l.say && l.can.kids && l.can.me && l.links, l.id + ': goal, can-dos, links');
+    ok(l.focus.length >= 1 && l.focus.length <= 2, l.id + ': one or two language choices');
+    l.focus.forEach(f => ok(f.says.length && f.swaps.length >= 4 && f.frames.length && f.mistakes.length && f.child.fr && f.child.en && f.honest, l.id + '/' + f.id + ': explanation, swaps, frame, mistake, child line, honest note'));
+    const kinds = l.practice.map(it => it.kind);
+    ['write', 'react', 'explain'].forEach(k => ok(kinds.indexOf(k) >= 0, l.id + ' practice has a ' + k + ' question'));
+    ok(l.practice.some(it => it.kind === 'write' && (it.accept || []).length >= 2), l.id + ': at least one question with several accepted answers (each explained)');
+    if (li > 0) ok(l.recall.length >= 2 && l.recall.every(it => it.focus.some(f => seenFocus[f])), l.id + ': at least two patterns from earlier lessons come back');
+    l.practice.concat(l.recall).forEach(it => {
+      ok(it.q && ['write','choose','react','explain'].indexOf(it.kind) >= 0 && it.focus && it.focus.length, it.id + ': question, kind, focus');
+      it.focus.forEach(f => ok(DI.focusById[f], it.id + ': known focus ' + f));
+      (it.accept || []).forEach(a => { const r = DI.check(it, a.fr); ok(r.ok && !r.notes.length, it.id + ': accepted answer passes every rule: ' + a.fr + ' ' + r.fix.concat(r.notes).join(' | ')); ok(r.exact, it.id + ': accepted answer recognised as exact'); ok(a.means, it.id + ': each accepted answer says what it means'); });
+      if (it.kind === 'choose') ok(it.options.some(o => o.ok) && it.options.every(o => o.why), it.id + ': options have a why and at least one is right');
+      if (it.kind === 'react') ok(it.child && it.ways.length >= 2, it.id + ': the child’s line and several ways to answer');
+      if (it.kind === 'explain') ok(it.model.length, it.id + ': model explanation');
+    });
+    l.focus.forEach(f => { seenFocus[f.id] = 1; });
+  });
+  // the checker reproduces the feedback a tutor needs on real answers
+  const q1 = DI.byId.d1.practice[0];
+  const r1 = DI.check(q1, 'Elle met c’est bottes');
+  ok(r1.good.some(g => /met/.test(g)) && r1.fix.some(f => /c’est \/ ces \/ ses/.test(f)), 'met is praised and the c’est / ses homophone is explained');
+  const r2 = DI.check(DI.byId.d1.practice[1], 'Dans cette photo, sammy porte une écharpe vert et des gants');
+  ok(r2.fix.some(f => /verte/.test(f)) && r2.notes.some(n => /sur la photo/.test(n)) && r2.good.some(g => /porte/.test(g)), 'agreement fix, sur la photo note, porte praised');
+  const r6 = DI.check(DI.byId.d1.practice[5], 'Porter et pour s’habiller et mettre c’est pour des objets');
+  ok(!r6.ok && r6.fix.some(f => /objects/.test(f)) && r6.fix.some(f => /GET dressed/.test(f)), 'the clothes-vs-objects misconception is caught');
+  ok(DI.check(DI.byId.d1.practice[4], 'Non c’est son manteau').notes.some(n => /Non/.test(n)), 'a flat « Non » gets a teaching note');
+  ok(DI.check(DI.byId.d6.practice[1], 'Moi aussi !').fix.some(f => /non plus/.test(f)), 'moi aussi after a negative is caught');
+  // progress: first try only; patterns stick when they come back
+  const st = { items: {}, adult: { done: {}, openAll: false } };
+  ok(DI.answer(st, q1, 'Elle met ses bottes.', true) && !DI.answer(st, q1, 'x', false), 'only the first attempt is recorded');
+  eq(st.items['focus:porter-mettre'].right, 1, 'focus mastery recorded');
+  DI.answer(st, DI.byId.d2.recall[0], 'Mets ton bonnet et tes gants !', true);
+  eq(DI.patterns(st).find(p => p.focus.id === 'porter-mettre').status, 'stuck', 'porter/mettre “stuck” after coming back right');
+  eq(DI.patterns(st).find(p => p.focus.id === 'imperatif').status, 'new', 'untouched pattern is new');
 }
 
 console.log(`\n${checks} checks, ${fails} failures`);

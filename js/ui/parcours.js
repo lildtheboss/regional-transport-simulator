@@ -35,37 +35,45 @@
     const lv = AD.levelById[fresh[0]];
     setTimeout(() => UI.modal(`<div class="levelup"><div class="big">🎓</div><h2>Niveau ${lv.id} validé !</h2><p>You finished every mission of <b>${U.esc(lv.title)}</b> and you know at least 80% of its word groups.</p><p class="muted">${U.esc(lv.en)}</p><button class="btn big" id="lv-ok">Merci !</button></div>`, (m, close) => { U.$('#lv-ok', m).onclick = close; }), 900);
   }
+  UI.pShell = shell; UI.pPop = pop; UI.pSay = say; UI.pFr = fr;
   const bar = (pct) => `<span class="mbar"><i style="width:${Math.round(100 * pct)}%"></i></span>`;
   const lessonLabel = (l) => `${l.level} · ${l.n}. ${FR.typo(l.title)}`;
 
   // ---------- HOME ----------
   UI.screens.p_home = function (app) {
     const s = me();
-    const nextId = AD.nextLesson(s), nl = AD.byId[nextId];
-    const cur = s.adult.current;
-    const resuming = cur && cur.lessonId === nextId && !cur.finished && (cur.idx > 0 || Object.keys(cur.st || {}).length);
+    const DI = ARA.dire;
+    const nextD = DI.byId[DI.nextLesson(s)], nS = DI.status(s, nextD.id);
     const due = AD.dueCards(s).length;
     const pending = PR.pending(s);
-    shell(app, '🎓 Mon parcours', 'Your own French game · A1 → C2', () => UI.go('tutor'), `
+    const stat = (id) => { const S = DI.status(s, id); return `<span class="dstat">${S.read ? '📖✓' : '📖'} · ✍ ${S.done}/${S.total}${S.recallTotal ? ` · 🔁 ${S.recallDone}/${S.recallTotal}` : ''} · ${S.taught ? '👩‍🏫 taught' : '👩‍🏫 —'}</span>`; };
+    shell(app, '🎓 Mon parcours', 'Grow together: what you and your students want to say', () => UI.go('tutor'), `
       <div class="p-top">
-        <button class="btn huge" id="ph-go">▶ ${resuming ? 'Continue' : 'Start'} : ${U.esc(lessonLabel(nl))}<small>${U.esc(nl.mission.en)}</small></button>
+        <button class="btn huge" id="ph-go">▶ Lesson ${nextD.n}: ${U.esc(nextD.say)}<small>${!nS.read ? 'Start with the French behind it' : nS.done < nS.total ? 'Continue your practice' : nS.recallDone < nS.recallTotal ? 'It comes back: earlier patterns' : 'Open the session plan'} · ${U.esc(nextD.can.kids)}</small></button>
         <div class="tycoon-card"><div class="tc-row"><span class="tc-lvl">Level ${s.level}</span><span class="tc-coins">🪙 ${s.coins}</span></div>
-          <div class="xpbar big"><i style="width:${Math.round(100 * s.xp / PR.xpNeed(s.level))}%"></i></div><div class="muted small">${s.xp} / ${PR.xpNeed(s.level)} XP — every step, card and mission makes your town grow.</div>
+          <div class="xpbar big"><i style="width:${Math.round(100 * s.xp / PR.xpNeed(s.level))}%"></i></div><div class="muted small">${s.xp} / ${PR.xpNeed(s.level)} XP — reading, practising and teaching make your town grow.</div>
           <div class="tc-row"><span class="muted">Income: 🪙 ${PR.incomePerHour(s)} / hour</span><button class="btn small ${pending ? 'pulse' : ''}" id="ph-collect" ${pending ? '' : 'disabled'}>Collect 🪙 ${pending}</button></div></div>
       </div>
-      <div class="p-menu"><button class="btn alt" id="ph-ville">🗺 Ma ville</button><button class="btn rev" id="ph-cards">🃏 Mes briques${due ? ' (' + due + ' due)' : ''}</button><button class="btn" id="ph-prog">📊 My progress</button><button class="btn" id="ph-gym">🏋 Verb gym (tenses)</button><button class="btn ghost" id="ph-set">⚙ Settings</button></div>
-      <h3>The levels</h3>
-      <div class="cefr">${AD.levels.map(l => { const open = AD.isOpen(s, l.id), d = AD.missionsDone(s, l.id), m = AD.mastery(s, l.id); return `<button class="cefr-card ${open ? '' : 'locked'} ${s.adult.validated[l.id] ? 'valid' : ''}" data-lv="${l.id}"><span class="cefr-id">${l.id}</span><b>${U.esc(FR.typo(l.title))}</b><span class="muted small">${U.esc(l.en)}</span><span class="small">Missions ${d}/${l.lessons.length} · word groups ${Math.round(100 * m)}% ${bar(m)}</span>${s.adult.validated[l.id] ? '<span class="badge">✓ validé</span>' : open ? '' : '<span class="badge">🔒</span>'}</button>`; }).join('')}</div>
+      <div class="p-menu"><button class="btn alt" id="ph-pat">🧩 My patterns</button><button class="btn rev" id="ph-cards">🃏 Mes briques${due ? ' (' + due + ' due)' : ''}</button><button class="btn" id="ph-prog">📊 My progress</button><button class="btn" id="ph-gym">🏋 Verb gym (tenses)</button><button class="btn ghost" id="ph-set">⚙ Settings</button></div>
+      <h3>Ce qu’on veut dire — six lessons for you and your students</h3>
+      <p class="muted small">Each lesson pairs a 60-minute mission for the children (unit 7 on their side) with the French behind it for you, practice one question at a time, and patterns that come back in later lessons.</p>
+      <div class="dire-grid">${DI.lessons.map(l => `<button class="dire-card ${l.id === nextD.id ? 'next' : ''}" data-dire="${l.id}"><span class="dn">${l.n}</span><b>${U.esc(l.say)}</b><span class="dfr">${U.esc(FR.typo(l.title))}</span><span class="small">👧 ${U.esc(l.can.kids)}</span><span class="small muted">🎓 ${U.esc(l.focus.map(f => f.title).join(' · '))}</span>${stat(l.id)}</button>`).join('')}</div>
+      <details class="p-extra"><summary>More practice: phrase missions by level (A1–C2) and flashcards</summary>
+        <p class="muted small">Optional extra practice built on word groups and how they stack. Its word groups feed Mes briques.</p>
+        <div class="row"><button class="btn alt small" id="ph-ville">🗺 Ma ville (A1–C2)</button><button class="btn small" id="ph-level">▶ Continue: ${U.esc(lessonLabel(AD.byId[AD.nextLesson(s)]))}</button></div>
+        <div class="cefr">${AD.levels.map(l => { const open = AD.isOpen(s, l.id), d = AD.missionsDone(s, l.id), m = AD.mastery(s, l.id); return `<button class="cefr-card ${open ? '' : 'locked'} ${s.adult.validated[l.id] ? 'valid' : ''}" data-lv="${l.id}"><span class="cefr-id">${l.id}</span><b>${U.esc(FR.typo(l.title))}</b><span class="muted small">${U.esc(l.en)}</span><span class="small">Missions ${d}/${l.lessons.length} · word groups ${Math.round(100 * m)}% ${bar(m)}</span>${s.adult.validated[l.id] ? '<span class="badge">✓ validé</span>' : open ? '' : '<span class="badge">🔒</span>'}</button>`; }).join('')}</div></details>
       <details class="p-how"><summary>How Mon parcours works</summary><ul>
-        <li>Each mission teaches <b>word groups</b> (chunks) people really use, then shows <b>how they stack</b> into sentences.</li>
-        <li>Tap <b>any French word</b> to see its English meaning; tap 🔊 to hear it (your device’s French voice).</li>
-        <li>Steps: word groups → match → how they stack → build sentences from English → conversation → reading → gaps → speaking → final challenge.</li>
-        <li>Word groups go into <b>Mes briques</b>, a flashcard deck with spaced repetition: missed cards come back sooner.</li>
-        <li>A level is <b>validé</b> when its 4 missions are done and you know 80% of its word groups (box 3+). Finishing 3 missions opens the next level.</li>
-        <li>Coins upgrade the shops in each place; upgrades raise your income. Finishing missions in a place lets you upgrade further.</li></ul></details>`);
-    U.$('#ph-go').onclick = () => UI.startAdult(nextId);
+        <li>Lessons are organised by what you want to <b>say</b>: help me find it, go this way, can you help me?, guess what happened, my day, and then?</li>
+        <li>Each lesson: <b>the plan</b> → <b>the French behind it</b> (what a French speaker communicates, what changes if you swap a word, a frame, a likely mistake, a line for a child, honest notes) → <b>your practice</b>, one question at a time with feedback on your exact wording → <b>it comes back</b> (earlier patterns on a new topic) → <b>the session</b> (60 minutes, with a button to teach the children’s mission).</li>
+        <li>Tap <b>any French word</b> for its English meaning; 🔊 reads it with your device’s French voice. The children’s screens stay French-only and silent.</li>
+        <li><b>My patterns</b> shows whether each pattern stuck when it came back.</li>
+        <li>Coins and XP come from reading, practising and teaching; they upgrade the shops in each lesson’s place.</li></ul></details>`);
+    U.$('#ph-go').onclick = () => UI.go('p_dire', { id: nextD.id });
+    U.$$('[data-dire]').forEach(b => b.onclick = () => UI.go('p_dire', { id: b.dataset.dire }));
     U.$('#ph-collect').onclick = () => { const c = PR.collect(s); pop({ coins: c, xp: 0 }, 'Income'); UI.go('p_home'); };
+    U.$('#ph-pat').onclick = () => UI.go('p_motifs');
     U.$('#ph-ville').onclick = () => UI.go('p_ville');
+    U.$('#ph-level').onclick = () => UI.startAdult(AD.nextLesson(s));
     U.$('#ph-cards').onclick = () => UI.go('p_briques');
     U.$('#ph-prog').onclick = () => UI.go('p_progres');
     U.$('#ph-gym').onclick = () => UI.go('atelier', { from: 'parcours' });

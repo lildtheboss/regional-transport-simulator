@@ -42,6 +42,13 @@
         { id: 'lampe', fr: 'Les lumières', icon: '💡', deco: ['bougie:jaune', 'bougie:rose'] },
         { id: 'scene', fr: 'La petite scène', icon: '🎭', deco: ['drapeau:violet', 'cadeau:vert', 'gateau'] }
       ],
+      // ----- Mon parcours: « Ce qu’on veut dire », lesson 5 (the other five use the children’s places) -----
+      maison: [
+        { id: 'cuisine', fr: 'La cuisine', icon: '🍳', deco: ['bol:jaune', 'tasse:bleu', 'baguette'] },
+        { id: 'chambre', fr: 'La chambre', icon: '🛏️', deco: ['couverture:bleu', 'livre:rouge'] },
+        { id: 'entree', fr: 'L’entrée', icon: '🧥', deco: ['manteau:rouge', 'bonnet:jaune', 'bottes:vert'] },
+        { id: 'jardin', fr: 'Le jardin', icon: '🌼', deco: ['fleur:jaune', 'arbre', 'ballon:rouge'] }
+      ],
       // ----- Mon parcours (the tutor's own town, CEFR A1 → C2) -----
       cafe: [
         { id: 'comptoir', fr: 'Le comptoir', icon: '☕', deco: ['tasse:blanc', 'tasse:rouge', 'tasse:bleu'] },
@@ -57,13 +64,13 @@
       ],
       bureau: [
         { id: 'postes', fr: 'Les postes de travail', icon: '💻', deco: ['cahier:bleu', 'crayon:rouge', 'cahier:vert'] },
-        { id: 'reunion', fr: 'La salle de réunion', icon: '📋', deco: ['table:marron', 'chaise:noir', 'chaise:gris'] },
+        { id: 'reunion', fr: 'La salle de réunion', icon: '📋', deco: ['table:marron', 'chaise:bleu', 'chaise:vert'] },
         { id: 'pause', fr: 'Le coin pause', icon: '🍵', deco: ['tasse:vert', 'biscuit', 'tasse:jaune'] },
         { id: 'courrier', fr: 'Le courrier', icon: '✉️', deco: ['invitation', 'boite:marron', 'cadeau:bleu'] }
       ],
       mediatheque: [
         { id: 'rayons', fr: 'Les rayons', icon: '📚', deco: ['livre:rouge', 'livre:vert', 'livre:jaune', 'livre:violet'] },
-        { id: 'lecture', fr: 'Le coin lecture', icon: '🛋️', deco: ['couverture:violet', 'chaise:orange'] },
+        { id: 'lecture', fr: 'Le coin lecture', icon: '🛋️', deco: ['couverture:violet', 'chaise:jaune'] },
         { id: 'expo', fr: 'L’exposition', icon: '🖼️', deco: ['drapeau:bleu', 'drapeau:jaune'] },
         { id: 'jardin', fr: 'Le jardin de lecture', icon: '🌳', deco: ['arbre', 'banc:vert', 'fleur:orange'] }
       ],

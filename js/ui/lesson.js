@@ -387,6 +387,8 @@
         ${rv('fol', 'Follow-up', t.follow ? U.esc(FR.typo(t.follow)) : '')}
         ${rv('ans', 'Sample answers', answers.length ? '<ul>' + answers.map(a => `<li>${U.esc(FR.typo(a))}</li>`).join('') + '</ul>' + (t.alt ? `<p class="muted">Also fine: ${U.esc(t.alt)}</p>` : '') : '')}
         ${rv('hands', 'Hands-on idea', t.hands ? U.esc(t.hands) : '')}
+        ${rv('ez', 'Easier / harder', (t.easier || t.harder) ? (t.easier ? `<p><b>Easier:</b> ${U.esc(FR.typo(t.easier))}</p>` : '') + (t.harder ? `<p><b>Harder:</b> ${U.esc(FR.typo(t.harder))}</p>` : '') : '')}
+        ${rv('why', 'Why do we say it that way?', t.why ? U.esc(FR.typo(t.why)) + (L.dire && UI.screens.p_dire ? ` <button class="linkish" id="d-dire">More in Mon parcours →</button>` : '') : '')}
         ${(act.tutorButtons ? act.tutorButtons(step, st) : []).map(b => `<button class="btn small" data-tb="${b.id}">${U.esc(b.label)}</button>`).join('')}
       </section>
       <section class="${step.type === 'speak' ? 'hl' : ''}"><h4>Spoken French (your judgement)</h4>
@@ -432,6 +434,7 @@
     U.$('#d-simpler').onclick = () => doSupport(m => { m.support = !m.support; });
     U.$('#d-fresh').onclick = () => doSupport(m => { m.fresh = (m.fresh || 0) + 1; });
     U.$('#d-skip').onclick = () => doSupport(m => { m.skipped = true; });
+    const dd = U.$('#d-dire'); if (dd) dd.onclick = () => { UI.closeDrawer(); UI.go('p_dire', { id: L.dire, tab: 'francais' }); };
     const fb = U.$('#d-focus'); if (fb) fb.onclick = () => { const sents = ARA.phonics.sentences(textForFocus); UI.openFocus(sents[0] || textForFocus); };
     U.$$('.seg[data-set] button', d).forEach(b => b.onclick = () => {
       const name = b.parentElement.dataset.set; const scope = (U.$('input[name=scope]:checked', d) || {}).value || 'today';

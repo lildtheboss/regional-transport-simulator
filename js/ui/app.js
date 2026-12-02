@@ -120,7 +120,8 @@
   UI.screens.map = function (app) {
     const s = ST.active();
     const open = CUR.unlockedUnits(s);
-    const locked = CUR.units.filter(u => open.indexOf(u.n) < 0).map(u => u.loc);
+    // a place is locked only when none of its units is open (the story cabin hosts units 6 and 7)
+    const locked = U.uniq(CUR.units.map(u => u.loc)).filter(loc => !CUR.units.some(u => u.loc === loc && open.indexOf(u.n) >= 0));
     const shown = (s.rewards.displayed || []).map(id => ARA.rewards.byId[id]).filter(Boolean);
     const svg = A.map({ locked: locked, improvements: shown.filter(r => r.kind === 'improvement').map(r => r.spec), animals: shown.filter(r => r.kind === 'animal').map(r => r.spec) });
     app.innerHTML = `<div class="mapscreen"><header class="topbar"><button class="icon-btn" id="m-home">🏠</button><div class="title"><b>Le quartier</b></div><div class="hud">${UI.hudHtml(s)}</div></header>
@@ -140,7 +141,8 @@
   UI.screens.location = function (app, p) {
     const s = ST.active();
     const PR = ARA.progress; PR.ensure(s);
-    const units = CUR.units.filter(u => u.loc === p.loc);
+    const openUnits = CUR.unlockedUnits(s);
+    const units = CUR.units.filter(u => u.loc === p.loc && openUnits.indexOf(u.n) >= 0);
     const stations = (ARA.tycoon.stations[p.loc] || []);
     const lvls = s.stations[p.loc] || {};
     const maxLv = PR.maxStation(s, p.loc);

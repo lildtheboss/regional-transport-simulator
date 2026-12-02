@@ -11,7 +11,7 @@
   const U = ARA.util;
   const GL = ARA.gloss = {};
   let auto = null;
-  const norm = (w) => String(w || '').toLowerCase().replace(/’/g, '\'').replace(/^[«"“(\-–—]+|[.,!?;:»"”)…]+$/g, '').trim();
+  const norm = (w) => String(w || '').toLowerCase().replace(/’/g, '\'').replace(/^[«"“(\-–—\[+]+|[.,!?;:»"”)…\]]+$/g, '').trim();
   const PERSON = ['je', 'tu', 'il/elle', 'nous', 'vous', 'ils/elles'];
 
   // Every analysis of a form is kept: "finis" → "finish — finir: present (je, tu) · simple past (je, tu)"
@@ -61,7 +61,7 @@
     if (auto[w]) return auto[w];
     if (/^\d+$/.test(w)) return 'the number ' + w;
     if (/-/.test(w)) { // inversion / hyphenated: "pouvez-vous", "a-t-elle"
-      const parts = w.split('-').filter(x => x && x !== 't');
+      const parts = w.split('-').map(norm).filter(x => x && x !== 't');
       const gl = parts.map(p => G[p] || auto[p]);
       if (gl.every(Boolean)) return parts.map((p, i) => p + ' = ' + gl[i]).join(' · ');
     }
@@ -73,7 +73,7 @@
     String(text).split(/(\s+)/).forEach(chunk => {
       if (!chunk) return;
       if (/^\s+$/.test(chunk)) { out.push({ s: chunk }); return; }
-      const m = chunk.match(/^([«"“(—–]*)(.*?)([.,!?;:»"”)…]*)$/);
+      const m = chunk.match(/^([«"“(—–\[+]*)(.*?)([.,!?;:»"”)…\]]*)$/);
       let core = m[2];
       if (!/[a-zà-ÿœæ]/i.test(core)) { out.push({ p: chunk }); return; }
       if (m[1]) out.push({ p: m[1] });
@@ -102,8 +102,8 @@
     if (!pop) { pop = document.createElement('div'); pop.id = 'glosspop'; pop.className = 'glosspop'; document.body.appendChild(pop); document.addEventListener('click', (e) => { if (!e.target.closest('#glosspop') && !e.target.closest('.w')) pop.classList.remove('show'); }); }
     const word = el.dataset.w;
     const g = GL.lookup(word);
-    pop.innerHTML = `<b>${U.esc(word)}</b> <button class="say mini" aria-label="écouter">🔊</button><div>${g ? U.esc(g) : '<span class="muted">(no entry)</span>'}</div>`;
-    pop.querySelector('.say').onclick = (ev) => { ev.stopPropagation(); ARA.audio.say(word); };
+    pop.innerHTML = `<b>${U.esc(word)}</b> <button class="sayb mini" aria-label="écouter">🔊</button><div>${g ? U.esc(g) : '<span class="muted">(no entry)</span>'}</div>`;
+    pop.querySelector('.sayb').onclick = (ev) => { ev.stopPropagation(); ARA.audio.say(word); };
     const r = el.getBoundingClientRect();
     pop.classList.add('show');
     const pw = Math.min(320, window.innerWidth - 16);
@@ -128,7 +128,7 @@
       window.speechSynthesis.speak(u);
     } catch (e) { /* ignore */ }
   };
-  AU.btn = (text, cls) => `<button class="say ${cls || ''}" data-say="${U.esc(text)}" aria-label="écouter">🔊</button>`;
+  AU.btn = (text, cls) => `<button class="sayb ${cls || ''}" data-say="${U.esc(text)}" aria-label="écouter">🔊</button>`;
   AU.bind = function (rootEl) {
     rootEl.addEventListener('click', (e) => { const b = e.target.closest('[data-say]'); if (b && rootEl.contains(b)) { e.stopPropagation(); AU.say(b.dataset.say); } });
   };

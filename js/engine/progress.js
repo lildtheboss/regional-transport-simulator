@@ -115,6 +115,8 @@
   PR.lessonsDone = (s, unit) => ARA.curriculum.units.find(u => u.n === unit).lessons.filter(id => (s.progress.lessons[id] && s.progress.lessons[id].completedAt) || (s.placement.familiar || []).indexOf(id) >= 0).length;
   // Upgrades are capped by real learning: complete lessons in that unit to raise the cap.
   PR.maxStation = function (s, loc) {
+    const DI = ARA.dire, dl = s.adult && DI && DI.lessonOfPlace[loc];
+    if (dl) { if (s.adult.openAll) return 10; const S = DI.status(s, dl); return Math.min(10, 3 + (S.read ? 1 : 0) + (S.done >= S.total ? 3 : 0) + (S.taught ? 3 : 0)); } // tutor's lesson places
     const AD = ARA.adult, lv = AD && AD.levelOfLoc[loc];
     if (lv) return s.adult && s.adult.openAll ? 10 : Math.min(10, 3 + 2 * AD.missionsDone(s, lv)); // tutor's own town (Mon parcours)
     return ARA.store.db().tutor.teachAll ? 10 : Math.min(10, 3 + 2 * PR.lessonsDone(s, ARA.tycoon.locUnit[loc]));

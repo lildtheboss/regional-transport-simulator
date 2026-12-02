@@ -53,9 +53,10 @@ const MONITOR = () => {
   });
   const media = await p.evaluate(() => window.__media);
   console.log(JSON.stringify(res, null, 1));
-  console.log('Lessons x levels reaching closing activity:', res.closing, '(expected 96)');
+  const EXPECT = await p.evaluate(() => ARA.curriculum.lessons.length * 4); // every lesson at all four reading levels
+  console.log('Lessons x levels reaching closing activity:', res.closing, '(expected ' + EXPECT + ')');
   console.log('Audio/microphone API calls:', media.length ? media : 'none');
   console.log(errs.length ? errs.slice(0, 20).join('\n') : 'No page errors');
   await b.close();
-  process.exit(res.problems.length || errs.length || media.length || res.closing !== 96 ? 1 : 0);
+  process.exit(res.problems.length || errs.length || media.length || res.closing !== EXPECT ? 1 : 0);
 })();

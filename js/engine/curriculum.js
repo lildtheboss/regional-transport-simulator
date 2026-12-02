@@ -52,7 +52,7 @@
   // Which locations are open (tutor override opens everything)
   CUR.unlockedUnits = function (s) {
     if (ST.db().tutor.teachAll) return CUR.units.map(u => u.n);
-    const open = [1];
+    const open = [1].concat(CUR.units.filter(u => u.open).map(u => u.n)); // units marked open: available from the start
     CUR.units.forEach(u => {
       const done = u.lessons.filter(id => s.progress.lessons[id] && s.progress.lessons[id].completedAt).length + u.lessons.filter(id => (s.placement.familiar || []).indexOf(id) >= 0).length;
       if (done >= 2 && open.indexOf(u.n + 1) < 0) open.push(u.n + 1);

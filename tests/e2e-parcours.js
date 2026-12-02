@@ -39,14 +39,14 @@ const MONITOR = () => {
   await p.screenshot({ path: OUT + '/pc-home.png' });
 
   console.log('2. Play mission A1.1 by tapping');
-  await p.click('#ph-go');
+  await p.evaluate(() => ARA.ui.startAdult('a1l1'));
   ok((await stepTitle()).includes('Les briques'), 'step 1: word groups');
   ok(await p.locator('.brick-card').count() === 6, 'six word-group cards');
   ok(await p.locator('.bc-lit .lit').count() > 6, 'word-by-word English line is shown');
   await p.locator('.brick-card .w').first().click();
   ok(await p.locator('#glosspop.show').count() === 1 && /hello/i.test(await p.locator('#glosspop').innerText()), 'tapping a French word shows its English meaning');
   const m0 = await media();
-  await p.locator('.brick-card .say').first().click();
+  await p.locator('.brick-card .sayb').first().click();
   ok(await media() === m0 + 1, '🔊 speaks the French (tutor side)');
   await p.click('#ab-ok');
   ok(await p.locator('.a-done').count() === 1, 'step marked done');
@@ -169,8 +169,74 @@ const MONITOR = () => {
   await p.setViewportSize({ width: 1280, height: 800 });
   await p.evaluate(() => { window.__media = []; ARA.store.add({ name: 'Zoé', grade: 'G1' }); ARA.store.setActive(ARA.store.list()[0].id); ARA.ui.go('home'); });
   await p.click('#h-map'); await p.waitForTimeout(200);
-  ok(await p.locator('#app .w, #app .say').count() === 0, 'no tap-for-English or 🔊 on the children’s screens');
+  ok(await p.locator('#app .w, #app .sayb').count() === 0, 'no tap-for-English or 🔊 on the children’s screens');
   ok(await media() === 0, 'no audio on the children’s screens');
+
+  console.log('10. « Ce qu’on veut dire »: a whole lesson for the tutor, then the children’s mission');
+  await p.evaluate(() => ARA.ui.go('p_home'));
+  ok(await p.locator('.dire-card').count() === 6, 'the home screen leads with the six “what we want to say” lessons');
+  await p.click('#ph-go');
+  ok(await p.locator('.can-grid').count() === 1 && (await p.locator('#dire-body').innerText()).includes('Help me find it'), 'lesson 1 opens on its plan: what the children and I will be able to say');
+  await p.click('#dp-next');
+  ok(await p.locator('.focus-card').count() === 2, 'the French behind it: porter / mettre and son / sa / ses');
+  await p.locator('.swaps .w').first().click();
+  ok(await p.locator('#glosspop.show').count() === 1, 'every French word in the explanation is tappable for English');
+  await p.click('#df-ok'); await dismiss();
+  const answer = async (txt) => { await p.fill('#dq-in', txt); await p.click('#dq-check'); await dismiss(); return p.locator('.dfb').innerText(); };
+  let fb = await answer('Elle met c’est bottes');
+  ok(/met — the action/.test(fb) && /c’est \/ ces \/ ses/.test(fb), 'my real answer gets the right praise (met) and the homophone fix (c’est / ses)');
+  ok(await p.locator('.fb-list.ways li').count() >= 4, 'every version that works is listed with what it means');
+  fb = await answer('Elle met ses bottes.');
+  ok(/natural French/.test(fb), 'a second try is recognised as natural French');
+  ok(await p.evaluate(() => { const a = ARA.dire.les(ARA.adult.learner(), 'd1').ans['d1-q1']; return a.firstOk === false && a.tries === 2; }), 'only the first try counts; retries are kept');
+  await p.click('#dq-next', { force: true }); await p.waitForTimeout(100);
+  fb = await answer('Dans cette photo, sammy porte une écharpe vert et des gants');
+  ok(/verte/.test(fb) && /sur la photo/.test(fb), 'agreement fix and the “sur la photo” note');
+  await p.click('#dq-next', { force: true }); await p.waitForTimeout(100);
+  await p.click('[data-c="0"]'); await dismiss();
+  ok(await p.locator('.choice .why').count() === 3, 'a multiple-choice question explains every option');
+  await p.click('#dq-next', { force: true }); await p.waitForTimeout(100);
+  fb = await answer('Ma voisine porte un chapeau rouge. Le matin, je mets mes bottes.');
+  ok(/You used porter/.test(fb) && /You used mettre/.test(fb), 'my own sentences are checked for both patterns');
+  await p.click('#dq-next', { force: true }); await p.waitForTimeout(100);
+  fb = await answer('Non c’est son manteau');
+  ok(/Non/.test(fb) && await p.locator('.fb-list.ways li').count() === 3, 'responding to a child: a note about « Non » and three ways to answer');
+  await p.click('#dq-next', { force: true }); await p.waitForTimeout(100);
+  fb = await answer('Porter et pour s’habiller et mettre c’est pour des objets');
+  ok(/objects/.test(fb) && /GET dressed/.test(fb) && /A model explanation/.test(fb), 'explaining in my own words: the misconception is caught and a model is shown');
+  await p.click('#dq-next', { force: true }); await p.waitForTimeout(100); await dismiss();
+  ok(await p.locator('.sess-step').count() === 7, 'finishing the practice opens the 60-minute session plan (7 steps)');
+  const sess = await p.locator('.session').innerText();
+  ok(/Word bank/.test(sess) && /Easier:/.test(sess) && /If a child asks/.test(sess) && await p.locator('.reading-all').count() === 1, 'session: word bank, easier / harder, “why?” answers, reading at every level');
+  await p.screenshot({ path: OUT + '/pc-dire-session.png' });
+  await p.evaluate(() => { window.__media = []; });
+  await p.locator('[data-teach]').first().click(); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => ARA.ui.context() && ARA.ui.context().lesson.id === 'u7l1'), '“Teach it now” opens the children’s mission (unit 7)');
+  ok(await p.locator('#app .w, #app .sayb').count() === 0 && await media() === 0, 'the children’s mission stays French-only and silent');
+  await p.evaluate(() => ARA.ui.go('p_dire', { id: 'd2', tab: 'revient' }));
+  fb = await answer('Mets ton bonnet et tes gants !');
+  ok(/Mets — mettre keeps its s/.test(fb), 'lesson 2 brings porter / mettre back on a new topic');
+  await p.evaluate(() => ARA.ui.go('p_motifs'));
+  ok((await p.locator('.pat-table').innerText()).includes('It stuck'), 'My patterns: porter / mettre “stuck” after coming back right');
+  const sweep2 = await p.evaluate(() => {
+    const out = { screens: 0, words: 0, missing: [] };
+    const s = ARA.adult.learner();
+    ARA.dire.lessons.forEach(l => {
+      ['plan', 'francais', 'seance'].forEach(tab => { ARA.ui.go('p_dire', { id: l.id, tab }); out.screens++; document.querySelectorAll('#app .w').forEach(w => { out.words++; if (!ARA.gloss.lookup(w.dataset.w)) out.missing.push(w.dataset.w); }); });
+      [['essaie', 'pi', l.practice], ['revient', 'ri', l.recall]].forEach(([tab, k, items]) => items.forEach((it, i) => { ARA.dire.les(s, l.id)[k] = i; ARA.ui.go('p_dire', { id: l.id, tab }); out.screens++; document.querySelectorAll('#app .w').forEach(w => { out.words++; if (!ARA.gloss.lookup(w.dataset.w)) out.missing.push(w.dataset.w); }); }));
+    });
+    return out;
+  });
+  ok(sweep2.screens >= 60, sweep2.screens + ' tutor-lesson screens rendered');
+  ok(sweep2.missing.length === 0, sweep2.words + ' tappable words on the six lessons, missing glosses: ' + (sweep2.missing.slice(0, 10).join(', ') || 'none'));
+  await p.setViewportSize({ width: 390, height: 844 });
+  for (const tab of ['plan', 'francais', 'essaie', 'seance']) {
+    await p.evaluate((tab) => ARA.ui.go('p_dire', { id: 'd4', tab }), tab);
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'no horizontal overflow on a phone: lesson 4 · ' + tab);
+  }
+  await p.screenshot({ path: OUT + '/pc-dire-phone.png' });
+  await p.setViewportSize({ width: 1280, height: 800 });
+  ok(await p.evaluate(() => ARA.store.list().length) === 1, 'the tutor-learner is still not in the children’s list');
 
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close();
