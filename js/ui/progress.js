@@ -53,7 +53,7 @@
   };
 
   // ---------- the tutor's own grammar progress ----------
-  UI.screens.myProgress = function (app) {
+  UI.screens.myProgress = function (app, p) {
     const r = PR.tutorReport();
     const rows = Object.keys(ARA.conj.tenses).map(t => { const g = r.tenses['tense:' + t]; return { t, g: g || { n: 0, acc: 0, status: 'new' } }; });
     const order = ['work', 'progress', 'new', 'solid'];
@@ -67,7 +67,7 @@
         <table class="areas"><tr><th>Tense</th><th>Status</th><th>Accuracy</th><th>Tries</th></tr>${rows.map(x => `<tr><td><b>${U.esc(ARA.conj.tenses[x.t].fr)}</b><br><span class="muted small">${U.esc(ARA.conj.tenses[x.t].en)}</span></td><td>${pill(x.g.status)}</td><td>${x.g.n ? bar(x.g.acc, x.g.status) + ' ' + pct(x.g.acc) : '—'}</td><td>${x.g.n}</td></tr>`).join('')}</table>
         <h3>By topic</h3><table class="areas"><tr><th>Topic</th><th>Status</th><th>Accuracy</th><th></th></tr>${topics.map(x => `<tr><td>${U.esc(x.t.title)}</td><td>${pill(x.g.status)}</td><td>${x.g.n ? pct(x.g.acc) : '—'}</td><td><button class="btn small ghost" data-t="${x.t.id}">Practise</button></td></tr>`).join('')}</table>
       </div></div>`;
-    U.$('#m-back').onclick = () => UI.go('atelier');
+    U.$('#m-back').onclick = () => p && p.from === 'parcours' ? UI.go('p_progres') : UI.go('atelier');
     U.$('#m-smart').onclick = () => UI.go('atelierTopic', { id: '_smart' });
     U.$$('[data-t]').forEach(b => b.onclick = () => UI.go('atelierTopic', { id: b.dataset.t }));
   };

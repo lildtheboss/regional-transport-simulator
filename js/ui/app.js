@@ -15,7 +15,7 @@
     if (screen !== 'lesson') UI.closeDrawer();
     window.scrollTo(0, 0);
     const free = ['welcome', 'tutor', 'profile', 'atelier', 'atelierTopic', 'atelierTables', 'myProgress', 'classProgress'];
-    if (!ST.active() && free.indexOf(screen) < 0) { screen = 'welcome'; }
+    if (!ST.active() && free.indexOf(screen) < 0 && screen.indexOf('p_') !== 0) { screen = 'welcome'; }
     (UI.screens[screen] || UI.screens.home)(app, params);
   };
   UI.modal = function (html, onBind) {

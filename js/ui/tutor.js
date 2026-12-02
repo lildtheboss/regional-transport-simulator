@@ -15,8 +15,10 @@
     const tabs = [['students', 'Students'], ['progress', 'Progress'], ['levels', 'Levels'], ['curriculum', 'Curriculum'], ['placement', 'Where shall we begin?'], ['sessions', 'Sessions'], ['backup', 'Backup']];
     if (db.tutor.showWorkshop) tabs.push(['atelier', 'Atelier (for me)']);
     app.innerHTML = `<div class="tutorscreen"><header class="topbar"><button class="icon-btn" id="t-home">🏠</button><div class="title"><b>Tutor settings</b><span class="loc">Active student: ${ST.active() ? U.esc(ST.active().profile.name) : '—'}</span></div></header>
+      <button class="btn big parcours-entry" id="t-parcours">🎓 Mon parcours (A1–C2)<small>My own French game: word groups, how they stack, tap any word for English, 🔊 audio</small></button>
       <nav class="tabs">${tabs.map(([k, l]) => `<button class="${k === tab ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</nav><div id="tabbody"></div></div>`;
     U.$('#t-home').onclick = () => UI.go('home');
+    U.$('#t-parcours').onclick = () => UI.go('p_home');
     U.$$('[data-tab]').forEach(b => b.onclick = () => {
       if (b.dataset.tab === 'progress') UI.go('classProgress'); else if (b.dataset.tab === 'placement') UI.go('placement'); else if (b.dataset.tab === 'sessions') UI.go('summary'); else if (b.dataset.tab === 'atelier') UI.go('atelier'); else UI.go('tutor', { tab: b.dataset.tab });
     });

@@ -9,3 +9,4 @@ node tests/content-check.js
 node tests/e2e-lessons.js
 node tests/e2e-workflows.js
 node tests/e2e-layout.js
+node tests/e2e-parcours.js

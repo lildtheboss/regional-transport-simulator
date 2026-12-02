@@ -41,6 +41,43 @@
         { id: 'tapis', fr: 'Le coin lecture', icon: '🛋️', deco: ['couverture:violet', 'tasse:rouge'] },
         { id: 'lampe', fr: 'Les lumières', icon: '💡', deco: ['bougie:jaune', 'bougie:rose'] },
         { id: 'scene', fr: 'La petite scène', icon: '🎭', deco: ['drapeau:violet', 'cadeau:vert', 'gateau'] }
+      ],
+      // ----- Mon parcours (the tutor's own town, CEFR A1 → C2) -----
+      cafe: [
+        { id: 'comptoir', fr: 'Le comptoir', icon: '☕', deco: ['tasse:blanc', 'tasse:rouge', 'tasse:bleu'] },
+        { id: 'vitrine', fr: 'La vitrine à gâteaux', icon: '🥐', deco: ['gateau', 'baguette', 'fromage'] },
+        { id: 'terrasse', fr: 'La terrasse', icon: '🪑', deco: ['chaise:rouge', 'table:marron', 'chaise:bleu'] },
+        { id: 'fleurs', fr: 'Les fleurs', icon: '🌷', deco: ['fleur:rose', 'fleur:jaune', 'fleur:rouge'] }
+      ],
+      appart: [
+        { id: 'salon', fr: 'Le salon', icon: '🛋️', deco: ['couverture:bleu', 'chaise:vert', 'table:marron'] },
+        { id: 'cuisine', fr: 'La cuisine', icon: '🍳', deco: ['assiette:bleu', 'bol:rouge', 'cuillere'] },
+        { id: 'balcon', fr: 'Le balcon', icon: '🌿', deco: ['fleur:violet', 'fleur:blanc', 'buisson'] },
+        { id: 'chambre', fr: 'La chambre', icon: '🛏️', deco: ['couverture:rose', 'livre:bleu'] }
+      ],
+      bureau: [
+        { id: 'postes', fr: 'Les postes de travail', icon: '💻', deco: ['cahier:bleu', 'crayon:rouge', 'cahier:vert'] },
+        { id: 'reunion', fr: 'La salle de réunion', icon: '📋', deco: ['table:marron', 'chaise:noir', 'chaise:gris'] },
+        { id: 'pause', fr: 'Le coin pause', icon: '🍵', deco: ['tasse:vert', 'biscuit', 'tasse:jaune'] },
+        { id: 'courrier', fr: 'Le courrier', icon: '✉️', deco: ['invitation', 'boite:marron', 'cadeau:bleu'] }
+      ],
+      mediatheque: [
+        { id: 'rayons', fr: 'Les rayons', icon: '📚', deco: ['livre:rouge', 'livre:vert', 'livre:jaune', 'livre:violet'] },
+        { id: 'lecture', fr: 'Le coin lecture', icon: '🛋️', deco: ['couverture:violet', 'chaise:orange'] },
+        { id: 'expo', fr: 'L’exposition', icon: '🖼️', deco: ['drapeau:bleu', 'drapeau:jaune'] },
+        { id: 'jardin', fr: 'Le jardin de lecture', icon: '🌳', deco: ['arbre', 'banc:vert', 'fleur:orange'] }
+      ],
+      theatre: [
+        { id: 'scene', fr: 'La scène', icon: '🎭', deco: ['drapeau:rouge', 'bougie:jaune'] },
+        { id: 'fauteuils', fr: 'Les fauteuils', icon: '💺', deco: ['chaise:rouge', 'chaise:rouge', 'chaise:rouge'] },
+        { id: 'loges', fr: 'Les loges', icon: '🪞', deco: ['chapeau:noir', 'echarpe:rouge', 'lunettes:noir'] },
+        { id: 'affiches', fr: 'Les affiches', icon: '🎟️', deco: ['invitation', 'drapeau:violet'] }
+      ],
+      edition: [
+        { id: 'manuscrits', fr: 'Les manuscrits', icon: '📜', deco: ['cahier:jaune', 'cahier:rouge', 'crayon:bleu'] },
+        { id: 'imprimerie', fr: 'L’imprimerie', icon: '🖨️', deco: ['livre:bleu', 'livre:rouge', 'boite:marron'] },
+        { id: 'salon', fr: 'Le salon des auteurs', icon: '🖋️', deco: ['tasse:rouge', 'bougie:rose', 'fleur:blanc'] },
+        { id: 'prix', fr: 'Le mur des prix', icon: '🏆', deco: ['drapeau:jaune', 'cadeau:violet'] }
       ]
     },
     locUnit: { boutique: 1, refuge: 2, marche: 3, place: 4, parc: 5, cabane: 6 }

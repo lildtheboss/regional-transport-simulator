@@ -1,0 +1,135 @@
+/* TAP-FOR-ENGLISH (tutor section only) and AUDIO (tutor section only).
+   ARA.gloss.lookup(word) → English meaning, built from:
+     1. content/adult/glossary.js (hand-written, wins on conflicts)
+     2. every form of every verb in js/core/conjugate.js ("ferions" → "would do (faire, conditional, nous)")
+     3. every noun / colour form in content/lexicon.js
+   ARA.gloss.wrap(text) → HTML where each word is a tappable <span class="w">.
+   ARA.audio.say(text) uses the browser's built-in French voice. It is never called on the children's screens. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA = root.ARA || {};
+  const U = ARA.util;
+  const GL = ARA.gloss = {};
+  let auto = null;
+  const norm = (w) => String(w || '').toLowerCase().replace(/’/g, '\'').replace(/^[«"“(\-–—]+|[.,!?;:»"”)…]+$/g, '').trim();
+  const PERSON = ['je', 'tu', 'il/elle', 'nous', 'vous', 'ils/elles'];
+
+  // Every analysis of a form is kept: "finis" → "finish — finir: present (je, tu) · simple past (je, tu)"
+  function buildAuto() {
+    const raw = {}; // form → { inf → {en, tags: {tense: [persons]} } }
+    const put = (form, inf, en, tense, person) => {
+      const k = norm(form); if (!k) return;
+      const r = raw[k] = raw[k] || {};
+      const v = r[inf] = r[inf] || { en: en, tags: {} };
+      const t = v.tags[tense] = v.tags[tense] || [];
+      if (person && t.indexOf(person) < 0) t.push(person);
+    };
+    const CJ = ARA.conj;
+    if (CJ) {
+      const T = [['present', 'present'], ['imparfait', 'imperfect'], ['futur', 'future'], ['conditionnel', 'conditional'], ['subjonctif', 'subjunctive'], ['passeSimple', 'simple past (literary)']];
+      Object.keys(CJ.verbs).forEach(inf => {
+        const v = CJ.verbs[inf];
+        const en = v.en.replace(/^to /, '');
+        put(inf, inf, v.en, 'infinitive');
+        put(CJ.pp(v), inf, en, 'past participle');
+        T.forEach(([fn, label]) => { (CJ[fn](v) || []).forEach((f, i) => put(f, inf, en, label, PERSON[i])); });
+        put(CJ.participePresent(v), inf, en, 'present participle (-ing)');
+        const im = CJ.imperatif(v); if (im) im.forEach(f => put(f, inf, en, 'imperative'));
+      });
+    }
+    auto = {};
+    Object.keys(raw).forEach(k => {
+      auto[k] = Object.keys(raw[k]).map(inf => {
+        const v = raw[k][inf];
+        if (v.tags.infinitive) return v.en;
+        return v.en + ' — ' + inf + ': ' + Object.keys(v.tags).slice(0, 3).map(t => t + (v.tags[t].length ? ' (' + v.tags[t].join(', ') + ')' : '')).join(' · ');
+      }).join(' / ');
+    });
+    const add = (k, v) => { k = norm(k); if (k && !auto[k]) auto[k] = v; };
+    const L = ARA.lex;
+    if (L) {
+      Object.keys(L.nouns).forEach(id => { const n = L.nouns[id]; if (n.en) { add(n.sg, n.en); add(n.pl, n.en + ' (plural)'); } });
+      Object.keys(L.colors).forEach(id => { const c = L.colors[id]; ['m', 'f', 'mp', 'fp'].forEach(k => add(c[k], c.en)); });
+    }
+  }
+  GL.lookup = function (word) {
+    if (!auto) buildAuto();
+    const w = norm(word);
+    const G = ARA.glossary || {};
+    if (!w) return null;
+    if (G[w]) return G[w];
+    if (auto[w]) return auto[w];
+    if (/^\d+$/.test(w)) return 'the number ' + w;
+    if (/-/.test(w)) { // inversion / hyphenated: "pouvez-vous", "a-t-elle"
+      const parts = w.split('-').filter(x => x && x !== 't');
+      const gl = parts.map(p => G[p] || auto[p]);
+      if (gl.every(Boolean)) return parts.map((p, i) => p + ' = ' + gl[i]).join(' · ');
+    }
+    return null;
+  };
+  // Split a text into word tokens; elided prefixes (l’, j’, qu’…) become their own tappable word
+  GL.tokens = function (text) {
+    const out = [];
+    String(text).split(/(\s+)/).forEach(chunk => {
+      if (!chunk) return;
+      if (/^\s+$/.test(chunk)) { out.push({ s: chunk }); return; }
+      const m = chunk.match(/^([«"“(—–]*)(.*?)([.,!?;:»"”)…]*)$/);
+      let core = m[2];
+      if (!/[a-zà-ÿœæ]/i.test(core)) { out.push({ p: chunk }); return; }
+      if (m[1]) out.push({ p: m[1] });
+      if (ARA.glossary && ARA.glossary[norm(core)]) { out.push({ w: core }); if (m[3]) out.push({ p: m[3] }); return; }
+      const el = core.match(/^((?:[ljdnmtsc]|qu|jusqu|lorsqu|puisqu)['’])(.+)$/i);
+      if (el) { out.push({ w: el[1] }); core = el[2]; }
+      if (core) out.push({ w: core });
+      if (m[3]) out.push({ p: m[3] });
+    });
+    return out;
+  };
+  GL.wrap = function (text, cls) {
+    return `<span class="fr ${cls || ''}">` + GL.tokens(text).map(t => t.s ? t.s : t.p ? U.esc(t.p) : `<span class="w" data-w="${U.esc(t.w)}">${U.esc(t.w)}</span>`).join('') + '</span>';
+  };
+  // One popover for the whole page (tutor section only)
+  GL.bind = function (rootEl) {
+    rootEl.addEventListener('click', (e) => {
+      const w = e.target.closest('.w');
+      if (!w || !rootEl.contains(w)) return;
+      e.stopPropagation();
+      GL.show(w);
+    });
+  };
+  GL.show = function (el) {
+    let pop = document.getElementById('glosspop');
+    if (!pop) { pop = document.createElement('div'); pop.id = 'glosspop'; pop.className = 'glosspop'; document.body.appendChild(pop); document.addEventListener('click', (e) => { if (!e.target.closest('#glosspop') && !e.target.closest('.w')) pop.classList.remove('show'); }); }
+    const word = el.dataset.w;
+    const g = GL.lookup(word);
+    pop.innerHTML = `<b>${U.esc(word)}</b> <button class="say mini" aria-label="écouter">🔊</button><div>${g ? U.esc(g) : '<span class="muted">(no entry)</span>'}</div>`;
+    pop.querySelector('.say').onclick = (ev) => { ev.stopPropagation(); ARA.audio.say(word); };
+    const r = el.getBoundingClientRect();
+    pop.classList.add('show');
+    const pw = Math.min(320, window.innerWidth - 16);
+    pop.style.maxWidth = pw + 'px';
+    pop.style.left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.left + window.scrollX)) + 'px';
+    pop.style.top = (r.bottom + window.scrollY + 6) + 'px';
+  };
+
+  // ---------- audio (tutor section only, on tap) ----------
+  const AU = ARA.audio = {};
+  AU.rate = 0.9;
+  AU.available = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
+  AU.say = function (text) {
+    if (!AU.available()) { if (ARA.widgets) ARA.widgets.toast(false, 'No French voice on this device'); return; }
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text).replace(/___/g, '…'));
+      u.lang = 'fr-FR'; u.rate = AU.rate;
+      const vs = window.speechSynthesis.getVoices();
+      const v = vs.find(x => /^fr[-_]FR/i.test(x.lang)) || vs.find(x => /^fr/i.test(x.lang));
+      if (v) u.voice = v;
+      window.speechSynthesis.speak(u);
+    } catch (e) { /* ignore */ }
+  };
+  AU.btn = (text, cls) => `<button class="say ${cls || ''}" data-say="${U.esc(text)}" aria-label="écouter">🔊</button>`;
+  AU.bind = function (rootEl) {
+    rootEl.addEventListener('click', (e) => { const b = e.target.closest('[data-say]'); if (b && rootEl.contains(b)) { e.stopPropagation(); AU.say(b.dataset.say); } });
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

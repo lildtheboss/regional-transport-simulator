@@ -222,5 +222,62 @@ const r1 = PR.rewardActivity(fake, 'u1l1:tri', 'boutique', true, 0), r2 = PR.rew
 ok(r2.coins < r1.coins && r2.xp < r1.xp, 'repeating the same activity the same day pays less');
 const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && fake.stars.total >= fake.level - lvBefore, 'levels up and earns stars');
 
+// ---------- Mon parcours (the tutor's own game, A1 → C2) ----------
+{
+  const AD = ARA.adult, GL = ARA.gloss;
+  eq(AD.levels.map(l => l.id).join(','), 'A1,A2,B1,B2,C1,C2', 'CEFR levels in order');
+  ok(AD.lessons.length === 24, '24 tutor missions');
+  const chunkIds = {};
+  const chars = Object.keys(ARA.characters);
+  AD.lessons.forEach(l => {
+    const id = l.id;
+    ok(l.title && l.mission && l.mission.fr && l.mission.en && l.canDo, id + ': title, mission, can-do');
+    ok(l.chunks.length >= 5, id + ': at least 5 word groups');
+    l.chunks.forEach(c => { ok(!chunkIds[c.id], id + ': unique chunk id ' + c.id); chunkIds[c.id] = 1; ok(c.fr && c.en && c.ex && c.ex.length === 2, id + ': chunk ' + c.id + ' has fr, en, example + translation'); });
+    const slots = l.pattern.slots.map(x => x[0]);
+    ok(l.pattern.name && l.pattern.en && l.pattern.ex.length, id + ': pattern explained with examples');
+    l.pattern.ex.forEach(e => e.parts.forEach(pt => ok(slots.indexOf(pt[1]) >= 0, id + ': pattern part uses a defined slot (' + pt[1] + ')')));
+    ok(l.stacks.length >= 3, id + ': at least 3 sentence stacks (last one is the final challenge)');
+    l.stacks.forEach((st, k) => {
+      ok(st.en && st.tiles.length >= 2 && st.why, id + ': stack ' + k + ' has English, tiles and a why');
+      const joined = AD.join(st.tiles);
+      ok(!/ [,.;:!?]/.test(joined.replace(/ [?!;:»]/g, '')), id + ': stack ' + k + ' joins cleanly: ' + joined);
+      ok(!/[’'] /.test(joined), id + ': no space after an elided word in stack ' + k + ': ' + joined);
+      (st.distract || []).forEach(d => ok(st.tiles.indexOf(d) < 0, id + ': distractor is not part of the answer (' + d + ')'));
+    });
+    ok(chars.indexOf(l.dialogue.with) >= 0, id + ': dialogue character exists (' + l.dialogue.with + ')');
+    l.dialogue.lines.forEach((ln, k) => {
+      ok(ln.t && ln.en && ln.r.filter(r => r[1]).length === 1, id + ': dialogue line ' + k + ' has exactly one right reply');
+      ln.r.filter(r => !r[1]).forEach(r => ok(r[2], id + ': wrong reply explains why: ' + r[0]));
+    });
+    ok(l.read.text.length > 60 && l.read.qs.length >= 2, id + ': reading text with questions');
+    l.read.qs.forEach((q, k) => ok(q.a >= 0 && q.a < q.o.length && q.why, id + ': reading question ' + k + ' answer index + why'));
+    ok(l.cloze.length >= 2, id + ': at least 2 gaps (last one is the final challenge)');
+    l.cloze.forEach((c, k) => { ok((c.fr.match(/___/g) || []).length === 1, id + ': gap ' + k + ' has one blank'); ok(c.a >= 0 && c.a < c.o.length && U.uniq(c.o).length === c.o.length && c.en && c.why, id + ': gap ' + k + ' answer, options, English, why'); });
+    ok(l.speak.length >= 2 && l.speak.every(x => x[0] && x[1]), id + ': speaking prompts with models');
+  });
+  ok(Object.keys(chunkIds).length >= 140, Object.keys(chunkIds).length + ' word groups in total');
+  // every French word in the tutor content has an English gloss
+  const miss = require('../tools/gloss-missing.js').missing;
+  ok(miss.length === 0, 'every French word in Mon parcours has an English gloss (missing: ' + miss.slice(0, 12).join(', ') + ')');
+  eq(GL.lookup('ferions').split(' — ')[0], 'do, make', 'automatic verb gloss');
+  ok(/conditional \(nous\)/.test(GL.lookup('ferions')), 'automatic gloss names tense and person');
+  eq(GL.tokens('J’habite à Paris.').filter(t => t.w).map(t => t.w).join('|'), 'J’|habite|à|Paris', 'elided words become separate tappable words');
+  eq(AD.join(['Est-ce qu’', 'il y a', 'du pain ?']), 'Est-ce qu’il y a du pain ?', 'tiles join without a space after ’');
+  ok(AD.sameAnswer('Je  m’appelle Sami .', 'je m\'appelle Sami.'), 'answer comparison ignores case, apostrophe style and spacing');
+  // learner progress rules
+  const st = { items: {}, adult: { done: {}, start: 'A1', openAll: false, validated: {} } };
+  ok(AD.isOpen(st, 'A1') && !AD.isOpen(st, 'A2'), 'only A1 open at first');
+  AD.levelById.A1.lessons.slice(0, 3).forEach(x => { st.adult.done[x] = 1; });
+  ok(AD.isOpen(st, 'A2'), '3 missions done in A1 opens A2');
+  ok(!AD.isValidated(st, 'A1'), 'A1 not validated before all missions and 80% of word groups');
+  AD.levelById.A1.lessons.forEach(x => { st.adult.done[x] = 1; });
+  AD.chunksOf('A1').forEach(c => { st.items['chunk:' + c.id] = { box: 3, right: 2, wrong: 0, hist: [1, 1] }; });
+  ok(AD.isValidated(st, 'A1'), 'A1 validated with 4 missions and the word groups in box 3+');
+  eq(ARA.progress.maxStation(st, 'cafe'), 10, 'shop cap in the tutor’s town follows missions done');
+  AD.rate(st, 'chunk:a1-merci', 1); eq(st.items['chunk:a1-merci'].box, 3, '“almost” keeps the card in its box');
+  AD.rate(st, 'chunk:a1-merci', 0); eq(st.items['chunk:a1-merci'].box, 1, '“didn’t know” sends the card back to box 1');
+}
+
 console.log(`\n${checks} checks, ${fails} failures`);
 process.exit(fails ? 1 : 0);

@@ -114,7 +114,11 @@
   PR.multiplier = (s, loc) => 1 + PR.rates.perStationLevel * PR.locLevels(s, loc);
   PR.lessonsDone = (s, unit) => ARA.curriculum.units.find(u => u.n === unit).lessons.filter(id => (s.progress.lessons[id] && s.progress.lessons[id].completedAt) || (s.placement.familiar || []).indexOf(id) >= 0).length;
   // Upgrades are capped by real learning: complete lessons in that unit to raise the cap.
-  PR.maxStation = (s, loc) => ARA.store.db().tutor.teachAll ? 10 : Math.min(10, 3 + 2 * PR.lessonsDone(s, ARA.tycoon.locUnit[loc]));
+  PR.maxStation = function (s, loc) {
+    const AD = ARA.adult, lv = AD && AD.levelOfLoc[loc];
+    if (lv) return s.adult && s.adult.openAll ? 10 : Math.min(10, 3 + 2 * AD.missionsDone(s, lv)); // tutor's own town (Mon parcours)
+    return ARA.store.db().tutor.teachAll ? 10 : Math.min(10, 3 + 2 * PR.lessonsDone(s, ARA.tycoon.locUnit[loc]));
+  };
   PR.incomePerHour = (s) => Object.keys(s.stations || {}).reduce((a, loc) => a + PR.locLevels(s, loc), 0) * PR.rates.incomePerLevelHour;
   PR.pending = function (s) {
     PR.ensure(s);

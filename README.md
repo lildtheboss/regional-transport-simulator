@@ -32,7 +32,8 @@ Everything runs in the browser with no account, server, API key or internet conn
 - **Progress reports (Tutor settings → Progress):** a grid of every child × learning area, and a full report per child: **Needs work / Getting there / Solid / Not enough data yet** for 19 areas (colours, positions, numbers 11–20, inference, finding evidence, speaking…), the exact items to work on (e.g. « derrière », « violet », « nombres 11–20 »), mastered items, next steps with lesson buttons, and a targeted Révision per area. Accuracy counts first attempts only; speaking uses only your marks.
 - **Révision (Rosetta Stone principles):** French word or sentence ↔ picture with no translation; minimal-pair options (same object, different colour / position / quantity); spaced repetition with five Leitner boxes (right first time → next box, a miss → box 1, items return when due); short mixed sets of at most 6; speaking stays with you (no voice recognition).
 - **Atelier du tuteur (for you):** also tracked: **My progress** shows your tenses as Needs work / Solid, verbs to review and mastered verbs, and **Review my weak spots** weights questions toward what you miss.
-- **Atelier details:** turn it on in *Tutor settings → Levels → Show the Atelier*. It has tense explanations (présent → subjonctif, passé simple, participe présent, si-clauses), verb tables for 61 common verbs, and endless generated drills with scores.
+- **🎓 Mon parcours (your own French game, A1 → C2):** the big purple button at the top of *Tutor settings*. It is built on **word groups** (ready-made chunks such as « je voudrais », « est-ce que je peux », « il me semble que ») and on **how they stack** into sentences, not on guessing tenses. Each of the 24 missions (4 per level, one town place per level: café → appartement → bureau → médiathèque → théâtre → maison d’édition) has 9 steps: word groups with English and word-by-word meaning → match French ↔ English → how the blocks stack (colour-coded, block by block) → build French sentences from English with tiles and a 3-step hint ladder → a conversation where wrong replies explain why → a reading with English questions → fill the gap → say it aloud then compare with a model → a final challenge. **Tap any French word** for its English meaning; **🔊** reads it with the device’s French voice (only here: the children’s side stays silent and French-only). Word groups go into **Mes briques**, a flashcard deck with spaced repetition (English → French or French → English; *didn’t know / almost / knew it*). Coins and XP upgrade your own shops; **My progress** shows each level’s missions and word-group mastery, skills on first tries, weak word groups and patterns to redo, and flagged tenses from the Verb gym. A level is **validé** when its 4 missions are done and 80% of its word groups are in box 3+; 3 missions open the next level (or pick a starting level in Settings). Your parcours is saved with the backups and never appears in the children’s lists.
+- **Atelier details:** turn it on in *Tutor settings → Levels → Show the Atelier* (also reachable as **Verb gym** inside Mon parcours). It has tense explanations (présent → subjonctif, passé simple, participe présent, si-clauses), verb tables for 61 common verbs, and endless generated drills with scores.
 
 ## Where to edit the curriculum
 
@@ -47,6 +48,8 @@ All teaching content is in `content/`. Interface code is in `js/`.
 | `content/tycoon.js` | Shop stations per place, learning areas and which lessons practise each area. Coin/XP rates are at the top of `js/engine/progress.js`. |
 | `content/extras.js` | Reward catalogue and the placement examples. |
 | `content/grammar-atelier.js` | The tutor’s grammar topics and fill-in items. |
+| `content/adult/a-levels.js`, `b-levels.js`, `c-levels.js` | **Mon parcours** missions (A1–C2): word groups (`chunks`), the stacking `pattern` (slots + colour-coded examples), sentence `stacks` (English → tiles, optional `distract`, `why`), `dialogue`, `read`, `cloze`, `speak`. The last stack and last gap form the final challenge. |
+| `content/adult/glossary.js` | English for every French word in Mon parcours (verb forms and lexicon words are glossed automatically). After editing the missions run `node tools/gloss-missing.js`: it lists any word without a gloss. |
 
 A lesson step is a plain object, for example:
 
@@ -63,9 +66,10 @@ After editing, run `node tests/content-check.js`. It catches unknown words, impo
 
 `tests/run-all.sh` runs everything. It needs Node, Playwright with Chromium, and Python 3.
 
-- `content-check.js`: about 71,000 checks (including the review rounds, mastery boxes and coin rules) covering French agreement and elision, numbers, the conjugation tables, all 24 lessons’ structure, and generated questions at every level (exactly one correct picture, distractors that share one detail, quantities within range).
+- `content-check.js`: about 72,000 checks (including every Mon parcours mission’s structure and a gloss for every French word) (including the review rounds, mastery boxes and coin rules) covering French agreement and elision, numbers, the conjugation tables, all 24 lessons’ structure, and generated questions at every level (exactly one correct picture, distractors that share one detail, quantities within range).
 - `e2e-lessons.js`: opens every step and extra challenge of every lesson at all four reading levels, and watches for any microphone, speech or audio call.
 - `e2e-workflows.js`: placement → skipping familiar work → drawer → reading task → number range → pause → refresh → next-session Rappel → second typed-name student → coins, XP and shop upgrades → Révision → progress reports → touch and drag → backup/restore → summary → Atelier.
+- `e2e-parcours.js`: plays a whole Mon parcours mission by tapping (wrong order, hint ladder, wrong reply with explanation…), tap-for-English and 🔊 on the tutor side only, flashcards, shops, level opening, progress, every step of all 24 missions, phone layout, and no audio or English on the children’s side.
 - `e2e-layout.js`: phone (Galaxy S24+ size) and tablet, portrait and landscape: no sideways scrolling, touch-target sizes.
 
 ## Notes

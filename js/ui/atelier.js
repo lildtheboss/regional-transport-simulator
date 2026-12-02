@@ -8,7 +8,9 @@
 
   function stats() { const w = ST.db().tutor.workshop; w.byTopic = w.byTopic || {}; return w; }
 
-  UI.screens.atelier = function (app) {
+  let atelierFrom = null;
+  UI.screens.atelier = function (app, p) {
+    if (p && p.from) atelierFrom = p.from;
     const w = stats();
     app.innerHTML = `<div class="tutorscreen atelier"><header class="topbar"><button class="icon-btn" id="a-back">←</button><div class="title"><b>Atelier du tuteur</b><span class="loc">Your own practice · ${w.correct}/${w.answered} correct overall</span></div></header>
       <div style="max-width:1000px;margin:0 auto">
@@ -16,7 +18,7 @@
       <div class="row"><button class="btn" id="a-me">📊 My progress</button><button class="btn" id="a-smart">🔁 Review my weak spots</button><button class="btn ghost" id="a-mix">Mixed review (all tenses)</button><button class="btn ghost" id="a-tables">Verb tables</button></div>
       ${AT().topics.map(t => { const s = w.byTopic[t.id] || { a: 0, c: 0 }; return `<button class="topic btn block ghost" data-t="${t.id}"><b>${U.esc(t.title)}</b> <span class="muted">— ${U.esc(t.intro.slice(0, 90))}… ${s.a ? `· ${s.c}/${s.a}` : ''}</span></button>`; }).join('')}
       </div></div>`;
-    U.$('#a-back').onclick = () => UI.go('tutor', { tab: 'levels' });
+    U.$('#a-back').onclick = () => atelierFrom === 'parcours' ? UI.go('p_home') : UI.go('tutor', { tab: 'levels' });
     U.$$('[data-t]').forEach(b => b.onclick = () => UI.go('atelierTopic', { id: b.dataset.t }));
     U.$('#a-mix').onclick = () => UI.go('atelierTopic', { id: '_mix' });
     U.$('#a-tables').onclick = () => UI.go('atelierTables', {});

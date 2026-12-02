@@ -48,6 +48,33 @@
     `<rect x="80" y="80" width="220" height="200" rx="10" ${S('#bfe6ff')}/><path d="M190,80 L190,280 M80,180 L300,180" stroke="${A.OL}" stroke-width="5"/>` +
     `<rect x="620" y="90" width="300" height="330" ${S('#ffe0b2')}/><path d="M770,90 L770,420" stroke="${A.OL}" stroke-width="3"/><circle cx="755" cy="260" r="6" fill="${A.OL}"/><circle cx="785" cy="260" r="6" fill="${A.OL}"/>` +
     `<rect x="0" y="420" width="1000" height="140" fill="#b0bec5"/><path d="M0,420 L1000,420" stroke="${A.OL}" stroke-width="3"/>`;
+  // ----- Mon parcours (tutor's town) -----
+  const floor = (c) => `<rect x="0" y="420" width="1000" height="140" fill="${c}"/><path d="M0,420 L1000,420" stroke="${A.OL}" stroke-width="3"/>`;
+  const sign = (x, y, w, txt, c) => `<rect x="${x}" y="${y}" width="${w}" height="54" rx="10" ${S(c || '#ffd21a')}/><text x="${x + w / 2}" y="${y + 37}" text-anchor="middle" font-size="28" font-weight="700" fill="${A.OL}">${txt}</text>`;
+  const shelf = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="12" rx="3" ${S('#a0622d')}/>` + Array.from({ length: Math.floor(w / 28) }, (_, i) => `<rect x="${x + 6 + i * 28}" y="${y - 44 + (i % 3) * 4}" width="20" height="${44 - (i % 3) * 4}" fill="${['#e53935', '#1f5fd6', '#ffd21a', '#2e9e44', '#8a3fd1', '#ff8a00'][i % 6]}" stroke="${A.OL}" stroke-width="1.5"/>`).join('');
+  BG.cafe = () => `<rect width="1000" height="560" fill="#fff3e0"/>` + Array.from({ length: 10 }, (_, i) => `<path d="M${i * 100},0 L${i * 100 + 50},0 L${i * 100 + 50},70 L${i * 100},70 Z" fill="#e53935" opacity=".85"/>`).join('') + `<path d="M0,70 L1000,70" stroke="${A.OL}" stroke-width="3"/>` +
+    sign(330, 95, 340, 'Café de la gare', '#ffe0b2') + `<rect x="60" y="180" width="260" height="190" rx="8" ${S('#bfe6ff')}/><path d="M190,180 L190,370 M60,275 L320,275" stroke="${A.OL}" stroke-width="5"/>` +
+    `<rect x="600" y="300" width="360" height="120" ${S('#8d5a3b')}/><rect x="590" y="288" width="380" height="18" rx="4" ${S('#5d3a22')}/><rect x="640" y="200" width="70" height="88" rx="8" ${S('#9aa0a6')}/><circle cx="675" cy="230" r="14" fill="#333"/>` +
+    `<circle cx="880" cy="160" r="46" ${S('#fff')}/><path d="M880,160 L880,128 M880,160 L902,170" stroke="${A.OL}" stroke-width="5"/>` + floor('#c8a27a');
+  BG.appart = () => `<rect width="1000" height="560" fill="#e8f0fe"/>` + Array.from({ length: 25 }, (_, i) => `<path d="M${i * 40},0 L${i * 40},420" stroke="#d6e2fb" stroke-width="10"/>`).join('') +
+    `<rect x="380" y="70" width="240" height="200" rx="8" ${S('#bfe6ff')}/><path d="M500,70 L500,270 M380,170 L620,170" stroke="${A.OL}" stroke-width="5"/><path d="M360,62 Q500,40 640,62" stroke="#c2185b" stroke-width="10" fill="none"/>` +
+    `<rect x="60" y="270" width="250" height="110" rx="20" ${S('#7e57c2')}/><rect x="60" y="230" width="250" height="60" rx="20" ${S('#9575cd')}/><rect x="40" y="250" width="40" height="130" rx="14" ${S('#7e57c2')}/><rect x="290" y="250" width="40" height="130" rx="14" ${S('#7e57c2')}/>` +
+    `<rect x="730" y="120" width="40" height="300" ${S('#a0622d')}/>${shelf(690, 200, 140)}${shelf(690, 300, 140)}` + floor('#d7b98a');
+  BG.bureau = () => `<rect width="1000" height="560" fill="#eceff1"/>` + sign(360, 30, 280, 'Le bureau', '#b3e5fc') +
+    [60, 380, 700].map(x => `<rect x="${x}" y="150" width="240" height="140" rx="6" ${S('#cfd8dc')}/><rect x="${x + 20}" y="170" width="200" height="100" rx="4" fill="#e3f2fd" stroke="${A.OL}" stroke-width="2"/>` + `<rect x="${x}" y="320" width="240" height="16" ${S('#90a4ae')}/><rect x="${x + 80}" y="250" width="80" height="60" rx="4" ${S('#37474f')}/><rect x="${x + 70}" y="306" width="100" height="10" ${S('#263238')}/>`).join('') + floor('#b0bec5');
+  BG.mediatheque = () => `<rect width="1000" height="560" fill="#fff8e1"/>` + sign(320, 24, 360, 'La médiathèque', '#c5e1a5') +
+    `<rect x="40" y="100" width="300" height="320" ${S('#a0622d')}/>${shelf(40, 180, 300)}${shelf(40, 270, 300)}${shelf(40, 360, 300)}` +
+    `<rect x="660" y="100" width="300" height="320" ${S('#a0622d')}/>${shelf(660, 180, 300)}${shelf(660, 270, 300)}${shelf(660, 360, 300)}` +
+    `<rect x="420" y="120" width="160" height="200" rx="80" ${S('#bfe6ff')}/>` + floor('#a5d6a7');
+  BG.theatre = () => `<rect width="1000" height="560" fill="#3e1a2e"/><rect x="100" y="60" width="800" height="360" fill="#5d2a42"/>` +
+    `<path d="M100,60 Q170,250 120,420 L100,420 Z M100,60 L260,60 Q220,250 250,420 L100,420 Z" fill="#c62828" stroke="${A.OL}" stroke-width="3"/><path d="M900,60 L740,60 Q780,250 750,420 L900,420 Z" fill="#c62828" stroke="${A.OL}" stroke-width="3"/>` +
+    `<path d="M80,40 Q500,110 920,40 L920,70 Q500,140 80,70 Z" fill="#b71c1c" stroke="${A.OL}" stroke-width="3"/>` + Array.from({ length: 9 }, (_, i) => `<circle cx="${160 + i * 85}" cy="410" r="8" fill="#ffd21a"/>`).join('') +
+    `<ellipse cx="500" cy="300" rx="200" ry="40" fill="#ffd21a" opacity=".18"/>` + `<rect x="0" y="420" width="1000" height="140" fill="#6d4c41"/><path d="M0,420 L1000,420" stroke="${A.OL}" stroke-width="3"/>`;
+  BG.edition = () => `<rect width="1000" height="560" fill="#f3e5f5"/>` + sign(290, 24, 420, 'La maison d’édition', '#e1bee7') +
+    `<rect x="60" y="110" width="200" height="300" ${S('#795548')}/>${shelf(60, 190, 200)}${shelf(60, 280, 200)}${shelf(60, 370, 200)}` +
+    `<rect x="340" y="250" width="380" height="20" ${S('#5d4037')}/><path d="M370,270 L370,420 M690,270 L690,420" stroke="${A.OL}" stroke-width="8"/>` +
+    [0, 1, 2].map(i => `<rect x="${400 + i * 90}" y="${200 - i * 6}" width="70" height="50" fill="#fff" stroke="${A.OL}" stroke-width="2" transform="rotate(${-6 + i * 6} ${435 + i * 90} 225)"/>`).join('') +
+    `<rect x="780" y="110" width="170" height="220" rx="8" ${S('#bfe6ff')}/><path d="M865,110 L865,330 M780,220 L950,220" stroke="${A.OL}" stroke-width="5"/>` + floor('#bcaaa4');
   A.background = (loc) => (BG[loc] || BG.place)();
 
   // Weather overlay for unit 4
