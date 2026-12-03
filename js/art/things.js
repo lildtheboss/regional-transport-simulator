@@ -94,7 +94,8 @@
     for (let k = 0; k < ones; k++) out += A.place(one, (k % 5) * (cell + 2), y + Math.floor(k / 5) * (cell + 2), cell);
     const rows = Math.ceil(ones / 5);
     const h = y + rows * (cell + 2);
-    const w = tens ? Math.min(tens, 4) * 69 : Math.min(ones, 5) * (cell + 2);
+    // wide enough for BOTH the packs of ten and the row of singles (for 14–19 the singles row is wider than one pack)
+    const w = Math.max(tens ? Math.min(tens, 4) * 69 : 0, Math.min(ones, 5) * (cell + 2));
     return { svg: out, w: Math.max(w, 24), h: Math.max(h, 24) };
   };
   A.group = function (spec, opts) {

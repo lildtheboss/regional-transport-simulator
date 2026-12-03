@@ -11,3 +11,4 @@ node tests/e2e-workflows.js
 node tests/e2e-layout.js
 node tests/e2e-parcours.js
 node tests/e2e-android-bridge.js
+node tests/e2e-visual-math.js
