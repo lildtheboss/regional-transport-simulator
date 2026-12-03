@@ -1,0 +1,92 @@
+// « La course du quartier »: a child plays a whole race (tickets, garage, countdown, questions, boosts, pause, podium).
+// Run: python3 tests/serve.py 8765 &  then  node tests/e2e-course.js
+const { chromium } = require('playwright');
+const URL = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
+const OUT = process.env.SHOTS || '/tmp/claude-0';
+let pass = 0, fail = 0;
+const ok = (c, m) => { if (c) { pass++; console.log('  ✓ ' + m); } else { fail++; console.log('  ✗ ' + m); } };
+const MONITOR = () => {
+  window.__media = [];
+  const log = (n) => function () { window.__media.push(n); };
+  try { if (window.speechSynthesis) window.speechSynthesis.speak = log('speak'); } catch (e) {}
+  try { HTMLMediaElement.prototype.play = log('play'); } catch (e) {}
+  try { window.AudioContext = function () { window.__media.push('AudioContext'); }; } catch (e) {}
+};
+(async () => {
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: 1100, height: 900 }, hasTouch: true });
+  await ctx.addInitScript(MONITOR);
+  const p = await ctx.newPage();
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto(URL); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await p.reload();
+  await p.evaluate(() => { const s = ARA.store.add({ name: 'Zoé', grade: 'G1', form: 'f' }); ARA.store.setActive(s.id); s.placement.done = true; ARA.store.save(); ARA.ui.go('home'); });
+  const state = () => p.evaluate(() => { const R = ARA.ui.raceState(); return R && { phase: R.phase, right: R.right, need: R.need, asked: R.asked, elapsed: R.elapsed, place: R.place, pos: R.pos }; });
+
+  console.log('1. From the home screen to the garage');
+  ok((await p.locator('#h-race').innerText()).includes('🎟 1'), 'home screen: 🏁 La course, with one ticket to start');
+  await p.click('#h-race');
+  ok(await p.locator('.car-pick').count() === 6, 'garage: six cars, each named by its colour (« la voiture verte »…)');
+  ok((await p.locator('.garage').innerText()).includes('la voiture verte'), 'colour words agree with « voiture » (feminine)');
+  const coins0 = await p.evaluate(() => ARA.store.active().coins);
+  await p.click('[data-car="vert"]');
+  ok(await p.evaluate(() => ARA.store.active().race.tickets) === 0, 'choosing a car uses the ticket');
+  ok(await p.locator('#c-count').count() === 1, 'countdown 3, 2, 1, Partez !');
+  await p.waitForTimeout(3000);
+  ok((await state()).phase === 'race', 'the race starts');
+  ok(await p.evaluate(() => document.querySelector('#racer0 path').getAttribute('fill')) === '#2e9e44', 'the child’s car on the track is the green one they picked');
+  await p.screenshot({ path: OUT + '/race.png' });
+
+  console.log('2. Answering: a wrong answer gives no boost, right answers move the car');
+  const answer = async (right) => {
+    const i = await p.evaluate((right) => { const R = ARA.ui.raceState(); const q = R.qs[R.qi]; const n = (q.textOpts || q.opts).length; return right ? q.ans : (q.ans + 1) % n; }, right);
+    await p.locator(`.race-q .opt[data-i="${i}"]`).click({ force: true });
+    await p.waitForTimeout(450);
+  };
+  await answer(false);
+  let st = await state();
+  ok(st.right === 0 && st.asked === 1 && st.pos[0] === 0, 'wrong answer: no boost (the question stays)');
+  ok(await p.evaluate(() => Object.values(ARA.store.active().items).some(it => it.wrong)), 'the miss is recorded for spaced review (first try only)');
+  await answer(true);
+  st = await state();
+  ok(st.right === 1 && st.pos[0] > 0, 'right answer: the car moves forward');
+
+  console.log('3. Pause stops the race');
+  await p.click('#c-pause');
+  const e1 = (await state()).elapsed; await p.waitForTimeout(1200); const e2 = (await state()).elapsed;
+  ok(Math.abs(e2 - e1) < 0.05 && await p.locator('.countdown.paused').count() === 1, 'while paused the neighbours don’t move');
+  await p.click('#c-pause');
+  await p.waitForTimeout(500);
+  ok((await state()).elapsed > e2, '… and they start again after the pause');
+
+  console.log('4. Finish and podium');
+  for (let k = 0; k < 20 && (await state()).phase === 'race' && (await state()).right < (await state()).need; k++) await answer(true);
+  await p.waitForTimeout(1500);
+  st = await state();
+  ok(st.phase === 'end' && st.place >= 1 && st.place <= 3, 'the race ends at the finish line (place ' + st.place + ')');
+  ok(await p.locator('.podium .pod').count() === 3, 'podium with three drivers');
+  ok(await p.evaluate(() => ARA.store.active().coins) > coins0 && await p.evaluate(() => ARA.store.active().race.races) === 1, 'prize coins given and the race recorded');
+  const txt = await p.locator('.race-screen').innerText();
+  ok(/1re|2e|3e/.test(txt) && !/\b(place|the|you|won|race)\b/i.test(txt.replace(/La course/g, '')), 'French only (feminine ordinal 1re for Zoé)');
+  await p.screenshot({ path: OUT + '/race-podium.png' });
+
+  console.log('5. No ticket → earn or exchange one');
+  await p.click('#c-again');
+  ok(await p.locator('.no-ticket').count() === 1 && await p.locator('.car-pick[disabled]').count() === 6, 'without a ticket the cars are locked and the child is told how to get one');
+  await p.evaluate(() => { const s = ARA.store.active(); s.stars.total += 1; ARA.store.save(); });
+  await p.click('#c-rew');
+  await p.click('#r-ticket');
+  ok(await p.evaluate(() => ARA.store.active().race.tickets) === 1, 'Récompenses: one star buys one ticket');
+  await p.evaluate(() => { ARA.store.db().tutor.teachAll = true; ARA.store.save(); ARA.ui.go('course', { restart: true }); });
+  ok((await p.locator('.race-screen .loc').innerText()).includes('libres'), 'teaching mode: free races');
+
+  console.log('6. Phone size, silence');
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.click('[data-car="rouge"]'); await p.waitForTimeout(3000);
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'no sideways scrolling on a phone during the race');
+  await p.screenshot({ path: OUT + '/race-phone.png' });
+  ok(await p.evaluate(() => window.__media.length) === 0, 'no sound at all');
+  ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  await b.close();
+  console.log(`\n${pass} passed, ${fail} failed`);
+  process.exit(fail ? 1 : 0);
+})();

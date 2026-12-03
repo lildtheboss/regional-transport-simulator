@@ -43,7 +43,9 @@
       db.tutor.learner = s;
     }
     if (ARA.progress) ARA.progress.ensure(s);
-    s.adult = Object.assign({ done: {}, current: null, start: 'A1', openAll: false, rate: 0.9, front: 'en', validated: {} }, s.adult || {});
+    const d = { done: {}, current: null, start: 'A1', openAll: false, rate: 0.9, front: 'en', validated: {} };
+    s.adult = s.adult || {};
+    Object.keys(d).forEach(k => { if (s.adult[k] === undefined) s.adult[k] = d[k]; }); // in place: keep references valid
     if (ARA.audio) ARA.audio.rate = s.adult.rate;
     return s;
   };

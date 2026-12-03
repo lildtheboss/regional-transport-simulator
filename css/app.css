@@ -709,3 +709,36 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
   .swaps td:first-child { width: auto; }
   .pat-table { font-size: .85em; }
 }
+
+/* ===== La course du quartier (reward game, children's side) ===== */
+.race-btn { background: #ff9cc8; }
+.race-btn small { font-weight: 400; }
+.race-screen { min-height: 100vh; background: var(--bg); padding-bottom: 20px; }
+.garage { max-width: 900px; margin: 0 auto; padding: 0 12px; }
+.cars { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 12px 0; }
+.car-pick { border: 3px solid var(--ink); border-radius: var(--radius); background: #fff; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 1.1em; box-shadow: var(--shadow); min-height: 120px; }
+.car-pick svg { width: 100%; max-width: 160px; height: auto; }
+.car-pick.on { background: #fff1c2; }
+.no-ticket { background: #fff; border: 3px dashed var(--ink); border-radius: var(--radius); padding: 14px; }
+.track-wrap { position: relative; max-width: 1000px; margin: 8px auto; padding: 0 8px; }
+.track { width: 100%; height: auto; border: 3px solid var(--ink); border-radius: 16px; background: #6b6b74; }
+.racer { transition: none; }
+.racer.boost { animation: boost .5s ease-out; }
+@keyframes boost { 30% { filter: drop-shadow(-14px 0 0 rgba(255, 210, 26, .9)); } }
+.countdown { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 5em; font-weight: 700; color: #fff; text-shadow: 0 4px 0 var(--ink), 0 0 12px var(--ink); pointer-events: none; }
+.countdown.go { color: var(--yellow); }
+.countdown.paused { font-size: 3em; background: rgba(45, 42, 50, .35); border-radius: 16px; }
+.race-q { max-width: 1000px; margin: 0 auto; padding: 0 10px; }
+.race-q .readtext-wrap { text-align: center; margin: 8px 0; }
+.race-q .opts { margin-top: 8px; }
+.race-q .agree-pic svg { max-height: 120px; margin: 0 auto; }
+.podium { display: flex; justify-content: center; align-items: flex-end; gap: 10px; margin: 16px auto; max-width: 600px; }
+.pod { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.pod-who { text-align: center; }
+.pod-who svg { width: 110px; height: 100px; margin: 0 auto; }
+.pod-step { width: 100%; background: #ffd21a; border: 3px solid var(--ink); border-radius: 10px 10px 0 0; display: flex; justify-content: center; padding-top: 8px; font-size: 1.6em; font-weight: 700; }
+.pod.me .pod-step { background: #ff9cc8; }
+.race-prize { font-size: 1.3em; font-weight: 700; }
+.race-card { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; max-width: 900px; margin: 10px auto; padding: 10px 14px; background: #fff; border: 3px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow); }
+.race-card .rc-left { flex: 1; display: flex; flex-direction: column; min-width: 200px; }
+@media (max-width: 700px) { .countdown { font-size: 3.5em; } .pod-who svg { width: 80px; height: 72px; } }

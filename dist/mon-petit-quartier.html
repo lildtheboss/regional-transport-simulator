@@ -719,6 +719,39 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
   .pat-table { font-size: .85em; }
 }
 
+/* ===== La course du quartier (reward game, children's side) ===== */
+.race-btn { background: #ff9cc8; }
+.race-btn small { font-weight: 400; }
+.race-screen { min-height: 100vh; background: var(--bg); padding-bottom: 20px; }
+.garage { max-width: 900px; margin: 0 auto; padding: 0 12px; }
+.cars { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 12px 0; }
+.car-pick { border: 3px solid var(--ink); border-radius: var(--radius); background: #fff; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 1.1em; box-shadow: var(--shadow); min-height: 120px; }
+.car-pick svg { width: 100%; max-width: 160px; height: auto; }
+.car-pick.on { background: #fff1c2; }
+.no-ticket { background: #fff; border: 3px dashed var(--ink); border-radius: var(--radius); padding: 14px; }
+.track-wrap { position: relative; max-width: 1000px; margin: 8px auto; padding: 0 8px; }
+.track { width: 100%; height: auto; border: 3px solid var(--ink); border-radius: 16px; background: #6b6b74; }
+.racer { transition: none; }
+.racer.boost { animation: boost .5s ease-out; }
+@keyframes boost { 30% { filter: drop-shadow(-14px 0 0 rgba(255, 210, 26, .9)); } }
+.countdown { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 5em; font-weight: 700; color: #fff; text-shadow: 0 4px 0 var(--ink), 0 0 12px var(--ink); pointer-events: none; }
+.countdown.go { color: var(--yellow); }
+.countdown.paused { font-size: 3em; background: rgba(45, 42, 50, .35); border-radius: 16px; }
+.race-q { max-width: 1000px; margin: 0 auto; padding: 0 10px; }
+.race-q .readtext-wrap { text-align: center; margin: 8px 0; }
+.race-q .opts { margin-top: 8px; }
+.race-q .agree-pic svg { max-height: 120px; margin: 0 auto; }
+.podium { display: flex; justify-content: center; align-items: flex-end; gap: 10px; margin: 16px auto; max-width: 600px; }
+.pod { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.pod-who { text-align: center; }
+.pod-who svg { width: 110px; height: 100px; margin: 0 auto; }
+.pod-step { width: 100%; background: #ffd21a; border: 3px solid var(--ink); border-radius: 10px 10px 0 0; display: flex; justify-content: center; padding-top: 8px; font-size: 1.6em; font-weight: 700; }
+.pod.me .pod-step { background: #ff9cc8; }
+.race-prize { font-size: 1.3em; font-weight: 700; }
+.race-card { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; max-width: 900px; margin: 10px auto; padding: 10px 14px; background: #fff; border: 3px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow); }
+.race-card .rc-left { flex: 1; display: flex; flex-direction: column; min-width: 200px; }
+@media (max-width: 700px) { .countdown { font-size: 3.5em; } .pod-who svg { width: 80px; height: 72px; } }
+
 </style>
 </head>
 <body>
@@ -3792,7 +3825,9 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
       db.tutor.learner = s;
     }
     if (ARA.progress) ARA.progress.ensure(s);
-    s.adult = Object.assign({ done: {}, current: null, start: 'A1', openAll: false, rate: 0.9, front: 'en', validated: {} }, s.adult || {});
+    const d = { done: {}, current: null, start: 'A1', openAll: false, rate: 0.9, front: 'en', validated: {} };
+    s.adult = s.adult || {};
+    Object.keys(d).forEach(k => { if (s.adult[k] === undefined) s.adult[k] = d[k]; }); // in place: keep references valid
     if (ARA.audio) ARA.audio.rate = s.adult.rate;
     return s;
   };
@@ -3971,6 +4006,66 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
       if (it) status = rc ? (rc.hist[rc.hist.length - 1] ? 'stuck' : 'again') : 'notback';
       return { focus: f, lesson: l, first: acc(it), recall: acc(rc), status, backIn };
     })), []);
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* js/engine/race.js */
+/* LA COURSE DU QUARTIER — a reward game: the child races two neighbours; every right answer to a
+   review question (French ↔ picture, from the child's own spaced review) boosts their car.
+   Tickets: one per finished mission, or one for 1 ⭐ in Récompenses. Teaching mode (Tutor › Levels) = free races.
+   The neighbours' speed adapts: after a loss they drive a little slower, after a win a little faster,
+   so every child can win with effort. Silent and French-only, like the rest of the children's side. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA = root.ARA || {};
+  const RC = ARA.race = {};
+  RC.QUESTIONS = [6, 8, 8, 8];          // right answers needed to finish, by reading level (K, Gr 1, Gr 2, Gr 3)
+  RC.SECONDS = [120, 105, 90, 80];      // how long the neighbours take to finish, by reading level (× speed factor)
+  RC.PRIZE = [{ coins: 40, xp: 30, place: '1re place' }, { coins: 25, xp: 20, place: '2e place' }, { coins: 15, xp: 15, place: '3e place' }];
+  RC.CARS = ['rouge', 'bleu', 'jaune', 'vert', 'violet', 'orange'];
+  RC.RIVALS = ['sami', 'ines', 'karim', 'lila', 'paul', 'leo'];
+
+  RC.ensure = function (s) {
+    // fill in missing fields IN PLACE (never replace the object: callers may hold a reference to it)
+    const d = { tickets: 1, races: 0, wins: 0, podiums: 0, best: null, slow: 1, car: null, log: [] };
+    s.race = s.race || {};
+    Object.keys(d).forEach(k => { if (s.race[k] === undefined) s.race[k] = d[k]; });
+    return s.race;
+  };
+  RC.free = () => !!(ARA.store && ARA.store.db() && ARA.store.db().tutor.teachAll);
+  RC.canRace = (s) => RC.free() || RC.ensure(s).tickets > 0;
+  RC.grant = function (s, n) { RC.ensure(s).tickets += (n || 1); };
+  RC.buyTicket = function (s) {
+    if (ARA.store.available(s) < 1) return false;
+    s.stars.spent = (s.stars.spent || 0) + 1; RC.ensure(s).tickets++; ARA.store.save(); return true;
+  };
+  RC.useTicket = function (s) { const r = RC.ensure(s); if (RC.free()) return true; if (r.tickets <= 0) return false; r.tickets--; ARA.store.save(); return true; };
+  // Seconds the neighbours need, for this child, today
+  RC.rivalSeconds = (s, b) => RC.SECONDS[b] * RC.ensure(s).slow;
+  // Finish: place 1–3, time in seconds; returns the prize given
+  RC.finish = function (s, place, secs, right, asked) {
+    const r = RC.ensure(s);
+    r.races++; if (place === 1) r.wins++; if (place <= 3) r.podiums++;
+    if (place === 1 && (r.best == null || secs < r.best)) r.best = Math.round(secs);
+    // adaptive: lose → neighbours slower next time (more time to read); win → a little faster
+    r.slow = Math.max(0.8, Math.min(1.8, r.slow * (place === 1 ? 0.94 : 1.12)));
+    r.log.push({ t: new Date().toISOString(), place, secs: Math.round(secs), right, asked }); if (r.log.length > 30) r.log.shift();
+    const pz = RC.PRIZE[place - 1] || RC.PRIZE[2];
+    return ARA.progress.reward(s, pz.coins, pz.xp);
+  };
+  // Questions: the child's own review items (due first), topped up with familiar ones
+  RC.questions = function (s, ctx, n) {
+    const RV = ARA.review;
+    let keys = RV.pickKeys(s, null, n + 4);
+    const extra = ['c:rouge', 'c:bleu', 'c:vert', 'c:jaune', 'n:chat', 'n:chien', 'n:pomme', 'n:pull', 'num:1-5', 'pos:sous', 'pos:sur', 'n:lapin', 'c:noir', 'num:6-10'];
+    keys = keys.concat(extra.filter(k => keys.indexOf(k) < 0));
+    const out = [];
+    for (const k of keys) {
+      if (out.length >= n + 4) break;
+      try { const q = RV.build(k, ctx); if (q) { if (q.textOpts) q.ans = q.textOpts.indexOf(q.right); out.push(q); } } catch (e) { /* skip */ }
+    }
+    return ctx.rng.shuffle(out);
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -8820,6 +8915,7 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
     lp.completedAt = new Date().toISOString();
     lp.endCheck = lastRec ? (lastRec.result === 'first' ? 'independent' : 'with support') : 'not checked on screen';
     c.cur.finished = true;
+    if (ARA.race) ARA.race.grant(c.s, 1); // a ticket for « La course du quartier »
     UI.coinPop(ARA.progress.reward(c.s, ARA.progress.rates.lesson, ARA.progress.rates.xpLesson), 'Mission accomplie !');
     ST.save();
     UI.renderLessonBody();
@@ -8830,10 +8926,11 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
     const scene = L.outcome && L.outcome.scene ? W.storyScene(L.outcome.scene, c.s, c.cur.ls) : '';
     const cap = L.outcome ? (U.pickBand(L.outcome.cap, ST.band(ST.effective(c.s))) || '') : '';
     stage.innerHTML = `<div class="finish">${scene}<h2>Mission accomplie !</h2>${cap ? W.readText(Array.isArray(cap) ? cap[0] : cap, 'big') : ''}
-      <p class="stars-line">⭐ ${c.s.stars.total} — ${ST.available(c.s)} à dépenser</p>
-      <div class="finish-btns"><button class="btn big" id="f-rew">Choisir une récompense</button><button class="btn big ghost" id="f-map">La carte</button><button class="btn big ghost" id="f-books">Ma bibliothèque</button></div></div>`;
+      <p class="stars-line">⭐ ${c.s.stars.total} — ${ST.available(c.s)} à dépenser · 🎟 +1 ticket pour la course !</p>
+      <div class="finish-btns"><button class="btn big race-btn" id="f-race">🏁 La course !</button><button class="btn big" id="f-rew">Choisir une récompense</button><button class="btn big ghost" id="f-map">La carte</button><button class="btn big ghost" id="f-books">Ma bibliothèque</button></div></div>`;
     W.bindReadText(stage);
     U.$('#f-rew').onclick = () => UI.go('rewards');
+    U.$('#f-race').onclick = () => UI.go('course', { restart: true });
     U.$('#f-map').onclick = () => UI.go('map');
     U.$('#f-books').onclick = () => UI.go('books');
   };
@@ -9067,7 +9164,7 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
             <div class="tc-row"><span class="muted">Recettes : 🪙 ${PR.incomePerHour(s)} / heure</span><button class="btn small ${pending ? 'pulse' : ''}" id="h-collect" ${pending ? '' : 'disabled'}>Encaisser 🪙 ${pending}</button></div>
           </div>
           <button class="btn huge" id="h-continue">▶ ${resuming ? 'Continuer' : 'Commencer'} la leçon<small>${U.esc(nl.title)}${resuming ? ' — étape ' + (cur.idx + 1) : ''}</small></button>
-          <div class="home-small"><button class="btn alt" id="h-map">🗺 Mon quartier</button><button class="btn rev" id="h-rev">🔁 Révision${due ? ' (' + due + ')' : ''}</button></div>
+          <div class="home-small"><button class="btn alt" id="h-map">🗺 Mon quartier</button><button class="btn rev" id="h-rev">🔁 Révision${due ? ' (' + due + ')' : ''}</button><button class="btn race-btn" id="h-race">🏁 La course <small>${ARA.race.free() ? '' : '🎟 ' + ARA.race.ensure(s).tickets}</small></button></div>
           <div class="home-small"><button class="btn" id="h-books">📚 Bibliothèque</button><button class="btn" id="h-rew">⭐ Récompenses</button><button class="btn" id="h-me">🪞 Mon personnage</button></div>
         </div>
       </div></div>`;
@@ -9082,6 +9179,7 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
     };
     U.$('#h-collect').onclick = () => { const c = PR.collect(s); UI.coinPop({ coins: c, xp: 0 }, 'Recettes du quartier'); UI.go('home'); };
     U.$('#h-map').onclick = () => UI.go('map');
+    U.$('#h-race').onclick = () => UI.go('course', { restart: true });
     U.$('#h-rev').onclick = () => UI.startReview();
     U.$('#h-books').onclick = () => UI.go('books');
     U.$('#h-rew').onclick = () => UI.go('rewards');
@@ -9189,10 +9287,13 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
           (!open ? `<span class="muted">🔒 Mission ${r.unit}</span>` : !skillOk ? `<span class="muted">🔒 ${U.esc(CUR.skillNames[r.skill])}</span>` : `<button class="btn small" ${can ? '' : 'disabled'} data-buy="${r.id}">⭐ ${r.cost}</button>`)}</div>`;
     };
     app.innerHTML = `<div class="rewscreen"><header class="topbar"><button class="icon-btn" id="r-back">🏠</button><div class="title"><b>Mes récompenses</b></div><div class="stars">⭐ ${avail} à dépenser</div></header>
+      <div class="race-card"><div class="rc-left">🏁 <b>La course du quartier</b><span class="muted">🎟 ${ARA.race.ensure(s).tickets} ticket${ARA.race.ensure(s).tickets > 1 ? 's' : ''} · 🏆 ${ARA.race.ensure(s).wins} victoire${ARA.race.ensure(s).wins > 1 ? 's' : ''}</span><span class="muted small">Une mission terminée = un ticket.</span></div><button class="btn small" id="r-ticket" ${avail >= 1 ? '' : 'disabled'}>🎟 1 ticket = ⭐ 1</button><button class="btn small alt" id="r-race">On fait la course !</button></div>
       <p class="center">Choisis ce que tu veux. Les animaux et les décorations vont dans le quartier. Les vêtements vont dans ton armoire.</p>
       <div class="skills">${Object.keys(CUR.skillNames).map(k => `<span class="skill">${U.esc(CUR.skillNames[k])} ⭐ ${s.stars.bySkill[k] || 0}</span>`).join('')}</div>
       ${['outfit', 'animal', 'improvement', 'sticker'].map(k => `<h3>${{ outfit: 'Vêtements et accessoires', animal: 'Animaux à adopter', improvement: 'Le quartier', sticker: 'Images pour mes livres' }[k]}</h3><div class="rewards">${R.list.filter(r => r.kind === k).map(card).join('')}</div>`).join('')}</div>`;
     U.$('#r-back').onclick = () => UI.go('home');
+    U.$('#r-ticket').onclick = () => { if (ARA.race.buyTicket(s)) { W.toast(true, 'Un ticket de plus !'); UI.go('rewards'); } };
+    U.$('#r-race').onclick = () => UI.go('course', { restart: true });
     U.$$('[data-buy]').forEach(b => b.onclick = () => {
       const r = R.byId[b.dataset.buy];
       if (ST.available(s) < r.cost) return;
@@ -10274,6 +10375,183 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
       <p class="muted">“It stuck” = you got the pattern right on the first try when it came back on a different topic. “Needs another look” = review that lesson’s French before teaching it again.</p>`);
     U.$$('[data-open]').forEach(b => b.onclick = () => UI.go('p_dire', { id: b.dataset.open, tab: 'francais' }));
   };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* js/ui/course.js */
+/* LA COURSE DU QUARTIER (children's side, French only, silent) — see js/engine/race.js.
+   garage (read the colour words, pick a car) → 3, 2, 1, Partez ! → race (each right answer = a boost) → podium. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA;
+  const U = ARA.util, ST = ARA.store, FR = ARA.fr, W = ARA.widgets, A = ARA.art, PR = ARA.progress, RC = ARA.race;
+  const UI = ARA.ui;
+  const HEX = { rouge: '#e53935', bleu: '#1f5fd6', jaune: '#ffd21a', vert: '#2e9e44', violet: '#8a3fd1', orange: '#ff8a00' };
+  let R = null;      // the race in progress (not saved: a refresh returns home)
+  let raf = null;
+  UI.raceState = () => R; // read-only peek for tests
+
+  // A small racing car seen from the side, with the driver's head (skin + hair colour)
+  function car(color, who, num) {
+    const c = HEX[color] || color, skin = who.skin || '#c68c5a', hair = who.hairColor || '#1b1b1b';
+    return `<path d="M8,48 L8,34 Q10,26 24,24 L44,22 L58,6 L92,6 Q104,8 108,22 L128,26 Q140,30 140,40 L140,48 Z" fill="${c}" stroke="${A.OL}" stroke-width="3"/>
+      <path d="M62,10 L90,10 Q98,12 100,22 L56,22 Z" fill="#bfe6ff" stroke="${A.OL}" stroke-width="2"/>
+      <circle cx="76" cy="17" r="8" fill="${skin}" stroke="${A.OL}" stroke-width="2"/><path d="M68,14 Q76,4 84,14" fill="${hair}" stroke="${A.OL}" stroke-width="1.5"/>
+      <circle cx="34" cy="50" r="12" fill="#2d2a32"/><circle cx="34" cy="50" r="5" fill="#ccc"/><circle cx="114" cy="50" r="12" fill="#2d2a32"/><circle cx="114" cy="50" r="5" fill="#ccc"/>
+      <circle cx="122" cy="36" r="9" fill="#fff" stroke="${A.OL}" stroke-width="2"/><text x="122" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="${A.OL}">${num}</text>`;
+  }
+  const LANE_Y = [20, 110, 200], START = 30, END = 820;
+  function trackSvg(drivers) {
+    let s = `<rect width="1000" height="300" fill="#7cc35a"/><rect x="0" y="10" width="1000" height="280" fill="#6b6b74"/>`;
+    [100, 190].forEach(y => { for (let x = 0; x < 1000; x += 60) s += `<rect x="${x}" y="${y - 3}" width="34" height="6" fill="#fff" opacity=".8"/>`; });
+    s += `<rect x="${START + 150}" y="10" width="6" height="280" fill="#fff"/>`;
+    for (let r = 0; r < 14; r++) for (let k = 0; k < 2; k++) s += `<rect x="${960 + k * 14}" y="${10 + r * 20}" width="14" height="20" fill="${(r + k) % 2 ? '#fff' : '#2d2a32'}"/>`;
+    drivers.forEach((d, i) => { s += `<g class="racer" id="racer${i}" transform="translate(${START} ${LANE_Y[i] + 12})">${car(d.color, d.who, i + 1)}</g><text x="10" y="${LANE_Y[i] + 82}" font-size="16" font-weight="700" fill="#fff">${U.esc(d.name)}</text>`; });
+    return `<svg viewBox="0 0 1000 300" class="track" preserveAspectRatio="xMidYMid meet">${s}</svg>`;
+  }
+
+  UI.screens.course = function (app, p) {
+    const s = ST.active(); if (!s) { UI.go('home'); return; }
+    RC.ensure(s); PR.ensure(s);
+    stopLoop();
+    if (!R || p.restart) R = { phase: 'garage' };
+    if (R.phase === 'garage') return garage(app, s);
+    if (R.phase === 'end') return podium(app, s);
+    return race(app, s);
+  };
+
+  // ---------- garage ----------
+  function garage(app, s) {
+    const r = RC.ensure(s), b = ST.effective(s).read;
+    const can = RC.canRace(s);
+    app.innerHTML = `<div class="race-screen"><header class="topbar"><button class="icon-btn" id="c-home">🏠</button><div class="title"><b>La course du quartier</b><span class="loc">${RC.free() ? 'Courses libres' : '🎟 ' + r.tickets + ' ticket' + (r.tickets > 1 ? 's' : '')} · 🏆 ${r.wins}</span></div><div class="hud">${UI.hudHtml(s)}</div></header>
+      <div class="garage"><h2 class="center">${b === 0 ? 'Choisis ta voiture !' : 'Lis bien et choisis ta voiture !'}</h2>
+        <div class="cars">${RC.CARS.map(c => `<button class="car-pick ${r.car === c ? 'on' : ''}" data-car="${c}" ${can ? '' : 'disabled'}><svg viewBox="0 0 150 66">${car(c, s.profile.avatar, '')}</svg><span>${b === 0 ? `<i class="swatch" style="background:${HEX[c]}"></i> ` : ''}la voiture ${U.esc(FR.color(c, 'f'))}</span></button>`).join('')}</div>
+        ${can ? `<p class="center muted">Réponds juste pour aller plus vite ! ${RC.QUESTIONS[b]} bonnes réponses pour arriver.</p>` :
+          `<div class="center no-ticket"><p>Tu n’as plus de ticket 🎟.</p><p>Termine une mission pour gagner un ticket, ou échange une étoile ⭐ dans tes récompenses.</p><button class="btn big" id="c-rew">⭐ Mes récompenses</button></div>`}
+      </div></div>`;
+    U.$('#c-home').onclick = () => { R = null; UI.go('home'); };
+    const rw = U.$('#c-rew'); if (rw) rw.onclick = () => UI.go('rewards');
+    U.$$('[data-car]').forEach(bt => bt.onclick = () => {
+      if (!RC.useTicket(s)) { UI.go('course', { restart: true }); return; }
+      r.car = bt.dataset.car; ST.save();
+      start(s);
+      UI.go('course');
+    });
+  }
+
+  function start(s) {
+    const set = ST.effective(s), b = set.read;
+    const rng = U.rng(Date.now() % 1e9);
+    const ctx = { rng, set, band: ST.bands[b], b, tier: set.vocab, numMax: set.numMax, opt: {} };
+    const rivals = rng.sample(RC.RIVALS, 2);
+    const colors = rng.sample(RC.CARS.filter(c => c !== s.race.car), 2);
+    const need = RC.QUESTIONS[b];
+    R = {
+      phase: 'count', b, need, right: 0, asked: 0, qs: RC.questions(s, ctx, need), qi: 0, tries: 0,
+      drivers: [{ who: s.profile.avatar, name: s.profile.name, color: s.race.car, me: true }].concat(rivals.map((id, i) => ({ who: ARA.characters[id], name: ARA.characters[id].name, color: colors[i], pace: i ? 1.12 : 1 }))),
+      pos: [0, 0, 0], shown: [0, 0, 0], done: [null, null, null], elapsed: 0, last: null, paused: false, count: 3, total: RC.rivalSeconds(s, b)
+    };
+  }
+
+  // ---------- race ----------
+  function race(app, s) {
+    app.innerHTML = `<div class="race-screen"><header class="topbar"><button class="icon-btn" id="c-home">🏠</button><div class="title"><b>La course du quartier</b><span class="loc" id="c-score">${R.right} / ${R.need}</span></div><button class="icon-btn" id="c-pause" aria-label="pause">⏸</button></header>
+      <div class="track-wrap">${trackSvg(R.drivers)}${R.phase === 'count' ? `<div class="countdown" id="c-count">${R.count}</div>` : ''}${R.paused ? '<div class="countdown paused">Pause</div>' : ''}</div>
+      <div class="race-q" id="race-q"></div></div>`;
+    U.$('#c-home').onclick = () => { R = null; stopLoop(); UI.go('home'); };
+    U.$('#c-pause').onclick = () => { R.paused = !R.paused; R.last = null; UI.go('course'); };
+    placeCars();
+    if (R.phase === 'count') countdown(s);
+    else { renderQ(s); loop(s); }
+  }
+  function countdown(s) {
+    const el = U.$('#c-count');
+    const tick = () => {
+      if (!R || R.phase !== 'count' || !el.isConnected) return;
+      R.count--;
+      if (R.count > 0) { el.textContent = R.count; setTimeout(tick, 700); }
+      else { el.textContent = 'Partez !'; el.classList.add('go'); setTimeout(() => { if (!R) return; R.phase = 'race'; el.remove(); renderQ(s); loop(s); }, 600); }
+    };
+    setTimeout(tick, 700);
+  }
+  function renderQ(s) {
+    const box = U.$('#race-q'); if (!box || !R) return;
+    if (R.qi >= R.qs.length) { R.qs = R.qs.concat(RC.questions(s, { rng: U.rng(Date.now() % 1e9), set: ST.effective(s), band: ST.bands[R.b], b: R.b, tier: ST.effective(s).vocab, numMax: ST.effective(s).numMax, opt: {} }, R.need)); }
+    const q = R.qs[R.qi];
+    const opts = q.textOpts ? `<div class="agree-pic">${W.pic(q.pic)}</div>` + W.options(q.textOpts, 'text') : W.options(q.opts);
+    box.innerHTML = `<div class="readtext-wrap">${W.readText(q.text, 'big')}</div>${opts}`;
+    U.$$('.opt', box).forEach(bt => bt.addEventListener('click', () => answer(s, q, +bt.dataset.i, bt)));
+  }
+  function answer(s, q, i, bt) {
+    if (!R || R.phase !== 'race' || R.paused) return;
+    const ok = i === q.ans;
+    if (R.tries === 0) { R.asked++; (q.keys || []).forEach(k => PR.record(s.items, k, ok)); }
+    if (!ok) { R.tries++; bt.classList.add('wrong'); setTimeout(() => bt.classList.remove('wrong'), 500); W.toast(false); return; }
+    bt.classList.add('right');
+    R.right++; R.tries = 0; R.qi++;
+    R.pos[0] = R.right / R.need;
+    const sc = U.$('#c-score'); if (sc) sc.textContent = R.right + ' / ' + R.need;
+    const me = U.$('#racer0'); if (me) { me.classList.remove('boost'); void me.getBBox(); me.classList.add('boost'); }
+    W.toast(true, ['Vroum !', 'Bravo !', 'Plus vite !', 'Super !'][R.right % 4]);
+    ST.save();
+    if (R.right >= R.need) { R.done[0] = R.elapsed; return; }
+    setTimeout(() => renderQ(s), 350);
+  }
+  function placeCars() {
+    if (!R) return;
+    R.drivers.forEach((d, i) => { const g = document.getElementById('racer' + i); if (g) g.setAttribute('transform', `translate(${START + R.shown[i] * (END - START)} ${LANE_Y[i] + 12})`); });
+  }
+  function loop(s) {
+    stopLoop();
+    const stepFn = (t) => {
+      if (!R || R.phase !== 'race' || !document.getElementById('racer0')) { raf = null; return; }
+      const blocked = R.paused || document.hidden || !U.$('#modal').classList.contains('hidden') || (UI.drawerOpen && UI.drawerOpen());
+      if (R.last != null && !blocked) R.elapsed += Math.min(0.1, (t - R.last) / 1000);
+      R.last = t;
+      for (let i = 1; i < 3; i++) {
+        R.pos[i] = Math.min(1, R.elapsed / (R.total * R.drivers[i].pace));
+        if (R.pos[i] >= 1 && R.done[i] == null) R.done[i] = R.elapsed;
+      }
+      // smooth movement toward the real position
+      for (let i = 0; i < 3; i++) R.shown[i] += (R.pos[i] - R.shown[i]) * (i === 0 ? 0.12 : 1);
+      placeCars();
+      if (R.done[0] != null && R.shown[0] > 0.995) { finish(s); return; }
+      raf = requestAnimationFrame(stepFn);
+    };
+    raf = requestAnimationFrame(stepFn);
+  }
+  function stopLoop() { if (raf) cancelAnimationFrame(raf); raf = null; }
+  function finish(s) {
+    stopLoop();
+    const place = 1 + [1, 2].filter(i => R.done[i] != null && R.done[i] < R.done[0]).length;
+    R.place = place;
+    R.prize = RC.finish(s, place, R.done[0], R.right, R.asked);
+    R.phase = 'end';
+    ST.save();
+    UI.go('course');
+  }
+
+  // ---------- podium ----------
+  function podium(app, s) {
+    const r = RC.ensure(s), masc = s.profile.form === 'm';
+    const order = [0, 1, 2].sort((a, b) => (R.done[a] == null ? 1e9 : R.done[a]) - (R.done[b] == null ? 1e9 : R.done[b]));
+    // the child keeps the place earned at the finish line; the neighbours fill the other places in arrival order
+    const places = { 0: R.place }; let k = 1; order.filter(i => i !== 0).forEach(i => { if (k === R.place) k++; places[i] = k++; });
+    const H = { 1: 150, 2: 110, 3: 80 };
+    const title = R.place === 1 ? 'Bravo ! Tu as gagné !' : R.place === 2 ? 'Bravo ! Tu es deuxième !' : 'Bien joué ! Tu es ' + (masc ? 'arrivé' : 'arrivée') + ' jusqu’au bout !';
+    const ordinal = (n) => n === 1 ? (masc ? '1er' : '1re') : n + 'e';
+    const sorted = [2, 1, 3].map(pl => Object.keys(places).find(i => places[i] === pl)).map(Number);
+    app.innerHTML = `<div class="race-screen"><header class="topbar"><button class="icon-btn" id="c-home">🏠</button><div class="title"><b>La course du quartier</b><span class="loc">🏆 ${r.wins} · ${r.races} course${r.races > 1 ? 's' : ''}</span></div><div class="hud">${UI.hudHtml(s)}</div></header>
+      <h2 class="center">${title}</h2>
+      <div class="podium">${sorted.map(i => { const d = R.drivers[i], pl = places[i]; return `<div class="pod ${d.me ? 'me' : ''}"><div class="pod-who">${A.person(Object.assign({}, d.who, { expr: pl === 1 ? 'joie' : 'sourire' }), { vb: '30 0 140 130' })}<b>${U.esc(d.name)}</b></div><div class="pod-step" style="height:${H[pl]}px"><span>${ordinal(pl)}</span></div></div>`; }).join('')}</div>
+      <p class="center">Bonnes réponses : <b>${R.right}</b> · questions : ${R.asked} · temps : ${Math.round(R.done[0])} s${r.best && R.place === 1 ? ' · record : ' + r.best + ' s' : ''}</p>
+      <p class="center race-prize">+${R.prize.coins} 🪙 · +${R.prize.xp} XP</p>
+      <div class="row center-row"><button class="btn big" id="c-again">🏁 Encore une course ${RC.free() ? '' : '(🎟 ' + r.tickets + ')'}</button><button class="btn big ghost" id="c-done">🏠 Maison</button></div></div>`;
+    if (!R.popped) { R.popped = true; UI.coinPop(R.prize); }
+    U.$('#c-home').onclick = U.$('#c-done').onclick = () => { R = null; UI.go('home'); };
+    U.$('#c-again').onclick = () => { R = null; UI.go('course', { restart: true }); };
+  }
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>

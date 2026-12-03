@@ -1,0 +1,174 @@
+/* LA COURSE DU QUARTIER (children's side, French only, silent) — see js/engine/race.js.
+   garage (read the colour words, pick a car) → 3, 2, 1, Partez ! → race (each right answer = a boost) → podium. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA;
+  const U = ARA.util, ST = ARA.store, FR = ARA.fr, W = ARA.widgets, A = ARA.art, PR = ARA.progress, RC = ARA.race;
+  const UI = ARA.ui;
+  const HEX = { rouge: '#e53935', bleu: '#1f5fd6', jaune: '#ffd21a', vert: '#2e9e44', violet: '#8a3fd1', orange: '#ff8a00' };
+  let R = null;      // the race in progress (not saved: a refresh returns home)
+  let raf = null;
+  UI.raceState = () => R; // read-only peek for tests
+
+  // A small racing car seen from the side, with the driver's head (skin + hair colour)
+  function car(color, who, num) {
+    const c = HEX[color] || color, skin = who.skin || '#c68c5a', hair = who.hairColor || '#1b1b1b';
+    return `<path d="M8,48 L8,34 Q10,26 24,24 L44,22 L58,6 L92,6 Q104,8 108,22 L128,26 Q140,30 140,40 L140,48 Z" fill="${c}" stroke="${A.OL}" stroke-width="3"/>
+      <path d="M62,10 L90,10 Q98,12 100,22 L56,22 Z" fill="#bfe6ff" stroke="${A.OL}" stroke-width="2"/>
+      <circle cx="76" cy="17" r="8" fill="${skin}" stroke="${A.OL}" stroke-width="2"/><path d="M68,14 Q76,4 84,14" fill="${hair}" stroke="${A.OL}" stroke-width="1.5"/>
+      <circle cx="34" cy="50" r="12" fill="#2d2a32"/><circle cx="34" cy="50" r="5" fill="#ccc"/><circle cx="114" cy="50" r="12" fill="#2d2a32"/><circle cx="114" cy="50" r="5" fill="#ccc"/>
+      <circle cx="122" cy="36" r="9" fill="#fff" stroke="${A.OL}" stroke-width="2"/><text x="122" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="${A.OL}">${num}</text>`;
+  }
+  const LANE_Y = [20, 110, 200], START = 30, END = 820;
+  function trackSvg(drivers) {
+    let s = `<rect width="1000" height="300" fill="#7cc35a"/><rect x="0" y="10" width="1000" height="280" fill="#6b6b74"/>`;
+    [100, 190].forEach(y => { for (let x = 0; x < 1000; x += 60) s += `<rect x="${x}" y="${y - 3}" width="34" height="6" fill="#fff" opacity=".8"/>`; });
+    s += `<rect x="${START + 150}" y="10" width="6" height="280" fill="#fff"/>`;
+    for (let r = 0; r < 14; r++) for (let k = 0; k < 2; k++) s += `<rect x="${960 + k * 14}" y="${10 + r * 20}" width="14" height="20" fill="${(r + k) % 2 ? '#fff' : '#2d2a32'}"/>`;
+    drivers.forEach((d, i) => { s += `<g class="racer" id="racer${i}" transform="translate(${START} ${LANE_Y[i] + 12})">${car(d.color, d.who, i + 1)}</g><text x="10" y="${LANE_Y[i] + 82}" font-size="16" font-weight="700" fill="#fff">${U.esc(d.name)}</text>`; });
+    return `<svg viewBox="0 0 1000 300" class="track" preserveAspectRatio="xMidYMid meet">${s}</svg>`;
+  }
+
+  UI.screens.course = function (app, p) {
+    const s = ST.active(); if (!s) { UI.go('home'); return; }
+    RC.ensure(s); PR.ensure(s);
+    stopLoop();
+    if (!R || p.restart) R = { phase: 'garage' };
+    if (R.phase === 'garage') return garage(app, s);
+    if (R.phase === 'end') return podium(app, s);
+    return race(app, s);
+  };
+
+  // ---------- garage ----------
+  function garage(app, s) {
+    const r = RC.ensure(s), b = ST.effective(s).read;
+    const can = RC.canRace(s);
+    app.innerHTML = `<div class="race-screen"><header class="topbar"><button class="icon-btn" id="c-home">🏠</button><div class="title"><b>La course du quartier</b><span class="loc">${RC.free() ? 'Courses libres' : '🎟 ' + r.tickets + ' ticket' + (r.tickets > 1 ? 's' : '')} · 🏆 ${r.wins}</span></div><div class="hud">${UI.hudHtml(s)}</div></header>
+      <div class="garage"><h2 class="center">${b === 0 ? 'Choisis ta voiture !' : 'Lis bien et choisis ta voiture !'}</h2>
+        <div class="cars">${RC.CARS.map(c => `<button class="car-pick ${r.car === c ? 'on' : ''}" data-car="${c}" ${can ? '' : 'disabled'}><svg viewBox="0 0 150 66">${car(c, s.profile.avatar, '')}</svg><span>${b === 0 ? `<i class="swatch" style="background:${HEX[c]}"></i> ` : ''}la voiture ${U.esc(FR.color(c, 'f'))}</span></button>`).join('')}</div>
+        ${can ? `<p class="center muted">Réponds juste pour aller plus vite ! ${RC.QUESTIONS[b]} bonnes réponses pour arriver.</p>` :
+          `<div class="center no-ticket"><p>Tu n’as plus de ticket 🎟.</p><p>Termine une mission pour gagner un ticket, ou échange une étoile ⭐ dans tes récompenses.</p><button class="btn big" id="c-rew">⭐ Mes récompenses</button></div>`}
+      </div></div>`;
+    U.$('#c-home').onclick = () => { R = null; UI.go('home'); };
+    const rw = U.$('#c-rew'); if (rw) rw.onclick = () => UI.go('rewards');
+    U.$$('[data-car]').forEach(bt => bt.onclick = () => {
+      if (!RC.useTicket(s)) { UI.go('course', { restart: true }); return; }
+      r.car = bt.dataset.car; ST.save();
+      start(s);
+      UI.go('course');
+    });
+  }
+
+  function start(s) {
+    const set = ST.effective(s), b = set.read;
+    const rng = U.rng(Date.now() % 1e9);
+    const ctx = { rng, set, band: ST.bands[b], b, tier: set.vocab, numMax: set.numMax, opt: {} };
+    const rivals = rng.sample(RC.RIVALS, 2);
+    const colors = rng.sample(RC.CARS.filter(c => c !== s.race.car), 2);
+    const need = RC.QUESTIONS[b];
+    R = {
+      phase: 'count', b, need, right: 0, asked: 0, qs: RC.questions(s, ctx, need), qi: 0, tries: 0,
+      drivers: [{ who: s.profile.avatar, name: s.profile.name, color: s.race.car, me: true }].concat(rivals.map((id, i) => ({ who: ARA.characters[id], name: ARA.characters[id].name, color: colors[i], pace: i ? 1.12 : 1 }))),
+      pos: [0, 0, 0], shown: [0, 0, 0], done: [null, null, null], elapsed: 0, last: null, paused: false, count: 3, total: RC.rivalSeconds(s, b)
+    };
+  }
+
+  // ---------- race ----------
+  function race(app, s) {
+    app.innerHTML = `<div class="race-screen"><header class="topbar"><button class="icon-btn" id="c-home">🏠</button><div class="title"><b>La course du quartier</b><span class="loc" id="c-score">${R.right} / ${R.need}</span></div><button class="icon-btn" id="c-pause" aria-label="pause">⏸</button></header>
+      <div class="track-wrap">${trackSvg(R.drivers)}${R.phase === 'count' ? `<div class="countdown" id="c-count">${R.count}</div>` : ''}${R.paused ? '<div class="countdown paused">Pause</div>' : ''}</div>
+      <div class="race-q" id="race-q"></div></div>`;
+    U.$('#c-home').onclick = () => { R = null; stopLoop(); UI.go('home'); };
+    U.$('#c-pause').onclick = () => { R.paused = !R.paused; R.last = null; UI.go('course'); };
+    placeCars();
+    if (R.phase === 'count') countdown(s);
+    else { renderQ(s); loop(s); }
+  }
+  function countdown(s) {
+    const el = U.$('#c-count');
+    const tick = () => {
+      if (!R || R.phase !== 'count' || !el.isConnected) return;
+      R.count--;
+      if (R.count > 0) { el.textContent = R.count; setTimeout(tick, 700); }
+      else { el.textContent = 'Partez !'; el.classList.add('go'); setTimeout(() => { if (!R) return; R.phase = 'race'; el.remove(); renderQ(s); loop(s); }, 600); }
+    };
+    setTimeout(tick, 700);
+  }
+  function renderQ(s) {
+    const box = U.$('#race-q'); if (!box || !R) return;
+    if (R.qi >= R.qs.length) { R.qs = R.qs.concat(RC.questions(s, { rng: U.rng(Date.now() % 1e9), set: ST.effective(s), band: ST.bands[R.b], b: R.b, tier: ST.effective(s).vocab, numMax: ST.effective(s).numMax, opt: {} }, R.need)); }
+    const q = R.qs[R.qi];
+    const opts = q.textOpts ? `<div class="agree-pic">${W.pic(q.pic)}</div>` + W.options(q.textOpts, 'text') : W.options(q.opts);
+    box.innerHTML = `<div class="readtext-wrap">${W.readText(q.text, 'big')}</div>${opts}`;
+    U.$$('.opt', box).forEach(bt => bt.addEventListener('click', () => answer(s, q, +bt.dataset.i, bt)));
+  }
+  function answer(s, q, i, bt) {
+    if (!R || R.phase !== 'race' || R.paused) return;
+    const ok = i === q.ans;
+    if (R.tries === 0) { R.asked++; (q.keys || []).forEach(k => PR.record(s.items, k, ok)); }
+    if (!ok) { R.tries++; bt.classList.add('wrong'); setTimeout(() => bt.classList.remove('wrong'), 500); W.toast(false); return; }
+    bt.classList.add('right');
+    R.right++; R.tries = 0; R.qi++;
+    R.pos[0] = R.right / R.need;
+    const sc = U.$('#c-score'); if (sc) sc.textContent = R.right + ' / ' + R.need;
+    const me = U.$('#racer0'); if (me) { me.classList.remove('boost'); void me.getBBox(); me.classList.add('boost'); }
+    W.toast(true, ['Vroum !', 'Bravo !', 'Plus vite !', 'Super !'][R.right % 4]);
+    ST.save();
+    if (R.right >= R.need) { R.done[0] = R.elapsed; return; }
+    setTimeout(() => renderQ(s), 350);
+  }
+  function placeCars() {
+    if (!R) return;
+    R.drivers.forEach((d, i) => { const g = document.getElementById('racer' + i); if (g) g.setAttribute('transform', `translate(${START + R.shown[i] * (END - START)} ${LANE_Y[i] + 12})`); });
+  }
+  function loop(s) {
+    stopLoop();
+    const stepFn = (t) => {
+      if (!R || R.phase !== 'race' || !document.getElementById('racer0')) { raf = null; return; }
+      const blocked = R.paused || document.hidden || !U.$('#modal').classList.contains('hidden') || (UI.drawerOpen && UI.drawerOpen());
+      if (R.last != null && !blocked) R.elapsed += Math.min(0.1, (t - R.last) / 1000);
+      R.last = t;
+      for (let i = 1; i < 3; i++) {
+        R.pos[i] = Math.min(1, R.elapsed / (R.total * R.drivers[i].pace));
+        if (R.pos[i] >= 1 && R.done[i] == null) R.done[i] = R.elapsed;
+      }
+      // smooth movement toward the real position
+      for (let i = 0; i < 3; i++) R.shown[i] += (R.pos[i] - R.shown[i]) * (i === 0 ? 0.12 : 1);
+      placeCars();
+      if (R.done[0] != null && R.shown[0] > 0.995) { finish(s); return; }
+      raf = requestAnimationFrame(stepFn);
+    };
+    raf = requestAnimationFrame(stepFn);
+  }
+  function stopLoop() { if (raf) cancelAnimationFrame(raf); raf = null; }
+  function finish(s) {
+    stopLoop();
+    const place = 1 + [1, 2].filter(i => R.done[i] != null && R.done[i] < R.done[0]).length;
+    R.place = place;
+    R.prize = RC.finish(s, place, R.done[0], R.right, R.asked);
+    R.phase = 'end';
+    ST.save();
+    UI.go('course');
+  }
+
+  // ---------- podium ----------
+  function podium(app, s) {
+    const r = RC.ensure(s), masc = s.profile.form === 'm';
+    const order = [0, 1, 2].sort((a, b) => (R.done[a] == null ? 1e9 : R.done[a]) - (R.done[b] == null ? 1e9 : R.done[b]));
+    // the child keeps the place earned at the finish line; the neighbours fill the other places in arrival order
+    const places = { 0: R.place }; let k = 1; order.filter(i => i !== 0).forEach(i => { if (k === R.place) k++; places[i] = k++; });
+    const H = { 1: 150, 2: 110, 3: 80 };
+    const title = R.place === 1 ? 'Bravo ! Tu as gagné !' : R.place === 2 ? 'Bravo ! Tu es deuxième !' : 'Bien joué ! Tu es ' + (masc ? 'arrivé' : 'arrivée') + ' jusqu’au bout !';
+    const ordinal = (n) => n === 1 ? (masc ? '1er' : '1re') : n + 'e';
+    const sorted = [2, 1, 3].map(pl => Object.keys(places).find(i => places[i] === pl)).map(Number);
+    app.innerHTML = `<div class="race-screen"><header class="topbar"><button class="icon-btn" id="c-home">🏠</button><div class="title"><b>La course du quartier</b><span class="loc">🏆 ${r.wins} · ${r.races} course${r.races > 1 ? 's' : ''}</span></div><div class="hud">${UI.hudHtml(s)}</div></header>
+      <h2 class="center">${title}</h2>
+      <div class="podium">${sorted.map(i => { const d = R.drivers[i], pl = places[i]; return `<div class="pod ${d.me ? 'me' : ''}"><div class="pod-who">${A.person(Object.assign({}, d.who, { expr: pl === 1 ? 'joie' : 'sourire' }), { vb: '30 0 140 130' })}<b>${U.esc(d.name)}</b></div><div class="pod-step" style="height:${H[pl]}px"><span>${ordinal(pl)}</span></div></div>`; }).join('')}</div>
+      <p class="center">Bonnes réponses : <b>${R.right}</b> · questions : ${R.asked} · temps : ${Math.round(R.done[0])} s${r.best && R.place === 1 ? ' · record : ' + r.best + ' s' : ''}</p>
+      <p class="center race-prize">+${R.prize.coins} 🪙 · +${R.prize.xp} XP</p>
+      <div class="row center-row"><button class="btn big" id="c-again">🏁 Encore une course ${RC.free() ? '' : '(🎟 ' + r.tickets + ')'}</button><button class="btn big ghost" id="c-done">🏠 Maison</button></div></div>`;
+    if (!R.popped) { R.popped = true; UI.coinPop(R.prize); }
+    U.$('#c-home').onclick = U.$('#c-done').onclick = () => { R = null; UI.go('home'); };
+    U.$('#c-again').onclick = () => { R = null; UI.go('course', { restart: true }); };
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

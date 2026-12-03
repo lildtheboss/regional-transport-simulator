@@ -62,7 +62,7 @@
             <div class="tc-row"><span class="muted">Recettes : 🪙 ${PR.incomePerHour(s)} / heure</span><button class="btn small ${pending ? 'pulse' : ''}" id="h-collect" ${pending ? '' : 'disabled'}>Encaisser 🪙 ${pending}</button></div>
           </div>
           <button class="btn huge" id="h-continue">▶ ${resuming ? 'Continuer' : 'Commencer'} la leçon<small>${U.esc(nl.title)}${resuming ? ' — étape ' + (cur.idx + 1) : ''}</small></button>
-          <div class="home-small"><button class="btn alt" id="h-map">🗺 Mon quartier</button><button class="btn rev" id="h-rev">🔁 Révision${due ? ' (' + due + ')' : ''}</button></div>
+          <div class="home-small"><button class="btn alt" id="h-map">🗺 Mon quartier</button><button class="btn rev" id="h-rev">🔁 Révision${due ? ' (' + due + ')' : ''}</button><button class="btn race-btn" id="h-race">🏁 La course <small>${ARA.race.free() ? '' : '🎟 ' + ARA.race.ensure(s).tickets}</small></button></div>
           <div class="home-small"><button class="btn" id="h-books">📚 Bibliothèque</button><button class="btn" id="h-rew">⭐ Récompenses</button><button class="btn" id="h-me">🪞 Mon personnage</button></div>
         </div>
       </div></div>`;
@@ -77,6 +77,7 @@
     };
     U.$('#h-collect').onclick = () => { const c = PR.collect(s); UI.coinPop({ coins: c, xp: 0 }, 'Recettes du quartier'); UI.go('home'); };
     U.$('#h-map').onclick = () => UI.go('map');
+    U.$('#h-race').onclick = () => UI.go('course', { restart: true });
     U.$('#h-rev').onclick = () => UI.startReview();
     U.$('#h-books').onclick = () => UI.go('books');
     U.$('#h-rew').onclick = () => UI.go('rewards');
@@ -184,10 +185,13 @@
           (!open ? `<span class="muted">🔒 Mission ${r.unit}</span>` : !skillOk ? `<span class="muted">🔒 ${U.esc(CUR.skillNames[r.skill])}</span>` : `<button class="btn small" ${can ? '' : 'disabled'} data-buy="${r.id}">⭐ ${r.cost}</button>`)}</div>`;
     };
     app.innerHTML = `<div class="rewscreen"><header class="topbar"><button class="icon-btn" id="r-back">🏠</button><div class="title"><b>Mes récompenses</b></div><div class="stars">⭐ ${avail} à dépenser</div></header>
+      <div class="race-card"><div class="rc-left">🏁 <b>La course du quartier</b><span class="muted">🎟 ${ARA.race.ensure(s).tickets} ticket${ARA.race.ensure(s).tickets > 1 ? 's' : ''} · 🏆 ${ARA.race.ensure(s).wins} victoire${ARA.race.ensure(s).wins > 1 ? 's' : ''}</span><span class="muted small">Une mission terminée = un ticket.</span></div><button class="btn small" id="r-ticket" ${avail >= 1 ? '' : 'disabled'}>🎟 1 ticket = ⭐ 1</button><button class="btn small alt" id="r-race">On fait la course !</button></div>
       <p class="center">Choisis ce que tu veux. Les animaux et les décorations vont dans le quartier. Les vêtements vont dans ton armoire.</p>
       <div class="skills">${Object.keys(CUR.skillNames).map(k => `<span class="skill">${U.esc(CUR.skillNames[k])} ⭐ ${s.stars.bySkill[k] || 0}</span>`).join('')}</div>
       ${['outfit', 'animal', 'improvement', 'sticker'].map(k => `<h3>${{ outfit: 'Vêtements et accessoires', animal: 'Animaux à adopter', improvement: 'Le quartier', sticker: 'Images pour mes livres' }[k]}</h3><div class="rewards">${R.list.filter(r => r.kind === k).map(card).join('')}</div>`).join('')}</div>`;
     U.$('#r-back').onclick = () => UI.go('home');
+    U.$('#r-ticket').onclick = () => { if (ARA.race.buyTicket(s)) { W.toast(true, 'Un ticket de plus !'); UI.go('rewards'); } };
+    U.$('#r-race').onclick = () => UI.go('course', { restart: true });
     U.$$('[data-buy]').forEach(b => b.onclick = () => {
       const r = R.byId[b.dataset.buy];
       if (ST.available(s) < r.cost) return;

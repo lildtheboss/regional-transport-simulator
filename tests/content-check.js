@@ -324,5 +324,24 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   eq(DI.patterns(st).find(p => p.focus.id === 'imperatif').status, 'new', 'untouched pattern is new');
 }
 
+// ---------- La course du quartier (reward game) ----------
+{
+  const RC = ARA.race;
+  const kid = { stars: { total: 3, spent: 0 }, items: {}, coins: 0, xp: 0, level: 1 };
+  ARA.progress.ensure(kid); RC.ensure(kid);
+  eq(kid.race.tickets, 1, 'a first race is free (one ticket to start)');
+  { const ref = kid.race; RC.useTicket(kid); RC.grant(kid, 1); ref.car = 'vert'; eq(kid.race.car, 'vert', 'the race record is never replaced (the chosen car colour sticks)'); }
+  ok(RC.useTicket(kid) && !RC.useTicket(kid), 'a ticket is used per race');
+  ok(RC.buyTicket(kid) && kid.race.tickets === 1 && ARA.store.available(kid) === 2, 'one star buys one ticket');
+  RC.grant(kid, 1); eq(kid.race.tickets, 2, 'a finished mission gives a ticket');
+  const s0 = kid.race.slow; RC.finish(kid, 3, 120, 6, 9); ok(kid.race.slow > s0, 'after a loss the neighbours drive slower');
+  const s1 = kid.race.slow; const pz = RC.finish(kid, 1, 70, 8, 8); ok(kid.race.slow < s1 && kid.race.wins === 1 && kid.race.best === 70, 'after a win: a little faster, win and best time recorded');
+  ok(pz.coins === RC.PRIZE[0].coins && kid.coins >= RC.PRIZE[0].coins, 'the winner gets the first prize');
+  for (let i = 0; i < 20; i++) RC.finish(kid, 3, 100, 6, 6); ok(kid.race.slow <= 1.8, 'speed adjustment stays within limits');
+  const ctx = { rng: U.rng(9), set: { read: 1, vocab: 1, numMax: 20 }, band: 'g1', b: 1, tier: 1, numMax: 20, opt: {} };
+  const qs = RC.questions(kid, ctx, 8);
+  ok(qs.length >= 8 && qs.every(q => (q.opts && q.ans >= 0 && q.ans < q.opts.length) || (q.textOpts && q.textOpts[q.ans] === q.right)), 'race questions: enough of them, each with a valid answer');
+}
+
 console.log(`\n${checks} checks, ${fails} failures`);
 process.exit(fails ? 1 : 0);
