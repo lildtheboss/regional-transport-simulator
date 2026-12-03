@@ -67,7 +67,7 @@
       dialogue: { with: 'karim', lines: [
         { t: 'Bonjour ! Qu’est-ce que vous désirez ?', en: 'Hello! What would you like?', r: [['Je voudrais un café, s’il vous plaît.', 1], ['Je voudrais un café, merci beaucoup.', 0, 'Grammatically fine, but you thank after receiving. Use « s’il vous plaît » when asking.'], ['Je suis un café.', 0, '« Je suis » = I am. You just said you are a coffee!']] },
         { t: 'Avec du lait ?', en: 'With milk?', r: [['Oui, avec du lait, merci.', 1], ['Oui, je m’appelle du lait.', 0, 'That mixes the name block into an order.'], ['C’est combien, du lait ?', 0, 'Possible, but it does not answer the question.']] },
-        { t: 'Voilà ! Ça fait trois euros.', en: 'Here you go! That comes to three euros.', r: [['Merci beaucoup !', 1], ['L’addition, s’il vous plaît.', 0, 'He just told you the price; the bill is for table service.'], ['Bonjour !', 0, 'You already greeted him.']] }
+        { t: 'Voilà ! Ça fait deux euros cinquante.', en: 'Here you go! That comes to two euros fifty (the coffee with milk on the menu).', r: [['Merci beaucoup !', 1], ['L’addition, s’il vous plaît.', 0, 'He just told you the price; the bill is for table service.'], ['Bonjour !', 0, 'You already greeted him.']] }
       ] },
       read: { title: 'Le menu', text: 'Café : deux euros. Thé : deux euros. Croissant : un euro cinquante. Tarte aux pommes : trois euros. Le café avec du lait coûte deux euros cinquante.', qs: [
         { q: 'How much is a coffee with milk?', o: ['2.50 €', '2 €', '3 €'], a: 0, why: '« deux euros cinquante » = 2.50 €.' },

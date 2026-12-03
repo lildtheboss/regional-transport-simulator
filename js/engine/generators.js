@@ -296,9 +296,10 @@
     const r = ctx.rng, o = ctx.opt || {};
     const cats = r.sample(o.items || ['pomme', 'banane', 'carotte', 'fraise', 'poire', 'tomate'], ctx.b === 0 ? 3 : 4);
     const max = Math.min(10, Math.max(4, ctx.numMax));
-    const counts = cats.map(() => r.int(1, max));
-    // guarantee a unique maximum
-    const mx = Math.max.apply(null, counts); if (counts.filter(x => x === mx).length > 1) counts[counts.indexOf(mx)] = Math.min(10, mx + 1) === mx ? mx - 1 : mx + 1;
+    let counts = cats.map(() => r.int(1, max));
+    // guarantee a single tallest bar (a tie would make « Il y a plus de quoi ? » have two right answers)
+    for (let g = 0; g < 50 && counts.filter(x => x === Math.max.apply(null, counts)).length > 1; g++) counts = cats.map(() => r.int(1, max));
+    if (counts.filter(x => x === Math.max.apply(null, counts)).length > 1) counts = cats.map((_, i) => Math.max(1, max - i)); // fallback: all different
     let q, ans, opts;
     const top = counts.indexOf(Math.max.apply(null, counts));
     if (ctx.b === 0) { q = 'Il y a plus de quoi ?'; opts = cats.map(t => ({ t: t })); ans = top; }

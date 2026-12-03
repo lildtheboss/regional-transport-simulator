@@ -145,6 +145,7 @@ for (let b = 0; b < 4; b++) for (const tier of [0, 1, 2]) for (const nm of [5, 1
     const s = G[name](c());
     s.items.forEach(it => ok(s.bins.some(bn => ARA.sortTest[bn.kind](it, bn.key)), name + ' item has a bin ' + JSON.stringify(it)));
   });
+  { const gg = G.graphRound(c()); const mx = Math.max.apply(null, gg.counts); ok(gg.counts.filter(x => x === mx).length === 1, 'graph has a single tallest bar ' + gg.counts); }
   G.pickAgree(c()).rounds.forEach(r => ok(r.textOpts.indexOf(r.right) === r.ans, 'agree answer'));
   genRuns++;
 }
