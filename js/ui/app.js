@@ -65,7 +65,7 @@
           <div class="home-small"><button class="btn alt" id="h-map">🗺 Mon quartier</button><button class="btn rev" id="h-rev">🔁 Révision${due ? ' (' + due + ')' : ''}</button><button class="btn race-btn" id="h-race">🏁 La course <small>${ARA.race.free() ? '' : '🎟 ' + ARA.race.ensure(s).tickets}</small></button></div>
           <div class="home-small"><button class="btn" id="h-books">📚 Bibliothèque</button><button class="btn" id="h-rew">⭐ Récompenses</button><button class="btn" id="h-me">🪞 Mon personnage</button></div>
         </div>
-      </div></div>`;
+      </div><p class="app-version">Mon petit quartier · version ${U.esc(ARA.VERSION)}</p></div>`;
     U.$$('.student[data-id]').forEach(b => b.onclick = () => { ST.setActive(b.dataset.id); UI.go('home'); });
     U.$('#h-add').onclick = () => UI.go('welcome', { adding: true });
     U.$('#h-tutor').onclick = () => UI.go('tutor');
@@ -282,6 +282,17 @@
     return false;
   };
 
+  // ---------- after an update: “Nouvelle version !” (once) ----------
+  UI.newSince = (from) => ARA.CHANGELOG.filter(c => from === 'older' ? c.v === ARA.VERSION : ARA.versionLess(from, c.v) && !ARA.versionLess(ARA.VERSION, c.v));
+  UI.showWhatsNew = function (from) {
+    const items = UI.newSince(from);
+    UI.modal(`<div class="whatsnew"><div class="big">🎉</div><h2>Nouvelle version !</h2>
+      <p>Le jeu a été mis à jour. <b>Toute la progression est gardée.</b></p>
+      <ul>${items.map(c => c.fr.map(x => `<li>${U.esc(FR.typo(x))}</li>`).join('')).join('')}</ul>
+      <p class="muted small">Version ${U.esc(ARA.VERSION)}${from !== 'older' ? ' (avant : ' + U.esc(from) + ')' : ''} · détails pour le tuteur : Tutor ⚙ › Updates</p>
+      <button class="btn big" id="wn-ok">Super !</button></div>`, (m, close) => { U.$('#wn-ok', m).onclick = close; });
+  };
+
   // ---------- boot ----------
   UI.boot = function () {
     ST.load();
@@ -291,6 +302,7 @@
     if (!s) start = { screen: 'welcome', params: {} };
     else if (start.screen === 'lesson' && !(s.progress.current || s.progress.side)) start = { screen: 'home', params: {} };
     UI.go(start.screen, start.params);
+    if (ST.updatedFrom) { const from = ST.updatedFrom; ST.updatedFrom = null; setTimeout(() => UI.showWhatsNew(from), 300); }
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { U.$('#focus').classList.add('hidden'); U.$('#modal').classList.add('hidden'); UI.closeDrawer(); } });
   };
 })(typeof window !== 'undefined' ? window : globalThis);

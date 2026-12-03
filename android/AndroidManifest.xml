@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="fr.monpetitquartier"
-    android:versionCode="1"
-    android:versionName="1.0">
+    package="fr.monpetitquartier">
+    <!-- versionCode / versionName are set by tools/build-apk.sh from js/core/version.js -->
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
 

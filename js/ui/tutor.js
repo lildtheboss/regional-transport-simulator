@@ -12,7 +12,7 @@
   UI.screens.tutor = function (app, p) {
     const tab = (p && p.tab) || 'students';
     const db = ST.db();
-    const tabs = [['students', 'Students'], ['progress', 'Progress'], ['levels', 'Levels'], ['curriculum', 'Curriculum'], ['placement', 'Where shall we begin?'], ['sessions', 'Sessions'], ['backup', 'Backup']];
+    const tabs = [['students', 'Students'], ['progress', 'Progress'], ['levels', 'Levels'], ['curriculum', 'Curriculum'], ['placement', 'Where shall we begin?'], ['sessions', 'Sessions'], ['backup', 'Backup'], ['updates', 'Updates · v' + ARA.VERSION]];
     if (db.tutor.showWorkshop) tabs.push(['atelier', 'Atelier (for me)']);
     app.innerHTML = `<div class="tutorscreen"><header class="topbar"><button class="icon-btn" id="t-home">🏠</button><div class="title"><b>Tutor settings</b><span class="loc">Active student: ${ST.active() ? U.esc(ST.active().profile.name) : '—'}</span></div></header>
       <button class="btn big parcours-entry" id="t-parcours">🎓 Mon parcours (A1–C2)<small>My own French game: word groups, how they stack, tap any word for English, 🔊 audio</small></button>
@@ -23,7 +23,7 @@
       if (b.dataset.tab === 'progress') UI.go('classProgress'); else if (b.dataset.tab === 'placement') UI.go('placement'); else if (b.dataset.tab === 'sessions') UI.go('summary'); else if (b.dataset.tab === 'atelier') UI.go('atelier'); else UI.go('tutor', { tab: b.dataset.tab });
     });
     const body = U.$('#tabbody');
-    ({ students: tabStudents, levels: tabLevels, curriculum: tabCurriculum, backup: tabBackup }[tab] || tabStudents)(body, p || {});
+    ({ students: tabStudents, levels: tabLevels, curriculum: tabCurriculum, backup: tabBackup, updates: tabUpdates }[tab] || tabStudents)(body, p || {});
   };
 
   // ---------- students ----------
@@ -148,6 +148,31 @@
       <h4>Extra challenges</h4><ul>${l.extensions.map(x => `<li>${U.esc(x.title)} (${x.type}) <button class="btn small ghost" data-one="${l.id}|${x.id}">Open</button></li>`).join('')}</ul>
       <h4>Reading material by band</h4>${['k', 'g1', 'g2', 'g3'].map(b => bt[b] ? `<details><summary>${{ k: 'Kindergarten', g1: 'Grade 1', g2: 'Grade 2', g3: 'Grade 3' }[b]} (${bt[b].length})</summary><ul class="texts">${bt[b].map(t => `<li>${U.esc(FR.typo(t))}</li>`).join('')}</ul></details>` : '').join('')}
       <p class="muted small">Generated activities (sorting, counting, positions, scene search, graphs) build fresh examples from the word bank at the current level each time.</p></details>`;
+  }
+
+  // ---------- updates ----------
+  function tabUpdates(el) {
+    const sc = ST.safety(), db = ST.db();
+    const newer = db.appVersion && ARA.versionLess(ARA.VERSION, db.appVersion);
+    el.innerHTML = `<div class="updates">
+      <h3>Version ${U.esc(ARA.VERSION)} <span class="muted">· released ${U.esc(ARA.RELEASED)}</span></h3>
+      ${newer ? `<p class="warn-box">⚠ This copy of the game (version ${U.esc(ARA.VERSION)}) is older than the progress saved on this device (version ${U.esc(db.appVersion)}). Open the newest version you have.</p>` : ''}
+      <h3>How to update (progress is kept)</h3>
+      <ul>
+        <li><b>Phone / tablet app (APK):</b> copy the new <code>mon-petit-quartier.apk</code> to the device and tap it. Android says <i>“Do you want to install an update to this app?”</i> → <b>Install</b>. Everything stays: children, coins, missions, your Mon parcours. <b>Don’t uninstall first</b> — uninstalling deletes the app’s data.</li>
+        <li><b>Laptop (single file):</b> open the new <code>mon-petit-quartier.html</code> in the <b>same browser</b> as before (Chrome or Edge). It finds the progress already saved in that browser, even if the new file is in another folder. To be extra safe, or with Firefox / Safari: <i>before</i> updating, export a backup (Backup tab), then restore it in the new version.</li>
+        <li>After an update, the game shows « Nouvelle version ! » once, and keeps a safety copy of everything as it was just before the update (below).</li>
+        <li>Phone and laptop each keep their own progress. To move children from one to the other: Backup → export on one, restore (merge) on the other.</li>
+      </ul>
+      <h3>Safety copy from the last update</h3>
+      ${sc ? `<p>Saved ${U.esc(U.fmtDate(sc.at))}, when version ${U.esc(sc.to)} first opened data from ${U.esc(sc.from || 'an older version')}.</p><button class="btn ghost" id="up-restore">Restore that copy…</button>` : '<p class="muted">None yet: a copy is made automatically the first time a new version opens your data.</p>'}
+      <button class="btn ghost" id="up-backup">Export a backup now</button>
+      <h3>What’s new</h3>
+      ${ARA.CHANGELOG.map(c => `<details ${c.v === ARA.VERSION ? 'open' : ''}><summary><b>${U.esc(c.v)}</b> <span class="muted">· ${U.esc(c.date)}</span></summary><ul>${c.en.map(x => `<li>${U.esc(FR.typo(x))}</li>`).join('')}</ul></details>`).join('')}
+    </div>`;
+    const r = U.$('#up-restore', el);
+    if (r) r.onclick = () => UI.confirm('Restore the safety copy?', 'Everything on this device goes back to how it was just before the update on ' + U.fmtDate(sc.at) + '. Anything done since then is lost. Export a backup first if unsure.', 'Restore', () => { ST.restoreSafety(); W.toast(true, 'Restored'); UI.go('tutor', { tab: 'updates' }); }, 'restore');
+    U.$('#up-backup', el).onclick = () => UI.go('tutor', { tab: 'backup' });
   }
 
   // ---------- backup ----------

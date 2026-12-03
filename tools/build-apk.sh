@@ -31,14 +31,23 @@ javac -nowarn -source 8 -target 8 -bootclasspath "$SDK_JAR" -classpath "$SDK_JAR
 echo "3/6 dex"
 dalvik-exchange --dex --min-sdk-version=21 --output="$BUILD/dex/classes.dex" "$BUILD/classes"
 
-echo "4/6 package"
-aapt package -f -M android/AndroidManifest.xml -S android/res -A "$BUILD/assets" -I "$SDK_JAR" -F "$BUILD/unsigned.apk"
+# version from js/core/version.js: 1.5.0 → versionName 1.5.0, versionCode 10500 (must grow with every release)
+VERSION="$(python3 -c "import re;print(re.search(r\"ARA.VERSION = '([0-9.]+)'\", open('js/core/version.js').read()).group(1))")"
+VCODE="$(python3 -c "a=('$VERSION'.split('.')+['0','0'])[:3];print(int(a[0])*10000+int(a[1])*100+int(a[2]))")"
+echo "4/6 package (version $VERSION, code $VCODE)"
+aapt package -f --version-code "$VCODE" --version-name "$VERSION" -M android/AndroidManifest.xml -S android/res -A "$BUILD/assets" -I "$SDK_JAR" -F "$BUILD/unsigned.apk"
 (cd "$BUILD/dex" && aapt add "$BUILD/unsigned.apk" classes.dex >/dev/null)
 
 echo "5/6 align"
 zipalign -f -p 4 "$BUILD/unsigned.apk" "$BUILD/aligned.apk"
 
 echo "6/6 sign"
+if [ ! -f "$KEYSTORE" ] && [ -z "${NEW_KEY:-}" ]; then
+  echo "Signing key not found: $KEYSTORE"
+  echo "Put the key you saved (mon-petit-quartier-signing.keystore) there. A NEW key makes Android refuse the update,"
+  echo "so the old app would have to be uninstalled, which deletes its progress. To start fresh anyway: NEW_KEY=1 bash tools/build-apk.sh"
+  exit 1
+fi
 if [ ! -f "$KEYSTORE" ]; then
   keytool -genkeypair -keystore "$KEYSTORE" -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
     -storepass "$KEY_PASS" -keypass "$KEY_PASS" -dname "CN=Mon petit quartier, O=Tutor, C=CA" >/dev/null 2>&1

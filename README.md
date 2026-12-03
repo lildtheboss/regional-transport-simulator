@@ -21,6 +21,17 @@ Everything runs in the browser with no account, server, API key or internet conn
 
 (Serving from a laptop over Wi-Fi, e.g. `http://192.168.x.x:8000`, also works, but offline caching only switches on with https or localhost.)
 
+## Updating to a new version (progress is kept)
+
+The version number is on the home screen and in *Tutor settings › Updates*, which also lists what changed.
+
+- **Phone / tablet (APK):** copy the new `mon-petit-quartier.apk` to the device and tap it. Android asks *“Do you want to install an update to this app?”* → **Install**. All progress stays (children, coins, missions, Mon parcours). **Don’t uninstall first**: uninstalling deletes the app’s data.
+- **Laptop (single file):** open the new `mon-petit-quartier.html` in the same browser as before (Chrome or Edge). It finds the progress already saved in that browser, even when the new file has another name or folder. With Firefox or Safari, or to be extra safe: export a backup in the old version first (*Tutor settings › Backup*), then restore it in the new one.
+- After an update the game shows « Nouvelle version ! » once. Before a new version touches the data it saves a **safety copy** of everything; *Tutor settings › Updates › Restore that copy* puts it back.
+- Phone and laptop keep separate progress. Move children between them with Backup (export on one, restore/merge on the other).
+
+**Releasing a new version (for whoever edits the code):** raise `ARA.VERSION` in `js/core/version.js` and add a line at the top of `ARA.CHANGELOG` (`fr` for the children’s note, `en` for the tutor). Then run `python3 tools/build-single.py` and `bash tools/build-apk.sh`. The APK’s versionCode comes from that number (1.5.0 → 10500), so it installs as an update. It must be signed with the same key, `android/release.keystore`; the build stops if the key is missing rather than silently making a new one.
+
 ## Using it in a session
 
 - **Profiles:** there is no built-in student. On first launch, and with **＋ Nouveau** on the home screen, you type a child’s name; each child gets their own levels, coins, shops, progress report and bookshelf.
@@ -77,6 +88,7 @@ After editing, run `node tests/content-check.js`. It catches unknown words, impo
 - `e2e-parcours.js`: plays a whole « Ce qu’on veut dire » lesson (plan → French behind it → six practice questions with real answers → session → ▶ Teach it now → the children’s mission stays French-only and silent → the pattern comes back in lesson 2 → My patterns), renders every tab and question of all six lessons, then plays a whole A1–C2 phrase mission by tapping (wrong order, hint ladder, wrong reply with explanation…), tap-for-English and 🔊 on the tutor side only, flashcards, shops, level opening, progress, every step of all 24 missions, phone layout, and no audio or English on the children’s side.
 - `e2e-visual-math.js`: what a child SEES must add up. Every counting picture (1–100, every counted item), bar-graph scene and basket is drawn in Chromium and its visible objects are counted against the expected answer; then every step of every lesson is opened at all four levels on phone and tablet to check no quantity picture is cut off.
 - `e2e-course.js`: plays a whole race (ticket, garage, countdown, a wrong then right answers, pause, podium, buying a ticket with a star, phone size, no sound).
+- `e2e-update.js`: opens data saved by older versions: « Nouvelle version ! » once, every child’s progress and the tutor’s scores kept, safety copy and restore, newer data opened by an older copy, fresh install, and the laptop case (new file in another folder, same browser profile).
 - `e2e-layout.js`: phone (Galaxy S24+ size) and tablet, portrait and landscape: no sideways scrolling, touch-target sizes.
 
 ## Notes

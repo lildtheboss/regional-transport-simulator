@@ -20,7 +20,7 @@
   ST.vocabLabels = ['Familiar words', 'Expanding (rose, violet, gris, marron…)', 'Extended (beige, turquoise, clair / foncé, less familiar animals)'];
 
   let db = null;
-  function blank() { return { version: 1, students: {}, order: [], activeId: null, tutor: { teachAll: false, showWorkshop: false, workshop: { answered: 0, correct: 0, byTopic: {} } } }; }
+  function blank() { return { version: 1, appVersion: ARA.VERSION, students: {}, order: [], activeId: null, tutor: { teachAll: false, showWorkshop: false, workshop: { answered: 0, correct: 0, byTopic: {} } } }; }
 
   ST.newStudent = function (p) {
     p = p || {};
@@ -40,15 +40,28 @@
     };
   };
 
+  /* UPDATES: when a new version of the app opens data saved by an older one, a safety copy of the raw data is
+     kept first (KEY + ':safety'), then db.appVersion is set. Tutor settings › Updates can restore that copy. */
+  const SAFETY = KEY + ':safety';
+  ST.updatedFrom = null;
   ST.load = function () {
-    try { const raw = root.localStorage && localStorage.getItem(KEY); db = raw ? JSON.parse(raw) : null; } catch (e) { db = null; }
+    let raw = null;
+    try { raw = root.localStorage && localStorage.getItem(KEY); db = raw ? JSON.parse(raw) : null; } catch (e) { db = null; }
     if (!db || !db.students) db = blank();
+    const hasData = (db.order && db.order.length) || (db.tutor && (db.tutor.learner || (db.tutor.workshop && db.tutor.workshop.answered)));
+    if (raw && hasData && db.appVersion !== ARA.VERSION && !(db.appVersion && ARA.versionLess(ARA.VERSION, db.appVersion))) {
+      ST.updatedFrom = db.appVersion || 'older';
+      try { localStorage.setItem(SAFETY, JSON.stringify({ from: db.appVersion || null, to: ARA.VERSION, at: new Date().toISOString(), data: raw })); } catch (e) { console.warn('safety copy not saved', e); }
+    }
+    const stamp = !db.appVersion || ARA.versionLess(db.appVersion, ARA.VERSION);
+    if (stamp) db.appVersion = ARA.VERSION;
     db.tutor = Object.assign(blank().tutor, db.tutor || {});
     db.tutor.workshop.items = db.tutor.workshop.items || {};
     // No built-in student: the tutor types each child's name to create a profile.
     db.order = db.order.filter(id => db.students[id]);
     db.order.forEach(id => { if (ARA.progress) ARA.progress.ensure(db.students[id]); });
     if (!db.students[db.activeId]) db.activeId = db.order[0] || null;
+    if (stamp && raw) ST.save(); // remember right away that this version has opened the data (the note shows once)
     return db;
   };
   ST.save = function () { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { console.warn('save failed', e); } U.emit('saved'); };
@@ -105,6 +118,17 @@
     return true;
   };
   ST.available = (s) => s.stars.total - (s.stars.spent || 0);
+
+  // ---- safety copy made before an update ----
+  ST.safety = function () { try { const v = localStorage.getItem(SAFETY); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
+  ST.restoreSafety = function () {
+    const sc = ST.safety(); if (!sc) return false;
+    const d = JSON.parse(sc.data);
+    d.appVersion = ARA.VERSION;
+    localStorage.setItem(KEY, JSON.stringify(d));
+    ST.load(); ST.updatedFrom = null; ST.save();
+    return true;
+  };
 
   // ---- backup ----
   ST.exportJSON = function (onlyId) {

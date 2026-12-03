@@ -752,6 +752,15 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
 .race-card .rc-left { flex: 1; display: flex; flex-direction: column; min-width: 200px; }
 @media (max-width: 700px) { .countdown { font-size: 3.5em; } .pod-who svg { width: 80px; height: 72px; } }
 
+/* ===== updates ===== */
+.app-version { text-align: center; color: var(--muted); font-size: .8em; margin: 14px 0 4px; }
+.whatsnew { text-align: center; }
+.whatsnew .big { font-size: 3.5em; }
+.whatsnew ul { text-align: left; display: inline-block; margin: 6px auto 10px; }
+.updates { max-width: 900px; }
+.updates li { margin: 6px 0; }
+.warn-box { background: #fff3e0; border: 2px solid var(--orange); border-radius: 12px; padding: 8px 12px; }
+
 </style>
 </head>
 <body>
@@ -819,6 +828,47 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
   const listeners = {};
   U.on = (ev, fn) => { (listeners[ev] = listeners[ev] || []).push(fn); };
   U.emit = (ev, data) => { (listeners[ev] || []).forEach(fn => { try { fn(data); } catch (e) { console.error(e); } }); };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* js/core/version.js */
+/* VERSION + WHAT'S NEW. Bump ARA.VERSION for every release (tools/build-apk.sh turns it into the Android
+   versionCode, so a new APK installs as an update over the old one). Add the newest entry at the TOP of the list:
+   `fr` = short lines the children can read after an update, `en` = details for the tutor. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA = root.ARA || {};
+  ARA.VERSION = '1.5.0';
+  ARA.RELEASED = '2026-12-03';
+  ARA.CHANGELOG = [
+    { v: '1.5.0', date: '2026-12-03',
+      fr: ['Nouveau : la course du quartier ! 🏁', 'Le jeu se met à jour et garde ta progression.'],
+      en: ['La course du quartier: a racing reward game (tickets from missions or 1 ⭐; questions from each child’s own review).', 'Updates: version number, a “what’s new” note after each update, and an automatic safety copy of all progress before a new version opens it (Tutor settings › Updates can restore it).'] },
+    { v: '1.4.1', date: '2026-12-03',
+      fr: ['Les images de 14 à 19 montrent le bon nombre.'],
+      en: ['Counting pictures for 14–19 showed 1–3 objects too few (e.g. 14 bones for 16): fixed.', 'A1 café mission: the coffee with milk costs deux euros cinquante, as on the menu.', 'Bar graphs always have a single tallest bar.'] },
+    { v: '1.4.0', date: '2026-12-02',
+      fr: ['Le jeu existe en application Android.'],
+      en: ['Android app (APK): offline, French voice for the tutor’s 🔊, Android save / open dialogs for backups, Back button support.'] },
+    { v: '1.3.0', date: '2026-12-02',
+      fr: ['Six nouvelles missions : On parle pour de vrai !'],
+      en: ['« Ce qu’on veut dire »: six lessons organised by what we want to say, each with a children’s mission (unit 7) and the French behind it for the tutor, practice one question at a time, patterns that come back, My patterns.'] },
+    { v: '1.2.0', date: '2026-12-01',
+      fr: ['Nouveau coin pour le tuteur.'],
+      en: ['Mon parcours for the tutor: A1–C2 phrase missions, tap any French word for English, 🔊, flashcards, Verb gym.'] },
+    { v: '1.1.0', date: '2026-12-01',
+      fr: ['Chaque enfant a son profil, ses pièces et ses boutiques.'],
+      en: ['Typed-name profiles for each child, progress reports, coins, XP and shops, spaced review (Révision).'] },
+    { v: '1.0.0', date: '2026-11-30',
+      fr: ['Première version de Mon petit quartier.'],
+      en: ['First version: 24 missions in six places, tutor drawer, placement, reading levels, rewards and bookshelf.'] }
+  ];
+  // "1.4.1" < "1.5.0"
+  ARA.versionLess = function (a, b) {
+    const pa = String(a || '0').split('.').map(Number), pb = String(b || '0').split('.').map(Number);
+    for (let i = 0; i < 3; i++) { if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) < (pb[i] || 0); }
+    return false;
+  };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1642,7 +1692,7 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
   ST.vocabLabels = ['Familiar words', 'Expanding (rose, violet, gris, marron…)', 'Extended (beige, turquoise, clair / foncé, less familiar animals)'];
 
   let db = null;
-  function blank() { return { version: 1, students: {}, order: [], activeId: null, tutor: { teachAll: false, showWorkshop: false, workshop: { answered: 0, correct: 0, byTopic: {} } } }; }
+  function blank() { return { version: 1, appVersion: ARA.VERSION, students: {}, order: [], activeId: null, tutor: { teachAll: false, showWorkshop: false, workshop: { answered: 0, correct: 0, byTopic: {} } } }; }
 
   ST.newStudent = function (p) {
     p = p || {};
@@ -1662,15 +1712,28 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
     };
   };
 
+  /* UPDATES: when a new version of the app opens data saved by an older one, a safety copy of the raw data is
+     kept first (KEY + ':safety'), then db.appVersion is set. Tutor settings › Updates can restore that copy. */
+  const SAFETY = KEY + ':safety';
+  ST.updatedFrom = null;
   ST.load = function () {
-    try { const raw = root.localStorage && localStorage.getItem(KEY); db = raw ? JSON.parse(raw) : null; } catch (e) { db = null; }
+    let raw = null;
+    try { raw = root.localStorage && localStorage.getItem(KEY); db = raw ? JSON.parse(raw) : null; } catch (e) { db = null; }
     if (!db || !db.students) db = blank();
+    const hasData = (db.order && db.order.length) || (db.tutor && (db.tutor.learner || (db.tutor.workshop && db.tutor.workshop.answered)));
+    if (raw && hasData && db.appVersion !== ARA.VERSION && !(db.appVersion && ARA.versionLess(ARA.VERSION, db.appVersion))) {
+      ST.updatedFrom = db.appVersion || 'older';
+      try { localStorage.setItem(SAFETY, JSON.stringify({ from: db.appVersion || null, to: ARA.VERSION, at: new Date().toISOString(), data: raw })); } catch (e) { console.warn('safety copy not saved', e); }
+    }
+    const stamp = !db.appVersion || ARA.versionLess(db.appVersion, ARA.VERSION);
+    if (stamp) db.appVersion = ARA.VERSION;
     db.tutor = Object.assign(blank().tutor, db.tutor || {});
     db.tutor.workshop.items = db.tutor.workshop.items || {};
     // No built-in student: the tutor types each child's name to create a profile.
     db.order = db.order.filter(id => db.students[id]);
     db.order.forEach(id => { if (ARA.progress) ARA.progress.ensure(db.students[id]); });
     if (!db.students[db.activeId]) db.activeId = db.order[0] || null;
+    if (stamp && raw) ST.save(); // remember right away that this version has opened the data (the note shows once)
     return db;
   };
   ST.save = function () { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { console.warn('save failed', e); } U.emit('saved'); };
@@ -1727,6 +1790,17 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
     return true;
   };
   ST.available = (s) => s.stars.total - (s.stars.spent || 0);
+
+  // ---- safety copy made before an update ----
+  ST.safety = function () { try { const v = localStorage.getItem(SAFETY); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
+  ST.restoreSafety = function () {
+    const sc = ST.safety(); if (!sc) return false;
+    const d = JSON.parse(sc.data);
+    d.appVersion = ARA.VERSION;
+    localStorage.setItem(KEY, JSON.stringify(d));
+    ST.load(); ST.updatedFrom = null; ST.save();
+    return true;
+  };
 
   // ---- backup ----
   ST.exportJSON = function (onlyId) {
@@ -9167,7 +9241,7 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
           <div class="home-small"><button class="btn alt" id="h-map">🗺 Mon quartier</button><button class="btn rev" id="h-rev">🔁 Révision${due ? ' (' + due + ')' : ''}</button><button class="btn race-btn" id="h-race">🏁 La course <small>${ARA.race.free() ? '' : '🎟 ' + ARA.race.ensure(s).tickets}</small></button></div>
           <div class="home-small"><button class="btn" id="h-books">📚 Bibliothèque</button><button class="btn" id="h-rew">⭐ Récompenses</button><button class="btn" id="h-me">🪞 Mon personnage</button></div>
         </div>
-      </div></div>`;
+      </div><p class="app-version">Mon petit quartier · version ${U.esc(ARA.VERSION)}</p></div>`;
     U.$$('.student[data-id]').forEach(b => b.onclick = () => { ST.setActive(b.dataset.id); UI.go('home'); });
     U.$('#h-add').onclick = () => UI.go('welcome', { adding: true });
     U.$('#h-tutor').onclick = () => UI.go('tutor');
@@ -9384,6 +9458,17 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
     return false;
   };
 
+  // ---------- after an update: “Nouvelle version !” (once) ----------
+  UI.newSince = (from) => ARA.CHANGELOG.filter(c => from === 'older' ? c.v === ARA.VERSION : ARA.versionLess(from, c.v) && !ARA.versionLess(ARA.VERSION, c.v));
+  UI.showWhatsNew = function (from) {
+    const items = UI.newSince(from);
+    UI.modal(`<div class="whatsnew"><div class="big">🎉</div><h2>Nouvelle version !</h2>
+      <p>Le jeu a été mis à jour. <b>Toute la progression est gardée.</b></p>
+      <ul>${items.map(c => c.fr.map(x => `<li>${U.esc(FR.typo(x))}</li>`).join('')).join('')}</ul>
+      <p class="muted small">Version ${U.esc(ARA.VERSION)}${from !== 'older' ? ' (avant : ' + U.esc(from) + ')' : ''} · détails pour le tuteur : Tutor ⚙ › Updates</p>
+      <button class="btn big" id="wn-ok">Super !</button></div>`, (m, close) => { U.$('#wn-ok', m).onclick = close; });
+  };
+
   // ---------- boot ----------
   UI.boot = function () {
     ST.load();
@@ -9393,6 +9478,7 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
     if (!s) start = { screen: 'welcome', params: {} };
     else if (start.screen === 'lesson' && !(s.progress.current || s.progress.side)) start = { screen: 'home', params: {} };
     UI.go(start.screen, start.params);
+    if (ST.updatedFrom) { const from = ST.updatedFrom; ST.updatedFrom = null; setTimeout(() => UI.showWhatsNew(from), 300); }
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { U.$('#focus').classList.add('hidden'); U.$('#modal').classList.add('hidden'); UI.closeDrawer(); } });
   };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -9413,7 +9499,7 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
   UI.screens.tutor = function (app, p) {
     const tab = (p && p.tab) || 'students';
     const db = ST.db();
-    const tabs = [['students', 'Students'], ['progress', 'Progress'], ['levels', 'Levels'], ['curriculum', 'Curriculum'], ['placement', 'Where shall we begin?'], ['sessions', 'Sessions'], ['backup', 'Backup']];
+    const tabs = [['students', 'Students'], ['progress', 'Progress'], ['levels', 'Levels'], ['curriculum', 'Curriculum'], ['placement', 'Where shall we begin?'], ['sessions', 'Sessions'], ['backup', 'Backup'], ['updates', 'Updates · v' + ARA.VERSION]];
     if (db.tutor.showWorkshop) tabs.push(['atelier', 'Atelier (for me)']);
     app.innerHTML = `<div class="tutorscreen"><header class="topbar"><button class="icon-btn" id="t-home">🏠</button><div class="title"><b>Tutor settings</b><span class="loc">Active student: ${ST.active() ? U.esc(ST.active().profile.name) : '—'}</span></div></header>
       <button class="btn big parcours-entry" id="t-parcours">🎓 Mon parcours (A1–C2)<small>My own French game: word groups, how they stack, tap any word for English, 🔊 audio</small></button>
@@ -9424,7 +9510,7 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
       if (b.dataset.tab === 'progress') UI.go('classProgress'); else if (b.dataset.tab === 'placement') UI.go('placement'); else if (b.dataset.tab === 'sessions') UI.go('summary'); else if (b.dataset.tab === 'atelier') UI.go('atelier'); else UI.go('tutor', { tab: b.dataset.tab });
     });
     const body = U.$('#tabbody');
-    ({ students: tabStudents, levels: tabLevels, curriculum: tabCurriculum, backup: tabBackup }[tab] || tabStudents)(body, p || {});
+    ({ students: tabStudents, levels: tabLevels, curriculum: tabCurriculum, backup: tabBackup, updates: tabUpdates }[tab] || tabStudents)(body, p || {});
   };
 
   // ---------- students ----------
@@ -9549,6 +9635,31 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
       <h4>Extra challenges</h4><ul>${l.extensions.map(x => `<li>${U.esc(x.title)} (${x.type}) <button class="btn small ghost" data-one="${l.id}|${x.id}">Open</button></li>`).join('')}</ul>
       <h4>Reading material by band</h4>${['k', 'g1', 'g2', 'g3'].map(b => bt[b] ? `<details><summary>${{ k: 'Kindergarten', g1: 'Grade 1', g2: 'Grade 2', g3: 'Grade 3' }[b]} (${bt[b].length})</summary><ul class="texts">${bt[b].map(t => `<li>${U.esc(FR.typo(t))}</li>`).join('')}</ul></details>` : '').join('')}
       <p class="muted small">Generated activities (sorting, counting, positions, scene search, graphs) build fresh examples from the word bank at the current level each time.</p></details>`;
+  }
+
+  // ---------- updates ----------
+  function tabUpdates(el) {
+    const sc = ST.safety(), db = ST.db();
+    const newer = db.appVersion && ARA.versionLess(ARA.VERSION, db.appVersion);
+    el.innerHTML = `<div class="updates">
+      <h3>Version ${U.esc(ARA.VERSION)} <span class="muted">· released ${U.esc(ARA.RELEASED)}</span></h3>
+      ${newer ? `<p class="warn-box">⚠ This copy of the game (version ${U.esc(ARA.VERSION)}) is older than the progress saved on this device (version ${U.esc(db.appVersion)}). Open the newest version you have.</p>` : ''}
+      <h3>How to update (progress is kept)</h3>
+      <ul>
+        <li><b>Phone / tablet app (APK):</b> copy the new <code>mon-petit-quartier.apk</code> to the device and tap it. Android says <i>“Do you want to install an update to this app?”</i> → <b>Install</b>. Everything stays: children, coins, missions, your Mon parcours. <b>Don’t uninstall first</b> — uninstalling deletes the app’s data.</li>
+        <li><b>Laptop (single file):</b> open the new <code>mon-petit-quartier.html</code> in the <b>same browser</b> as before (Chrome or Edge). It finds the progress already saved in that browser, even if the new file is in another folder. To be extra safe, or with Firefox / Safari: <i>before</i> updating, export a backup (Backup tab), then restore it in the new version.</li>
+        <li>After an update, the game shows « Nouvelle version ! » once, and keeps a safety copy of everything as it was just before the update (below).</li>
+        <li>Phone and laptop each keep their own progress. To move children from one to the other: Backup → export on one, restore (merge) on the other.</li>
+      </ul>
+      <h3>Safety copy from the last update</h3>
+      ${sc ? `<p>Saved ${U.esc(U.fmtDate(sc.at))}, when version ${U.esc(sc.to)} first opened data from ${U.esc(sc.from || 'an older version')}.</p><button class="btn ghost" id="up-restore">Restore that copy…</button>` : '<p class="muted">None yet: a copy is made automatically the first time a new version opens your data.</p>'}
+      <button class="btn ghost" id="up-backup">Export a backup now</button>
+      <h3>What’s new</h3>
+      ${ARA.CHANGELOG.map(c => `<details ${c.v === ARA.VERSION ? 'open' : ''}><summary><b>${U.esc(c.v)}</b> <span class="muted">· ${U.esc(c.date)}</span></summary><ul>${c.en.map(x => `<li>${U.esc(FR.typo(x))}</li>`).join('')}</ul></details>`).join('')}
+    </div>`;
+    const r = U.$('#up-restore', el);
+    if (r) r.onclick = () => UI.confirm('Restore the safety copy?', 'Everything on this device goes back to how it was just before the update on ' + U.fmtDate(sc.at) + '. Anything done since then is lost. Export a backup first if unsure.', 'Restore', () => { ST.restoreSafety(); W.toast(true, 'Restored'); UI.go('tutor', { tab: 'updates' }); }, 'restore');
+    U.$('#up-backup', el).onclick = () => UI.go('tutor', { tab: 'backup' });
   }
 
   // ---------- backup ----------

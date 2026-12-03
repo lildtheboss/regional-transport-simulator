@@ -742,3 +742,12 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
 .race-card { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; max-width: 900px; margin: 10px auto; padding: 10px 14px; background: #fff; border: 3px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow); }
 .race-card .rc-left { flex: 1; display: flex; flex-direction: column; min-width: 200px; }
 @media (max-width: 700px) { .countdown { font-size: 3.5em; } .pod-who svg { width: 80px; height: 72px; } }
+
+/* ===== updates ===== */
+.app-version { text-align: center; color: var(--muted); font-size: .8em; margin: 14px 0 4px; }
+.whatsnew { text-align: center; }
+.whatsnew .big { font-size: 3.5em; }
+.whatsnew ul { text-align: left; display: inline-block; margin: 6px auto 10px; }
+.updates { max-width: 900px; }
+.updates li { margin: 6px 0; }
+.warn-box { background: #fff3e0; border: 2px solid var(--orange); border-radius: 12px; padding: 8px 12px; }
