@@ -33,6 +33,7 @@
         itemSel: '.pile .item', dropSel: '.bin',
         onDrop: (itEl, bin) => {
           const it = st.items[+itEl.dataset.id]; const b = st.bins.find(x => x.key === bin.dataset.key);
+          if (!it || st.placed[it.id] != null) return;     // already shelved (double tap)
           const home = st.bins.find(x => SORT_TEST[x.kind](it, x.key)) || b;
           const k = { color: 'c:' + it.c, hab: 'hab:' + home.key, weather: 'meteo:' + home.key, group: 'n:' + it.t, accord: 'acc:' + it.g + (it.pl ? 'p' : 's'), legs: 'n:' + it.t, type: 'n:' + it.t, cat: 'n:' + it.t }[b.kind];
           W.track(api, st, 'i' + it.id, [k], SORT_TEST[b.kind](it, b.key));
@@ -179,9 +180,11 @@
         if (!r) { el.innerHTML = `<div class="done-panel">${W.pic(d.rounds[d.rounds.length - 1].spec)}</div>`; return; }
         el.innerHTML = `<div class="count"><p class="prompt">${U.esc(FR.typo(api.byBand(step.prompt) || 'Combien ?'))}</p><div class="count-pic">${A.item(r.spec)}</div>` +
           `<div class="round-dots">${d.rounds.map((_, i) => `<span class="${i < st.i ? 'on' : i === st.i ? 'cur' : ''}"></span>`).join('')}</div>` + W.options(r.labels, 'text') + `</div>`;
+        const lock = W.roundLock(), round = st.i;
         U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
+          if (lock.done || st.i !== round) return;
           W.track(api, st, 'c' + st.i, ['num:' + ARA.progress.numBucket(r.spec.n), 'n:' + r.spec.t], +b.dataset.i === r.ans);
-          if (+b.dataset.i === r.ans) { b.classList.add('right'); W.toast(true); st.i++; api.save(); setTimeout(() => { if (st.i >= d.rounds.length) api.complete(); api.rerender(); }, 600); }
+          if (+b.dataset.i === r.ans) { lock.done = true; b.classList.add('right'); W.toast(true); st.i++; api.save(); if (st.i >= d.rounds.length) api.complete(); api.later(() => api.rerender(), 600); }
           else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Compte encore. Touche chaque objet avec ton doigt.'); }
         }));
         return;
@@ -192,8 +195,11 @@
           `<p class="prompt">${st.pickT ? 'Combien ?' : U.esc(FR.typo(api.byBand(step.prompt) || 'Qu’est-ce qui manque ?'))}</p>` +
           (st.pickT ? W.options(d.nOpts.map(n => G2(api, n, st.pickT)), 'text') : W.options(d.itemOpts.map(t => ({ t })))) + `</div>`;
         U.$$('.shoplist .sent', el).forEach(s => s.addEventListener('click', () => ARA.ui.openFocus(s.dataset.sent)));
+        const lockM = W.roundLock(), stage = st.pickT;
         U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
+          if (lockM.done || st.pickT !== stage || st._done) return;
           const i = +b.dataset.i;
+          if (!st.pickT ? d.itemOpts[i] === d.miss : d.nOpts[i] === d.missingN) lockM.done = true;
           if (!st.pickT) W.track(api, st, 'mi', ['n:' + d.miss, 'det:compare'], d.itemOpts[i] === d.miss);
           else W.track(api, st, 'mn', ['num:' + ARA.progress.numBucket(d.missingN)], d.nOpts[i] === d.missingN);
           if (!st.pickT) { if (d.itemOpts[i] === d.miss) { st.pickT = d.miss; W.toast(true, 'Oui ! Combien ?'); api.save(); api.rerender(); } else api.wrong('Compare la liste et le panier.'); }
@@ -206,9 +212,11 @@
         el.innerHTML = `<div class="compare"><div class="readtext big rt-${W.soundMode()}"><span class="sent" data-sent="${U.esc(d.q)}">${W.soundLine(d.q)}</span></div><div class="opts n2">` +
           [0, 1].map(k => `<button class="opt cmp" data-i="${k}"><div class="cmp-who">${A.person(Object.assign({}, who[k]), { vb: '20 0 160 130' })}<b>${U.esc(who[k].name)}</b></div>${ACT.pack.basketSvg([{ t: d.t, n: k ? d.b : d.a }])}</button>`).join('') + `</div></div>`;
         W.bindReadText(el);
+        const lock = W.roundLock();
         U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
+          if (lock.done || st._done) return;
           W.track(api, st, 'cmp', ['graph', 'num:' + ARA.progress.numBucket(Math.max(d.a, d.b))], +b.dataset.i === d.ans);
-          if (+b.dataset.i === d.ans) { b.classList.add('right'); W.toast(true); api.complete(); }
+          if (+b.dataset.i === d.ans) { lock.done = true; b.classList.add('right'); W.toast(true); api.complete(); }
           else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Compte les deux paniers.'); }
         }));
       }
@@ -374,6 +382,7 @@
         else api.wrong('Compte encore une colonne.');
       });
       U.$$('.qbox .opt', el).forEach(b => b.addEventListener('click', () => {
+        if (st._done) return;
         W.track(api, st, 'gq', ['graph'], +b.dataset.i === d.ans);
         if (+b.dataset.i === d.ans) { b.classList.add('right'); W.toast(true); api.complete(); }
         else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Compare les bandes.'); }

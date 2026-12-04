@@ -18,3 +18,4 @@ node tests/e2e-lune.js
 node tests/e2e-blocs.js
 node tests/e2e-basket.js
 node tests/e2e-moncoin.js
+node tests/e2e-fair.js

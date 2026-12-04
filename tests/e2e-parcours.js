@@ -88,7 +88,7 @@ const MONITOR = () => {
   const pickReply = (txt) => p.evaluate((txt) => { const r = [...document.querySelectorAll('.reply')].find(x => x.querySelector('.fr').textContent.trim() === txt); r.querySelector('[data-r]').click(); }, txt);
   await pickReply(L.lines[0].wrong);
   ok(await p.locator('.reply.bad .why').count() === 1, 'a wrong reply explains why in English');
-  for (const ln of L.lines) await pickReply(ln.right);
+  for (const ln of L.lines) { await pickReply(ln.right); await p.waitForTimeout(500); }   // a person, not a double tap
   ok(await p.locator('.a-done').count() === 1, 'conversation finished');
   await nextStep();
   for (let k = 0; k < L.qs.length; k++) await p.click(`[data-q="${k}"][data-o="${L.qs[k]}"]`);

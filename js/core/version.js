@@ -4,9 +4,16 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '1.7.2';
+  ARA.VERSION = '1.8.0';
   ARA.RELEASED = '2026-12-04';
   ARA.CHANGELOG = [
+    { v: '1.8.0', date: '2026-12-04',
+      fr: ['Les lettres muettes et les liaisons sont justes : les‿enfants, un petit‿ami, ils parlent.', 'La lune en papier : le texte est en noir, touche une phrase pour la lire de près.', 'Toucher deux fois une bonne réponse ne saute plus de question.'],
+      en: ['Reading overlay: silent letters and liaison follow how the words are said. Silent -ent on verbs only (ils parlent; souvent, vent, moment keep their sound), final consonants silent before a pause or a consonant (un chat orange, un petit chat, des hérissons), required liaisons linked and coloured with the sound you hear (les‿enfants = z, un petit‿ami = t), none after et, across punctuation or before h aspiré (les hérissons), and optional liaisons shown as possible but never required. The same rules drive the sentence view, the word workshop and the quizzes.',
+           'La lune en papier: each chapter opens with the whole paragraph in plain text. Tap a sentence to open it on its own: there you can turn on 🎨 sound colours or ❌ silent letters, tap a word for help, and close it to come back to the same place in the story. With voice on, 🔊 reads aloud and highlights each word as it is said (🐢 reads slower in the sentence view). With voice off, every step still works. The story quiz follows the « Sound colours in quizzes » setting.',
+           'Double taps: once a right answer is accepted, the round is locked. A second tap (on the same picture or another one) is ignored, the next question comes once and the answer counts once. Wrong answers can still be retried. Leaving during the « bravo » animation never moves the next screen on.',
+           'Agreement pictures match the words: une robe grise = one dress, des robes grises = several; une chaussure noire = one shoe, des chaussures noires = two pairs, une paire de chaussures noires = one pair (noires agrees with chaussures); des bottes bleu clair (compound colours never change) with bleus clairs / bleues claires as wrong choices.',
+           'Tutor grammar workshop: « which tense? » items whose form is shared by two tenses (il dit, je finis…) accept every tense the form can be, or are not asked. Être or avoir is now asked in a sentence (Hier, elle ___ sortie à huit heures → est; Hier, elle ___ sorti le chien → a), with monter, descendre, rentrer, passer too. With an open « vous », allé / allée / allés / allées are all right; with a named person (Madame Roy, Inès et Lila…) the agreement must match. Reflexives: elle s’est lavée vs elle s’est lavé les mains, explained in plain English with a practice item for each.'] },
     { v: '1.7.2', date: '2026-12-04',
       fr: ['Dans le quiz et la course, les questions sont écrites en noir.'],
       en: ['New toggle in Tutor settings › Levels: « 🎨 Sound colours in quizzes », per child (profile or just for today). Off by default, so the La course / Le grand quiz questions are plain black text. Turned on, they use the child’s « Lecture en couleurs » style (sound colours + silent letters, or silent letters only). Lessons and stories are unchanged and keep following « Lecture en couleurs ».'] },

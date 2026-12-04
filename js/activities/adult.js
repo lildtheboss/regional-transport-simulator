@@ -159,8 +159,11 @@
       el.innerHTML = `<div class="dlg"><div class="dlg-who">${pic}<b>${U.esc(who.name || '')}</b></div><div class="dlg-chat">${log}${cur}</div></div>${doneBar(ctx, 'Conversation réussie')}`;
       const en = U.$('#ad-en', el); if (en) en.onchange = (e) => { st.en = e.target.checked; ctx.save(); ACTS.dialogue.render(el, ctx); };
       U.$$('[data-r]', el).forEach(b => b.onclick = () => {
+        // the next line's replies are drawn at once under the finger: ignore a quick second tap (double tap)
+        if (Date.now() < (ACTS.dialogue._cool || 0)) return;
         const i = +b.dataset.r, wr = st.wrong[st.li] = st.wrong[st.li] || [];
         if (ln.r[i][1]) {
+          ACTS.dialogue._cool = Date.now() + 450;
           if (!wr.length) ctx.record('dlg:' + ctx.lesson.id, true);
           AU.say(FR.typo(ln.r[i][0])); W.toast(true);
           st.li++;

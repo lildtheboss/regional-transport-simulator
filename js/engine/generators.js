@@ -150,24 +150,45 @@
     rounds.forEach(rd => { rd.ans = rd.opts.findIndex(x => A.matches(x, rd.clue) && (!rd.clue.acc || (x.acc || []).length === rd.clue.acc.length)); });
     return { rounds };
   };
+  /* ONE agreement question, built from one description {noun, colour, quantity} so the words, the answer and the
+     picture always say the same thing:
+       'one'  → « Une robe ___ » (grise)            picture: one dress   (pair nouns: one shoe, « une chaussure »)
+       'many' → « Des robes ___ » (grises)          picture: 2–3 dresses (pair nouns: two pairs = four shoes)
+       'pair' → « Une paire de chaussures ___ » (noires: agrees with chaussures)   picture: exactly one pair (two shoes)
+     Compound colours (bleu clair) never change: « Des bottes ___ » → bleu clair, with bleus clairs / bleues claires as
+     the wrong choices. */
+  G.agreeRound = function (r, t, c, qty, n) {
+    const nn = L.nouns[t], g = nn.g, C = L.colors[c];
+    if (!nn.pair && qty === 'pair') qty = 'many';
+    const pl = qty !== 'one';
+    const spec = qty === 'pair' ? { t, n: 1 } : qty === 'one' ? { t, single: nn.pair ? true : undefined } : { t };
+    const np = FR.np(spec, { det: qty === 'many' ? 'des' : qty === 'pair' ? 'num' : 'un', pl: qty === 'many' });
+    const pic = qty === 'one' ? (nn.pair ? { t, c, single: true } : { t, c })
+      : qty === 'pair' ? { t, c }                                                    // a pair: two shoes
+        : { t, c, n: n || (nn.pair ? 2 : r.int(2, 3)) };                             // several (pairs: two pairs)
+    const right = FR.color(c, g, pl);
+    let forms = Array.from(new Set([C.m, C.f, C.mp, C.fp]));
+    if (forms.length === 1 && C.base) {                                             // bleu clair: invariable
+      const B = L.colors[C.base], sh = C.shade, shF = (x) => sh === 'clair' ? x : x.replace(/é$/, 'ée');
+      forms = [C.m, B.mp + ' ' + (sh === 'clair' ? 'clairs' : 'foncés'), B.fp + ' ' + (sh === 'clair' ? 'claires' : 'foncées'), B.f + ' ' + shF(sh) + (sh === 'clair' ? 'e' : '')];
+      forms = Array.from(new Set(forms));
+    } else if (forms.length === 1) forms = [C.m, C.m + 's'];                         // marron / orange
+    const textOpts = r.shuffle(forms);
+    return { text: cap(np) + ' ___', textOpts, right, ans: textOpts.indexOf(right), pic, qty, clue: { t, c }, akey: 'acc:' + g + (pl ? 'p' : 's') };
+  };
   // Choose the right adjective form (agreement)
   G.pickAgree = function (ctx) {
     const r = ctx.rng;
     const rounds = [];
-    const pool = [['robe', 'f'], ['pull', 'm'], ['jupe', 'f'], ['chapeau', 'm'], ['chaussures', 'f'], ['gants', 'm'], ['chemise', 'f'], ['manteau', 'm']];
-    const colorsVar = ['vert', 'noir', 'violet', 'bleu', 'gris', 'blanc'];
+    const pool = ['robe', 'pull', 'jupe', 'chapeau', 'chaussures', 'gants', 'chemise', 'manteau', 'bottes'];
+    const colorsVar = ['vert', 'noir', 'violet', 'bleu', 'gris', 'blanc'].concat(ctx.tier >= 2 || ctx.b >= 3 ? ['bleu_clair', 'vert_fonce'] : []);
+    const qtys = r.shuffle(['one', 'many', 'one', 'many']);
     for (let i = 0; i < 4; i++) {
-      const [t] = r.pick(pool);
+      const t = r.pick(pool);
       const c = r.pick(colorsVar);
-      const pl = L.nouns[t].pair ? true : r() < 0.5;
-      const det = pl ? 'des' : 'un';
-      const np = FR.np({ t: t }, { det: det, pl: pl });
-      const C = L.colors[c];
-      const forms = [C.m, C.f, C.mp, C.fp];
-      const right = FR.color(c, L.nouns[t].g, pl);
-      rounds.push({ text: cap(np) + ' ___', textOpts: r.shuffle(Array.from(new Set(forms))), right: right, pic: { t: t, c: c, single: false }, clue: { t: t, c: c }, akey: 'acc:' + L.nouns[t].g + (pl ? 'p' : 's') });
+      const qty = L.nouns[t].pair && ctx.b >= 2 && r() < 0.35 ? 'pair' : qtys[i];
+      rounds.push(G.agreeRound(r, t, c, qty));
     }
-    rounds.forEach(rd => { rd.ans = rd.textOpts.indexOf(rd.right); });
     return { rounds, textMode: true };
   };
 

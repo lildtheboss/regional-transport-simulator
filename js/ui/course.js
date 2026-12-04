@@ -120,7 +120,7 @@
     const title = R.place === 1 ? 'Bravo ! Médaille d’or !' : R.place === 2 ? 'Bravo ! Médaille d’argent !' : 'Bien joué ! Tu as fini le quiz !';
     app.innerHTML = `<div class="race-screen quiz-screen"><header class="topbar"><button class="icon-btn" id="c-home">🏠</button><div class="title"><b>Le grand quiz</b><span class="loc">${r.quizzes} quiz${r.quizGold ? ' · 🥇 ' + r.quizGold : ''}</span></div><div class="hud">${UI.hudHtml(s)}</div></header>
       <h2 class="center">${title}</h2>
-      <div class="quiz-medal center" id="c-medal">${medal}</div>
+      <div class="quiz-medal center" id="c-medal"><span>${medal}</span></div>
       <p class="center">Juste du premier coup : <b>${R.first} / ${R.asked}</b></p>
       <p class="center">Niveau atteint : <b class="lvl-stars">${stars(R.maxStep)}</b></p>
       <p class="center race-prize">${U.esc(RC.MODES[R.mi].fr)} · +${R.prize.coins} 🪙 · +${R.prize.xp} XP</p>
@@ -167,7 +167,7 @@
     const el = U.h(`<div class="level-banner">${U.esc(text)}</div>`); wrap.appendChild(el); setTimeout(() => el.remove(), 1400);
   }
   function answer(s, q, i, bt) {
-    if (!R || R.phase !== 'race' || R.paused) return;
+    if (!R || R.phase !== 'race' || R.paused || q !== R.q) return;   // q !== R.q: this question was already answered
     const ok = i === q.ans;
     if (R.tries === 0) {
       R.asked++; if (ok) R.first++; (q.keys || []).forEach(k => PR.record(s.items, k, ok));

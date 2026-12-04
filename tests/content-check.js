@@ -401,6 +401,38 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
     });
   }));
   ok(bad.length === 0, 'story words are fully coded: ' + bad.slice(0, 6).join(', '));
+
+  // Silent letters + liaison, checked on what the child actually sees (the HTML of W.soundLine-equivalent coding)
+  const line = (sent) => { const toks = PH.tokens(sent), nx = PH.nextWords(toks); const ws = toks.filter(t => t.word).map(t => t.word); return ws.map((w, k) => ({ w, g: PH.sounds(w, nx[k]), link: nx[k] ? PH.liaisonKind(w, nx[k]) : 'none' })); };
+  const W2 = (sent, word) => line(sent).find(x => x.w === word);
+  const g = (sent, word) => W2(sent, word).g.map(x => x[0] + ':' + x[1]).join(' ');
+  let x = W2('Ils parlent.', 'parlent');
+  ok(x.g.slice(-2).every(p => p[1] === '_') && x.g.slice(-2).map(p => p[0]).join('') === 'ent' && !PH.soundHtml('parlent', null).includes('data-fam="an"'), 'Ils parlent: the whole -ent is silent, never the nasal colour: ' + g('Ils parlent.', 'parlent'));
+  ok(W2('Un chat orange.', 'chat').g.slice(-1)[0][1] === '_' && W2('Un chat orange.', 'chat').link === 'none', 'Un chat orange: the t of chat stays silent: ' + g('Un chat orange.', 'chat'));
+  ok(W2('Un petit ami.', 'petit').g.slice(-1)[0][1] === 't' && W2('Un petit ami.', 'petit').link === 'req', 'Un petit ami: the t of petit is heard (liaison): ' + g('Un petit ami.', 'petit'));
+  ok(W2('Un petit chat.', 'petit').g.slice(-1)[0][1] === '_', 'Un petit chat: the t of petit is silent: ' + g('Un petit chat.', 'petit'));
+  ok(W2('Les enfants arrivent.', 'Les').g.slice(-1)[0][1] === 'z' && W2('Les enfants arrivent.', 'Les').link === 'req', 'Les enfants: z liaison shown: ' + g('Les enfants arrivent.', 'Les'));
+  ok(W2('Les enfants arrivent.', 'enfants').link === 'none', '… but no liaison between enfants and arrivent');
+  ok(W2('Les hérissons.', 'Les').g.slice(-1)[0][1] === '_' && W2('Les hérissons.', 'Les').link === 'none', 'Les hérissons: h aspiré blocks the liaison: ' + g('Les hérissons.', 'Les'));
+  ok(W2('Un ours brun.', 'ours').g.slice(-1)[0][1] === 's', 'Un ours brun: the s of ours sounds like s, not z: ' + g('Un ours brun.', 'ours'));
+  ok(W2('Un ours énorme.', 'ours').g.slice(-1)[0][1] === 's', 'Un ours énorme: still s (ours is not a liaison word)');
+  ok(g('Il part souvent.', 'souvent') === 's:s ou:ou v:v en:an t:_', 'souvent keeps its pronounced « en »: ' + g('Il part souvent.', 'souvent'));
+  ok(g('Le vent souffle.', 'vent').includes('en:an') && g('Un moment.', 'moment').includes('en:an'), 'le vent, un moment: pronounced « en »');
+  ok(g('Il vient.', 'vient').includes('en:in') && g('Ils rient.', 'rient') === 'r:r i:i en:_ t:_', 'il vient « in », ils rient « ri »: ' + g('Ils rient.', 'rient'));
+  ok(W2('Les amis, ensemble.', 'amis').link === 'none' && W2('Les amis, ensemble.', 'amis').g.slice(-1)[0][1] === '_', 'no liaison across a comma');
+  ok(W2('Ils parlent avec Sami.', 'parlent').link === 'opt' && W2('Ils parlent avec Sami.', 'parlent').g.slice(-1)[0][1] === 'opt', 'optional liaison (parlent‿avec) is shown as possible, not as the only right way');
+  ok(W2('Ils ont un chat.', 'Ils').g.slice(-1)[0][1] === 'z' && W2('Un grand arbre.', 'grand').g.slice(-1)[0][1] === 't', 'ils‿ont (z), grand‿arbre (t)');
+  ok(W2('Et un chat.', 'Et').link === 'none', 'never a liaison after et');
+  // every -ent word in the curriculum: verbs silent, the words below pronounced
+  const entPron = ['souvent', 'moment', 'vent', 'argent', 'client', 'comment', 'parent', 'accident', 'content', 'vêtement', 'lentement', 'doucement'];
+  ok(entPron.every(w => PH.entKind(w) === 'an'), 'pronounced -ent words: ' + entPron.filter(w => PH.entKind(w) !== 'an').join(','));
+  const entVerb = ['parlent', 'arrivent', 'jouent', 'mangent', 'aiment', 'dorment', 'glissent', 'téléphonent', 'ouvrent', 'partent', 'étaient', 'doivent', 'viennent'];
+  ok(entVerb.every(w => PH.entKind(w) === 'verb'), 'verb -ent words: ' + entVerb.filter(w => PH.entKind(w) !== 'verb').join(','));
+  // the sentence view draws the ‿ arc for a required liaison only
+  const ctxW = ARA.widgets;
+  if (ctxW && ctxW.soundLine) {
+    ok(/ph-link/.test(ctxW.soundLine('Les enfants arrivent.')) && !/ph-link/.test(ctxW.soundLine('Les hérissons.')) && !/ph-link/.test(ctxW.soundLine('Un chat orange.')), 'sentence view: ‿ arc only for required liaisons');
+  }
 }
 
 // ---- « La lune en papier » story mission ----
@@ -469,6 +501,37 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   BL.next(P, false); ok(P.tier === 2 && P.run === 0, 'a miss steps down');
   BL.next(P, false, true); ok(P.tier === 1 && P.cool === 2, 'a shown answer steps down and rests the 📖 level');
   BL.next(P, true); BL.next(P, true); ok(P.tier === 2, '📖 waits while the rest lasts'); BL.next(P, true); ok(P.tier === 3, '📖 comes back after the rest');
+}
+
+// ---- agreement: the picture says what the French says (lessons, review, race) ----
+{
+  const G = ARA.gen, L2 = ARA.lex, FR2 = ARA.fr;
+  const shown = (pic) => { const nn = L2.nouns[pic.t]; const copies = pic.n || 1; return copies * (nn.pair && !pic.single ? 2 : 1); };   // how many items the child sees
+  const check = (q, where) => {
+    const nn = L2.nouns[q.pic.t], c = q.pic.c, txt = q.text;
+    const pair = /^Une paire de /.test(txt), many = /^Des /.test(txt), one = /^(Un|Une) /.test(txt) && !pair;
+    const pl = pair || many;
+    ok(q.textOpts[q.ans] === q.right && q.right === FR2.color(c, nn.g, pl), where + ': answer agrees with ' + txt + ' → ' + q.right);
+    if (one) ok(shown(q.pic) === 1, where + ': « ' + txt + ' » shows exactly one (' + shown(q.pic) + ')');
+    if (many) ok(shown(q.pic) >= 2 && (q.pic.n || 1) >= 2, where + ': « ' + txt + ' » shows several (' + shown(q.pic) + ')');
+    if (pair) ok(shown(q.pic) === 2 && !q.pic.n, where + ': « ' + txt + ' » shows exactly two');
+    ok(q.textOpts.length >= 2 && new Set(q.textOpts).size === q.textOpts.length, where + ': at least two different choices for ' + txt);
+  };
+  for (let seed = 1; seed <= 60; seed++) {
+    const ctx = ctxFor(seed % 4, 2, 100, seed * 7);
+    G.pickAgree(ctx).rounds.forEach(q => check(q, 'lesson'));
+  }
+  const r = ARA.util.rng(9);
+  check(G.agreeRound(r, 'robe', 'gris', 'one'), 'case'); check(G.agreeRound(r, 'robe', 'gris', 'many'), 'case');
+  check(G.agreeRound(r, 'chaussures', 'noir', 'one'), 'case'); check(G.agreeRound(r, 'chaussures', 'noir', 'many'), 'case');
+  const pr = G.agreeRound(r, 'chaussures', 'noir', 'pair'); check(pr, 'case');
+  ok(pr.text === 'Une paire de chaussures ___' && pr.right === 'noires', 'une paire de chaussures noires (agrees with chaussures)');
+  ok(G.agreeRound(r, 'robe', 'gris', 'one').text === 'Une robe ___' && G.agreeRound(r, 'robe', 'gris', 'many').right === 'grises', 'une robe grise / des robes grises');
+  ok(G.agreeRound(r, 'chaussures', 'noir', 'one').text === 'Une chaussure ___', 'une chaussure noire (singular wording for one shoe)');
+  const bc = G.agreeRound(r, 'bottes', 'bleu_clair', 'many'); check(bc, 'case');
+  ok(bc.right === 'bleu clair' && bc.textOpts.indexOf('bleues claires') >= 0, 'des bottes bleu clair: the compound colour stays unchanged (bleues claires is a wrong choice)');
+  ok(G.agreeRound(r, 'bottes', 'bleu', 'many').right === 'bleues', 'des bottes bleues: ordinary plural');
+  for (let seed = 1; seed <= 20; seed++) ['acc:fs', 'acc:fp', 'acc:ms', 'acc:mp'].forEach(k => { const q = ARA.review.build(k, ctxFor(2, 2, 100, seed * 13)); if (q) { q.ans = q.textOpts.indexOf(q.right); check(q, 'review ' + k); } });
 }
 
 console.log(`\n${checks} checks, ${fails} failures`);

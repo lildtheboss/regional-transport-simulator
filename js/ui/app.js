@@ -7,7 +7,9 @@
   UI.screens = UI.screens || {};
   let current = 'home', params = {};
 
+  UI.viewGen = 0;   // bumped on every screen / step change: a delayed « next question » from an older view is ignored
   UI.go = function (screen, p) {
+    UI.viewGen++;
     current = screen; params = p || {};
     try { sessionStorage.setItem('ara-screen', JSON.stringify({ screen, params })); } catch (e) { /* ignore */ }
     const app = U.$('#app');

@@ -48,17 +48,47 @@
     return set.sounds || 'sons';
   };
   W.soundLine = function (sentence) {
-    const toks = ARA.phonics.tokens(FR.typo(sentence));
-    const words = toks.filter(t => t.word);
-    let k = -1;
-    return toks.map(t => { if (t.space) return t.space; if (t.punct) return U.esc(t.punct); k++; const nx = words[k + 1] ? words[k + 1].word : null; return ARA.phonics.soundHtml(t.word, nx); }).join('');
+    const PH = ARA.phonics, toks = PH.tokens(FR.typo(sentence)), nexts = PH.nextWords(toks);
+    let k = -1, prev = null;
+    return toks.map(t => {
+      if (t.space) { const gap = prev && prev.nx ? PH.linkHtml(prev.w, prev.nx) : t.space; prev = null; return gap; }
+      if (t.punct) { prev = null; return U.esc(t.punct); }
+      k++; prev = { w: t.word, nx: nexts[k] };
+      return PH.soundHtml(t.word, nexts[k]);
+    }).join('');
   };
   W.readText = function (text, cls, ctx) {
     const sents = ARA.phonics.sentences(text);
     return `<div class="readtext rt-${W.soundMode(ctx)} ${cls || ''}">` + sents.map((s, i) => `<span class="sent" data-sent="${U.esc(s)}" role="button" tabindex="0">${W.soundLine(s)}</span>`).join(' ') + `</div>`;
   };
-  W.bindReadText = function (rootEl) {
-    U.$$('.sent', rootEl).forEach(s => s.addEventListener('click', (e) => { e.stopPropagation(); ARA.ui.openFocus(s.dataset.sent); }));
+  /* Answer lock for one drawn round: once a right answer is accepted, further taps (the same picture twice, or a
+     second picture) do nothing until the next round is drawn. A wrong answer leaves it open for the retry.
+     Usage: const lock = W.roundLock(); … if (lock.done) return; … if (right) lock.done = true; */
+  W.roundLock = () => ({ done: false });
+  W.bindReadText = function (rootEl, opts) {
+    U.$$('.sent', rootEl).forEach(s => s.addEventListener('click', (e) => { e.stopPropagation(); if (opts && opts.onOpen) opts.onOpen(s); ARA.ui.openFocus(s.dataset.sent, opts); }));
+  };
+  /* Story paragraph: plain, readable text (no sound colours, no crossed-out letters). Each sentence opens the focused
+     sentence view; each word carries its position in `spoken` so read-aloud can highlight the word being read. */
+  W.trackText = function (text, cls, at) {
+    const PH = ARA.phonics, sents = PH.sentences(text), spoken = sents.join(' ');
+    let pos = 0;
+    const html = sents.map((s, i) => {
+      const words = PH.tokens(FR.typo(s)).map(t => {
+        if (t.space) return t.space;
+        if (t.punct) return U.esc(t.punct);
+        const c = spoken.indexOf(t.word, pos); if (c >= 0) pos = c + t.word.length;
+        return `<span class="tw" data-c="${c}">${U.esc(t.word)}</span>`;
+      }).join('');
+      return `<span class="sent ${i === at ? 'was' : ''}" data-i="${i}" data-sent="${U.esc(s)}" role="button" tabindex="0">${words}</span>`;
+    }).join(' ');
+    return { html: `<div class="readtext rt-off story-plain ${cls || ''}">${html}</div>`, spoken };
+  };
+  // Highlight the word at char index c inside a W.trackText block (null clears)
+  W.trackWord = function (rootEl, c) {
+    let best = null;
+    U.$$('.tw', rootEl).forEach(w => { w.classList.remove('tw-on'); if (c != null && +w.dataset.c >= 0 && +w.dataset.c <= c) best = w; });
+    if (best) best.classList.add('tw-on');
   };
 
   /* Tap-or-drag: every draggable element also works with two taps

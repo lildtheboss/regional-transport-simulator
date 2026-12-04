@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.view.Window;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -23,7 +24,10 @@ import java.util.Locale;
  * Mon petit quartier — Android wrapper.
  * Shows the offline game (assets/index.html, built by tools/build-single.py) in a WebView.
  * The page talks to Android through window.AndroidBridge:
- *   speak(text, rate)   French text-to-speech, used ONLY by the tutor's screens (Mon parcours)
+ *   speak(text, rate)   French text-to-speech, used only where the tutor turned read-aloud on
+ *   stop()              stop speaking
+ * While speaking, Android 8+ reports each word (onRangeStart) → ARA.audio._range(start), then ARA.audio._end(),
+ * so the story reader can highlight the word being read.
  *   saveFile(name, text) "save as" dialog for backups
  * Back button: asks the page (ARA.ui.androidBack) to close a pop-up or go back one screen.
  */
@@ -86,6 +90,13 @@ public class MainActivity extends Activity {
                     int r = tts.setLanguage(Locale.FRANCE);
                     if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) r = tts.setLanguage(Locale.FRENCH);
                     ttsReady = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;
+                    tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                        public void onStart(String id) { }
+                        public void onDone(String id) { js("ARA.audio._end()"); }
+                        public void onError(String id) { js("ARA.audio._end()"); }
+                        // Android 8+ (API 26). No @Override: the app compiles against API 23, the call still arrives at run time.
+                        public void onRangeStart(String id, int start, int end, int frame) { js("ARA.audio._range(" + start + ")"); }
+                    });
                 }
             }
         });
@@ -111,6 +122,9 @@ public class MainActivity extends Activity {
         public boolean hasVoice() { return ttsReady; }
 
         @JavascriptInterface
+        public void stop() { if (tts != null) tts.stop(); }
+
+        @JavascriptInterface
         public void saveFile(final String name, String text) {
             pendingSave = text;
             runOnUiThread(new Runnable() { public void run() {
@@ -122,6 +136,12 @@ public class MainActivity extends Activity {
                 catch (ActivityNotFoundException e) { Toast.makeText(MainActivity.this, "No file app available", Toast.LENGTH_LONG).show(); }
             } });
         }
+    }
+
+    private void js(final String code) {
+        runOnUiThread(new Runnable() { public void run() {
+            if (web != null) web.evaluateJavascript("(window.ARA && ARA.audio) ? (" + code + ", 1) : 0", null);
+        } });
     }
 
     @Override

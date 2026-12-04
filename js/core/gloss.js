@@ -118,17 +118,50 @@
   // Inside the Android app (android/), speech goes through Android's own text-to-speech (window.AndroidBridge).
   const bridge = () => typeof window !== 'undefined' && window.AndroidBridge;
   AU.available = () => typeof window !== 'undefined' && (!!bridge() || 'speechSynthesis' in window);
-  AU.say = function (text) {
-    if (bridge()) { try { bridge().speak(String(text).replace(/___/g, '…'), AU.rate); } catch (e) { /* ignore */ } return; }
+  /* AU.say(text, { rate, onWord(charIndex), onEnd }) — onWord follows the voice word by word: real word events
+     when the device gives them (Web Speech boundary events; Android 8+ text-to-speech ranges), otherwise an
+     estimate at the same speaking speed. Used for the tracking highlight in the story reader (only when the tutor
+     turned on read-aloud for this child). */
+  let track = null;
+  function startTrack(text, rate, o) {
+    const starts = []; text.replace(/\S+/g, (m, i) => { starts.push([i, m.length]); return m; });
+    track = { o, starts, real: false, k: 0, timer: null };
+    const t0 = track;
+    const msPerChar = 72 / (rate / 0.9);                    // ≈ 160 words a minute at the normal rate
+    const tick = () => {
+      if (track !== t0 || t0.real) return;
+      if (t0.k >= starts.length) { t0.timer = setTimeout(() => { if (track === t0 && !t0.real) AU._end(); }, 400); return; }
+      const [i, len] = starts[t0.k++]; o.onWord(i);
+      t0.timer = setTimeout(tick, 120 + len * msPerChar);
+    };
+    tick();
+  }
+  AU._range = function (start) { if (!track) return; track.real = true; clearTimeout(track.timer); track.o.onWord(start); };
+  AU._end = function () { if (!track) return; const o = track.o; clearTimeout(track.timer); track = null; if (o.onEnd) o.onEnd(); };
+  AU.stop = function () {
+    AU._end();
+    if (bridge()) { try { if (bridge().stop) bridge().stop(); } catch (e) { /* ignore */ } return; }
+    try { if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+  };
+  AU.say = function (text, o) {
+    o = o || {};
+    const rate = o.rate || AU.rate, clean = String(text).replace(/___/g, '…');
+    AU._end();
+    if (bridge()) { try { bridge().speak(clean, rate); } catch (e) { /* ignore */ } if (o.onWord) startTrack(clean, rate, o); return; }
     if (!AU.available()) { if (ARA.widgets) ARA.widgets.toast(false, 'No French voice on this device'); return; }
     try {
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(String(text).replace(/___/g, '…'));
-      u.lang = 'fr-FR'; u.rate = AU.rate;
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = 'fr-FR'; u.rate = rate;
       const vs = window.speechSynthesis.getVoices();
       const v = vs.find(x => /^fr[-_]FR/i.test(x.lang)) || vs.find(x => /^fr/i.test(x.lang));
       if (v) u.voice = v;
+      if (o.onWord) {
+        u.onboundary = (e) => { if (e.name && e.name !== 'word') return; AU._range(e.charIndex); };
+        u.onend = u.onerror = () => AU._end();
+      }
       window.speechSynthesis.speak(u);
+      if (o.onWord) startTrack(clean, rate, o);
     } catch (e) { /* ignore */ }
   };
   AU.btn = (text, cls) => `<button class="sayb ${cls || ''}" data-say="${U.esc(text)}" aria-label="écouter">🔊</button>`;

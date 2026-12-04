@@ -43,6 +43,11 @@ const OLD = (appVersion) => {
   const wn = await p.locator('.whatsnew').innerText();
   ok(wn.includes('la course du quartier') && !wn.includes('application Android'), 'from 1.4.1: only the 1.5.0 news');
 
+  const vp = p.viewportSize();
+  await p.setViewportSize({ width: 384, height: 832 });
+  ok(await p.evaluate(() => { const b = document.getElementById('wn-ok'); b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; }), 'phone: a long « Nouvelle version ! » note scrolls, so « Super ! » can always be reached');
+  await p.setViewportSize(vp);
+
   console.log('3. Tutor settings › Updates: version, how to update, restore the safety copy');
   await p.click('#wn-ok');
   await p.evaluate(() => ARA.ui.go('tutor', { tab: 'updates' }));

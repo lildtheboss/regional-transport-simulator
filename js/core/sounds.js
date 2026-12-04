@@ -45,7 +45,7 @@
       if (/^(eu|œu)/.test(r)) { const after = w.slice(i + 2); push(2, /^(r|f|l|ne|ble|ple|ve)/.test(after) ? 'euOpen' : 'eu'); continue; }
       if (c === 'œ') { push(1, 'euOpen'); continue; }
       if (r.startsWith('ui') && prev !== 'q' && prev !== 'g') { push(2, 'wi'); continue; }
-      if (/^(en|em)/.test(r) && (prev === 'i' || prev === 'é' || prev === 'y') && /^(ens?|ent?)$/.test(r) && !/^ent$/.test(r)) { push(2, 'in'); continue; }   // chien, bien, européen
+      if (/^(en|em)/.test(r) && (prev === 'i' || prev === 'é' || prev === 'y') && /^(ens?|ent?)$/.test(r) && (!/^ent$/.test(r) || PH.entKind(w) === 'in')) { push(2, 'in'); continue; }   // chien, bien, européen, vient
       if (/^(an|am|en|em)/.test(r) && nasalNext(w, i + 2)) { push(2, 'an'); continue; }
       if (/^(in|im|yn|ym)/.test(r) && nasalNext(w, i + 2)) { push(2, 'in'); continue; }
       if (/^(un|um)/.test(r) && nasalNext(w, i + 2) && i + 2 >= n - 1) { push(2, 'un'); continue; }
@@ -97,22 +97,35 @@
     return out;
   }
 
-  // apply PH.silent (final letters, plural -s, -ent of verbs, h) and liaison sounds
+  // apply PH.silent (final letters, plural -s, -ent of verbs, h)
   function applySilent(groups, low, next) {
     const sil = PH.silent ? PH.silent(low, next) : [];
     let p = 0;
     const res = groups.map(([L, id]) => { const a = p, b = p + L.length; p = b; const isSil = sil.some(k => k >= a && k < b); return [L, isSil ? '_' : id]; });
-    // final consonant kept for liaison: s / x → z, d → t (les enfants, un grand ami)
-    if (next && res.length) { const last = res[res.length - 1]; if (last[1] !== '_' && /^[sx]$/.test(last[0]) && res.length > 1) last[1] = 'z'; if (last[1] !== '_' && last[0] === 'd' && res.length > 1) last[1] = 't'; }
+    // i before a silent -ent is a plain i (ils rient, ils crient), not the « y » glide of bien / papier
+    for (let k = 0; k < res.length - 1; k++) if (res[k][1] === 'j' && res[k][0].toLowerCase() === 'i' && res[k + 1][1] === '_' && /^e/i.test(res[k + 1][0])) res[k][1] = 'i';
+    return linkTo(res, low, next);
+  }
+  /* Liaison with the next word, the same for rule-coded and hand-checked words:
+     required → the final consonant is heard with its liaison sound (s / x / z → z, d / t → t, p → p);
+     optional → shown as « liaison possible » ('opt', not crossed out, not coloured); none → unchanged. */
+  const LIAISON_SOUND = { s: 'z', x: 'z', z: 'z', d: 't', t: 't', p: 'p' };
+  function linkTo(res, low, next) {
+    if (!next || res.length < 2) return res;
+    const kind = PH.liaisonKind(low, next), last = res[res.length - 1];
+    const ch = last[0].toLowerCase(), snd = LIAISON_SOUND[ch];
+    if (!snd || last[0].length !== 1) return res;
+    if (kind === 'req') last[1] = snd;
+    else if (kind === 'opt' && last[1] === '_') last[1] = 'opt';
     return res;
   }
 
   function codeLower(low, next) {
     const W = ARA.soundWords || {};
     if (low === 'et') return [['e', 'ay'], ['t', '_']];
-    if (low !== 'est' && !/^(les|des|mes|tes|ses|ces)$/.test(low) && W[low]) return W[low].reduce((a, syl) => a.concat(syl), []).map(x => x.slice());
-    if (low === 'est') return [['e', 'eh'], ['s', '_'], ['t', next && /^[aeiouéèh]/i.test(next) ? 't' : '_']];
-    if (/^(les|des|mes|tes|ses|ces)$/.test(low)) return [[low[0], low[0] === 'c' ? 's' : CONS_FAM[low[0]] || low[0]], ['e', 'ay'], ['s', next && /^[aeiouyéèêh]/i.test(next) && !/^(h[ée]risson|hibou|haricot)/i.test(next) ? 'z' : '_']];
+    if (low !== 'est' && !/^(les|des|mes|tes|ses|ces)$/.test(low) && W[low]) return linkTo(W[low].reduce((a, syl) => a.concat(syl), []).map(x => x.slice()), low, next);
+    if (low === 'est') return [['e', 'eh'], ['s', '_'], ['t', PH.liaisonKind(low, next) === 'req' ? 't' : '_']];
+    if (/^(les|des|mes|tes|ses|ces)$/.test(low)) return [[low[0], low[0] === 'c' ? 's' : CONS_FAM[low[0]] || low[0]], ['e', 'ay'], ['s', PH.liaisonKind(low, next) === 'req' ? 'z' : '_']];
     return applySilent(rules(low), low, next);
   }
 
@@ -142,6 +155,7 @@
     if (!parts.length) return esc(word);
     const html = parts.map(([L, id]) => {
       if (id === '_') return `<span class="ph-mute">${esc(L)}</span>`;
+      if (id === 'opt') return `<span class="ph-opt" title="liaison possible">${esc(L)}</span>`;
       const low = L.toLowerCase();
       const row = C[id];
       if (id && row && row[0].split(' / ').indexOf(low) >= 0 && plain.indexOf(low) < 0 && F[id]) return `<span class="ph-c" data-fam="${id}" style="--ink:${F[id][2]}">${esc(L)}</span>`;
@@ -151,10 +165,12 @@
     const covered = parts.map(x => x[0]).join('');
     return covered.length < word.length ? html + esc(word.slice(word.indexOf(covered) + covered.length)) : html;
   };
+  // HTML for the gap after a word: a liaison arc ‿ when the liaison is required (les‿enfants), else a space
+  PH.linkHtml = (word, next) => PH.liaisonKind(word, next) === 'req' ? '<span class="ph-link" aria-hidden="true">‿</span>' : ' ';
   PH.isColoured = function (L, id) { const C = ARA.soundChart || {}, plain = ARA.soundPlain || [], low = String(L).toLowerCase(); return !!(id && id !== '_' && C[id] && C[id][0].split(' / ').indexOf(low) >= 0 && plain.indexOf(low) < 0); };
   // Sounds of a word for the word workshop: [{letters, id, key word}]
   PH.soundList = function (word, next) {
     const F = ARA.soundFamilies || {}, C = ARA.soundChart || {};
-    return PH.sounds(word, next).filter(([L, id]) => id && id !== '_').map(([L, id]) => ({ letters: L, id, ex: (C[id] && C[id][1]) || (F[id] && F[id][1]) || '', ink: F[id] ? F[id][2] : '#333' }));
+    return PH.sounds(word, next).filter(([L, id]) => id && id !== '_' && id !== 'opt').map(([L, id]) => ({ letters: L, id, ex: (C[id] && C[id][1]) || (F[id] && F[id][1]) || '', ink: F[id] ? F[id][2] : '#333' }));
   };
 })(typeof window !== 'undefined' ? window : globalThis);

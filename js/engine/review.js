@@ -74,9 +74,8 @@
       const g = val[0], pl = val[1] === 'p';
       const nouns = ['robe', 'pull', 'jupe', 'chapeau', 'chemise', 'manteau', 'balle', 'ballon'].filter(t => L.nouns[t].g === g);
       const t = r.pick(nouns); const c = r.pick(['vert', 'noir', 'violet', 'bleu', 'gris', 'blanc']);
-      const C = L.colors[c];
-      const right = FR.color(c, g, pl);
-      return { text: cap(FR.np({ t }, { det: pl ? 'des' : 'un', pl })) + ' ___', textOpts: r.shuffle(Array.from(new Set([C.m, C.f, C.mp, C.fp]))), right, pic: { t, c, n: pl ? 2 : undefined }, keys: [key], clue: { t, c } };
+      const q = ARA.gen.agreeRound(r, t, c, pl ? 'many' : 'one');   // words, answer and picture from the same description
+      return { text: q.text, textOpts: q.textOpts, right: q.right, pic: q.pic, keys: [key], clue: q.clue };
     }
     return null;
   }

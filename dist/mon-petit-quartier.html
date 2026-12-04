@@ -393,7 +393,7 @@ ul.texts li { margin: 4px 0; }
 .pl-scene .scene { max-height: 36vh; }
 .pl-fam { display: flex; flex-direction: column; }
 .modal { position: fixed; inset: 0; background: rgba(45, 42, 50, .55); z-index: 150; display: flex; align-items: center; justify-content: center; padding: 16px; }
-.modal-card { background: #fff; border-radius: 20px; padding: 20px; max-width: 520px; width: 100%; }
+.modal-card { background: #fff; border-radius: 20px; padding: 20px; max-width: 520px; width: 100%; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; }   /* a long note scrolls: its button is always reachable */
 .error { color: var(--no); }
 
 /* atelier */
@@ -771,7 +771,8 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
 .quiz-head { min-height: 56px; display: flex; align-items: center; }
 .quiz-bar { flex: 1; height: 26px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; overflow: hidden; }
 .quiz-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffd21a, #2e9e44); transition: width .35s ease-out; }
-.quiz-medal { font-size: 5em; line-height: 1.1; animation: medalpop .7s ease-out; }
+.quiz-medal { font-size: 5em; line-height: 1.1; }
+.quiz-medal > span { display: inline-block; animation: medalpop .7s ease-out; }   /* only the medal pops, so the row never pokes past a phone screen */
 @keyframes medalpop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
 .quiz-screen .garage .btn.huge { margin-top: 10px; }
 @keyframes lvlpop { 0% { transform: translate(-50%, -50%) scale(.6); opacity: 0; } 15% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
@@ -781,6 +782,11 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
 .ph-mute { color: #b12532; text-decoration: line-through solid #b12532; text-decoration-thickness: .08em; }
 .rt-muettes .ph-c, .rt-off .ph-c { color: inherit; }
 .rt-off .ph-mute { color: inherit; text-decoration: none; }
+/* liaison: ‿ arc when required (les‿enfants); a dotted, uncrossed letter when optional (ils parlent‿avec) */
+.ph-link { display: inline-block; width: .42em; text-align: center; color: #e0457b; font-weight: 700; transform: translateY(.38em); line-height: 0; }
+.ph-opt { color: #8a8a96; text-decoration: underline dotted #8a8a96; text-underline-offset: .15em; }
+.rt-off .ph-link { color: transparent; }
+.rt-off .ph-opt { color: inherit; text-decoration: none; }
 .sound-key { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; padding: 6px 0 10px; border-bottom: 2px solid var(--line); }
 .key-chip { border: 2px solid var(--ink); border-left: 8px solid var(--ink); border-radius: 10px; background: #fff; padding: 4px 10px; font-size: 15px; min-height: 40px; }
 .key-chip b { color: var(--ink); font-size: 1.25em; }
@@ -809,6 +815,11 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
 .ch-para, .ch-line { background: #fff; border: 3px solid var(--ink); border-radius: var(--radius); padding: 12px 16px; box-shadow: var(--shadow); }
 .ch-para .readtext.big { font-size: 1.45em; line-height: 1.9; }
 .ch-line .readtext.big { font-size: 1.9em; line-height: 1.7; }
+/* story reader: plain paragraph, the last sentence opened stays marked, read-aloud tracking highlights one word */
+.story-plain .sent { border-radius: 8px; cursor: pointer; }
+.story-plain .sent.was { background: #fff6cc; box-shadow: inset 0 -3px 0 var(--yellow); }
+.tw-on { background: #ffe066; border-radius: 6px; box-shadow: 0 0 0 2px #ffe066; }
+.fw.tw-on { background: #ffe066; }
 .ch-hint { color: var(--muted); text-align: center; }
 .task-card { margin: 12px 0; background: #fffdf4; border: 3px dashed var(--ink); border-radius: var(--radius); padding: 10px 14px; text-align: center; }
 .task-kind { font-weight: 700; color: var(--violet); }
@@ -968,9 +979,16 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '1.7.2';
+  ARA.VERSION = '1.8.0';
   ARA.RELEASED = '2026-12-04';
   ARA.CHANGELOG = [
+    { v: '1.8.0', date: '2026-12-04',
+      fr: ['Les lettres muettes et les liaisons sont justes : les‿enfants, un petit‿ami, ils parlent.', 'La lune en papier : le texte est en noir, touche une phrase pour la lire de près.', 'Toucher deux fois une bonne réponse ne saute plus de question.'],
+      en: ['Reading overlay: silent letters and liaison follow how the words are said. Silent -ent on verbs only (ils parlent; souvent, vent, moment keep their sound), final consonants silent before a pause or a consonant (un chat orange, un petit chat, des hérissons), required liaisons linked and coloured with the sound you hear (les‿enfants = z, un petit‿ami = t), none after et, across punctuation or before h aspiré (les hérissons), and optional liaisons shown as possible but never required. The same rules drive the sentence view, the word workshop and the quizzes.',
+           'La lune en papier: each chapter opens with the whole paragraph in plain text. Tap a sentence to open it on its own: there you can turn on 🎨 sound colours or ❌ silent letters, tap a word for help, and close it to come back to the same place in the story. With voice on, 🔊 reads aloud and highlights each word as it is said (🐢 reads slower in the sentence view). With voice off, every step still works. The story quiz follows the « Sound colours in quizzes » setting.',
+           'Double taps: once a right answer is accepted, the round is locked. A second tap (on the same picture or another one) is ignored, the next question comes once and the answer counts once. Wrong answers can still be retried. Leaving during the « bravo » animation never moves the next screen on.',
+           'Agreement pictures match the words: une robe grise = one dress, des robes grises = several; une chaussure noire = one shoe, des chaussures noires = two pairs, une paire de chaussures noires = one pair (noires agrees with chaussures); des bottes bleu clair (compound colours never change) with bleus clairs / bleues claires as wrong choices.',
+           'Tutor grammar workshop: « which tense? » items whose form is shared by two tenses (il dit, je finis…) accept every tense the form can be, or are not asked. Être or avoir is now asked in a sentence (Hier, elle ___ sortie à huit heures → est; Hier, elle ___ sorti le chien → a), with monter, descendre, rentrer, passer too. With an open « vous », allé / allée / allés / allées are all right; with a named person (Madame Roy, Inès et Lila…) the agreement must match. Reflexives: elle s’est lavée vs elle s’est lavé les mains, explained in plain English with a practice item for each.'] },
     { v: '1.7.2', date: '2026-12-04',
       fr: ['Dans le quiz et la course, les questions sont écrites en noir.'],
       en: ['New toggle in Tutor settings › Levels: « 🎨 Sound colours in quizzes », per child (profile or just for today). Off by default, so the La course / Le grand quiz questions are plain black text. Turned on, they use the child’s « Lecture en couleurs » style (sound colours + silent letters, or silent letters only). Lessons and stories are unchanged and keep following « Lecture en couleurs ».'] },
@@ -1655,8 +1673,11 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
 /* Visual phonics supports (tutor-controlled, never automatic, never audio).
    - syllables(word): written-syllable chunks (la·pin, cha·peau, gre·nouil·le)
    - silent(word, nextWord): indexes of letters that are silent IN THIS CONTEXT.
-     The rules are deliberately conservative: when a letter might be pronounced
-     (liaison, numbers such as six/dix/huit, loanwords), it is NOT marked.
+     Liaison (see PH.liaisonKind): only a REQUIRED liaison (les‿enfants, un petit‿ami, ils‿ont) keeps the final
+     consonant; an optional one (ils parlent‿avec) stays silent here and is shown as « liaison possible » by
+     js/core/sounds.js; a forbidden one (un chat / orange, et / un, les / hérissons) stays silent.
+     -ent: silent in verbs (ils parlent, ils arrivent — the whole ending), pronounced « an » in words such as
+     souvent, moment, le vent (see ENT_PRON), « in » in vient / tient.
    Add exceptions or overrides in content/phonics-overrides.js. */
 (function (root) {
   'use strict';
@@ -1764,14 +1785,68 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
   const T_EXC = new Set(['huit', 'sept', 'net', 'but', 'chut', 'zut', 'short', 'basket', 'ouest', 'test', 'toast', 'est', 'août', 'brut', 'kit', 'mat']);
   const D_EXC = new Set(['sud', 'david', 'bled']);
   const NO_LIAISON = new Set(['et']);
-  const H_ASP = /^(hérisson|hibou|hiboux|haricot|hamster|héros|haut|hache|halte|hall|hasard|honte|huit|hockey|hotte|housse)/;
+  const H_ASP = /^(hérisson|hibou|hiboux|haricot|hamster|héros|haut|hache|halte|hall|hasard|honte|huit|hockey|hotte|housse|hangar|harpe|hutte|homard|hublot|hurl|héron|hêtre|haie|hareng|hanche|héro)/;
+  const NO_LIAISON_NEXT = /^(onze|onzième|oui|ouistiti|yaourt|yoga|yo-yo|yoyo|uhlan)/;
 
   function startsWithVowelSound(w) {
     if (!w) return false;
-    const low = w.toLowerCase().replace(/^[«"(]/, '');
+    const low = w.toLowerCase().replace(/^[«"(]/, '').replace(/’/g, "'");
+    if (NO_LIAISON_NEXT.test(low)) return false;
     if (/^h/.test(low)) return !H_ASP.test(low);
     return isV(low[0]);
   }
+  PH.vowelStart = startsWithVowelSound;
+
+  /* -ent at the end of a word. 'verb' = the whole -ent is silent (ils parlent); 'an' = pronounced, t silent
+     (souvent, le vent, un moment); 'in' = vient / tient (t silent). Unknown -ent words of 5+ letters are
+     treated as verbs: in these texts they nearly always are (add real exceptions to ENT_PRON). */
+  const ENT_PRON = new Set(['moment', 'client', 'comment', 'vent', 'présent', 'souvent', 'argent', 'récent', 'accident',
+    'urgent', 'patient', 'impatient', 'parent', 'grand-parent', 'accent', 'absent', 'content', 'mécontent', 'dent', 'cent',
+    'lent', 'serpent', 'talent', 'agent', 'sergent', 'président', 'intelligent', 'excellent', 'prudent', 'violent',
+    'innocent', 'différent', 'évident', 'orient', 'occident', 'continent', 'adolescent', 'couvent', 'équivalent',
+    'fréquent', 'insolent', 'pourcent', 'torrent', 'transparent', 'apparent', 'compétent', 'décent', 'permanent',
+    'précédent', 'résident', 'strident', 'turbulent', 'ingrédient', 'quotient', 'trident', 'régent', 'silencieusement',
+    'entent', 'pendant', 'onguent', 'aimant']);
+  const MENT_VERBS = new Set(['aiment', 'dorment', 'endorment', 'ferment', 'enferment', 'allument', 'rallument', 'fument',
+    'parfument', 'impriment', 'suppriment', 'expriment', 'animent', 'abîment', 'calment', 'riment', 'sèment', 'nomment',
+    'consomment', 'gomment', 'affirment', 'confirment', 'forment', 'transforment', 'informent', 'réclament', 'proclament',
+    'exclament', 'germent', 'arment', 'désarment', 'alarment', 'charment', 'rament', 'résument', 'assument', 'chôment',
+    'embaument', 'priment', 'déforment', 'enrhument']);
+  const IENT_IN = /^(re|de|sou|con|ob|appar|main|pré|inter|sur|ad|par|ab|dé|re)?(v|t)ient$/;
+  PH.entKind = function (low) {
+    if (!/ent$/.test(low)) return null;
+    if (/aient$/.test(low)) return 'verb';
+    if (IENT_IN.test(low)) return 'in';
+    if ((OV().verbs3pl || []).indexOf(low) >= 0 || MENT_VERBS.has(low)) return 'verb';
+    if (ENT_PRON.has(low) || /ment$/.test(low) || low.length <= 4) return 'an';
+    return 'verb';
+  };
+
+  /* Liaison between this word and the next: 'req' (required: determiners, subject pronouns, adjectives before
+     the noun, short prepositions/adverbs — les‿enfants, ils‿ont, un petit‿ami, dans‿une), 'opt' (optional: verbs
+     and a few adverbs — ils parlent‿avec, nous avons‿un, pas‿encore), or 'none' (forbidden or not possible:
+     after et, after a singular noun such as chat, before an h aspiré, ours / bus whose s is always heard). */
+  const LIAISON_REQ = new Set(['les', 'des', 'mes', 'tes', 'ses', 'ces', 'aux', 'nos', 'vos', 'leurs', 'aucun', 'deux',
+    'trois', 'six', 'dix', 'vingt', 'cent', 'quels', 'quelles', 'quelques', 'plusieurs', 'certains', 'certaines', 'toutes',
+    'autres', 'ils', 'elles', 'on', 'nous', 'vous', 'en', 'dans', 'chez', 'sans', 'très', 'tout', 'quand', 'dont', 'est',
+    'petit', 'petits', 'petites', 'grand', 'grands', 'grandes', 'gros', 'bon', 'bons', 'bonnes', 'beaux', 'belles',
+    'mauvais', 'mauvaises', 'vieux', 'nouveaux', 'jeunes', 'jolis', 'jolies', 'longs', 'gentils', 'premier', 'premiers',
+    'premières', 'derniers', 'dernières', 'un', 'mon', 'ton', 'son', 'aucun', 'rien', 'bien']);
+  const LIAISON_OPT = new Set(['avons', 'avez', 'sommes', 'êtes', 'allons', 'allez', 'sont', 'ont', 'font', 'vont', 'était',
+    'avait', 'étaient', 'avaient', 'fait', 'dit', 'peut', 'veut', 'doit', 'faut', 'vais', 'vas', 'suis', 'es', 'pas',
+    'jamais', 'toujours', 'après', 'depuis', 'assez', 'trop', 'beaucoup', 'mais', 'sous', 'puis', 'voit', 'part', 'met',
+    'prend', 'sort', 'court', 'dort', 'vient', 'tient', 'devient', 'revient']);
+  PH.liaisonKind = function (word, next) {
+    if (!word || !next || !startsWithVowelSound(next)) return 'none';
+    let low = String(word).replace(/[.,!?;:«»"()]/g, '').toLowerCase().replace(/’/g, "'");
+    if (/[.,!?;:»)]$/.test(String(word))) return 'none';            // no liaison across punctuation
+    const ap = low.lastIndexOf("'"); if (ap >= 0) low = low.slice(ap + 1);
+    if (!low || NO_LIAISON.has(low)) return 'none';
+    if (LIAISON_REQ.has(low)) return 'req';
+    if (NEVER.has(low)) return 'none';
+    if (LIAISON_OPT.has(low) || PH.entKind(low) === 'verb' || /(aient|ait)$/.test(low)) return 'opt';
+    return 'none';
+  };
 
   function finalConsonant(b) {
     const last = b[b.length - 1];
@@ -1805,9 +1880,7 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
       low.split('-').forEach(part => { PH.silent(part, null).forEach(i => idx.push(p + i)); p += part.length + 1; });
     } else {
       idx = [];
-      const verbs = OV().verbs3pl || [];
-      if (/aient$/.test(low)) idx.push(low.length - 3, low.length - 2, low.length - 1);
-      else if (/ent$/.test(low) && verbs.indexOf(low) >= 0) idx.push(low.length - 3, low.length - 2, low.length - 1);
+      if (PH.entKind(low) === 'verb') idx.push(low.length - 3, low.length - 2, low.length - 1);
       else if (/[sx]$/.test(low) && low.length > 1) {
         idx.push(low.length - 1);
         const base = low.slice(0, -1);
@@ -1817,8 +1890,8 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
       }
       if (low[0] === 'h') idx.unshift(0);
     }
-    // Liaison guard: a final consonant may be pronounced before a vowel sound.
-    if (nextWord && startsWithVowelSound(nextWord) && !NO_LIAISON.has(low)) {
+    // Required liaison: the final consonant is pronounced (les‿enfants, un petit‿ami). Optional ones stay silent here.
+    if (nextWord && PH.liaisonKind(word, nextWord) === 'req') {
       idx = idx.filter(i => i !== low.length - 1 || !/[sxztdnp]/.test(low[i]));
     }
     return idx.map(i => i + offset).sort((a, b) => a - b);
@@ -1837,6 +1910,19 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
       if (m[3]) toks.push({ punct: m[3] });
     });
     return toks;
+  };
+  /* For each word token, the word that follows it in speech (null when punctuation comes in between, so there is
+     never a liaison across a comma or a full stop). Used by every reading view so colours, silent letters and
+     liaisons are the same in the sentence, the focus reader, the word workshop and the quizzes. */
+  PH.nextWords = function (toks) {
+    const out = []; let last = -1, broken = false;
+    toks.forEach(t => {
+      if (t.punct) { broken = true; return; }
+      if (t.space) return;
+      if (last >= 0) out[last] = broken ? null : t.word;
+      out.push(null); last = out.length - 1; broken = false;
+    });
+    return out;
   };
   // Split a passage into sentences (keeps the final punctuation)
   PH.sentences = function (text) {
@@ -1897,7 +1983,7 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
       if (/^(eu|œu)/.test(r)) { const after = w.slice(i + 2); push(2, /^(r|f|l|ne|ble|ple|ve)/.test(after) ? 'euOpen' : 'eu'); continue; }
       if (c === 'œ') { push(1, 'euOpen'); continue; }
       if (r.startsWith('ui') && prev !== 'q' && prev !== 'g') { push(2, 'wi'); continue; }
-      if (/^(en|em)/.test(r) && (prev === 'i' || prev === 'é' || prev === 'y') && /^(ens?|ent?)$/.test(r) && !/^ent$/.test(r)) { push(2, 'in'); continue; }   // chien, bien, européen
+      if (/^(en|em)/.test(r) && (prev === 'i' || prev === 'é' || prev === 'y') && /^(ens?|ent?)$/.test(r) && (!/^ent$/.test(r) || PH.entKind(w) === 'in')) { push(2, 'in'); continue; }   // chien, bien, européen, vient
       if (/^(an|am|en|em)/.test(r) && nasalNext(w, i + 2)) { push(2, 'an'); continue; }
       if (/^(in|im|yn|ym)/.test(r) && nasalNext(w, i + 2)) { push(2, 'in'); continue; }
       if (/^(un|um)/.test(r) && nasalNext(w, i + 2) && i + 2 >= n - 1) { push(2, 'un'); continue; }
@@ -1949,22 +2035,35 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
     return out;
   }
 
-  // apply PH.silent (final letters, plural -s, -ent of verbs, h) and liaison sounds
+  // apply PH.silent (final letters, plural -s, -ent of verbs, h)
   function applySilent(groups, low, next) {
     const sil = PH.silent ? PH.silent(low, next) : [];
     let p = 0;
     const res = groups.map(([L, id]) => { const a = p, b = p + L.length; p = b; const isSil = sil.some(k => k >= a && k < b); return [L, isSil ? '_' : id]; });
-    // final consonant kept for liaison: s / x → z, d → t (les enfants, un grand ami)
-    if (next && res.length) { const last = res[res.length - 1]; if (last[1] !== '_' && /^[sx]$/.test(last[0]) && res.length > 1) last[1] = 'z'; if (last[1] !== '_' && last[0] === 'd' && res.length > 1) last[1] = 't'; }
+    // i before a silent -ent is a plain i (ils rient, ils crient), not the « y » glide of bien / papier
+    for (let k = 0; k < res.length - 1; k++) if (res[k][1] === 'j' && res[k][0].toLowerCase() === 'i' && res[k + 1][1] === '_' && /^e/i.test(res[k + 1][0])) res[k][1] = 'i';
+    return linkTo(res, low, next);
+  }
+  /* Liaison with the next word, the same for rule-coded and hand-checked words:
+     required → the final consonant is heard with its liaison sound (s / x / z → z, d / t → t, p → p);
+     optional → shown as « liaison possible » ('opt', not crossed out, not coloured); none → unchanged. */
+  const LIAISON_SOUND = { s: 'z', x: 'z', z: 'z', d: 't', t: 't', p: 'p' };
+  function linkTo(res, low, next) {
+    if (!next || res.length < 2) return res;
+    const kind = PH.liaisonKind(low, next), last = res[res.length - 1];
+    const ch = last[0].toLowerCase(), snd = LIAISON_SOUND[ch];
+    if (!snd || last[0].length !== 1) return res;
+    if (kind === 'req') last[1] = snd;
+    else if (kind === 'opt' && last[1] === '_') last[1] = 'opt';
     return res;
   }
 
   function codeLower(low, next) {
     const W = ARA.soundWords || {};
     if (low === 'et') return [['e', 'ay'], ['t', '_']];
-    if (low !== 'est' && !/^(les|des|mes|tes|ses|ces)$/.test(low) && W[low]) return W[low].reduce((a, syl) => a.concat(syl), []).map(x => x.slice());
-    if (low === 'est') return [['e', 'eh'], ['s', '_'], ['t', next && /^[aeiouéèh]/i.test(next) ? 't' : '_']];
-    if (/^(les|des|mes|tes|ses|ces)$/.test(low)) return [[low[0], low[0] === 'c' ? 's' : CONS_FAM[low[0]] || low[0]], ['e', 'ay'], ['s', next && /^[aeiouyéèêh]/i.test(next) && !/^(h[ée]risson|hibou|haricot)/i.test(next) ? 'z' : '_']];
+    if (low !== 'est' && !/^(les|des|mes|tes|ses|ces)$/.test(low) && W[low]) return linkTo(W[low].reduce((a, syl) => a.concat(syl), []).map(x => x.slice()), low, next);
+    if (low === 'est') return [['e', 'eh'], ['s', '_'], ['t', PH.liaisonKind(low, next) === 'req' ? 't' : '_']];
+    if (/^(les|des|mes|tes|ses|ces)$/.test(low)) return [[low[0], low[0] === 'c' ? 's' : CONS_FAM[low[0]] || low[0]], ['e', 'ay'], ['s', PH.liaisonKind(low, next) === 'req' ? 'z' : '_']];
     return applySilent(rules(low), low, next);
   }
 
@@ -1994,6 +2093,7 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
     if (!parts.length) return esc(word);
     const html = parts.map(([L, id]) => {
       if (id === '_') return `<span class="ph-mute">${esc(L)}</span>`;
+      if (id === 'opt') return `<span class="ph-opt" title="liaison possible">${esc(L)}</span>`;
       const low = L.toLowerCase();
       const row = C[id];
       if (id && row && row[0].split(' / ').indexOf(low) >= 0 && plain.indexOf(low) < 0 && F[id]) return `<span class="ph-c" data-fam="${id}" style="--ink:${F[id][2]}">${esc(L)}</span>`;
@@ -2003,11 +2103,13 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
     const covered = parts.map(x => x[0]).join('');
     return covered.length < word.length ? html + esc(word.slice(word.indexOf(covered) + covered.length)) : html;
   };
+  // HTML for the gap after a word: a liaison arc ‿ when the liaison is required (les‿enfants), else a space
+  PH.linkHtml = (word, next) => PH.liaisonKind(word, next) === 'req' ? '<span class="ph-link" aria-hidden="true">‿</span>' : ' ';
   PH.isColoured = function (L, id) { const C = ARA.soundChart || {}, plain = ARA.soundPlain || [], low = String(L).toLowerCase(); return !!(id && id !== '_' && C[id] && C[id][0].split(' / ').indexOf(low) >= 0 && plain.indexOf(low) < 0); };
   // Sounds of a word for the word workshop: [{letters, id, key word}]
   PH.soundList = function (word, next) {
     const F = ARA.soundFamilies || {}, C = ARA.soundChart || {};
-    return PH.sounds(word, next).filter(([L, id]) => id && id !== '_').map(([L, id]) => ({ letters: L, id, ex: (C[id] && C[id][1]) || (F[id] && F[id][1]) || '', ink: F[id] ? F[id][2] : '#333' }));
+    return PH.sounds(word, next).filter(([L, id]) => id && id !== '_' && id !== 'opt').map(([L, id]) => ({ letters: L, id, ex: (C[id] && C[id][1]) || (F[id] && F[id][1]) || '', ink: F[id] ? F[id][2] : '#333' }));
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -2395,6 +2497,7 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
   };
   CJ.participePresent = (v) => v.ppr || join(nousStem(v), 'ant');
   CJ.aux = (v) => v.aux === 'etre' ? 'être' : 'avoir';
+  CJ.DUAL = ['monter', 'descendre', 'sortir', 'rentrer', 'passer', 'retourner'];   // être, or avoir with a direct object
 
   // Subject + verb with elision (j’ai, j’aime, que j’aie)
   CJ.withSubject = function (i, form, subj) {
@@ -2423,19 +2526,30 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
   };
 
   /* Conjugate: returns the full phrase for person i (0–5), e.g. "j’ai mangé".
-     g: gender for être agreement (default 'm'). Returns {text, alts} where alts are also-correct answers. */
-  CJ.form = function (inf, tense, i, g) {
+     g: gender for être agreement (default 'm'). Returns {text, alts} where alts are also-correct answers.
+     With être, « vous » can be one person or several, a man or a woman: when nothing says who « vous » is, all four
+     forms are accepted (vous êtes allé / allée / allés / allées). vous: 'sg' | 'pl' fixes the number (the prompt
+     names the addressee) and then only the matching agreement is accepted. */
+  CJ.form = function (inf, tense, i, g, vous) {
     const v = V[inf]; if (!v) throw new Error('verb ' + inf);
     g = g || 'm';
     const subj = g === 'f' && i === 2 ? 'elle' : g === 'f' && i === 5 ? 'elles' : CJ.subjects[i];
     const s = (form) => CJ.withSubject(i, form, subj);
-    const compound = (auxForms) => {
+    const compound = (auxForms, avoirForms) => {
       const etre = v.aux === 'etre';
+      if (etre && i === 4 && vous) {                                   // the addressee is known: one right agreement
+        const pp1 = agree(CJ.pp(v), vous === 'pl' ? 4 : 0, g);
+        return { text: s(auxForms[i] + ' ' + pp1), alts: CJ.DUAL.indexOf(inf) >= 0 && avoirForms ? [s(avoirForms[i] + ' ' + CJ.pp(v))] : [] };
+      }
       const pp = etre ? agree(CJ.pp(v), i, g) : CJ.pp(v);
       const text = s(auxForms[i] + ' ' + pp);
-      const alts = [];
+      let alts = [];
       if (etre && (i === 0 || i === 1 || i === 3 || i === 4)) { const other = agree(CJ.pp(v), i, g === 'm' ? 'f' : 'm'); alts.push(s(auxForms[i] + ' ' + other)); }
-      if (etre && i === 4) alts.push(s(auxForms[i] + ' ' + CJ.pp(v)));
+      if (etre && i === 4) { alts.push(s(auxForms[i] + ' ' + agree(CJ.pp(v), 0, 'm'))); alts.push(s(auxForms[i] + ' ' + agree(CJ.pp(v), 0, 'f'))); }
+      // monter, descendre, sortir, rentrer, passer: with a direct object they take avoir (il a monté les valises),
+      // so a bare « monter · il · passé composé » also accepts the avoir form.
+      if (etre && CJ.DUAL.indexOf(inf) >= 0 && avoirForms) alts.push(s(avoirForms[i] + ' ' + CJ.pp(v)));
+      alts = alts.filter((x, k) => x !== text && alts.indexOf(x) === k);
       return { text, alts };
     };
     const auxV = V[v.aux === 'etre' ? 'être' : 'avoir'];
@@ -2446,15 +2560,21 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
       case 'conditionnel': return { text: s(CJ.conditionnel(v)[i]), alts: [] };
       case 'passe_simple': return { text: s(CJ.passeSimple(v)[i]), alts: [] };
       case 'subjonctif': return { text: CJ.withSubject(i, CJ.subjonctif(v)[i], 'que ' + subj).replace(/^que (il|elle)/, 'qu’$1'), alts: [] };
-      case 'passe_compose': return compound(CJ.present(auxV));
-      case 'plus_que_parfait': return compound(CJ.imparfait(auxV));
-      case 'futur_anterieur': return compound(CJ.futur(auxV));
-      case 'conditionnel_passe': return compound(CJ.conditionnel(auxV));
+      case 'passe_compose': return compound(CJ.present(auxV), CJ.present(V.avoir));
+      case 'plus_que_parfait': return compound(CJ.imparfait(auxV), CJ.imparfait(V.avoir));
+      case 'futur_anterieur': return compound(CJ.futur(auxV), CJ.futur(V.avoir));
+      case 'conditionnel_passe': return compound(CJ.conditionnel(auxV), CJ.conditionnel(V.avoir));
       case 'futur_proche': return { text: s(CJ.present(V.aller)[i] + ' ' + v.inf), alts: [] };
       case 'passe_recent': return { text: s(CJ.present(V.venir)[i] + ' ' + (isV(v.inf) ? 'd’' : 'de ') + v.inf), alts: [] };
       case 'imperatif': { const im = CJ.imperatif(v); if (!im || [1, 3, 4].indexOf(i) < 0) return null; return { text: im[[1, 3, 4].indexOf(i)] + ' !', alts: [im[[1, 3, 4].indexOf(i)]] }; }
     }
     return null;
+  };
+  /* Every tense in which this verb, person and gender give exactly this text (il dit = présent AND passé simple;
+     je finis = présent AND passé simple). Used so a « which tense? » question never marks a valid answer wrong. */
+  CJ.tensesOf = function (inf, text, i, g) {
+    const n = CJ.norm(text);
+    return Object.keys(CJ.tenses).filter(t => { const f = CJ.form(inf, t, i, g); return f && [f.text].concat(f.alts || []).some(x => CJ.norm(x) === n); });
   };
   CJ.table = function (inf, tense, g) { return [0, 1, 2, 3, 4, 5].map(i => CJ.form(inf, tense, i, g)); };
   // Normalise an answer for comparison (apostrophes, spaces, case, final punctuation)
@@ -2584,17 +2704,50 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
   // Inside the Android app (android/), speech goes through Android's own text-to-speech (window.AndroidBridge).
   const bridge = () => typeof window !== 'undefined' && window.AndroidBridge;
   AU.available = () => typeof window !== 'undefined' && (!!bridge() || 'speechSynthesis' in window);
-  AU.say = function (text) {
-    if (bridge()) { try { bridge().speak(String(text).replace(/___/g, '…'), AU.rate); } catch (e) { /* ignore */ } return; }
+  /* AU.say(text, { rate, onWord(charIndex), onEnd }) — onWord follows the voice word by word: real word events
+     when the device gives them (Web Speech boundary events; Android 8+ text-to-speech ranges), otherwise an
+     estimate at the same speaking speed. Used for the tracking highlight in the story reader (only when the tutor
+     turned on read-aloud for this child). */
+  let track = null;
+  function startTrack(text, rate, o) {
+    const starts = []; text.replace(/\S+/g, (m, i) => { starts.push([i, m.length]); return m; });
+    track = { o, starts, real: false, k: 0, timer: null };
+    const t0 = track;
+    const msPerChar = 72 / (rate / 0.9);                    // ≈ 160 words a minute at the normal rate
+    const tick = () => {
+      if (track !== t0 || t0.real) return;
+      if (t0.k >= starts.length) { t0.timer = setTimeout(() => { if (track === t0 && !t0.real) AU._end(); }, 400); return; }
+      const [i, len] = starts[t0.k++]; o.onWord(i);
+      t0.timer = setTimeout(tick, 120 + len * msPerChar);
+    };
+    tick();
+  }
+  AU._range = function (start) { if (!track) return; track.real = true; clearTimeout(track.timer); track.o.onWord(start); };
+  AU._end = function () { if (!track) return; const o = track.o; clearTimeout(track.timer); track = null; if (o.onEnd) o.onEnd(); };
+  AU.stop = function () {
+    AU._end();
+    if (bridge()) { try { if (bridge().stop) bridge().stop(); } catch (e) { /* ignore */ } return; }
+    try { if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+  };
+  AU.say = function (text, o) {
+    o = o || {};
+    const rate = o.rate || AU.rate, clean = String(text).replace(/___/g, '…');
+    AU._end();
+    if (bridge()) { try { bridge().speak(clean, rate); } catch (e) { /* ignore */ } if (o.onWord) startTrack(clean, rate, o); return; }
     if (!AU.available()) { if (ARA.widgets) ARA.widgets.toast(false, 'No French voice on this device'); return; }
     try {
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(String(text).replace(/___/g, '…'));
-      u.lang = 'fr-FR'; u.rate = AU.rate;
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = 'fr-FR'; u.rate = rate;
       const vs = window.speechSynthesis.getVoices();
       const v = vs.find(x => /^fr[-_]FR/i.test(x.lang)) || vs.find(x => /^fr/i.test(x.lang));
       if (v) u.voice = v;
+      if (o.onWord) {
+        u.onboundary = (e) => { if (e.name && e.name !== 'word') return; AU._range(e.charIndex); };
+        u.onend = u.onerror = () => AU._end();
+      }
       window.speechSynthesis.speak(u);
+      if (o.onWord) startTrack(clean, rate, o);
     } catch (e) { /* ignore */ }
   };
   AU.btn = (text, cls) => `<button class="sayb ${cls || ''}" data-say="${U.esc(text)}" aria-label="écouter">🔊</button>`;
@@ -3871,24 +4024,45 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
     rounds.forEach(rd => { rd.ans = rd.opts.findIndex(x => A.matches(x, rd.clue) && (!rd.clue.acc || (x.acc || []).length === rd.clue.acc.length)); });
     return { rounds };
   };
+  /* ONE agreement question, built from one description {noun, colour, quantity} so the words, the answer and the
+     picture always say the same thing:
+       'one'  → « Une robe ___ » (grise)            picture: one dress   (pair nouns: one shoe, « une chaussure »)
+       'many' → « Des robes ___ » (grises)          picture: 2–3 dresses (pair nouns: two pairs = four shoes)
+       'pair' → « Une paire de chaussures ___ » (noires: agrees with chaussures)   picture: exactly one pair (two shoes)
+     Compound colours (bleu clair) never change: « Des bottes ___ » → bleu clair, with bleus clairs / bleues claires as
+     the wrong choices. */
+  G.agreeRound = function (r, t, c, qty, n) {
+    const nn = L.nouns[t], g = nn.g, C = L.colors[c];
+    if (!nn.pair && qty === 'pair') qty = 'many';
+    const pl = qty !== 'one';
+    const spec = qty === 'pair' ? { t, n: 1 } : qty === 'one' ? { t, single: nn.pair ? true : undefined } : { t };
+    const np = FR.np(spec, { det: qty === 'many' ? 'des' : qty === 'pair' ? 'num' : 'un', pl: qty === 'many' });
+    const pic = qty === 'one' ? (nn.pair ? { t, c, single: true } : { t, c })
+      : qty === 'pair' ? { t, c }                                                    // a pair: two shoes
+        : { t, c, n: n || (nn.pair ? 2 : r.int(2, 3)) };                             // several (pairs: two pairs)
+    const right = FR.color(c, g, pl);
+    let forms = Array.from(new Set([C.m, C.f, C.mp, C.fp]));
+    if (forms.length === 1 && C.base) {                                             // bleu clair: invariable
+      const B = L.colors[C.base], sh = C.shade, shF = (x) => sh === 'clair' ? x : x.replace(/é$/, 'ée');
+      forms = [C.m, B.mp + ' ' + (sh === 'clair' ? 'clairs' : 'foncés'), B.fp + ' ' + (sh === 'clair' ? 'claires' : 'foncées'), B.f + ' ' + shF(sh) + (sh === 'clair' ? 'e' : '')];
+      forms = Array.from(new Set(forms));
+    } else if (forms.length === 1) forms = [C.m, C.m + 's'];                         // marron / orange
+    const textOpts = r.shuffle(forms);
+    return { text: cap(np) + ' ___', textOpts, right, ans: textOpts.indexOf(right), pic, qty, clue: { t, c }, akey: 'acc:' + g + (pl ? 'p' : 's') };
+  };
   // Choose the right adjective form (agreement)
   G.pickAgree = function (ctx) {
     const r = ctx.rng;
     const rounds = [];
-    const pool = [['robe', 'f'], ['pull', 'm'], ['jupe', 'f'], ['chapeau', 'm'], ['chaussures', 'f'], ['gants', 'm'], ['chemise', 'f'], ['manteau', 'm']];
-    const colorsVar = ['vert', 'noir', 'violet', 'bleu', 'gris', 'blanc'];
+    const pool = ['robe', 'pull', 'jupe', 'chapeau', 'chaussures', 'gants', 'chemise', 'manteau', 'bottes'];
+    const colorsVar = ['vert', 'noir', 'violet', 'bleu', 'gris', 'blanc'].concat(ctx.tier >= 2 || ctx.b >= 3 ? ['bleu_clair', 'vert_fonce'] : []);
+    const qtys = r.shuffle(['one', 'many', 'one', 'many']);
     for (let i = 0; i < 4; i++) {
-      const [t] = r.pick(pool);
+      const t = r.pick(pool);
       const c = r.pick(colorsVar);
-      const pl = L.nouns[t].pair ? true : r() < 0.5;
-      const det = pl ? 'des' : 'un';
-      const np = FR.np({ t: t }, { det: det, pl: pl });
-      const C = L.colors[c];
-      const forms = [C.m, C.f, C.mp, C.fp];
-      const right = FR.color(c, L.nouns[t].g, pl);
-      rounds.push({ text: cap(np) + ' ___', textOpts: r.shuffle(Array.from(new Set(forms))), right: right, pic: { t: t, c: c, single: false }, clue: { t: t, c: c }, akey: 'acc:' + L.nouns[t].g + (pl ? 'p' : 's') });
+      const qty = L.nouns[t].pair && ctx.b >= 2 && r() < 0.35 ? 'pair' : qtys[i];
+      rounds.push(G.agreeRound(r, t, c, qty));
     }
-    rounds.forEach(rd => { rd.ans = rd.textOpts.indexOf(rd.right); });
     return { rounds, textMode: true };
   };
 
@@ -4429,9 +4603,8 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
       const g = val[0], pl = val[1] === 'p';
       const nouns = ['robe', 'pull', 'jupe', 'chapeau', 'chemise', 'manteau', 'balle', 'ballon'].filter(t => L.nouns[t].g === g);
       const t = r.pick(nouns); const c = r.pick(['vert', 'noir', 'violet', 'bleu', 'gris', 'blanc']);
-      const C = L.colors[c];
-      const right = FR.color(c, g, pl);
-      return { text: cap(FR.np({ t }, { det: pl ? 'des' : 'un', pl })) + ' ___', textOpts: r.shuffle(Array.from(new Set([C.m, C.f, C.mp, C.fp]))), right, pic: { t, c, n: pl ? 2 : undefined }, keys: [key], clue: { t, c } };
+      const q = ARA.gen.agreeRound(r, t, c, pl ? 'many' : 'one');   // words, answer and picture from the same description
+      return { text: q.text, textOpts: q.textOpts, right: q.right, pic: q.pic, keys: [key], clue: q.clue };
     }
     return null;
   }
@@ -4905,17 +5078,47 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
     return set.sounds || 'sons';
   };
   W.soundLine = function (sentence) {
-    const toks = ARA.phonics.tokens(FR.typo(sentence));
-    const words = toks.filter(t => t.word);
-    let k = -1;
-    return toks.map(t => { if (t.space) return t.space; if (t.punct) return U.esc(t.punct); k++; const nx = words[k + 1] ? words[k + 1].word : null; return ARA.phonics.soundHtml(t.word, nx); }).join('');
+    const PH = ARA.phonics, toks = PH.tokens(FR.typo(sentence)), nexts = PH.nextWords(toks);
+    let k = -1, prev = null;
+    return toks.map(t => {
+      if (t.space) { const gap = prev && prev.nx ? PH.linkHtml(prev.w, prev.nx) : t.space; prev = null; return gap; }
+      if (t.punct) { prev = null; return U.esc(t.punct); }
+      k++; prev = { w: t.word, nx: nexts[k] };
+      return PH.soundHtml(t.word, nexts[k]);
+    }).join('');
   };
   W.readText = function (text, cls, ctx) {
     const sents = ARA.phonics.sentences(text);
     return `<div class="readtext rt-${W.soundMode(ctx)} ${cls || ''}">` + sents.map((s, i) => `<span class="sent" data-sent="${U.esc(s)}" role="button" tabindex="0">${W.soundLine(s)}</span>`).join(' ') + `</div>`;
   };
-  W.bindReadText = function (rootEl) {
-    U.$$('.sent', rootEl).forEach(s => s.addEventListener('click', (e) => { e.stopPropagation(); ARA.ui.openFocus(s.dataset.sent); }));
+  /* Answer lock for one drawn round: once a right answer is accepted, further taps (the same picture twice, or a
+     second picture) do nothing until the next round is drawn. A wrong answer leaves it open for the retry.
+     Usage: const lock = W.roundLock(); … if (lock.done) return; … if (right) lock.done = true; */
+  W.roundLock = () => ({ done: false });
+  W.bindReadText = function (rootEl, opts) {
+    U.$$('.sent', rootEl).forEach(s => s.addEventListener('click', (e) => { e.stopPropagation(); if (opts && opts.onOpen) opts.onOpen(s); ARA.ui.openFocus(s.dataset.sent, opts); }));
+  };
+  /* Story paragraph: plain, readable text (no sound colours, no crossed-out letters). Each sentence opens the focused
+     sentence view; each word carries its position in `spoken` so read-aloud can highlight the word being read. */
+  W.trackText = function (text, cls, at) {
+    const PH = ARA.phonics, sents = PH.sentences(text), spoken = sents.join(' ');
+    let pos = 0;
+    const html = sents.map((s, i) => {
+      const words = PH.tokens(FR.typo(s)).map(t => {
+        if (t.space) return t.space;
+        if (t.punct) return U.esc(t.punct);
+        const c = spoken.indexOf(t.word, pos); if (c >= 0) pos = c + t.word.length;
+        return `<span class="tw" data-c="${c}">${U.esc(t.word)}</span>`;
+      }).join('');
+      return `<span class="sent ${i === at ? 'was' : ''}" data-i="${i}" data-sent="${U.esc(s)}" role="button" tabindex="0">${words}</span>`;
+    }).join(' ');
+    return { html: `<div class="readtext rt-off story-plain ${cls || ''}">${html}</div>`, spoken };
+  };
+  // Highlight the word at char index c inside a W.trackText block (null clears)
+  W.trackWord = function (rootEl, c) {
+    let best = null;
+    U.$$('.tw', rootEl).forEach(w => { w.classList.remove('tw-on'); if (c != null && +w.dataset.c >= 0 && +w.dataset.c <= c) best = w; });
+    if (best) best.classList.add('tw-on');
   };
 
   /* Tap-or-drag: every draggable element also works with two taps
@@ -5136,18 +5339,22 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
       const opts = r.textOpts ? `<div class="agree-pic">${W.pic(r.pic)}</div>` + W.options(r.textOpts, 'text') : W.options(r.opts);
       el.innerHTML = `<div class="pick">${prompt}${head}<div class="round-dots">${st.rounds.map((_, i) => `<span class="${i < st.i ? 'on' : i === st.i ? 'cur' : ''}"></span>`).join('')}</div>${opts}</div>`;
       W.bindReadText(el);
-      const keys = ACT.pick.keys(step, r);
+      const keys = ACT.pick.keys(step, r), lock = W.roundLock(), round = st.i;
       U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
+        if (lock.done || st.i !== round) return;          // double tap: the round was already answered
         const i = +b.dataset.i;
         W.track(api, st, 'r' + st.i, keys, i === r.ans);
         if (i === r.ans) {
+          lock.done = true;
+          U.$$('.opt', el).forEach(x => { x.disabled = x !== b; });
           b.classList.add('right');
           st.chosen.push(r.textOpts ? Object.assign({}, r.pic) : r.opts[i]);
           if (step.save) api.setLs(step.save, r.opts ? r.opts[i] : r.pic);
           st.i++;
           W.toast(true);
           api.save();
-          setTimeout(() => { if (st.i >= st.rounds.length) api.complete(); api.rerender(); }, 650);
+          if (st.i >= st.rounds.length) api.complete();     // credit at once, even if the child leaves during the animation
+          api.later(() => api.rerender(), 650);
         } else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong(r.textOpts ? 'Regarde le nom : masculin ou féminin ? un ou plusieurs ?' : 'Relis l’indice.'); }
       }));
     },
@@ -5184,22 +5391,26 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
         else qhtml = `<p class="q">${U.esc(FR.typo(q.q))}</p>` + W.options(q.kind === 'vf' ? ['Vrai', 'Faux'] : q.opts, 'text');
       } else qhtml = `<p class="q">Bravo ! Tu as répondu à toutes les questions.</p>`;
       const sents = ARA.phonics.sentences(t.text);
-      const passage = `<div class="passage ${st.showText ? '' : 'collapsed'}">${t.title ? `<h3>${U.esc(t.title)}</h3>` : ''}<div class="readtext rt-${W.soundMode()}">${sents.map((s, i) => `<span class="sent ${q && q.kind === 'evidence' ? 'ev' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${W.soundLine(s)}</span>`).join(' ')}</div></div>`;
+      const ctx = /^quiz/.test(step.id) ? 'quiz' : null;  // story quizzes (« Les questions ») follow « Sound colours in quizzes »
+      const passage = `<div class="passage ${st.showText ? '' : 'collapsed'}">${t.title ? `<h3>${U.esc(t.title)}</h3>` : ''}<div class="readtext rt-${W.soundMode(ctx)}">${sents.map((s, i) => `<span class="sent ${q && q.kind === 'evidence' ? 'ev' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${W.soundLine(s)}</span>`).join(' ')}</div></div>`;
       el.innerHTML = `<div class="questions">${t.pic ? `<div class="q-pic">${W.storyScene(api.resolveScene(t.pic), api.student, api.ls)}</div>` : ''}` +
         `<button class="toggle-text small">${st.showText ? 'Cacher le texte' : 'Relire le texte'}</button>${passage}` +
         `<div class="qbox"><div class="round-dots">${t.qs.map((_, i) => `<span class="${i < st.i ? 'on' : i === st.i ? 'cur' : ''}"></span>`).join('')}</div>${qhtml}</div></div>`;
       U.$('.toggle-text', el).addEventListener('click', () => { st.showText = !st.showText; api.rerender(); });
       const qkey = q ? (q.kind === 'evidence' ? 'q:ev' : q.kind === 'inference' ? 'q:inf' : 'q:lit') : null;
+      const lock = W.roundLock(), round = st.i;
       U.$$('.sent', el).forEach(s => s.addEventListener('click', () => {
         if (q && q.kind === 'evidence') {
+          if (lock.done || st.i !== round) return;
           const good = (Array.isArray(q.ev) ? q.ev : [q.ev]).indexOf(+s.dataset.i) >= 0;
           W.track(api, st, 'q' + st.i, [qkey], good);
           if (good) { s.classList.add('right'); next(); }
           else { s.classList.add('wrong'); setTimeout(() => s.classList.remove('wrong'), 600); api.wrong('Relis le texte.'); }
         } else ARA.ui.openFocus(s.dataset.sent);
       }));
-      const next = () => { W.toast(true); st.i++; api.save(); setTimeout(() => { if (st.i >= t.qs.length) api.complete(); api.rerender(); }, 600); };
+      const next = () => { lock.done = true; W.toast(true); st.i++; api.save(); if (st.i >= t.qs.length) api.complete(); api.later(() => api.rerender(), 600); };
       U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
+        if (lock.done || st.i !== round) return;
         const i = +b.dataset.i;
         const ok = q.kind === 'vf' ? (i === 0) === !!q.ans : (Array.isArray(q.ans) ? q.ans.indexOf(i) >= 0 : i === q.ans);
         W.track(api, st, 'q' + st.i, [qkey], ok);
@@ -5396,6 +5607,7 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
         itemSel: '.pile .item', dropSel: '.bin',
         onDrop: (itEl, bin) => {
           const it = st.items[+itEl.dataset.id]; const b = st.bins.find(x => x.key === bin.dataset.key);
+          if (!it || st.placed[it.id] != null) return;     // already shelved (double tap)
           const home = st.bins.find(x => SORT_TEST[x.kind](it, x.key)) || b;
           const k = { color: 'c:' + it.c, hab: 'hab:' + home.key, weather: 'meteo:' + home.key, group: 'n:' + it.t, accord: 'acc:' + it.g + (it.pl ? 'p' : 's'), legs: 'n:' + it.t, type: 'n:' + it.t, cat: 'n:' + it.t }[b.kind];
           W.track(api, st, 'i' + it.id, [k], SORT_TEST[b.kind](it, b.key));
@@ -5542,9 +5754,11 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
         if (!r) { el.innerHTML = `<div class="done-panel">${W.pic(d.rounds[d.rounds.length - 1].spec)}</div>`; return; }
         el.innerHTML = `<div class="count"><p class="prompt">${U.esc(FR.typo(api.byBand(step.prompt) || 'Combien ?'))}</p><div class="count-pic">${A.item(r.spec)}</div>` +
           `<div class="round-dots">${d.rounds.map((_, i) => `<span class="${i < st.i ? 'on' : i === st.i ? 'cur' : ''}"></span>`).join('')}</div>` + W.options(r.labels, 'text') + `</div>`;
+        const lock = W.roundLock(), round = st.i;
         U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
+          if (lock.done || st.i !== round) return;
           W.track(api, st, 'c' + st.i, ['num:' + ARA.progress.numBucket(r.spec.n), 'n:' + r.spec.t], +b.dataset.i === r.ans);
-          if (+b.dataset.i === r.ans) { b.classList.add('right'); W.toast(true); st.i++; api.save(); setTimeout(() => { if (st.i >= d.rounds.length) api.complete(); api.rerender(); }, 600); }
+          if (+b.dataset.i === r.ans) { lock.done = true; b.classList.add('right'); W.toast(true); st.i++; api.save(); if (st.i >= d.rounds.length) api.complete(); api.later(() => api.rerender(), 600); }
           else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Compte encore. Touche chaque objet avec ton doigt.'); }
         }));
         return;
@@ -5555,8 +5769,11 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
           `<p class="prompt">${st.pickT ? 'Combien ?' : U.esc(FR.typo(api.byBand(step.prompt) || 'Qu’est-ce qui manque ?'))}</p>` +
           (st.pickT ? W.options(d.nOpts.map(n => G2(api, n, st.pickT)), 'text') : W.options(d.itemOpts.map(t => ({ t })))) + `</div>`;
         U.$$('.shoplist .sent', el).forEach(s => s.addEventListener('click', () => ARA.ui.openFocus(s.dataset.sent)));
+        const lockM = W.roundLock(), stage = st.pickT;
         U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
+          if (lockM.done || st.pickT !== stage || st._done) return;
           const i = +b.dataset.i;
+          if (!st.pickT ? d.itemOpts[i] === d.miss : d.nOpts[i] === d.missingN) lockM.done = true;
           if (!st.pickT) W.track(api, st, 'mi', ['n:' + d.miss, 'det:compare'], d.itemOpts[i] === d.miss);
           else W.track(api, st, 'mn', ['num:' + ARA.progress.numBucket(d.missingN)], d.nOpts[i] === d.missingN);
           if (!st.pickT) { if (d.itemOpts[i] === d.miss) { st.pickT = d.miss; W.toast(true, 'Oui ! Combien ?'); api.save(); api.rerender(); } else api.wrong('Compare la liste et le panier.'); }
@@ -5569,9 +5786,11 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
         el.innerHTML = `<div class="compare"><div class="readtext big rt-${W.soundMode()}"><span class="sent" data-sent="${U.esc(d.q)}">${W.soundLine(d.q)}</span></div><div class="opts n2">` +
           [0, 1].map(k => `<button class="opt cmp" data-i="${k}"><div class="cmp-who">${A.person(Object.assign({}, who[k]), { vb: '20 0 160 130' })}<b>${U.esc(who[k].name)}</b></div>${ACT.pack.basketSvg([{ t: d.t, n: k ? d.b : d.a }])}</button>`).join('') + `</div></div>`;
         W.bindReadText(el);
+        const lock = W.roundLock();
         U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
+          if (lock.done || st._done) return;
           W.track(api, st, 'cmp', ['graph', 'num:' + ARA.progress.numBucket(Math.max(d.a, d.b))], +b.dataset.i === d.ans);
-          if (+b.dataset.i === d.ans) { b.classList.add('right'); W.toast(true); api.complete(); }
+          if (+b.dataset.i === d.ans) { lock.done = true; b.classList.add('right'); W.toast(true); api.complete(); }
           else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Compte les deux paniers.'); }
         }));
       }
@@ -5737,6 +5956,7 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
         else api.wrong('Compte encore une colonne.');
       });
       U.$$('.qbox .opt', el).forEach(b => b.addEventListener('click', () => {
+        if (st._done) return;
         W.track(api, st, 'gq', ['graph'], +b.dataset.i === d.ans);
         if (+b.dataset.i === d.ans) { b.classList.add('right'); W.toast(true); api.complete(); }
         else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Compare les bandes.'); }
@@ -5957,8 +6177,11 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
           ['link',  prompt, 'right|wrong|wrong', hint]                   who / what does it refer to?
           ['voice', prompt, instruction]                                 read with expression (tutor listens)
           ['act',   prompt, instruction]                                 mime / act it out
-   Flow: read the paragraph (sound colours, tap a sentence for the word workshop) → sentence 1…4, each with
-   its task → partner replay → done. Silent unless the tutor turns on read-aloud for this child. */
+   Flow: read the paragraph in plain text (tap a sentence: the focused sentence view, where the tutor can turn on
+   sound colours / crossed-out silent letters, tap a word for help, or play the sentence slowly) → sentence 1…4,
+   each with its task → partner replay → done. The paragraph marks the last sentence opened, so the child keeps
+   her place. Silent unless the tutor turns on read-aloud for this child: then « Écouter » highlights each word as
+   it is read (tracking only — no colours). Everything works with the voice off. */
 (function (root) {
   'use strict';
   const ARA = root.ARA;
@@ -5976,28 +6199,41 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
       const scene = step.scene ? W.storyScene(api.resolveScene(step.scene), api.student, api.ls) : '';
       const head = `<div class="ch-head"><span class="ch-icon">${C.icon}</span><b>${U.esc(FR.typo(C.title))}</b><span class="ch-dots">${C.lines.map((_, i) => `<i class="${st.phase === 'read' ? '' : i < st.s || st.phase === 'replay' ? 'on' : i === st.s ? 'cur' : ''}"></i>`).join('')}</span></div>`;
       let body = '';
+      let tt = null;
       if (st.phase === 'read') {
-        body = `<div class="ch-para">${W.readText(C.lines.join(' '), 'big')}</div>
-          <p class="ch-hint">Lis tout le paragraphe. Touche une phrase pour voir les sons.</p>
-          <div class="row center-row">${sayBtn(api, C.lines.join(' '), 'Écouter le paragraphe')}<button class="btn big" id="ch-go">J’ai lu ! ▶</button></div>`;
+        tt = W.trackText(C.lines.join(' '), 'big', st.at);
+        body = `<div class="ch-para">${tt.html}</div>
+          <p class="ch-hint">Lis tout le paragraphe. Touche une phrase pour la lire de près.</p>
+          <div class="row center-row">${voiceOn(api) ? '<button class="btn small say-track" id="ch-say">🔊 Écouter le paragraphe</button>' : ''}<button class="btn big" id="ch-go">J’ai lu ! ▶</button></div>`;
       } else if (st.phase === 'sent') {
         const line = C.lines[st.s], t = C.tasks[st.s], solved = !!st.solved[st.s];
-        body = `<div class="ch-line">${W.readText(line, 'big')}</div><div class="row center-row">${sayBtn(api, line)}</div>` + taskHtml(t, st, st.s, solved) +
+        tt = W.trackText(line, 'big');
+        body = `<div class="ch-line">${tt.html}</div><div class="row center-row">${voiceOn(api) ? '<button class="btn small say-track" id="ch-say">🔊 Écouter</button>' : ''}</div>` + taskHtml(t, st, st.s, solved) +
           (solved ? `<div class="row center-row"><button class="btn big" id="ch-next">${st.s < C.lines.length - 1 ? 'Phrase suivante ▶' : 'À deux ! ▶'}</button></div>` : '');
       } else {
         body = `<div class="ch-replay"><div class="off-icon">🎭</div><h3>À deux !</h3><p class="rt-off">${U.esc(FR.typo(C.replay))}</p></div>
           <div class="row center-row">${st._done ? '<span class="saved-badge">Bravo ✓</span>' : '<button class="btn big" id="ch-done">C’est fait ! ✓</button>'}<button class="btn ghost" id="ch-reread">Relire le paragraphe</button></div>`;
       }
       el.innerHTML = `<div class="chapitre">${head}<div class="ch-main"><div class="ch-text">${body}</div>${scene ? `<div class="ch-scene">${scene}</div>` : ''}</div></div>`;
-      W.bindReadText(el);
-      U.$$('[data-say-fr]', el).forEach(b => b.onclick = (e) => { e.stopPropagation(); ARA.audio.say(b.dataset.sayFr); });
-      const go = U.$('#ch-go', el); if (go) go.onclick = () => { st.phase = 'sent'; st.s = 0; api.save(); api.rerender(); };
-      const nx = U.$('#ch-next', el); if (nx) nx.onclick = () => { if (st.s < C.lines.length - 1) st.s++; else st.phase = 'replay'; api.save(); api.rerender(); };
+      // tap a sentence → focused sentence view (starts plain; the tutor turns colours on there). Remember the place.
+      W.bindReadText(el, { plain: true, onOpen: (s) => { if (st.phase !== 'read') return; st.at = +s.dataset.i; U.$$('.ch-para .sent', el).forEach(x => x.classList.toggle('was', x === s)); api.save(); } });
+      const sb = U.$('#ch-say', el);
+      if (sb && tt) sb.onclick = (e) => {
+        e.stopPropagation();
+        const box = U.$('.ch-para, .ch-line', el);
+        ARA.audio.say(tt.spoken, { onWord: (c) => { if (box.isConnected) W.trackWord(box, c); }, onEnd: () => { if (box.isConnected) W.trackWord(box, null); } });
+      };
+      const stopVoice = () => { if (ARA.audio && ARA.audio.stop && voiceOn(api)) ARA.audio.stop(); };
+      const go = U.$('#ch-go', el); if (go) go.onclick = () => { stopVoice(); st.phase = 'sent'; st.s = 0; api.save(); api.rerender(); };
+      const nx = U.$('#ch-next', el); if (nx) nx.onclick = () => { stopVoice(); if (st.s < C.lines.length - 1) st.s++; else st.phase = 'replay'; api.save(); api.rerender(); };
       const dn = U.$('#ch-done', el); if (dn) dn.onclick = () => { W.toast(true, 'Bravo !'); api.complete(); api.rerender(); };
       const rr = U.$('#ch-reread', el); if (rr) rr.onclick = () => { st.phase = 'read'; api.save(); api.rerender(); };
       // task answers
+      const lock = W.roundLock(), sAt = st.s;
       U.$$('[data-opt]', el).forEach(b => b.onclick = () => {
+        if (lock.done || st.s !== sAt || st.solved[st.s]) return;
         const i = +b.dataset.opt, k = st.s, ok = i === 0;
+        if (ok) lock.done = true;
         W.track(api, st, 't' + k, [C.tasks[k][0] === 'sound' ? 'phon:' + C.tasks[k][3].split('|')[0] : 'q:lit'], ok);
         if (ok) { st.solved[k] = true; W.toast(true); api.save(); api.rerender(); }
         else { st.tries[k] = (st.tries[k] || 0) + 1; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong(st.tries[k] >= 2 ? FR.typo(C.tasks[k][C.tasks[k][0] === 'sound' ? 4 : 3]) : 'Relis la phrase.'); }
@@ -6006,7 +6242,7 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
     },
     tutorInfo(step, st) {
       const C = step.chapter;
-      if (st.phase === 'read') return `<p><b>First read (1 min):</b> let the child read the whole paragraph. Tap a sentence to open the focus reader (sound colours, word workshop). Model a sentence only if needed.</p>`;
+      if (st.phase === 'read') return `<p><b>First read (1 min):</b> the paragraph is in plain text. Let the child read it all. Tap a sentence to open it up close: there you can turn on 🎨 sound colours or ❌ silent letters, tap a word for help, or (with read-aloud on) play it slowly. Closing it returns to the paragraph with that sentence marked. Model a sentence only if needed.</p>`;
       if (st.phase === 'replay') return `<p><b>Partner replay:</b> ${U.esc(FR.typo(C.replay))}</p><p>Then ask what the paragraph means, in their own words (English first is fine), and help them say a short French sentence.</p>`;
       const t = C.tasks[st.s];
       const right = t[0] === 'sound' ? t[3].split('|')[0] : t[0] === 'word' || t[0] === 'link' ? t[2].split('|')[0] : '';
@@ -6199,8 +6435,11 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
       el.innerHTML = `<div class="dlg"><div class="dlg-who">${pic}<b>${U.esc(who.name || '')}</b></div><div class="dlg-chat">${log}${cur}</div></div>${doneBar(ctx, 'Conversation réussie')}`;
       const en = U.$('#ad-en', el); if (en) en.onchange = (e) => { st.en = e.target.checked; ctx.save(); ACTS.dialogue.render(el, ctx); };
       U.$$('[data-r]', el).forEach(b => b.onclick = () => {
+        // the next line's replies are drawn at once under the finger: ignore a quick second tap (double tap)
+        if (Date.now() < (ACTS.dialogue._cool || 0)) return;
         const i = +b.dataset.r, wr = st.wrong[st.li] = st.wrong[st.li] || [];
         if (ln.r[i][1]) {
+          ACTS.dialogue._cool = Date.now() + 450;
           if (!wr.length) ctx.record('dlg:' + ctx.lesson.id, true);
           AU.say(FR.typo(ln.r[i][0])); W.toast(true);
           st.li++;
@@ -8195,11 +8434,14 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
         'Negation goes around the auxiliary: Je n’ai pas mangé.', 'With avoir, the participle normally does not agree with the subject.'],
       uses: ['Hier, Inès a trouvé Pompon.', 'J’ai lu trois livres cette semaine.'],
       examples: [['Nous avons acheté des carottes.', 'We bought carrots.'], ['Tu as vu le chat ?', 'Did you see the cat?'], ['Elle n’a pas fini.', 'She hasn’t finished.']] },
-    { id: 'pc_etre', title: 'Le passé composé (être)', tenses: ['passe_compose'], verbs: ETRE, drills: ['aux', 'conj'],
+    { id: 'pc_etre', title: 'Le passé composé (être)', tenses: ['passe_compose'], verbs: ETRE, drills: ['aux', 'conj', 'aux', 'choose'], chooseSet: 'reflexive',
       intro: 'A small group of movement / change-of-state verbs, plus all reflexive verbs (se lever), use être. The participle then agrees with the subject like an adjective.',
       how: ['être (present) + participle: je suis allé(e), elles sont parties.', 'Agreement: add -e for feminine, -s for plural: Inès est arrivée. Sami et Léo sont partis.',
         'The classic list (“DR & MRS VANDERTRAMP”): devenir, revenir, monter, rester, sortir, venir, aller, naître, descendre, entrer, rentrer, tomber, retourner, arriver, mourir, partir, passer.',
-        'Reflexive verbs: je me suis levé(e), nous nous sommes amusé(e)s.', 'Monter, descendre, sortir, rentrer, passer take avoir when they have a direct object: J’ai monté les valises.'],
+        'Reflexive verbs also use être: je me suis levé(e), nous nous sommes amusé(e)s. But their participle does NOT simply agree with the subject. It agrees with the direct object only when that object comes BEFORE the verb.',
+        'Elle s’est lavée. → she washed herself: « s’ » (herself) is the thing washed, and it comes before the verb → add -e.',
+        'Elle s’est lavé les mains. → washed what? « les mains ». That answer comes AFTER the verb, so no agreement (here « s’ » only means “for herself”). Same with se brosser les dents: elles se sont brossé les dents.',
+        'Monter, descendre, sortir, rentrer, passer take avoir when they have a direct object: J’ai monté les valises. Elle a sorti le chien. Without one they take être: Elle est sortie.'],
       uses: ['Pompon est tombé du panier.', 'Elles sont arrivées à la fête.'],
       examples: [['Je suis allée au marché.', 'I (feminine) went to the market.'], ['Ils sont restés au parc.', 'They stayed at the park.'], ['Elle est née en 2020.', 'She was born in 2020.']] },
     { id: 'imparfait', title: 'L’imparfait', tenses: ['imparfait'], verbs: ALL, drills: ['conj', 'identify'],
@@ -8260,7 +8502,39 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
       how: ['Nous stem + -ant: nous finissons → finissant, nous mangeons → mangeant.', 'Three exceptions: être → étant, avoir → ayant, savoir → sachant.', 'Gérondif: en + -ant, same subject as the main verb: Il chante en marchant. On apprend en jouant.'],
       uses: ['En lisant le petit mot, Inès a trouvé Pompon.'], examples: [['Elle est tombée en courant.', 'She fell while running.']] }
   ],
+  /* « Which auxiliary? » is always asked with a sentence: the answer can depend on the meaning. */
+  auxSentences: [
+    { v: 'sortir', s: 'Hier, elle ___ sortie à huit heures.', a: 'est', o: ['est', 'a'], why: 'No direct object: she went out → être, and sortie agrees with elle.' },
+    { v: 'sortir', s: 'Hier, elle ___ sorti le chien.', a: 'a', o: ['est', 'a'], why: 'Sorti what? « le chien » (a direct object) → avoir, and no agreement.' },
+    { v: 'monter', s: 'Nous ___ montés au deuxième étage.', a: 'sommes', o: ['sommes', 'avons'], why: 'We went up (movement, no object) → être.' },
+    { v: 'monter', s: 'Nous ___ monté les valises.', a: 'avons', o: ['sommes', 'avons'], why: 'Monté what? « les valises » → avoir.' },
+    { v: 'descendre', s: 'Elles ___ descendues du bus.', a: 'sont', o: ['sont', 'ont'], why: 'They got off (movement) → être, agreement -es.' },
+    { v: 'descendre', s: 'Elles ___ descendu la poubelle.', a: 'ont', o: ['sont', 'ont'], why: 'Descendu what? « la poubelle » → avoir.' },
+    { v: 'rentrer', s: 'Tu ___ rentrée tard hier soir ?', a: 'es', o: ['es', 'as'], why: 'You came home → être (rentrée agrees with a girl or woman).' },
+    { v: 'rentrer', s: 'Tu ___ rentré les vélos dans le garage ?', a: 'as', o: ['es', 'as'], why: 'Rentré what? « les vélos » → avoir.' },
+    { v: 'passer', s: 'Ils ___ passés chez Mamie Jo.', a: 'sont', o: ['sont', 'ont'], why: 'They stopped by (movement) → être.' },
+    { v: 'passer', s: 'Ils ___ passé une bonne journée.', a: 'ont', o: ['sont', 'ont'], why: 'Passé what? « une bonne journée » → avoir.' },
+    { v: 'aller', s: 'Samedi, Inès ___ allée au marché.', a: 'est', o: ['est', 'a'], why: 'Aller always takes être.' },
+    { v: 'arriver', s: 'Les invités ___ arrivés à midi.', a: 'sont', o: ['sont', 'ont'], why: 'Arriver always takes être.' },
+    { v: 'tomber', s: 'Pompon ___ tombé du panier.', a: 'est', o: ['est', 'a'], why: 'Tomber takes être.' },
+    { v: 'manger', s: 'Ce matin, j’___ mangé une pomme.', a: 'ai', o: ['ai', 'suis'], why: 'Most verbs, manger included, take avoir.' },
+    { v: 'finir', s: 'Nous ___ fini la mission.', a: 'avons', o: ['sommes', 'avons'], why: 'Finir takes avoir.' },
+    { v: 'prendre', s: 'Elle ___ pris le bus.', a: 'a', o: ['est', 'a'], why: 'Prendre takes avoir.' }
+  ],
+  /* Who « vous » is, when the prompt says so (then only one agreement is right). */
+  vousAddressees: [
+    { label: 'to Madame Roy, one woman, polite', g: 'f', n: 'sg' },
+    { label: 'to Monsieur Roy, one man, polite', g: 'm', n: 'sg' },
+    { label: 'to Inès and Lila, two girls', g: 'f', n: 'pl' },
+    { label: 'to Sami and Inès, a boy and a girl', g: 'm', n: 'pl' }
+  ],
   choose: {
+    reflexive: [
+      { s: 'Ce matin, elle s’est ___. (laver)', a: 'lavée', o: ['lavée', 'lavé'], why: 'She washed herself: « s’ » is what was washed and it comes before the verb → agreement (-e).' },
+      { s: 'Ce matin, elle s’est ___ les mains. (laver)', a: 'lavé', o: ['lavé', 'lavée'], why: 'Washed what? « les mains », which comes after the verb → no agreement.' },
+      { s: 'Les enfants se sont ___ tôt. (lever)', a: 'levés', o: ['levés', 'levé'], why: 'They got (themselves) up: « se » comes before the verb → agreement.' },
+      { s: 'Elles se sont ___ les dents. (brosser)', a: 'brossé', o: ['brossé', 'brossées'], why: 'Brushed what? « les dents », after the verb → no agreement.' }
+    ],
     pcimp: [
       { s: 'Quand j’étais petite, je ___ au parc tous les jours. (jouer)', a: 'jouais', o: ['jouais', 'ai joué'], why: 'Habit in the past → imparfait.' },
       { s: 'Hier, Inès ___ un lapin au refuge. (trouver)', a: 'a trouvé', o: ['a trouvé', 'trouvait'], why: 'One completed event at a specific time → passé composé.' },
@@ -9838,6 +10112,8 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
       setLs: (k, v) => { holder.ls[k] = v; ST.save(); },
       save: () => ST.save(),
       rerender: () => UI.renderLessonBody(),
+      /* Run fn after ms only if the child is still on this same step (not after leaving, jumping or changing screen). */
+      later: (fn, ms) => { const g = UI.viewGen; setTimeout(() => { if (UI.viewGen === g) fn(); }, ms); },
       item: (key, ok) => { ARA.progress.record(ARA.progress.ensure(s).items, key, ok); ST.save(); },
       saveCreation: (book) => { book.id = U.uid('bk'); book.created = new Date().toISOString(); book.lessonId = c.lesson.id; s.books.push(book); ST.save(); },
       complete: (o) => completeStep(c, step, o || {}),
@@ -9998,12 +10274,13 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
     if (c.side) { ST.active().progress.side = null; ST.save(); UI.closeDrawer(); if (c.side.from === 'extension' || c.side.from === 'review') UI.go('lesson'); else if (c.side.from === 'revision') UI.go('home'); else UI.go('tutor', { tab: 'curriculum' }); return; }
     if (d > 0 && c.idx === c.steps.length - 1) { finishLesson(c); return; }
     c.cur.idx = U.clamp(c.idx + d, 0, c.steps.length - 1);
+    UI.viewGen++;
     ST.save();
     UI.renderLessonBody();
     const stage = U.$('#stage'); if (stage) stage.scrollTop = 0;
   }
   UI.move = move;
-  UI.jump = function (i) { const c = context(); if (!c || c.side) return; c.cur.idx = i; c.cur.finished = false; ST.save(); UI.renderLessonBody(); };
+  UI.jump = function (i) { const c = context(); if (!c || c.side) return; UI.viewGen++; c.cur.idx = i; c.cur.finished = false; ST.save(); UI.renderLessonBody(); };
 
   function finishLesson(c) {
     const lp = c.s.progress.lessons[c.lesson.id] = c.s.progress.lessons[c.lesson.id] || { runs: 1 };
@@ -10050,53 +10327,70 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
   };
 
   // ---------- focus reader (tutor-controlled visual phonics) ----------
-  UI.openFocus = function (sentence) {
+  /* opts.plain (story reader): the sentence opens in plain text; the tutor turns on 🎨 sound colours or ❌ silent
+     letters here. Otherwise it opens with the child's « Lecture en couleurs » setting. With read-aloud on:
+     🔊 normal speed and 🐢 slowly, both highlighting the word being read. */
+  UI.openFocus = function (sentence, opts) {
+    opts = opts || {};
     const f = U.$('#focus');
     const PH = ARA.phonics, F = ARA.soundFamilies || {}, C = ARA.soundChart || {};
     const toks = PH.tokens(FR.typo(sentence));
-    const words = toks.filter(t => t.word);
-    const nextOf = (k) => words[k + 1] ? words[k + 1].word : null;
+    const words = toks.filter(t => t.word), nexts = PH.nextWords(toks);
+    const nextOf = (k) => nexts[k] || null;
     const s0 = ST.active(), set0 = s0 ? ST.effective(s0) : {};
-    let hi = -1, syl = false, colours = W.soundMode() !== 'off', fam = null;
+    let hi = -1, syl = false, colours = !opts.plain && W.soundMode() === 'sons', mutes = !opts.plain && W.soundMode() !== 'off', fam = null;
+    const mode = () => colours ? 'sons' : mutes ? 'muettes' : 'off';
+    // where each word starts in the spoken sentence (for the tracking highlight)
+    const spoken = FR.typo(sentence); let cpos = 0;
+    const wordAt = words.map(t => { const c = spoken.indexOf(t.word, cpos); if (c >= 0) cpos = c + t.word.length; return c; });
+    const track = (rate) => ARA.audio.say(spoken, { rate, onWord: (c) => { let k = -1; wordAt.forEach((x, i) => { if (x >= 0 && x <= c) k = i; }); U.$$('.focus-line .fw', f).forEach((b, i) => b.classList.toggle('tw-on', i === k)); }, onEnd: () => U.$$('.focus-line .fw', f).forEach(b => b.classList.remove('tw-on')) });
     const voice = !!(set0.voice && ARA.audio && ARA.audio.available());
     // the coloured sounds of this sentence (for the key)
     const present = {}; let hasMute = false;
+    const hasLink = words.some((t, k) => nextOf(k) && PH.liaisonKind(t.word, nextOf(k)) === 'req');
     words.forEach((t, k) => PH.sounds(t.word, nextOf(k)).forEach(([L, id]) => { if (id === '_') hasMute = true; else if (PH.isColoured(L, id)) (present[id] = present[id] || new Set()).add(L.toLowerCase()); }));
     const draw = () => {
-      let wi = -1;
+      let wi = -1, after = -1;
       const line = toks.map(t => {
-        if (t.space) return ' ';
-        if (t.punct) return `<span class="punct">${U.esc(t.punct)}</span>`;
+        if (t.space) { const g = after >= 0 && nextOf(after) ? PH.linkHtml(words[after].word, nextOf(after)) : ' '; after = -1; return g; }
+        if (t.punct) { after = -1; return `<span class="punct">${U.esc(t.punct)}</span>`; }
+        after = wi + 1;
         wi++;
         return `<button class="fw ${wi === hi ? 'hi' : ''}" data-w="${wi}">${PH.soundHtml(t.word, nextOf(wi))}</button>`;
       }).join('');
       const key = Object.keys(present).map(id => `<button class="key-chip ${fam === id ? 'on' : ''}" data-fam="${id}" style="--ink:${F[id][2]}"><b>${U.esc(Array.from(present[id]).join(' / '))}</b> <span>comme dans <i>${U.esc((C[id] || F[id])[1])}</i></span></button>`).join('') +
-        (hasMute ? `<span class="key-chip mute-chip"><b class="ph-mute">e</b> lettre muette</span>` : '');
+        (hasMute ? `<span class="key-chip mute-chip"><b class="ph-mute">e</b> lettre muette</span>` : '') +
+        (hasLink ? `<span class="key-chip mute-chip"><b>s<span class="ph-link">‿</span>a</b> liaison</span>` : '');
       let sup = '';
       if (hi >= 0) {
         const w = words[hi].word, nx = nextOf(hi);
         const sounds = PH.soundList(w, nx).filter(x => PH.isColoured(x.letters, x.id));
         const mutes = PH.sounds(w, nx).filter(x => x[1] === '_').map(x => x[0]);
-        sup += `<div class="wk"><div class="wk-word rt-${colours ? 'sons' : 'muettes'}">${PH.soundHtml(w, nx)}</div>`;
+        sup += `<div class="wk"><div class="wk-word rt-${colours ? 'sons' : 'muettes'}">${PH.soundHtml(w, nx)}</div>`;  // the word workshop always shows its silent letters
         if (syl) { const ch = PH.syllables(w); sup += `<div class="fw-syl">${ch.map((c2, i) => `<span class="syl s${i % 2}">${U.esc(c2)}</span>`).join('<span class="sdot">·</span>')}</div>`; }
         if (sounds.length) sup += `<div class="wk-sounds">${sounds.map(x => `<span class="sound-chip" style="--ink:${x.ink}"><b>${U.esc(x.letters)}</b> comme dans <i>${U.esc(x.ex)}</i></span>`).join('')}</div>`;
+        const lk = nx ? PH.liaisonKind(w, nx) : 'none';
+        if (lk === 'req') sup += `<div class="wk-mute">Liaison avec « ${U.esc(nx)} » : on entend <b>« ${({ s: 'z', x: 'z', z: 'z', d: 't', t: 't', n: 'n', p: 'p', r: 'r' })[w.slice(-1).toLowerCase()] || U.esc(w.slice(-1))} »</b>.</div>`;
+        if (lk === 'opt' && /[sxtdzp]$/i.test(w)) sup += `<div class="wk-mute">Liaison possible avec « ${U.esc(nx)} » (on peut la faire ou non).</div>`;
         if (mutes.length) sup += `<div class="wk-mute">Lettre${mutes.join('').length > 1 ? 's' : ''} muette${mutes.join('').length > 1 ? 's' : ''} : <b class="ph-mute">${U.esc(mutes.join(' '))}</b></div>`;
         if (voice) sup += `<button class="btn small" id="t-sayw">🔊 Le mot</button>`;
         sup += '</div>';
       }
-      f.innerHTML = `<div class="focus-card"><div class="focus-tools"><button class="chip ${colours ? 'on' : ''}" id="t-col">🎨 Couleurs des sons</button><button class="chip ${syl ? 'on' : ''}" id="t-syl">Syllabes</button>${voice ? '<button class="chip" id="t-say">🔊 Écouter</button>' : ''}<button class="chip" id="t-clear">Effacer</button><button class="icon-btn" id="t-close" aria-label="Fermer">✕</button></div>
-        <div class="focus-line rt-${colours ? 'sons' : 'muettes'} ${fam ? 'pick' : ''}" ${fam ? `data-pick="${fam}"` : ''}>${line}</div>
+      f.innerHTML = `<div class="focus-card"><div class="focus-tools"><button class="chip ${colours ? 'on' : ''}" id="t-col">🎨 Couleurs des sons</button><button class="chip ${mutes || colours ? 'on' : ''}" id="t-mute">❌ Lettres muettes</button><button class="chip ${syl ? 'on' : ''}" id="t-syl">Syllabes</button>${voice ? '<button class="chip" id="t-say">🔊 Écouter</button><button class="chip" id="t-slow">🐢 Lentement</button>' : ''}<button class="chip" id="t-clear">Effacer</button><button class="icon-btn" id="t-close" aria-label="Fermer">✕</button></div>
+        <div class="focus-line rt-${mode()} ${fam ? 'pick' : ''}" ${fam ? `data-pick="${fam}"` : ''}>${line}</div>
         ${colours && key ? `<div class="sound-key">${key}</div>` : ''}
         <div class="focus-support">${sup || '<span class="hint">Touche un mot pour l’atelier du mot.</span>'}</div></div>`;
       if (fam) U.$$(`.focus-line .ph-c[data-fam="${fam}"]`, f).forEach(sp => sp.classList.add('chosen'));
       U.$$('.fw', f).forEach(b => b.onclick = () => { hi = +b.dataset.w; draw(); });
       U.$$('.key-chip[data-fam]', f).forEach(b => b.onclick = () => { fam = fam === b.dataset.fam ? null : b.dataset.fam; draw(); });
-      U.$('#t-col').onclick = () => { colours = !colours; fam = null; draw(); };
+      U.$('#t-col').onclick = () => { colours = !colours; if (colours) mutes = true; fam = null; draw(); };
+      U.$('#t-mute').onclick = () => { if (colours) { colours = false; mutes = false; } else mutes = !mutes; fam = null; draw(); };
       U.$('#t-syl').onclick = () => { syl = !syl; draw(); };
-      const sy = U.$('#t-say', f); if (sy) sy.onclick = () => ARA.audio.say(FR.typo(sentence));
+      const sy = U.$('#t-say', f); if (sy) sy.onclick = () => track(ARA.audio.rate);
+      const sl = U.$('#t-slow', f); if (sl) sl.onclick = () => track(0.55);
       const sw = U.$('#t-sayw', f); if (sw) sw.onclick = () => ARA.audio.say(words[hi].word);
       U.$('#t-clear').onclick = () => { hi = -1; syl = false; fam = null; draw(); };
-      U.$('#t-close').onclick = () => f.classList.add('hidden');
+      U.$('#t-close').onclick = () => { if (voice && ARA.audio.stop) ARA.audio.stop(); f.classList.add('hidden'); };
     };
     f.classList.remove('hidden');
     draw();
@@ -10227,7 +10521,9 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
   UI.screens = UI.screens || {};
   let current = 'home', params = {};
 
+  UI.viewGen = 0;   // bumped on every screen / step change: a delayed « next question » from an older view is ignored
   UI.go = function (screen, p) {
+    UI.viewGen++;
     current = screen; params = p || {};
     try { sessionStorage.setItem('ara-screen', JSON.stringify({ screen, params })); } catch (e) { /* ignore */ }
     const app = U.$('#app');
@@ -10913,10 +11209,10 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
       return { kind, prompt: it.s, answer: { text: it.a, alts: [] }, options: rng.shuffle(it.o), why: it.why || '' };
     }
     if (kind === 'aux') {
-      const pool = verbs.concat(['manger', 'finir', 'prendre', 'voir', 'faire']);
-      const inf = rng.pick(pool);
-      const a = CJ.aux(CJ.verbs[inf]);
-      return { kind, meta: { tense: 'passe_compose', verb: inf }, prompt: 'Passé composé: which auxiliary does « ' + inf + ' » take?', answer: { text: a, alts: [] }, options: ['avoir', 'être'], why: a === 'être' ? inf + ' is one of the être verbs (movement / change of state).' : 'Most verbs use avoir.' };
+      /* Always a full sentence: monter, descendre, sortir, rentrer and passer take être when they mean movement of the
+         subject and avoir when they have a direct object (Hier, elle est sortie / Hier, elle a sorti le chien). */
+      const it = rng.pick(AT().auxSentences);
+      return { kind, meta: { tense: 'passe_compose', verb: it.v }, prompt: it.s, answer: { text: it.a, alts: [] }, options: it.o.slice(), why: it.why };
     }
     if (kind === 'ppr') {
       const inf = rng.pick(verbs);
@@ -10932,14 +11228,33 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
       f = CJ.form(inf, tense, i, g);
     } while (!f && guard++ < 30);
     if (kind === 'identify') {
+      // Prefer a form that belongs to one tense only (il dit and je finis are both présent and passé simple).
+      let valid = CJ.tensesOf(inf, f.text, i, g), tries = 0;
+      while (valid.length > 1 && tries++ < 25) {
+        const inf2 = rng.pick(verbs), i2 = rng.int(0, 5), g2 = (CJ.verbs[inf2].aux === 'etre' && (i2 === 2 || i2 === 5) && rng() < 0.5) ? 'f' : 'm', f2 = CJ.form(inf2, tense, i2, g2);
+        if (!f2) continue;
+        const v2 = CJ.tensesOf(inf2, f2.text, i2, g2);
+        if (v2.length === 1) { inf = inf2; i = i2; g = g2; f = f2; valid = v2; }
+      }
       const all = Object.keys(CJ.tenses).filter(t => t !== 'imperatif');
-      const opts = rng.shuffle(U.uniq([tense].concat(rng.sample(all.filter(t => t !== tense), 3)))).map(t => CJ.tenses[t].fr);
-      return { kind, prompt: 'Which tense is « ' + f.text + ' » ?', answer: { text: CJ.tenses[tense].fr, alts: [] }, options: opts, why: '« ' + inf + ' » (' + CJ.verbs[inf].en + '), ' + CJ.tenses[tense].fr + '.', meta: { tense, verb: inf } };
+      // If the isolated form is still ambiguous, every tense it can be is accepted (and said so).
+      const opts = rng.shuffle(U.uniq([tense].concat(rng.sample(all.filter(t => valid.indexOf(t) < 0), 3)))).map(t => CJ.tenses[t].fr);
+      const alts = valid.filter(t => t !== tense).map(t => CJ.tenses[t].fr);
+      return { kind, prompt: 'Which tense is « ' + f.text + ' » ?', answer: { text: CJ.tenses[tense].fr, alts }, options: opts,
+        why: '« ' + inf + ' » (' + CJ.verbs[inf].en + '), ' + valid.map(t => CJ.tenses[t].fr).join(' or ') + (valid.length > 1 ? ' — on its own this form can be either, so both are right.' : '.'), meta: { tense, verb: inf } };
     }
-    // conj: build distractors from other tenses / persons
-    const others = U.uniq(Object.keys(CJ.tenses).map(t => CJ.form(inf, t, i, g)).filter(Boolean).map(x => x.text).filter(x => x !== f.text));
-    const subj = tense === 'imperatif' ? ['', 'tu', '', 'nous', 'vous', ''][i] + ' (impératif)' : (g === 'f' && i === 2 ? 'elle' : g === 'f' && i === 5 ? 'elles' : CJ.subjects[i]);
-    return { kind, meta: { tense, verb: inf }, prompt: inf + ' · ' + subj + ' · ' + CJ.tenses[tense].fr, answer: f, options: rng.shuffle([f.text].concat(rng.sample(others, 3))), why: CJ.table(inf, tense, g).filter(Boolean).map(x => x.text).join(' · ') };
+    // vous + être: either say who « vous » is (then one agreement is right) or leave it open (all four are right)
+    let who = '';
+    if (i === 4 && CJ.verbs[inf].aux === 'etre' && /passe_compose|plus_que_parfait|futur_anterieur|conditionnel_passe/.test(tense) && rng() < 0.6) {
+      const A = rng.pick(AT().vousAddressees); g = A.g; f = CJ.form(inf, tense, 4, A.g, A.n); who = ' (' + A.label + ')';
+    }
+    // conj: build distractors from other tenses / persons (never another form that is also right)
+    const right = [f.text].concat(f.alts || []).map(CJ.norm);
+    const others = U.uniq(Object.keys(CJ.tenses).map(t => CJ.form(inf, t, i, g)).filter(Boolean).map(x => x.text).filter(x => right.indexOf(CJ.norm(x)) < 0));
+    if (who) { const wrongAgr = ['m', 'f'].map(g2 => ['sg', 'pl'].map(n2 => CJ.form(inf, tense, 4, g2, n2).text)).flat().filter(x => right.indexOf(CJ.norm(x)) < 0); others.unshift.apply(others, wrongAgr.slice(0, 2)); }
+    const subj = tense === 'imperatif' ? ['', 'tu', '', 'nous', 'vous', ''][i] + ' (impératif)' : (g === 'f' && i === 2 ? 'elle' : g === 'f' && i === 5 ? 'elles' : CJ.subjects[i]) + who;
+    const distract = who ? others.slice(0, 2).concat(rng.sample(others.slice(2), 1)) : rng.sample(others, 3);
+    return { kind, meta: { tense, verb: inf }, prompt: inf + ' · ' + subj + ' · ' + CJ.tenses[tense].fr, answer: f, options: rng.shuffle([f.text].concat(distract)), why: (who ? 'Agreement follows who « vous » is' + who + '. ' : (i === 4 && f.alts && f.alts.length > 1 ? 'Nothing says who « vous » is, so allé / allée / allés / allées-type agreements are all right. ' : '')) + CJ.table(inf, tense, g).filter(Boolean).map(x => x.text).join(' · ') };
   }
 
   UI.screens.atelierTopic = function (app, p) {
@@ -11702,7 +12017,7 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
     const title = R.place === 1 ? 'Bravo ! Médaille d’or !' : R.place === 2 ? 'Bravo ! Médaille d’argent !' : 'Bien joué ! Tu as fini le quiz !';
     app.innerHTML = `<div class="race-screen quiz-screen"><header class="topbar"><button class="icon-btn" id="c-home">🏠</button><div class="title"><b>Le grand quiz</b><span class="loc">${r.quizzes} quiz${r.quizGold ? ' · 🥇 ' + r.quizGold : ''}</span></div><div class="hud">${UI.hudHtml(s)}</div></header>
       <h2 class="center">${title}</h2>
-      <div class="quiz-medal center" id="c-medal">${medal}</div>
+      <div class="quiz-medal center" id="c-medal"><span>${medal}</span></div>
       <p class="center">Juste du premier coup : <b>${R.first} / ${R.asked}</b></p>
       <p class="center">Niveau atteint : <b class="lvl-stars">${stars(R.maxStep)}</b></p>
       <p class="center race-prize">${U.esc(RC.MODES[R.mi].fr)} · +${R.prize.coins} 🪙 · +${R.prize.xp} XP</p>
@@ -11749,7 +12064,7 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
     const el = U.h(`<div class="level-banner">${U.esc(text)}</div>`); wrap.appendChild(el); setTimeout(() => el.remove(), 1400);
   }
   function answer(s, q, i, bt) {
-    if (!R || R.phase !== 'race' || R.paused) return;
+    if (!R || R.phase !== 'race' || R.paused || q !== R.q) return;   // q !== R.q: this question was already answered
     const ok = i === q.ans;
     if (R.tries === 0) {
       R.asked++; if (ok) R.first++; (q.keys || []).forEach(k => PR.record(s.items, k, ok));

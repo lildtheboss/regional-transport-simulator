@@ -21,11 +21,14 @@
         'Negation goes around the auxiliary: Je n’ai pas mangé.', 'With avoir, the participle normally does not agree with the subject.'],
       uses: ['Hier, Inès a trouvé Pompon.', 'J’ai lu trois livres cette semaine.'],
       examples: [['Nous avons acheté des carottes.', 'We bought carrots.'], ['Tu as vu le chat ?', 'Did you see the cat?'], ['Elle n’a pas fini.', 'She hasn’t finished.']] },
-    { id: 'pc_etre', title: 'Le passé composé (être)', tenses: ['passe_compose'], verbs: ETRE, drills: ['aux', 'conj'],
+    { id: 'pc_etre', title: 'Le passé composé (être)', tenses: ['passe_compose'], verbs: ETRE, drills: ['aux', 'conj', 'aux', 'choose'], chooseSet: 'reflexive',
       intro: 'A small group of movement / change-of-state verbs, plus all reflexive verbs (se lever), use être. The participle then agrees with the subject like an adjective.',
       how: ['être (present) + participle: je suis allé(e), elles sont parties.', 'Agreement: add -e for feminine, -s for plural: Inès est arrivée. Sami et Léo sont partis.',
         'The classic list (“DR & MRS VANDERTRAMP”): devenir, revenir, monter, rester, sortir, venir, aller, naître, descendre, entrer, rentrer, tomber, retourner, arriver, mourir, partir, passer.',
-        'Reflexive verbs: je me suis levé(e), nous nous sommes amusé(e)s.', 'Monter, descendre, sortir, rentrer, passer take avoir when they have a direct object: J’ai monté les valises.'],
+        'Reflexive verbs also use être: je me suis levé(e), nous nous sommes amusé(e)s. But their participle does NOT simply agree with the subject. It agrees with the direct object only when that object comes BEFORE the verb.',
+        'Elle s’est lavée. → she washed herself: « s’ » (herself) is the thing washed, and it comes before the verb → add -e.',
+        'Elle s’est lavé les mains. → washed what? « les mains ». That answer comes AFTER the verb, so no agreement (here « s’ » only means “for herself”). Same with se brosser les dents: elles se sont brossé les dents.',
+        'Monter, descendre, sortir, rentrer, passer take avoir when they have a direct object: J’ai monté les valises. Elle a sorti le chien. Without one they take être: Elle est sortie.'],
       uses: ['Pompon est tombé du panier.', 'Elles sont arrivées à la fête.'],
       examples: [['Je suis allée au marché.', 'I (feminine) went to the market.'], ['Ils sont restés au parc.', 'They stayed at the park.'], ['Elle est née en 2020.', 'She was born in 2020.']] },
     { id: 'imparfait', title: 'L’imparfait', tenses: ['imparfait'], verbs: ALL, drills: ['conj', 'identify'],
@@ -86,7 +89,39 @@
       how: ['Nous stem + -ant: nous finissons → finissant, nous mangeons → mangeant.', 'Three exceptions: être → étant, avoir → ayant, savoir → sachant.', 'Gérondif: en + -ant, same subject as the main verb: Il chante en marchant. On apprend en jouant.'],
       uses: ['En lisant le petit mot, Inès a trouvé Pompon.'], examples: [['Elle est tombée en courant.', 'She fell while running.']] }
   ],
+  /* « Which auxiliary? » is always asked with a sentence: the answer can depend on the meaning. */
+  auxSentences: [
+    { v: 'sortir', s: 'Hier, elle ___ sortie à huit heures.', a: 'est', o: ['est', 'a'], why: 'No direct object: she went out → être, and sortie agrees with elle.' },
+    { v: 'sortir', s: 'Hier, elle ___ sorti le chien.', a: 'a', o: ['est', 'a'], why: 'Sorti what? « le chien » (a direct object) → avoir, and no agreement.' },
+    { v: 'monter', s: 'Nous ___ montés au deuxième étage.', a: 'sommes', o: ['sommes', 'avons'], why: 'We went up (movement, no object) → être.' },
+    { v: 'monter', s: 'Nous ___ monté les valises.', a: 'avons', o: ['sommes', 'avons'], why: 'Monté what? « les valises » → avoir.' },
+    { v: 'descendre', s: 'Elles ___ descendues du bus.', a: 'sont', o: ['sont', 'ont'], why: 'They got off (movement) → être, agreement -es.' },
+    { v: 'descendre', s: 'Elles ___ descendu la poubelle.', a: 'ont', o: ['sont', 'ont'], why: 'Descendu what? « la poubelle » → avoir.' },
+    { v: 'rentrer', s: 'Tu ___ rentrée tard hier soir ?', a: 'es', o: ['es', 'as'], why: 'You came home → être (rentrée agrees with a girl or woman).' },
+    { v: 'rentrer', s: 'Tu ___ rentré les vélos dans le garage ?', a: 'as', o: ['es', 'as'], why: 'Rentré what? « les vélos » → avoir.' },
+    { v: 'passer', s: 'Ils ___ passés chez Mamie Jo.', a: 'sont', o: ['sont', 'ont'], why: 'They stopped by (movement) → être.' },
+    { v: 'passer', s: 'Ils ___ passé une bonne journée.', a: 'ont', o: ['sont', 'ont'], why: 'Passé what? « une bonne journée » → avoir.' },
+    { v: 'aller', s: 'Samedi, Inès ___ allée au marché.', a: 'est', o: ['est', 'a'], why: 'Aller always takes être.' },
+    { v: 'arriver', s: 'Les invités ___ arrivés à midi.', a: 'sont', o: ['sont', 'ont'], why: 'Arriver always takes être.' },
+    { v: 'tomber', s: 'Pompon ___ tombé du panier.', a: 'est', o: ['est', 'a'], why: 'Tomber takes être.' },
+    { v: 'manger', s: 'Ce matin, j’___ mangé une pomme.', a: 'ai', o: ['ai', 'suis'], why: 'Most verbs, manger included, take avoir.' },
+    { v: 'finir', s: 'Nous ___ fini la mission.', a: 'avons', o: ['sommes', 'avons'], why: 'Finir takes avoir.' },
+    { v: 'prendre', s: 'Elle ___ pris le bus.', a: 'a', o: ['est', 'a'], why: 'Prendre takes avoir.' }
+  ],
+  /* Who « vous » is, when the prompt says so (then only one agreement is right). */
+  vousAddressees: [
+    { label: 'to Madame Roy, one woman, polite', g: 'f', n: 'sg' },
+    { label: 'to Monsieur Roy, one man, polite', g: 'm', n: 'sg' },
+    { label: 'to Inès and Lila, two girls', g: 'f', n: 'pl' },
+    { label: 'to Sami and Inès, a boy and a girl', g: 'm', n: 'pl' }
+  ],
   choose: {
+    reflexive: [
+      { s: 'Ce matin, elle s’est ___. (laver)', a: 'lavée', o: ['lavée', 'lavé'], why: 'She washed herself: « s’ » is what was washed and it comes before the verb → agreement (-e).' },
+      { s: 'Ce matin, elle s’est ___ les mains. (laver)', a: 'lavé', o: ['lavé', 'lavée'], why: 'Washed what? « les mains », which comes after the verb → no agreement.' },
+      { s: 'Les enfants se sont ___ tôt. (lever)', a: 'levés', o: ['levés', 'levé'], why: 'They got (themselves) up: « se » comes before the verb → agreement.' },
+      { s: 'Elles se sont ___ les dents. (brosser)', a: 'brossé', o: ['brossé', 'brossées'], why: 'Brushed what? « les dents », after the verb → no agreement.' }
+    ],
     pcimp: [
       { s: 'Quand j’étais petite, je ___ au parc tous les jours. (jouer)', a: 'jouais', o: ['jouais', 'ai joué'], why: 'Habit in the past → imparfait.' },
       { s: 'Hier, Inès ___ un lapin au refuge. (trouver)', a: 'a trouvé', o: ['a trouvé', 'trouvait'], why: 'One completed event at a specific time → passé composé.' },

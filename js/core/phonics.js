@@ -1,8 +1,11 @@
 /* Visual phonics supports (tutor-controlled, never automatic, never audio).
    - syllables(word): written-syllable chunks (la·pin, cha·peau, gre·nouil·le)
    - silent(word, nextWord): indexes of letters that are silent IN THIS CONTEXT.
-     The rules are deliberately conservative: when a letter might be pronounced
-     (liaison, numbers such as six/dix/huit, loanwords), it is NOT marked.
+     Liaison (see PH.liaisonKind): only a REQUIRED liaison (les‿enfants, un petit‿ami, ils‿ont) keeps the final
+     consonant; an optional one (ils parlent‿avec) stays silent here and is shown as « liaison possible » by
+     js/core/sounds.js; a forbidden one (un chat / orange, et / un, les / hérissons) stays silent.
+     -ent: silent in verbs (ils parlent, ils arrivent — the whole ending), pronounced « an » in words such as
+     souvent, moment, le vent (see ENT_PRON), « in » in vient / tient.
    Add exceptions or overrides in content/phonics-overrides.js. */
 (function (root) {
   'use strict';
@@ -110,14 +113,68 @@
   const T_EXC = new Set(['huit', 'sept', 'net', 'but', 'chut', 'zut', 'short', 'basket', 'ouest', 'test', 'toast', 'est', 'août', 'brut', 'kit', 'mat']);
   const D_EXC = new Set(['sud', 'david', 'bled']);
   const NO_LIAISON = new Set(['et']);
-  const H_ASP = /^(hérisson|hibou|hiboux|haricot|hamster|héros|haut|hache|halte|hall|hasard|honte|huit|hockey|hotte|housse)/;
+  const H_ASP = /^(hérisson|hibou|hiboux|haricot|hamster|héros|haut|hache|halte|hall|hasard|honte|huit|hockey|hotte|housse|hangar|harpe|hutte|homard|hublot|hurl|héron|hêtre|haie|hareng|hanche|héro)/;
+  const NO_LIAISON_NEXT = /^(onze|onzième|oui|ouistiti|yaourt|yoga|yo-yo|yoyo|uhlan)/;
 
   function startsWithVowelSound(w) {
     if (!w) return false;
-    const low = w.toLowerCase().replace(/^[«"(]/, '');
+    const low = w.toLowerCase().replace(/^[«"(]/, '').replace(/’/g, "'");
+    if (NO_LIAISON_NEXT.test(low)) return false;
     if (/^h/.test(low)) return !H_ASP.test(low);
     return isV(low[0]);
   }
+  PH.vowelStart = startsWithVowelSound;
+
+  /* -ent at the end of a word. 'verb' = the whole -ent is silent (ils parlent); 'an' = pronounced, t silent
+     (souvent, le vent, un moment); 'in' = vient / tient (t silent). Unknown -ent words of 5+ letters are
+     treated as verbs: in these texts they nearly always are (add real exceptions to ENT_PRON). */
+  const ENT_PRON = new Set(['moment', 'client', 'comment', 'vent', 'présent', 'souvent', 'argent', 'récent', 'accident',
+    'urgent', 'patient', 'impatient', 'parent', 'grand-parent', 'accent', 'absent', 'content', 'mécontent', 'dent', 'cent',
+    'lent', 'serpent', 'talent', 'agent', 'sergent', 'président', 'intelligent', 'excellent', 'prudent', 'violent',
+    'innocent', 'différent', 'évident', 'orient', 'occident', 'continent', 'adolescent', 'couvent', 'équivalent',
+    'fréquent', 'insolent', 'pourcent', 'torrent', 'transparent', 'apparent', 'compétent', 'décent', 'permanent',
+    'précédent', 'résident', 'strident', 'turbulent', 'ingrédient', 'quotient', 'trident', 'régent', 'silencieusement',
+    'entent', 'pendant', 'onguent', 'aimant']);
+  const MENT_VERBS = new Set(['aiment', 'dorment', 'endorment', 'ferment', 'enferment', 'allument', 'rallument', 'fument',
+    'parfument', 'impriment', 'suppriment', 'expriment', 'animent', 'abîment', 'calment', 'riment', 'sèment', 'nomment',
+    'consomment', 'gomment', 'affirment', 'confirment', 'forment', 'transforment', 'informent', 'réclament', 'proclament',
+    'exclament', 'germent', 'arment', 'désarment', 'alarment', 'charment', 'rament', 'résument', 'assument', 'chôment',
+    'embaument', 'priment', 'déforment', 'enrhument']);
+  const IENT_IN = /^(re|de|sou|con|ob|appar|main|pré|inter|sur|ad|par|ab|dé|re)?(v|t)ient$/;
+  PH.entKind = function (low) {
+    if (!/ent$/.test(low)) return null;
+    if (/aient$/.test(low)) return 'verb';
+    if (IENT_IN.test(low)) return 'in';
+    if ((OV().verbs3pl || []).indexOf(low) >= 0 || MENT_VERBS.has(low)) return 'verb';
+    if (ENT_PRON.has(low) || /ment$/.test(low) || low.length <= 4) return 'an';
+    return 'verb';
+  };
+
+  /* Liaison between this word and the next: 'req' (required: determiners, subject pronouns, adjectives before
+     the noun, short prepositions/adverbs — les‿enfants, ils‿ont, un petit‿ami, dans‿une), 'opt' (optional: verbs
+     and a few adverbs — ils parlent‿avec, nous avons‿un, pas‿encore), or 'none' (forbidden or not possible:
+     after et, after a singular noun such as chat, before an h aspiré, ours / bus whose s is always heard). */
+  const LIAISON_REQ = new Set(['les', 'des', 'mes', 'tes', 'ses', 'ces', 'aux', 'nos', 'vos', 'leurs', 'aucun', 'deux',
+    'trois', 'six', 'dix', 'vingt', 'cent', 'quels', 'quelles', 'quelques', 'plusieurs', 'certains', 'certaines', 'toutes',
+    'autres', 'ils', 'elles', 'on', 'nous', 'vous', 'en', 'dans', 'chez', 'sans', 'très', 'tout', 'quand', 'dont', 'est',
+    'petit', 'petits', 'petites', 'grand', 'grands', 'grandes', 'gros', 'bon', 'bons', 'bonnes', 'beaux', 'belles',
+    'mauvais', 'mauvaises', 'vieux', 'nouveaux', 'jeunes', 'jolis', 'jolies', 'longs', 'gentils', 'premier', 'premiers',
+    'premières', 'derniers', 'dernières', 'un', 'mon', 'ton', 'son', 'aucun', 'rien', 'bien']);
+  const LIAISON_OPT = new Set(['avons', 'avez', 'sommes', 'êtes', 'allons', 'allez', 'sont', 'ont', 'font', 'vont', 'était',
+    'avait', 'étaient', 'avaient', 'fait', 'dit', 'peut', 'veut', 'doit', 'faut', 'vais', 'vas', 'suis', 'es', 'pas',
+    'jamais', 'toujours', 'après', 'depuis', 'assez', 'trop', 'beaucoup', 'mais', 'sous', 'puis', 'voit', 'part', 'met',
+    'prend', 'sort', 'court', 'dort', 'vient', 'tient', 'devient', 'revient']);
+  PH.liaisonKind = function (word, next) {
+    if (!word || !next || !startsWithVowelSound(next)) return 'none';
+    let low = String(word).replace(/[.,!?;:«»"()]/g, '').toLowerCase().replace(/’/g, "'");
+    if (/[.,!?;:»)]$/.test(String(word))) return 'none';            // no liaison across punctuation
+    const ap = low.lastIndexOf("'"); if (ap >= 0) low = low.slice(ap + 1);
+    if (!low || NO_LIAISON.has(low)) return 'none';
+    if (LIAISON_REQ.has(low)) return 'req';
+    if (NEVER.has(low)) return 'none';
+    if (LIAISON_OPT.has(low) || PH.entKind(low) === 'verb' || /(aient|ait)$/.test(low)) return 'opt';
+    return 'none';
+  };
 
   function finalConsonant(b) {
     const last = b[b.length - 1];
@@ -151,9 +208,7 @@
       low.split('-').forEach(part => { PH.silent(part, null).forEach(i => idx.push(p + i)); p += part.length + 1; });
     } else {
       idx = [];
-      const verbs = OV().verbs3pl || [];
-      if (/aient$/.test(low)) idx.push(low.length - 3, low.length - 2, low.length - 1);
-      else if (/ent$/.test(low) && verbs.indexOf(low) >= 0) idx.push(low.length - 3, low.length - 2, low.length - 1);
+      if (PH.entKind(low) === 'verb') idx.push(low.length - 3, low.length - 2, low.length - 1);
       else if (/[sx]$/.test(low) && low.length > 1) {
         idx.push(low.length - 1);
         const base = low.slice(0, -1);
@@ -163,8 +218,8 @@
       }
       if (low[0] === 'h') idx.unshift(0);
     }
-    // Liaison guard: a final consonant may be pronounced before a vowel sound.
-    if (nextWord && startsWithVowelSound(nextWord) && !NO_LIAISON.has(low)) {
+    // Required liaison: the final consonant is pronounced (les‿enfants, un petit‿ami). Optional ones stay silent here.
+    if (nextWord && PH.liaisonKind(word, nextWord) === 'req') {
       idx = idx.filter(i => i !== low.length - 1 || !/[sxztdnp]/.test(low[i]));
     }
     return idx.map(i => i + offset).sort((a, b) => a - b);
@@ -183,6 +238,19 @@
       if (m[3]) toks.push({ punct: m[3] });
     });
     return toks;
+  };
+  /* For each word token, the word that follows it in speech (null when punctuation comes in between, so there is
+     never a liaison across a comma or a full stop). Used by every reading view so colours, silent letters and
+     liaisons are the same in the sentence, the focus reader, the word workshop and the quizzes. */
+  PH.nextWords = function (toks) {
+    const out = []; let last = -1, broken = false;
+    toks.forEach(t => {
+      if (t.punct) { broken = true; return; }
+      if (t.space) return;
+      if (last >= 0) out[last] = broken ? null : t.word;
+      out.push(null); last = out.length - 1; broken = false;
+    });
+    return out;
   };
   // Split a passage into sentences (keeps the final punctuation)
   PH.sentences = function (text) {

@@ -87,18 +87,22 @@
       const opts = r.textOpts ? `<div class="agree-pic">${W.pic(r.pic)}</div>` + W.options(r.textOpts, 'text') : W.options(r.opts);
       el.innerHTML = `<div class="pick">${prompt}${head}<div class="round-dots">${st.rounds.map((_, i) => `<span class="${i < st.i ? 'on' : i === st.i ? 'cur' : ''}"></span>`).join('')}</div>${opts}</div>`;
       W.bindReadText(el);
-      const keys = ACT.pick.keys(step, r);
+      const keys = ACT.pick.keys(step, r), lock = W.roundLock(), round = st.i;
       U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
+        if (lock.done || st.i !== round) return;          // double tap: the round was already answered
         const i = +b.dataset.i;
         W.track(api, st, 'r' + st.i, keys, i === r.ans);
         if (i === r.ans) {
+          lock.done = true;
+          U.$$('.opt', el).forEach(x => { x.disabled = x !== b; });
           b.classList.add('right');
           st.chosen.push(r.textOpts ? Object.assign({}, r.pic) : r.opts[i]);
           if (step.save) api.setLs(step.save, r.opts ? r.opts[i] : r.pic);
           st.i++;
           W.toast(true);
           api.save();
-          setTimeout(() => { if (st.i >= st.rounds.length) api.complete(); api.rerender(); }, 650);
+          if (st.i >= st.rounds.length) api.complete();     // credit at once, even if the child leaves during the animation
+          api.later(() => api.rerender(), 650);
         } else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong(r.textOpts ? 'Regarde le nom : masculin ou féminin ? un ou plusieurs ?' : 'Relis l’indice.'); }
       }));
     },
@@ -135,22 +139,26 @@
         else qhtml = `<p class="q">${U.esc(FR.typo(q.q))}</p>` + W.options(q.kind === 'vf' ? ['Vrai', 'Faux'] : q.opts, 'text');
       } else qhtml = `<p class="q">Bravo ! Tu as répondu à toutes les questions.</p>`;
       const sents = ARA.phonics.sentences(t.text);
-      const passage = `<div class="passage ${st.showText ? '' : 'collapsed'}">${t.title ? `<h3>${U.esc(t.title)}</h3>` : ''}<div class="readtext rt-${W.soundMode()}">${sents.map((s, i) => `<span class="sent ${q && q.kind === 'evidence' ? 'ev' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${W.soundLine(s)}</span>`).join(' ')}</div></div>`;
+      const ctx = /^quiz/.test(step.id) ? 'quiz' : null;  // story quizzes (« Les questions ») follow « Sound colours in quizzes »
+      const passage = `<div class="passage ${st.showText ? '' : 'collapsed'}">${t.title ? `<h3>${U.esc(t.title)}</h3>` : ''}<div class="readtext rt-${W.soundMode(ctx)}">${sents.map((s, i) => `<span class="sent ${q && q.kind === 'evidence' ? 'ev' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${W.soundLine(s)}</span>`).join(' ')}</div></div>`;
       el.innerHTML = `<div class="questions">${t.pic ? `<div class="q-pic">${W.storyScene(api.resolveScene(t.pic), api.student, api.ls)}</div>` : ''}` +
         `<button class="toggle-text small">${st.showText ? 'Cacher le texte' : 'Relire le texte'}</button>${passage}` +
         `<div class="qbox"><div class="round-dots">${t.qs.map((_, i) => `<span class="${i < st.i ? 'on' : i === st.i ? 'cur' : ''}"></span>`).join('')}</div>${qhtml}</div></div>`;
       U.$('.toggle-text', el).addEventListener('click', () => { st.showText = !st.showText; api.rerender(); });
       const qkey = q ? (q.kind === 'evidence' ? 'q:ev' : q.kind === 'inference' ? 'q:inf' : 'q:lit') : null;
+      const lock = W.roundLock(), round = st.i;
       U.$$('.sent', el).forEach(s => s.addEventListener('click', () => {
         if (q && q.kind === 'evidence') {
+          if (lock.done || st.i !== round) return;
           const good = (Array.isArray(q.ev) ? q.ev : [q.ev]).indexOf(+s.dataset.i) >= 0;
           W.track(api, st, 'q' + st.i, [qkey], good);
           if (good) { s.classList.add('right'); next(); }
           else { s.classList.add('wrong'); setTimeout(() => s.classList.remove('wrong'), 600); api.wrong('Relis le texte.'); }
         } else ARA.ui.openFocus(s.dataset.sent);
       }));
-      const next = () => { W.toast(true); st.i++; api.save(); setTimeout(() => { if (st.i >= t.qs.length) api.complete(); api.rerender(); }, 600); };
+      const next = () => { lock.done = true; W.toast(true); st.i++; api.save(); if (st.i >= t.qs.length) api.complete(); api.later(() => api.rerender(), 600); };
       U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
+        if (lock.done || st.i !== round) return;
         const i = +b.dataset.i;
         const ok = q.kind === 'vf' ? (i === 0) === !!q.ans : (Array.isArray(q.ans) ? q.ans.indexOf(i) >= 0 : i === q.ans);
         W.track(api, st, 'q' + st.i, [qkey], ok);

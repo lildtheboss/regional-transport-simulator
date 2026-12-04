@@ -106,6 +106,7 @@
   };
   CJ.participePresent = (v) => v.ppr || join(nousStem(v), 'ant');
   CJ.aux = (v) => v.aux === 'etre' ? 'être' : 'avoir';
+  CJ.DUAL = ['monter', 'descendre', 'sortir', 'rentrer', 'passer', 'retourner'];   // être, or avoir with a direct object
 
   // Subject + verb with elision (j’ai, j’aime, que j’aie)
   CJ.withSubject = function (i, form, subj) {
@@ -134,19 +135,30 @@
   };
 
   /* Conjugate: returns the full phrase for person i (0–5), e.g. "j’ai mangé".
-     g: gender for être agreement (default 'm'). Returns {text, alts} where alts are also-correct answers. */
-  CJ.form = function (inf, tense, i, g) {
+     g: gender for être agreement (default 'm'). Returns {text, alts} where alts are also-correct answers.
+     With être, « vous » can be one person or several, a man or a woman: when nothing says who « vous » is, all four
+     forms are accepted (vous êtes allé / allée / allés / allées). vous: 'sg' | 'pl' fixes the number (the prompt
+     names the addressee) and then only the matching agreement is accepted. */
+  CJ.form = function (inf, tense, i, g, vous) {
     const v = V[inf]; if (!v) throw new Error('verb ' + inf);
     g = g || 'm';
     const subj = g === 'f' && i === 2 ? 'elle' : g === 'f' && i === 5 ? 'elles' : CJ.subjects[i];
     const s = (form) => CJ.withSubject(i, form, subj);
-    const compound = (auxForms) => {
+    const compound = (auxForms, avoirForms) => {
       const etre = v.aux === 'etre';
+      if (etre && i === 4 && vous) {                                   // the addressee is known: one right agreement
+        const pp1 = agree(CJ.pp(v), vous === 'pl' ? 4 : 0, g);
+        return { text: s(auxForms[i] + ' ' + pp1), alts: CJ.DUAL.indexOf(inf) >= 0 && avoirForms ? [s(avoirForms[i] + ' ' + CJ.pp(v))] : [] };
+      }
       const pp = etre ? agree(CJ.pp(v), i, g) : CJ.pp(v);
       const text = s(auxForms[i] + ' ' + pp);
-      const alts = [];
+      let alts = [];
       if (etre && (i === 0 || i === 1 || i === 3 || i === 4)) { const other = agree(CJ.pp(v), i, g === 'm' ? 'f' : 'm'); alts.push(s(auxForms[i] + ' ' + other)); }
-      if (etre && i === 4) alts.push(s(auxForms[i] + ' ' + CJ.pp(v)));
+      if (etre && i === 4) { alts.push(s(auxForms[i] + ' ' + agree(CJ.pp(v), 0, 'm'))); alts.push(s(auxForms[i] + ' ' + agree(CJ.pp(v), 0, 'f'))); }
+      // monter, descendre, sortir, rentrer, passer: with a direct object they take avoir (il a monté les valises),
+      // so a bare « monter · il · passé composé » also accepts the avoir form.
+      if (etre && CJ.DUAL.indexOf(inf) >= 0 && avoirForms) alts.push(s(avoirForms[i] + ' ' + CJ.pp(v)));
+      alts = alts.filter((x, k) => x !== text && alts.indexOf(x) === k);
       return { text, alts };
     };
     const auxV = V[v.aux === 'etre' ? 'être' : 'avoir'];
@@ -157,15 +169,21 @@
       case 'conditionnel': return { text: s(CJ.conditionnel(v)[i]), alts: [] };
       case 'passe_simple': return { text: s(CJ.passeSimple(v)[i]), alts: [] };
       case 'subjonctif': return { text: CJ.withSubject(i, CJ.subjonctif(v)[i], 'que ' + subj).replace(/^que (il|elle)/, 'qu’$1'), alts: [] };
-      case 'passe_compose': return compound(CJ.present(auxV));
-      case 'plus_que_parfait': return compound(CJ.imparfait(auxV));
-      case 'futur_anterieur': return compound(CJ.futur(auxV));
-      case 'conditionnel_passe': return compound(CJ.conditionnel(auxV));
+      case 'passe_compose': return compound(CJ.present(auxV), CJ.present(V.avoir));
+      case 'plus_que_parfait': return compound(CJ.imparfait(auxV), CJ.imparfait(V.avoir));
+      case 'futur_anterieur': return compound(CJ.futur(auxV), CJ.futur(V.avoir));
+      case 'conditionnel_passe': return compound(CJ.conditionnel(auxV), CJ.conditionnel(V.avoir));
       case 'futur_proche': return { text: s(CJ.present(V.aller)[i] + ' ' + v.inf), alts: [] };
       case 'passe_recent': return { text: s(CJ.present(V.venir)[i] + ' ' + (isV(v.inf) ? 'd’' : 'de ') + v.inf), alts: [] };
       case 'imperatif': { const im = CJ.imperatif(v); if (!im || [1, 3, 4].indexOf(i) < 0) return null; return { text: im[[1, 3, 4].indexOf(i)] + ' !', alts: [im[[1, 3, 4].indexOf(i)]] }; }
     }
     return null;
+  };
+  /* Every tense in which this verb, person and gender give exactly this text (il dit = présent AND passé simple;
+     je finis = présent AND passé simple). Used so a « which tense? » question never marks a valid answer wrong. */
+  CJ.tensesOf = function (inf, text, i, g) {
+    const n = CJ.norm(text);
+    return Object.keys(CJ.tenses).filter(t => { const f = CJ.form(inf, t, i, g); return f && [f.text].concat(f.alts || []).some(x => CJ.norm(x) === n); });
   };
   CJ.table = function (inf, tense, g) { return [0, 1, 2, 3, 4, 5].map(i => CJ.form(inf, tense, i, g)); };
   // Normalise an answer for comparison (apostrophes, spaces, case, final punctuation)

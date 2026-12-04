@@ -66,10 +66,10 @@
       return { kind, prompt: it.s, answer: { text: it.a, alts: [] }, options: rng.shuffle(it.o), why: it.why || '' };
     }
     if (kind === 'aux') {
-      const pool = verbs.concat(['manger', 'finir', 'prendre', 'voir', 'faire']);
-      const inf = rng.pick(pool);
-      const a = CJ.aux(CJ.verbs[inf]);
-      return { kind, meta: { tense: 'passe_compose', verb: inf }, prompt: 'Passé composé: which auxiliary does « ' + inf + ' » take?', answer: { text: a, alts: [] }, options: ['avoir', 'être'], why: a === 'être' ? inf + ' is one of the être verbs (movement / change of state).' : 'Most verbs use avoir.' };
+      /* Always a full sentence: monter, descendre, sortir, rentrer and passer take être when they mean movement of the
+         subject and avoir when they have a direct object (Hier, elle est sortie / Hier, elle a sorti le chien). */
+      const it = rng.pick(AT().auxSentences);
+      return { kind, meta: { tense: 'passe_compose', verb: it.v }, prompt: it.s, answer: { text: it.a, alts: [] }, options: it.o.slice(), why: it.why };
     }
     if (kind === 'ppr') {
       const inf = rng.pick(verbs);
@@ -85,14 +85,33 @@
       f = CJ.form(inf, tense, i, g);
     } while (!f && guard++ < 30);
     if (kind === 'identify') {
+      // Prefer a form that belongs to one tense only (il dit and je finis are both présent and passé simple).
+      let valid = CJ.tensesOf(inf, f.text, i, g), tries = 0;
+      while (valid.length > 1 && tries++ < 25) {
+        const inf2 = rng.pick(verbs), i2 = rng.int(0, 5), g2 = (CJ.verbs[inf2].aux === 'etre' && (i2 === 2 || i2 === 5) && rng() < 0.5) ? 'f' : 'm', f2 = CJ.form(inf2, tense, i2, g2);
+        if (!f2) continue;
+        const v2 = CJ.tensesOf(inf2, f2.text, i2, g2);
+        if (v2.length === 1) { inf = inf2; i = i2; g = g2; f = f2; valid = v2; }
+      }
       const all = Object.keys(CJ.tenses).filter(t => t !== 'imperatif');
-      const opts = rng.shuffle(U.uniq([tense].concat(rng.sample(all.filter(t => t !== tense), 3)))).map(t => CJ.tenses[t].fr);
-      return { kind, prompt: 'Which tense is « ' + f.text + ' » ?', answer: { text: CJ.tenses[tense].fr, alts: [] }, options: opts, why: '« ' + inf + ' » (' + CJ.verbs[inf].en + '), ' + CJ.tenses[tense].fr + '.', meta: { tense, verb: inf } };
+      // If the isolated form is still ambiguous, every tense it can be is accepted (and said so).
+      const opts = rng.shuffle(U.uniq([tense].concat(rng.sample(all.filter(t => valid.indexOf(t) < 0), 3)))).map(t => CJ.tenses[t].fr);
+      const alts = valid.filter(t => t !== tense).map(t => CJ.tenses[t].fr);
+      return { kind, prompt: 'Which tense is « ' + f.text + ' » ?', answer: { text: CJ.tenses[tense].fr, alts }, options: opts,
+        why: '« ' + inf + ' » (' + CJ.verbs[inf].en + '), ' + valid.map(t => CJ.tenses[t].fr).join(' or ') + (valid.length > 1 ? ' — on its own this form can be either, so both are right.' : '.'), meta: { tense, verb: inf } };
     }
-    // conj: build distractors from other tenses / persons
-    const others = U.uniq(Object.keys(CJ.tenses).map(t => CJ.form(inf, t, i, g)).filter(Boolean).map(x => x.text).filter(x => x !== f.text));
-    const subj = tense === 'imperatif' ? ['', 'tu', '', 'nous', 'vous', ''][i] + ' (impératif)' : (g === 'f' && i === 2 ? 'elle' : g === 'f' && i === 5 ? 'elles' : CJ.subjects[i]);
-    return { kind, meta: { tense, verb: inf }, prompt: inf + ' · ' + subj + ' · ' + CJ.tenses[tense].fr, answer: f, options: rng.shuffle([f.text].concat(rng.sample(others, 3))), why: CJ.table(inf, tense, g).filter(Boolean).map(x => x.text).join(' · ') };
+    // vous + être: either say who « vous » is (then one agreement is right) or leave it open (all four are right)
+    let who = '';
+    if (i === 4 && CJ.verbs[inf].aux === 'etre' && /passe_compose|plus_que_parfait|futur_anterieur|conditionnel_passe/.test(tense) && rng() < 0.6) {
+      const A = rng.pick(AT().vousAddressees); g = A.g; f = CJ.form(inf, tense, 4, A.g, A.n); who = ' (' + A.label + ')';
+    }
+    // conj: build distractors from other tenses / persons (never another form that is also right)
+    const right = [f.text].concat(f.alts || []).map(CJ.norm);
+    const others = U.uniq(Object.keys(CJ.tenses).map(t => CJ.form(inf, t, i, g)).filter(Boolean).map(x => x.text).filter(x => right.indexOf(CJ.norm(x)) < 0));
+    if (who) { const wrongAgr = ['m', 'f'].map(g2 => ['sg', 'pl'].map(n2 => CJ.form(inf, tense, 4, g2, n2).text)).flat().filter(x => right.indexOf(CJ.norm(x)) < 0); others.unshift.apply(others, wrongAgr.slice(0, 2)); }
+    const subj = tense === 'imperatif' ? ['', 'tu', '', 'nous', 'vous', ''][i] + ' (impératif)' : (g === 'f' && i === 2 ? 'elle' : g === 'f' && i === 5 ? 'elles' : CJ.subjects[i]) + who;
+    const distract = who ? others.slice(0, 2).concat(rng.sample(others.slice(2), 1)) : rng.sample(others, 3);
+    return { kind, meta: { tense, verb: inf }, prompt: inf + ' · ' + subj + ' · ' + CJ.tenses[tense].fr, answer: f, options: rng.shuffle([f.text].concat(distract)), why: (who ? 'Agreement follows who « vous » is' + who + '. ' : (i === 4 && f.alts && f.alts.length > 1 ? 'Nothing says who « vous » is, so allé / allée / allés / allées-type agreements are all right. ' : '')) + CJ.table(inf, tense, g).filter(Boolean).map(x => x.text).join(' · ') };
   }
 
   UI.screens.atelierTopic = function (app, p) {
