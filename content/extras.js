@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  // kind: outfit (wardrobe + avatar), animal (map + creations), improvement (map), sticker (mini-books)
+  // kind: outfit (wardrobe, worn at once), animal / improvement / sticker (a set spot in the child's own place, js/art/homes.js; stickers also in mini-books)
   // unit: a mission in that unit must be completed first. skill/skillMin: stars needed in a skill.
   const list = [
     { id: 'o-robe-turq', kind: 'outfit', spec: 'robe:turquoise', fr: 'une robe turquoise', cost: 3, unit: 1 },
@@ -19,12 +19,12 @@
     { id: 'a-tortue', kind: 'animal', spec: 'tortue', fr: 'une tortue', cost: 5, unit: 3 },
     { id: 'a-perroquet', kind: 'animal', spec: 'perroquet:rouge', fr: 'un perroquet rouge', cost: 6, unit: 5, skill: 'lecture', skillMin: 6 },
     { id: 'a-canard', kind: 'animal', spec: 'canard:jaune', fr: 'un canard jaune', cost: 4, unit: 5 },
-    { id: 'i-fleurs', kind: 'improvement', spec: 'fleurs', icon: '🌷', fr: 'des fleurs sur la place', cost: 3, unit: 1 },
-    { id: 'i-lampions', kind: 'improvement', spec: 'lampions', icon: '🏮', fr: 'des lampions pour la fête', cost: 4, unit: 3, skill: 'parole', skillMin: 3 },
-    { id: 'i-banc', kind: 'improvement', spec: 'bancbleu', icon: '🪑', fr: 'un banc bleu au parc', cost: 3, unit: 5 },
+    { id: 'i-fleurs', kind: 'improvement', spec: 'fleurs', icon: '🌷', fr: 'des pots de fleurs', cost: 3, unit: 1 },
+    { id: 'i-lampions', kind: 'improvement', spec: 'lampions', icon: '🏮', fr: 'des lampions', cost: 4, unit: 3, skill: 'parole', skillMin: 3 },
+    { id: 'i-banc', kind: 'improvement', spec: 'bancbleu', icon: '🪑', fr: 'un banc bleu', cost: 3, unit: 5 },
     { id: 'i-cabane', kind: 'improvement', spec: 'cabanearbre', icon: '🌳', fr: 'une cabane dans l’arbre', cost: 6, unit: 5, skill: 'creation', skillMin: 2 },
-    { id: 'i-arc', kind: 'improvement', spec: 'arcenciel', icon: '🌈', fr: 'un arc-en-ciel sur le mur', cost: 5, unit: 4 },
-    { id: 'i-mural', kind: 'improvement', spec: 'mural', icon: '🎨', fr: 'une enseigne pour le marché', cost: 3, unit: 3 },
+    { id: 'i-arc', kind: 'improvement', spec: 'arcenciel', icon: '🌈', fr: 'un arc-en-ciel', cost: 5, unit: 4 },
+    { id: 'i-mural', kind: 'improvement', spec: 'mural', icon: '🎨', fr: 'une enseigne avec mon prénom', cost: 3, unit: 3 },
     { id: 's-gateau', kind: 'sticker', spec: 'gateau', fr: 'un gâteau', cost: 1, unit: 1 },
     { id: 's-ballon', kind: 'sticker', spec: 'ballon:rouge', fr: 'un ballon rouge', cost: 1, unit: 1 },
     { id: 's-fleur', kind: 'sticker', spec: 'fleur:violet', fr: 'une fleur violette', cost: 1, unit: 2 },

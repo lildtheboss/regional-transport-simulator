@@ -146,16 +146,21 @@
       if (st.mode === 'list') {
         const listHtml = `<div class="shoplist note-card"><h3>${U.esc(api.byBand(step.listTitle) || 'Ma liste')}</h3>${d.list.map(l => `<div class="line-item">${d.pictureList || api.support ? `<span class="li-pic">${W.pic(l.k || { t: l.t })}</span>` : ''}<span class="sent rt-${W.soundMode()}" data-sent="${U.esc(l.words)}">${W.soundLine(l.text)}</span></div>`).join('')}</div>`;
         const items = Object.keys(st.basket).map(k => ({ k, n: st.basket[k] }));
-        el.innerHTML = `<div class="pack">${listHtml}<div class="shelf">${d.shelf.map(t => `<div class="src"><button class="card add" data-t="${t}" aria-label="ajouter">${W.pic(t)}<span class="plus">+1</span></button>${d.bundles ? `<button class="btn small add10" data-t="${t}">+10</button>` : ''}</div>`).join('')}</div>` +
-          `<div class="basket" data-drop="basket">${ACT.pack.basketSvg(items)}<div class="basket-ctrl">${items.filter(i => i.n > 0).map(i => `<button class="btn small rem" data-t="${i.k}">− ${U.esc(L.nouns[A.parse(i.k).t].sg)}</button>${i.n >= 10 && d.bundles ? `<button class="btn small rem10" data-t="${i.k}">−10</button>` : ''}`).join('')}</div></div>` +
+        const name = (t) => U.esc(L.nouns[A.parse(t).t].sg);
+        // Drag a fruit into the basket (tap works too); a box of ten when the list needs big numbers;
+        // drag a fruit back out of the basket (or tap it) to take one out.
+        el.innerHTML = `<div class="pack">${listHtml}<div class="pack-play">
+          <div class="shelf" data-zone="shelf"><p class="pack-hint">Glisse dans le panier ⤵</p>${d.shelf.map(t => `<div class="src"><button class="card add" data-t="${t}" aria-label="${name(t)} : dans le panier">${W.pic(t)}</button>${d.bundles ? `<button class="card add10" data-t="${t}" aria-label="dix : dans le panier">${W.pic(t + '#10')}<span class="ten">10</span></button>` : ''}</div>`).join('')}</div>
+          <div class="basket ${st._plop ? 'plop' : ''}" data-zone="basket">${ACT.pack.basketSvg(items)}
+            ${items.length ? `<div class="bk-items">${items.map(i => `<button class="card bk-take" data-t="${i.k}" aria-label="enlever : ${name(i.k)}">${W.pic(i.k)}</button>${i.n >= 10 && d.bundles ? `<button class="card bk-take10" data-t="${i.k}" aria-label="enlever dix">${W.pic(i.k + '#10')}<span class="ten">10</span></button>` : ''}`).join('')}</div><p class="pack-hint">Pour enlever, glisse hors du panier.</p>` : ''}
+          </div></div>` +
           `<button class="btn check">C’est prêt !</button></div>`;
+        st._plop = false;
         U.$$('.shoplist .sent', el).forEach(s => s.addEventListener('click', () => ARA.ui.openFocus(s.dataset.sent)));
-        const ch = (t, k) => { st.basket[t] = Math.max(0, (st.basket[t] || 0) + k); if (!st.basket[t]) delete st.basket[t]; api.save(); api.rerender(); };
-        U.$$('.add', el).forEach(b => b.addEventListener('click', () => ch(b.dataset.t, 1)));
-        U.$$('.add10', el).forEach(b => b.addEventListener('click', () => ch(b.dataset.t, 10)));
-        U.$$('.rem', el).forEach(b => b.addEventListener('click', () => ch(b.dataset.t, -1)));
-        U.$$('.rem10', el).forEach(b => b.addEventListener('click', () => ch(b.dataset.t, -10)));
-        W.dragTap(U.$('.pack', el), { itemSel: '.add', dropSel: '.basket', onDrop: (it) => ch(it.dataset.t, 1) });
+        const ch = (t, k) => { st.basket[t] = Math.max(0, (st.basket[t] || 0) + k); if (!st.basket[t]) delete st.basket[t]; if (k > 0) st._plop = true; api.save(); api.rerender(); };
+        const inBasket = (u) => u && u.closest('[data-zone="basket"]');
+        U.$$('.add, .add10', el).forEach(b => W.dragItem(b, { onTap: () => ch(b.dataset.t, b.classList.contains('add10') ? 10 : 1), onDrop: (u) => { if (inBasket(u)) ch(b.dataset.t, b.classList.contains('add10') ? 10 : 1); } }));
+        U.$$('.bk-take, .bk-take10', el).forEach(b => W.dragItem(b, { onTap: () => ch(b.dataset.t, b.classList.contains('bk-take10') ? -10 : -1), onDrop: (u) => { if (!inBasket(u)) ch(b.dataset.t, b.classList.contains('bk-take10') ? -10 : -1); } }));
         U.$('.check', el).addEventListener('click', () => {
           const key = (l) => l.k || l.t;
           const ok = d.list.every(l => (st.basket[key(l)] || 0) === l.n) && Object.keys(st.basket).every(t => d.list.some(l => key(l) === t));

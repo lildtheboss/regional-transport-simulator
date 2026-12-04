@@ -4,7 +4,7 @@ const FILES = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icon.svg',
   'fonts/andika-latin-400-normal.woff2', 'fonts/andika-latin-700-normal.woff2',
   'js/core/util.js', 'js/core/french.js', 'js/core/phonics.js', 'js/core/store.js', 'js/core/conjugate.js',
-  'js/art/core.js', 'js/art/people.js', 'js/art/animals.js', 'js/art/things.js', 'js/art/scenes.js',
+  'js/art/core.js', 'js/art/people.js', 'js/art/animals.js', 'js/art/things.js', 'js/art/scenes.js', 'js/art/homes.js',
   'js/engine/generators.js', 'js/engine/curriculum.js',
   'js/activities/core.js', 'js/activities/basic.js', 'js/activities/manip.js', 'js/activities/create.js',
   'js/ui/lesson.js', 'js/ui/app.js', 'js/ui/tutor.js', 'js/ui/atelier.js',

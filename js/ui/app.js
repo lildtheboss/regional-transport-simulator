@@ -38,7 +38,7 @@
   const roleName = (s) => { const r = ARA.avatarOptions.roles.find(x => x.id === s.profile.role); return r ? r[s.profile.form === 'm' ? 'm' : 'f'] : ''; };
   UI.roleName = roleName;
 
-  // ---------- HOME ----------
+  // ---------- HOME (simple: one big Jouer button and five picture tiles) ----------
   UI.screens.home = function (app) {
     const s = ST.active();
     if (!s) { UI.go('welcome'); return; }
@@ -50,20 +50,23 @@
     const due = ARA.review.pickKeys(s, null, 6).filter(k => s.items[k] && (s.items[k].due || 0) <= Date.now()).length;
     const pending = PR.pending(s);
     const need = PR.xpNeed(s.level);
+    const avail = ST.available(s);
+    const tickets = ARA.race.free() ? '' : '🎟 ' + ARA.race.ensure(s).tickets;
     app.innerHTML = `<div class="home">
       <header class="home-top"><h1>Mon petit quartier</h1><button class="tutor-btn" id="h-tutor">Tutor ⚙</button></header>
       <div class="students">${ST.list().map(st => `<button class="student ${st.id === s.id ? 'on' : ''}" data-id="${st.id}">${avatarSvg(st)}<b>${U.esc(st.profile.name)}</b><span class="muted">Niv. ${st.level || 1}</span></button>`).join('')}<button class="student add" id="h-add"><span class="plus-big">＋</span><b>Nouveau</b><span class="muted">Écris un prénom</span></button></div>
       <div class="home-main">
-        <div class="hero">${A.person(Object.assign({}, s.profile.avatar, { expr: 'joie' }))}<div class="hero-name">${U.esc(s.profile.name)}</div></div>
+        <button class="hero hero-home" id="h-hero" aria-label="Mon personnage">${A.home(UI.homeTheme(s), { owned: UI.ownedShown(s), avatar: s.profile.avatar, name: s.profile.name })}<span class="hero-name">${U.esc(s.profile.name)}</span></button>
         <div class="home-actions">
-          <div class="tycoon-card">
-            <div class="tc-row"><span class="tc-lvl">Niveau ${s.level}</span><span class="tc-coins">🪙 ${s.coins}</span><span class="tc-stars">⭐ ${s.stars.total}</span></div>
-            <div class="xpbar big"><i style="width:${Math.round(100 * s.xp / need)}%"></i></div><div class="muted small">${s.xp} / ${need} XP — plus tu apprends, plus ton quartier grandit !</div>
-            <div class="tc-row"><span class="muted">Recettes : 🪙 ${PR.incomePerHour(s)} / heure</span><button class="btn small ${pending ? 'pulse' : ''}" id="h-collect" ${pending ? '' : 'disabled'}>Encaisser 🪙 ${pending}</button></div>
+          <div class="home-status"><span class="tc-lvl">Niv. ${s.level}</span><div class="xpbar big"><i style="width:${Math.round(100 * s.xp / need)}%"></i></div><span class="tc-coins">🪙 ${s.coins}</span><span class="tc-stars">⭐ ${avail}</span>${pending ? `<button class="btn small pulse" id="h-collect">Encaisser 🪙 ${pending}</button>` : ''}</div>
+          <button class="btn huge" id="h-continue">▶ ${resuming ? 'Continuer' : 'Jouer'}<small>${U.esc(nl.title)}${resuming ? ' — étape ' + (cur.idx + 1) : ''}</small></button>
+          <div class="home-tiles">
+            <button class="tile-big" id="h-map"><i>🗺</i><b>Mon quartier</b></button>
+            <button class="tile-big" id="h-me"><i>🪞</i><b>Mon personnage</b>${avail ? `<small>⭐ ${avail}</small>` : ''}</button>
+            <button class="tile-big race-btn" id="h-race"><i>🏁</i><b>La course</b><small>${tickets}</small></button>
+            <button class="tile-big" id="h-books"><i>📚</i><b>Mes livres</b></button>
+            <button class="tile-big rev" id="h-rev"><i>🔁</i><b>Révision</b>${due ? `<small>${due}</small>` : ''}</button>
           </div>
-          <button class="btn huge" id="h-continue">▶ ${resuming ? 'Continuer' : 'Commencer'} la leçon<small>${U.esc(nl.title)}${resuming ? ' — étape ' + (cur.idx + 1) : ''}</small></button>
-          <div class="home-small"><button class="btn alt" id="h-map">🗺 Mon quartier</button><button class="btn rev" id="h-rev">🔁 Révision${due ? ' (' + due + ')' : ''}</button><button class="btn race-btn" id="h-race">🏁 La course <small>${ARA.race.free() ? '' : '🎟 ' + ARA.race.ensure(s).tickets}</small></button></div>
-          <div class="home-small"><button class="btn" id="h-books">📚 Bibliothèque</button><button class="btn" id="h-rew">⭐ Récompenses</button><button class="btn" id="h-me">🪞 Mon personnage</button></div>
         </div>
       </div><p class="app-version">Mon petit quartier · version ${U.esc(ARA.VERSION)}</p></div>`;
     U.$$('.student[data-id]').forEach(b => b.onclick = () => { ST.setActive(b.dataset.id); UI.go('home'); });
@@ -75,13 +78,13 @@
       if (fresh) UI.go('placement', { then: 'start' });
       else UI.startLesson(CUR.nextLesson(s2));
     };
-    U.$('#h-collect').onclick = () => { const c = PR.collect(s); UI.coinPop({ coins: c, xp: 0 }, 'Recettes du quartier'); UI.go('home'); };
+    const hc = U.$('#h-collect'); if (hc) hc.onclick = () => { const c = PR.collect(s); UI.coinPop({ coins: c, xp: 0 }, 'Recettes du quartier'); UI.go('home'); };
     U.$('#h-map').onclick = () => UI.go('map');
     U.$('#h-race').onclick = () => UI.go('course', { restart: true });
     U.$('#h-rev').onclick = () => UI.startReview();
     U.$('#h-books').onclick = () => UI.go('books');
-    U.$('#h-rew').onclick = () => UI.go('rewards');
     U.$('#h-me').onclick = () => UI.go('avatar');
+    U.$('#h-hero').onclick = () => UI.go('avatar');
   };
 
   // ---------- WELCOME: type a name to create a profile ----------
@@ -123,8 +126,7 @@
     const open = CUR.unlockedUnits(s);
     // a place is locked only when none of its units is open (the story cabin hosts units 6 and 7)
     const locked = U.uniq(CUR.units.map(u => u.loc)).filter(loc => !CUR.units.some(u => u.loc === loc && open.indexOf(u.n) >= 0));
-    const shown = (s.rewards.displayed || []).map(id => ARA.rewards.byId[id]).filter(Boolean);
-    const svg = A.map({ locked: locked, improvements: shown.filter(r => r.kind === 'improvement').map(r => r.spec), animals: shown.filter(r => r.kind === 'animal').map(r => r.spec) });
+    const svg = A.map({ locked: locked }); // rewards live in the child's own place (Mon personnage › Mon coin)
     app.innerHTML = `<div class="mapscreen"><header class="topbar"><button class="icon-btn" id="m-home">🏠</button><div class="title"><b>Le quartier</b></div><div class="hud">${UI.hudHtml(s)}</div></header>
       <div class="map-wrap">${svg}${Object.keys(A.mapLocations).map(k => { const Lc = A.mapLocations[k]; const u = CUR.units.find(x => x.loc === k); const lab = u ? u.place : L.places[k].label; const lv = ARA.progress.locLevels(s, k); return `<button class="map-label ${locked.indexOf(k) >= 0 ? 'locked' : ''}" style="left:${Lc.x / 10}%;top:${(Lc.y + 70) / 6.4}%" data-loc="${k}">${U.esc(lab)}${lv ? ` <span class="badge-lv">Niv. ${lv}</span>` : ''}</button>`; }).join('')}</div>
       ${ST.db().tutor.teachAll ? '<p class="muted center">Teaching mode: every location is open.</p>' : ''}</div>`;
@@ -167,60 +169,95 @@
     U.$$('[data-up]').forEach(b => b.onclick = () => { if (PR.upgrade(s, p.loc, b.dataset.up)) { W.toast(true, 'Amélioration !'); UI.go('location', p); } });
   };
 
-  // ---------- REWARDS ----------
-  UI.screens.rewards = function (app) {
-    const s = ST.active();
-    const R = ARA.rewards;
+  // ---------- REWARDS: shared helpers (bought with ⭐; everything shows up in Mon personnage) ----------
+  UI.homeTheme = (s) => (s.home && s.home.theme) || 'chateau';
+  UI.ownedShown = (s) => s.rewards.unlocked.filter(id => (s.rewards.hidden || []).indexOf(id) < 0);
+  UI.rewardStatus = function (s, r) {
     const doneUnits = CUR.units.filter(u => u.lessons.some(id => s.progress.lessons[id] && s.progress.lessons[id].completedAt)).map(u => u.n);
-    const avail = ST.available(s);
-    const card = (r) => {
-      const have = s.rewards.unlocked.indexOf(r.id) >= 0;
-      const open = !r.unit || doneUnits.indexOf(r.unit) >= 0 || ST.db().tutor.teachAll;
-      const skillOk = !r.skill || (s.stars.bySkill[r.skill] || 0) >= (r.skillMin || 1);
-      const can = !have && open && skillOk && avail >= r.cost;
-      const shown = (s.rewards.displayed || []).indexOf(r.id) >= 0;
-      let pic = r.kind === 'improvement' ? `<div class="rew-icon">${r.icon}</div>` : W.pic(r.spec);
-      return `<div class="reward ${have ? 'have' : ''} ${!open || !skillOk ? 'locked' : ''}">${pic}<b>${U.esc(r.fr)}</b>
-        ${have ? ((r.kind === 'improvement' || r.kind === 'animal') ? `<button class="btn small" data-show="${r.id}">${shown ? 'Ranger' : 'Montrer sur la carte'}</button>` : '<span class="muted">À toi !</span>') :
-          (!open ? `<span class="muted">🔒 Mission ${r.unit}</span>` : !skillOk ? `<span class="muted">🔒 ${U.esc(CUR.skillNames[r.skill])}</span>` : `<button class="btn small" ${can ? '' : 'disabled'} data-buy="${r.id}">⭐ ${r.cost}</button>`)}</div>`;
-    };
-    app.innerHTML = `<div class="rewscreen"><header class="topbar"><button class="icon-btn" id="r-back">🏠</button><div class="title"><b>Mes récompenses</b></div><div class="stars">⭐ ${avail} à dépenser</div></header>
-      <div class="race-card"><div class="rc-left">🏁 <b>La course du quartier</b><span class="muted">🎟 ${ARA.race.ensure(s).tickets} ticket${ARA.race.ensure(s).tickets > 1 ? 's' : ''} · 🏆 ${ARA.race.ensure(s).wins} victoire${ARA.race.ensure(s).wins > 1 ? 's' : ''}</span><span class="muted small">Une mission terminée = un ticket.</span></div><button class="btn small" id="r-ticket" ${avail >= 1 ? '' : 'disabled'}>🎟 1 ticket = ⭐ 1</button><button class="btn small alt" id="r-race">On fait la course !</button></div>
-      <p class="center">Choisis ce que tu veux. Les animaux et les décorations vont dans le quartier. Les vêtements vont dans ton armoire.</p>
-      <div class="skills">${Object.keys(CUR.skillNames).map(k => `<span class="skill">${U.esc(CUR.skillNames[k])} ⭐ ${s.stars.bySkill[k] || 0}</span>`).join('')}</div>
-      ${['outfit', 'animal', 'improvement', 'sticker'].map(k => `<h3>${{ outfit: 'Vêtements et accessoires', animal: 'Animaux à adopter', improvement: 'Le quartier', sticker: 'Images pour mes livres' }[k]}</h3><div class="rewards">${R.list.filter(r => r.kind === k).map(card).join('')}</div>`).join('')}</div>`;
-    U.$('#r-back').onclick = () => UI.go('home');
-    U.$('#r-ticket').onclick = () => { if (ARA.race.buyTicket(s)) { W.toast(true, 'Un ticket de plus !'); UI.go('rewards'); } };
-    U.$('#r-race').onclick = () => UI.go('course', { restart: true });
-    U.$$('[data-buy]').forEach(b => b.onclick = () => {
-      const r = R.byId[b.dataset.buy];
-      if (ST.available(s) < r.cost) return;
-      s.stars.spent = (s.stars.spent || 0) + r.cost; s.rewards.unlocked.push(r.id);
-      if (r.kind === 'improvement' || r.kind === 'animal') s.rewards.displayed.push(r.id);
-      ST.save(); W.toast(true, 'Bravo ! C’est à toi.'); UI.go('rewards');
-    });
-    U.$$('[data-show]').forEach(b => b.onclick = () => { const id = b.dataset.show; const d = s.rewards.displayed; const i = d.indexOf(id); if (i >= 0) d.splice(i, 1); else d.push(id); ST.save(); UI.go('rewards'); });
+    const have = s.rewards.unlocked.indexOf(r.id) >= 0;
+    const open = !r.unit || doneUnits.indexOf(r.unit) >= 0 || ST.db().tutor.teachAll;
+    const skillOk = !r.skill || (s.stars.bySkill[r.skill] || 0) >= (r.skillMin || 1);
+    return { have, open, skillOk, can: !have && open && skillOk && ST.available(s) >= r.cost };
   };
+  UI.buyReward = function (s, id) {
+    const r = ARA.rewards.byId[id]; if (!r || !UI.rewardStatus(s, r).can) return false;
+    s.stars.spent = (s.stars.spent || 0) + r.cost; s.rewards.unlocked.push(r.id);
+    if (r.kind === 'outfit') { // ready to wear: put it on straight away
+      const w = A.parse(r.spec), slot = L.nouns[w.t].slot;
+      const o = (s.profile.avatar.outfit || []).map(A.parse).filter(x => { const s2 = L.nouns[x.t].slot; return s2 !== slot && !(slot === 'full' && (s2 === 'top' || s2 === 'bottom')) && !(s2 === 'full' && (slot === 'top' || slot === 'bottom')); });
+      o.push(w); s.profile.avatar.outfit = o.map(A.key);
+    }
+    ST.save(); return true;
+  };
+  const rewardPic = (r) => r.kind === 'improvement' ? `<div class="rew-icon">${r.icon}</div>` : W.pic(r.spec);
+  const lockText = (r, st) => !st.open ? `🔒 Mission ${r.unit}` : !st.skillOk ? `🔒 ${U.esc(CUR.skillNames[r.skill])}` : '';
+  // tap a ? spot (or a locked card): what it is, and unlock it if there are enough stars
+  UI.unlockModal = function (s, id, after) {
+    const r = ARA.rewards.byId[id]; if (!r) return;
+    const st = UI.rewardStatus(s, r);
+    UI.modal(`<div class="unlock-card">${rewardPic(r)}<h3>${U.esc(FR.typo(r.fr.charAt(0).toUpperCase() + r.fr.slice(1)))}</h3>
+      ${st.have ? '<p>C’est à toi !</p>' : lockText(r, st) ? `<p class="muted">${lockText(r, st)}</p>` : `<p>⭐ ${r.cost} · tu as ⭐ ${ST.available(s)}</p>`}
+      <div class="row center-row">${!st.have && st.can ? `<button class="btn big" id="u-buy">Débloquer ⭐ ${r.cost}</button>` : ''}<button class="btn ghost" id="u-no">${st.can ? 'Plus tard' : 'OK'}</button></div></div>`, (m, close) => {
+      U.$('#u-no', m).onclick = close;
+      const bb = U.$('#u-buy', m); if (bb) bb.onclick = () => { if (UI.buyReward(s, id)) { close(); W.toast(true, 'Bravo ! C’est à toi.'); (after || (() => {}))(); } };
+    });
+  };
+  UI.screens.rewards = function (app) { UI.screens.avatar(app, { tab: 'unlock' }); };
 
-  // ---------- MON PERSONNAGE (dress the avatar with base + unlocked clothes) ----------
-  UI.screens.avatar = function (app) {
+  // ---------- MON PERSONNAGE: my place (my rewards in their set spots), my clothes, unlocking, choosing my place ----------
+  UI.screens.avatar = function (app, p) {
+    p = p || {};
     const s = ST.active();
-    const base = ['tshirt:jaune', 'tshirt:rouge', 'pull:bleu', 'robe:violet', 'robe:rose', 'jupe:vert', 'pantalon:bleu', 'short:orange', 'chaussures:blanc', 'chaussures:rouge', 'bottes:noir', 'chapeau:jaune', 'bonnet:rouge'].map(A.parse);
-    const unlocked = s.rewards.unlocked.map(id => ARA.rewards.byId[id]).filter(r => r && r.kind === 'outfit').map(r => A.parse(r.spec));
-    const all = base.concat(unlocked);
-    const worn = (s.profile.avatar.outfit || []).map(A.parse);
-    app.innerHTML = `<div class="avscreen"><header class="topbar"><button class="icon-btn" id="a-back">🏠</button><div class="title"><b>Mon personnage</b></div></header>
-      <div class="dress-main"><div class="model">${A.person(Object.assign({}, s.profile.avatar, { expr: 'joie' }))}</div>
-      <div class="wardrobe">${all.map((w, i) => `<button class="card ward ${worn.some(x => A.key(x) === A.key(w)) ? 'on' : ''} ${i >= base.length ? 'prize' : ''}" data-i="${i}">${W.pic(w)}</button>`).join('')}</div></div>
-      <p class="center">${U.esc(FR.wears(s.profile.name, worn.length ? worn : [{ t: 'tshirt', c: 'blanc' }]))}</p></div>`;
+    s.home = s.home || {};
+    const tab = p.tab || (s.home.theme ? 'dress' : 'theme');
+    const R = ARA.rewards, avail = ST.available(s);
+    const theme = UI.homeTheme(s);
+    const again = (t) => UI.go('avatar', { tab: t || tab });
+    let panel = '';
+    if (tab === 'dress') {
+      const base = ['tshirt:jaune', 'tshirt:rouge', 'pull:bleu', 'robe:violet', 'robe:rose', 'jupe:vert', 'pantalon:bleu', 'short:orange', 'chaussettes:blanc', 'chaussures:blanc', 'chaussures:rouge', 'bottes:noir', 'chapeau:jaune', 'bonnet:rouge'].map(A.parse);
+      const prizes = R.list.filter(r => r.kind === 'outfit');
+      const worn = (s.profile.avatar.outfit || []).map(A.parse);
+      const on = (w) => worn.some(x => A.key(x) === A.key(w));
+      panel = `<div class="wardrobe">${base.map((w, i) => `<button class="card ward ${on(w) ? 'on' : ''}" data-w="${A.key(w)}">${W.pic(w)}</button>`).join('')}
+        ${prizes.map(r => { const st = UI.rewardStatus(s, r), w = A.parse(r.spec); return st.have ? `<button class="card ward prize ${on(w) ? 'on' : ''}" data-w="${A.key(w)}">${W.pic(w)}</button>` : `<button class="card ward locked-ward" data-rid="${r.id}">${W.pic(w)}<span class="cost">${st.open && st.skillOk ? '⭐ ' + r.cost : '🔒'}</span></button>`; }).join('')}</div>
+        <p class="center">${U.esc(FR.wears(s.profile.name, worn.length ? worn : [{ t: 'tshirt', c: 'blanc' }]))}</p>`;
+    } else if (tab === 'unlock') {
+      const rc = ARA.race.ensure(s);
+      const card = (r) => {
+        const st = UI.rewardStatus(s, r);
+        const hidden = (s.rewards.hidden || []).indexOf(r.id) >= 0;
+        return `<div class="reward ${st.have ? 'have' : ''} ${!st.open || !st.skillOk ? 'locked' : ''}">${rewardPic(r)}<b>${U.esc(FR.typo(r.fr))}</b>
+          ${st.have ? (r.kind === 'outfit' ? '<span class="muted">Dans mon armoire ✓</span>' : `<button class="btn small ${hidden ? 'ghost' : ''}" data-show="${r.id}">${hidden ? 'Rangé' : 'Dans mon coin ✓'}</button>`)
+            : lockText(r, st) ? `<span class="muted">${lockText(r, st)}</span>` : `<button class="btn small" ${st.can ? '' : 'disabled'} data-buy="${r.id}">⭐ ${r.cost}</button>`}</div>`;
+      };
+      panel = `<div class="race-card"><div class="rc-left">🏁 <b>La course du quartier</b><span class="muted">🎟 ${rc.tickets} · 🏆 ${rc.wins}</span><span class="muted small">Une mission terminée = un ticket.</span></div><button class="btn small" id="r-ticket" ${avail >= 1 ? '' : 'disabled'}>🎟 1 ticket = ⭐ 1</button><button class="btn small alt" id="r-race">On fait la course !</button></div>
+        ${['outfit', 'animal', 'improvement', 'sticker'].map(k => `<h3>${{ outfit: '👕 Vêtements', animal: '🐾 Animaux', improvement: '🌈 Décorations', sticker: '🖼 Tableaux' }[k]}</h3><div class="rewards">${R.list.filter(r => r.kind === k).map(card).join('')}</div>`).join('')}`;
+    } else {
+      panel = `<h2 class="center">${s.home.theme ? 'Change ton coin' : 'Choisis ton coin !'}</h2><div class="theme-pick">${A.homeOrder.map(t => `<button class="theme-card ${s.home.theme === t ? 'on' : ''}" data-theme="${t}">${A.home(t, { owned: UI.ownedShown(s) })}<b>${A.homes[t].icon} ${U.esc(A.homes[t].fr)}</b></button>`).join('')}</div>`;
+    }
+    app.innerHTML = `<div class="avscreen"><header class="topbar"><button class="icon-btn" id="a-back">🏠</button><div class="title"><b>Mon personnage</b><span class="loc">${A.homes[theme].icon} ${U.esc(A.homes[theme].fr)}</span></div><div class="stars">⭐ ${avail}</div></header>
+      <div class="my-place">${A.home(theme, { owned: UI.ownedShown(s), avatar: s.profile.avatar, name: s.profile.name, interactive: true })}</div>
+      <div class="av-tabs"><button class="${tab === 'dress' ? 'on' : ''}" data-tab="dress">👕 Habiller</button><button class="${tab === 'unlock' ? 'on' : ''}" data-tab="unlock">⭐ Débloquer</button><button class="${tab === 'theme' ? 'on' : ''}" data-tab="theme">🏠 Mon coin</button></div>
+      <div class="av-panel">${panel}</div></div>`;
     U.$('#a-back').onclick = () => UI.go('home');
-    U.$$('.ward').forEach(b => b.onclick = () => {
-      const w = all[+b.dataset.i]; const k = A.key(w);
+    U.$$('.av-tabs [data-tab]').forEach(b => b.onclick = () => again(b.dataset.tab));
+    // the place: ? spots show what will come; a reward in place says its name
+    U.$$('.my-place .home-spot').forEach(g => g.addEventListener('click', () => UI.unlockModal(s, g.dataset.rid, () => again())));
+    U.$$('.my-place .home-item').forEach(g => g.addEventListener('click', () => { const r = R.byId[g.dataset.rid]; if (r) W.toast(true, FR.typo(r.fr.charAt(0).toUpperCase() + r.fr.slice(1))); }));
+    U.$$('.ward[data-w]').forEach(b => b.onclick = () => {
+      const w = A.parse(b.dataset.w); const k = A.key(w);
       let o = (s.profile.avatar.outfit || []).map(A.parse);
       if (o.some(x => A.key(x) === k)) o = o.filter(x => A.key(x) !== k);
       else { const slot = L.nouns[w.t].slot; o = o.filter(x => { const s2 = L.nouns[x.t].slot; return s2 !== slot && !(slot === 'full' && (s2 === 'top' || s2 === 'bottom')) && !(s2 === 'full' && (slot === 'top' || slot === 'bottom')); }); o.push(w); }
-      s.profile.avatar.outfit = o.map(A.key); ST.save(); UI.go('avatar');
+      s.profile.avatar.outfit = o.map(A.key); ST.save(); again('dress');
     });
+    U.$$('.ward[data-rid]').forEach(b => b.onclick = () => UI.unlockModal(s, b.dataset.rid, () => again('dress')));
+    U.$$('[data-buy]').forEach(b => b.onclick = () => { if (UI.buyReward(s, b.dataset.buy)) { W.toast(true, 'Bravo ! C’est à toi.'); again('unlock'); } });
+    U.$$('[data-show]').forEach(b => b.onclick = () => { const h = s.rewards.hidden = s.rewards.hidden || []; const i = h.indexOf(b.dataset.show); if (i >= 0) h.splice(i, 1); else h.push(b.dataset.show); ST.save(); again('unlock'); });
+    U.$$('[data-theme]').forEach(b => b.onclick = () => { s.home.theme = b.dataset.theme; ST.save(); W.toast(true, A.homes[b.dataset.theme].fr + ' !'); again('dress'); });
+    const tk = U.$('#r-ticket'); if (tk) tk.onclick = () => { if (ARA.race.buyTicket(s)) { W.toast(true, 'Un ticket de plus !'); again('unlock'); } };
+    const rr = U.$('#r-race'); if (rr) rr.onclick = () => UI.go('course', { restart: true });
   };
 
   // ---------- BOOKSHELF ----------

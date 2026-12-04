@@ -4,9 +4,12 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '1.6.1';
+  ARA.VERSION = '1.7.0';
   ARA.RELEASED = '2026-12-04';
   ARA.CHANGELOG = [
+    { v: '1.7.0', date: '2026-12-04',
+      fr: ['Choisis ton coin : château, cabane, fusée, ferme, plage, boutique, stade ou atelier !', 'Tes récompenses arrivent dans ton coin, chacune à sa place.', 'Au marché, glisse les fruits dans le panier.'],
+      en: ['Mon personnage is now the rewards hub. Each child chooses their own place (castle, treehouse, space station, farm, beach, shop, stadium, art studio). Every reward has a set spot in every place, shown as a faint ? until it is unlocked with ⭐ (tap the ? to unlock). Clothes bought are worn at once and wait in the wardrobe. Tabs: 👕 Habiller · ⭐ Débloquer (show / put away, race tickets) · 🏠 Mon coin. Rewards no longer appear on the map.', 'Simpler home screen: one big ▶ Jouer button and five picture tiles; the child’s place is the home picture.', 'Shopping basket: drag pictures into the basket and drag them out to take one away (tap still works); boxes of ten for big numbers instead of +10 buttons.', 'Reward names fit the child’s place (« des pots de fleurs », « une enseigne avec mon prénom »…).'] },
     { v: '1.6.1', date: '2026-12-04',
       fr: ['Les phrases se construisent avec des blocs de couleur : Qui ? Action, Quoi ? Où ?…', 'Les vêtements vont mieux : les bottes passent sous les robes.'],
       en: ['Sentence blocks in every « build a sentence » step: each block has a job and a colour (🙂 Qui ? 🚩 Action ⭐ Quoi ? 📍 Où ? 🕐 Quand ? 🔢 Combien ? 🎨 Comment ? 💡 Pourquoi ? 🔗 small word 💬 politeness). Tap or drag a block: it jumps to the slot of its colour. Four levels per child that climb with first-try successes and step down after a miss: 🌱 first block given, 🌼 one extra block, 🌟 every extra block, 📖 numbered slots only with subject and verb as separate blocks (after three first-try successes in a row). Three hearts; after three misses the sentence is shown and read together, and 📖 rests for two sentences. Wrong blocks bounce back with a short French hint (« Commence par … », « … ne va pas ici »). The finished sentence appears in sound colours.', 'Clothes: bare feet no longer show through shoes, boots or socks; boots go under dresses and skirts (over trousers); socks are drawn; boot and sock shafts cover the legs.'] },

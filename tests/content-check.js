@@ -429,6 +429,19 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   });
 }
 
+// ---- Mon coin: eight place styles, a set spot for every reward ----
+{
+  const A = ARA.art;
+  ok(A.homeOrder.length === 8 && A.homeOrder.every(t => A.homes[t] && A.homes[t].fr && A.homes[t].icon), 'eight place styles, each with a name and an icon');
+  ok(ARA.rewards.list.filter(r => r.kind !== 'outfit').every(r => A.homeSpots[r.id]), 'every animal, decoration and picture reward has a set spot');
+  const all = ARA.rewards.list.map(r => r.id);
+  A.homeOrder.forEach(t => {
+    const full = A.home(t, { owned: all, name: 'Test', interactive: true }), empty = A.home(t, { owned: [], interactive: true });
+    ok(/^<svg/.test(full) && !/undefined|NaN/.test(full) && ARA.rewards.list.filter(r => r.kind !== 'outfit').every(r => full.includes(`data-rid="${r.id}"`)), t + ': every unlocked reward is drawn');
+    ok(ARA.rewards.list.filter(r => r.kind !== 'outfit').every(r => empty.includes(`class="home-spot" data-rid="${r.id}"`)), t + ': every locked reward shows its spot');
+  });
+}
+
 // ---- sentence blocks (Blocs de phrases) ----
 {
   const BL = ARA.blocks;

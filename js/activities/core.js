@@ -107,6 +107,39 @@
     return { clear };
   };
 
+  // Drag one thing somewhere (a fruit into the basket, back out to the shelf). A plain tap (or Enter) still works.
+  // opts: onDrop(elementUnderFinger, point) → true if it landed somewhere useful; onTap()
+  W.dragItem = function (el, opts) {
+    let d = null;
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button > 0) return;
+      d = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false, g: null };
+      try { el.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!d || e.pointerId !== d.id) return;
+      if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) {
+        d.moved = true; const r = el.getBoundingClientRect();
+        d.g = el.cloneNode(true); d.g.classList.add('drag-ghost'); d.g.style.width = r.width + 'px'; d.g.style.height = r.height + 'px';
+        d.ox = e.clientX - r.left; d.oy = e.clientY - r.top; document.body.appendChild(d.g); el.classList.add('dragging');
+        document.body.classList.add('is-dragging');
+      }
+      if (d.moved) { d.g.style.left = (e.clientX - d.ox) + 'px'; d.g.style.top = (e.clientY - d.oy) + 'px'; e.preventDefault(); }
+    });
+    const end = (e, cancel) => {
+      if (!d || e.pointerId !== d.id) return;
+      const x = d; d = null;
+      if (!x.moved) { if (!cancel) { el.dataset.tapped = '1'; opts.onTap && opts.onTap(); } return; }
+      x.g.style.display = 'none'; el.classList.remove('dragging'); document.body.classList.remove('is-dragging');
+      const under = cancel ? null : document.elementFromPoint(e.clientX, e.clientY);
+      x.g.remove();
+      if (under) opts.onDrop(under, { x: e.clientX, y: e.clientY });
+    };
+    el.addEventListener('pointerup', (e) => end(e, false));
+    el.addEventListener('pointercancel', (e) => end(e, true));
+    el.addEventListener('click', (e) => { if (el.dataset.tapped) { delete el.dataset.tapped; return; } if (e.detail === 0 && opts.onTap) opts.onTap(); });
+  };
+
   // Option cards (pictures or text) — returns HTML
   W.options = function (opts, kind) {
     return `<div class="opts n${opts.length}">` + opts.map((o, i) => `<button class="opt" data-i="${i}">${kind === 'text' ? `<span class="opt-text">${U.esc(FR.typo(o))}</span>` : (o.html || W.pic(o))}</button>`).join('') + `</div>`;
