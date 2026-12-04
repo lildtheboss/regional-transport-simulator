@@ -27,6 +27,10 @@ const MONITOR = () => {
   await p.click('#h-race');
   ok(await p.locator('.car-pick').count() === 6, 'garage: six cars, each named by its colour (« la voiture verte »…)');
   ok((await p.locator('.garage').innerText()).includes('la voiture verte'), 'colour words agree with « voiture » (feminine)');
+  ok(await p.locator('.mode-pick').count() === 4 && await p.locator('.mode-pick.on').innerText().then(t => t.includes('Normal')), 'four difficulties (Tranquille, Normal, Rapide, Champion), Normal by default');
+  await p.click('[data-mode="3"]');
+  ok((await p.locator('.garage').innerText()).includes('phrases plus longues'), 'Champion warns about longer sentences');
+  await p.click('[data-mode="1"]');
   const coins0 = await p.evaluate(() => ARA.store.active().coins);
   await p.click('[data-car="vert"]');
   ok(await p.evaluate(() => ARA.store.active().race.tickets) === 0, 'choosing a car uses the ticket');
@@ -64,6 +68,7 @@ const MONITOR = () => {
   st = await state();
   ok(st.phase === 'end' && st.place >= 1 && st.place <= 3, 'the race ends at the finish line (place ' + st.place + ')');
   ok(await p.locator('.podium .pod').count() === 3, 'podium with three drivers');
+  ok((await p.locator('.race-prize').innerText()).includes('Normal'), 'the podium names the difficulty');
   ok(await p.evaluate(() => ARA.store.active().coins) > coins0 && await p.evaluate(() => ARA.store.active().race.races) === 1, 'prize coins given and the race recorded');
   const txt = await p.locator('.race-screen').innerText();
   ok(/1re|2e|3e/.test(txt) && !/\b(place|the|you|won|race)\b/i.test(txt.replace(/La course/g, '')), 'French only (feminine ordinal 1re for Zoé)');

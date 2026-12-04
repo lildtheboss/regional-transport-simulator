@@ -46,11 +46,13 @@
     app.innerHTML = `<div class="race-screen"><header class="topbar"><button class="icon-btn" id="c-home">🏠</button><div class="title"><b>La course du quartier</b><span class="loc">${RC.free() ? 'Courses libres' : '🎟 ' + r.tickets + ' ticket' + (r.tickets > 1 ? 's' : '')} · 🏆 ${r.wins}</span></div><div class="hud">${UI.hudHtml(s)}</div></header>
       <div class="garage"><h2 class="center">${b === 0 ? 'Choisis ta voiture !' : 'Lis bien et choisis ta voiture !'}</h2>
         <div class="cars">${RC.CARS.map(c => `<button class="car-pick ${r.car === c ? 'on' : ''}" data-car="${c}" ${can ? '' : 'disabled'}><svg viewBox="0 0 150 66">${car(c, s.profile.avatar, '')}</svg><span>${b === 0 ? `<i class="swatch" style="background:${HEX[c]}"></i> ` : ''}la voiture ${U.esc(FR.color(c, 'f'))}</span></button>`).join('')}</div>
-        ${can ? `<p class="center muted">Réponds juste pour aller plus vite ! ${RC.QUESTIONS[b]} bonnes réponses pour arriver.</p>` :
+        ${can ? `<h3 class="center">Ta course</h3><div class="modes">${RC.MODES.map((m, i) => `<button class="mode-pick ${r.mode === i ? 'on' : ''}" data-mode="${i}"><span class="mode-icon">${m.icon}</span><b>${U.esc(m.fr)}</b><span class="small">🪙 ×${String(m.bonus).replace('.', ',')}</span>${r.bestBy[i] ? `<span class="small muted">record ${r.bestBy[i]} s</span>` : ''}</button>`).join('')}</div>
+          <p class="center muted">Réponds juste pour aller plus vite ! ${RC.QUESTIONS[b]} bonnes réponses pour arriver.${RC.mode(s).harder ? ' Attention : des phrases plus longues !' : ''}</p>` :
           `<div class="center no-ticket"><p>Tu n’as plus de ticket 🎟.</p><p>Termine une mission pour gagner un ticket, ou échange une étoile ⭐ dans tes récompenses.</p><button class="btn big" id="c-rew">⭐ Mes récompenses</button></div>`}
       </div></div>`;
     U.$('#c-home').onclick = () => { R = null; UI.go('home'); };
     const rw = U.$('#c-rew'); if (rw) rw.onclick = () => UI.go('rewards');
+    U.$$('[data-mode]').forEach(bt => bt.onclick = () => { r.mode = +bt.dataset.mode; ST.save(); UI.go('course'); });
     U.$$('[data-car]').forEach(bt => bt.onclick = () => {
       if (!RC.useTicket(s)) { UI.go('course', { restart: true }); return; }
       r.car = bt.dataset.car; ST.save();
@@ -62,14 +64,15 @@
   function start(s) {
     const set = ST.effective(s), b = set.read;
     const rng = U.rng(Date.now() % 1e9);
-    const ctx = { rng, set, band: ST.bands[b], b, tier: set.vocab, numMax: set.numMax, opt: {} };
+    const mi = RC.ensure(s).mode, M = RC.MODES[mi];
+    const ctx = { rng, set, band: ST.bands[b], b, tier: set.vocab, numMax: set.numMax, opt: {}, harder: M.harder };
     const rivals = rng.sample(RC.RIVALS, 2);
     const colors = rng.sample(RC.CARS.filter(c => c !== s.race.car), 2);
     const need = RC.QUESTIONS[b];
     R = {
-      phase: 'count', b, need, right: 0, asked: 0, qs: RC.questions(s, ctx, need), qi: 0, tries: 0,
+      phase: 'count', b, need, mi, catchUp: M.catchUp, harder: M.harder, right: 0, asked: 0, qs: RC.questions(s, ctx, need), qi: 0, tries: 0,
       drivers: [{ who: s.profile.avatar, name: s.profile.name, color: s.race.car, me: true }].concat(rivals.map((id, i) => ({ who: ARA.characters[id], name: ARA.characters[id].name, color: colors[i], pace: i ? 1.12 : 1 }))),
-      pos: [0, 0, 0], shown: [0, 0, 0], done: [null, null, null], elapsed: 0, last: null, paused: false, count: 3, total: RC.rivalSeconds(s, b)
+      pos: [0, 0, 0], shown: [0, 0, 0], done: [null, null, null], elapsed: 0, last: null, paused: false, count: 3, total: RC.rivalSeconds(s, b, mi)
     };
   }
 
@@ -96,7 +99,7 @@
   }
   function renderQ(s) {
     const box = U.$('#race-q'); if (!box || !R) return;
-    if (R.qi >= R.qs.length) { R.qs = R.qs.concat(RC.questions(s, { rng: U.rng(Date.now() % 1e9), set: ST.effective(s), band: ST.bands[R.b], b: R.b, tier: ST.effective(s).vocab, numMax: ST.effective(s).numMax, opt: {} }, R.need)); }
+    if (R.qi >= R.qs.length) { R.qs = R.qs.concat(RC.questions(s, { rng: U.rng(Date.now() % 1e9), set: ST.effective(s), band: ST.bands[R.b], b: R.b, tier: ST.effective(s).vocab, numMax: ST.effective(s).numMax, opt: {}, harder: R.harder }, R.need)); }
     const q = R.qs[R.qi];
     const opts = q.textOpts ? `<div class="agree-pic">${W.pic(q.pic)}</div>` + W.options(q.textOpts, 'text') : W.options(q.opts);
     box.innerHTML = `<div class="readtext-wrap">${W.readText(q.text, 'big')}</div>${opts}`;
@@ -126,10 +129,15 @@
     const stepFn = (t) => {
       if (!R || R.phase !== 'race' || !document.getElementById('racer0')) { raf = null; return; }
       const blocked = R.paused || document.hidden || !U.$('#modal').classList.contains('hidden') || (UI.drawerOpen && UI.drawerOpen());
-      if (R.last != null && !blocked) R.elapsed += Math.min(0.1, (t - R.last) / 1000);
+      const dt = R.last != null && !blocked ? Math.min(0.1, (t - R.last) / 1000) : 0;
+      R.elapsed += dt;
       R.last = t;
       for (let i = 1; i < 3; i++) {
-        R.pos[i] = Math.min(1, R.elapsed / (R.total * R.drivers[i].pace));
+        if (R.pos[i] >= 1) continue;
+        // a neighbour who falls behind the child speeds up (catch-up), one who is far ahead eases off a little
+        const gap = R.pos[0] - R.pos[i];
+        const boost = gap > 0 ? 1 + R.catchUp * gap : 1 - Math.min(0.25, 0.4 * -gap) * (R.catchUp ? 1 : 0);
+        R.pos[i] = Math.min(1, R.pos[i] + dt / (R.total * R.drivers[i].pace) * boost);
         if (R.pos[i] >= 1 && R.done[i] == null) R.done[i] = R.elapsed;
       }
       // smooth movement toward the real position
@@ -145,7 +153,7 @@
     stopLoop();
     const place = 1 + [1, 2].filter(i => R.done[i] != null && R.done[i] < R.done[0]).length;
     R.place = place;
-    R.prize = RC.finish(s, place, R.done[0], R.right, R.asked);
+    R.prize = RC.finish(s, place, R.done[0], R.right, R.asked, R.mi, R.total);
     R.phase = 'end';
     ST.save();
     UI.go('course');
@@ -165,7 +173,7 @@
       <h2 class="center">${title}</h2>
       <div class="podium">${sorted.map(i => { const d = R.drivers[i], pl = places[i]; return `<div class="pod ${d.me ? 'me' : ''}"><div class="pod-who">${A.person(Object.assign({}, d.who, { expr: pl === 1 ? 'joie' : 'sourire' }), { vb: '30 0 140 130' })}<b>${U.esc(d.name)}</b></div><div class="pod-step" style="height:${H[pl]}px"><span>${ordinal(pl)}</span></div></div>`; }).join('')}</div>
       <p class="center">Bonnes réponses : <b>${R.right}</b> · questions : ${R.asked} · temps : ${Math.round(R.done[0])} s${r.best && R.place === 1 ? ' · record : ' + r.best + ' s' : ''}</p>
-      <p class="center race-prize">+${R.prize.coins} 🪙 · +${R.prize.xp} XP</p>
+      <p class="center race-prize">${RC.MODES[R.mi].icon} ${U.esc(RC.MODES[R.mi].fr)} · +${R.prize.coins} 🪙 · +${R.prize.xp} XP</p>
       <div class="row center-row"><button class="btn big" id="c-again">🏁 Encore une course ${RC.free() ? '' : '(🎟 ' + r.tickets + ')'}</button><button class="btn big ghost" id="c-done">🏠 Maison</button></div></div>`;
     if (!R.popped) { R.popped = true; UI.coinPop(R.prize); }
     U.$('#c-home').onclick = U.$('#c-done').onclick = () => { R = null; UI.go('home'); };

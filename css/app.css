@@ -751,3 +751,8 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
 .updates { max-width: 900px; }
 .updates li { margin: 6px 0; }
 .warn-box { background: #fff3e0; border: 2px solid var(--orange); border-radius: 12px; padding: 8px 12px; }
+.modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 6px 0 4px; }
+.mode-pick { border: 3px solid var(--ink); border-radius: 14px; background: #fff; display: flex; flex-direction: column; align-items: center; padding: 8px 4px; min-height: 96px; box-shadow: var(--shadow); }
+.mode-pick.on { background: #ff9cc8; }
+.mode-icon { font-size: 1.8em; }
+@media (max-width: 520px) { .modes { grid-template-columns: repeat(2, 1fr); } }

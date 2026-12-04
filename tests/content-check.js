@@ -336,8 +336,16 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   RC.grant(kid, 1); eq(kid.race.tickets, 2, 'a finished mission gives a ticket');
   const s0 = kid.race.slow; RC.finish(kid, 3, 120, 6, 9); ok(kid.race.slow > s0, 'after a loss the neighbours drive slower');
   const s1 = kid.race.slow; const pz = RC.finish(kid, 1, 70, 8, 8); ok(kid.race.slow < s1 && kid.race.wins === 1 && kid.race.best === 70, 'after a win: a little faster, win and best time recorded');
-  ok(pz.coins === RC.PRIZE[0].coins && kid.coins >= RC.PRIZE[0].coins, 'the winner gets the first prize');
-  for (let i = 0; i < 20; i++) RC.finish(kid, 3, 100, 6, 6); ok(kid.race.slow <= 1.8, 'speed adjustment stays within limits');
+  ok(pz.coins === Math.round(RC.PRIZE[0].coins * RC.MODES[kid.race.mode].bonus), 'the winner gets the first prize × the difficulty bonus');
+  for (let i = 0; i < 20; i++) RC.finish(kid, 3, 100, 6, 6); ok(kid.race.adapt.every(a => a >= 0.35 && a <= 2), 'speed adjustment stays within limits');
+  // difficulty: Champion neighbours are much faster than Tranquille ones; a big win tightens the next race a lot
+  const k2 = { stars: { total: 0, spent: 0 }, items: {}, coins: 0, xp: 0, level: 1 }; ARA.progress.ensure(k2); RC.ensure(k2);
+  ok([0, 1, 2].every(m => RC.rivalSeconds(k2, 2, m + 1) < RC.rivalSeconds(k2, 2, m)) && RC.rivalSeconds(k2, 2, 3) < RC.rivalSeconds(k2, 2, 0) / 3, 'each difficulty is faster than the one before (Champion over 3× Tranquille)');
+  const plan = RC.rivalSeconds(k2, 2, 1); RC.finish(k2, 1, plan / 3, 10, 10, 1, plan);
+  ok(RC.rivalSeconds(k2, 2, 1) <= plan * 0.6 + 0.01, 'winning by a lot makes the next race at that level much tighter');
+  ok(RC.rivalSeconds(k2, 2, 3) === RC.QUESTIONS[2] * RC.MODES[3].perQ, 'each difficulty adapts separately');
+  const hq = RC.questions(k2, { rng: U.rng(4), set: { read: 2, vocab: 1, numMax: 50 }, band: 'g2', b: 2, tier: 1, numMax: 50, opt: {}, harder: true }, 10);
+  ok(hq.filter(q => q.clue && (q.clue.acc || []).length).length >= 2 && hq.every(q => (q.opts && q.ans >= 0 && q.ans < q.opts.length && A.matches(q.opts[q.ans], q.clue || q.opts[q.ans])) || (q.textOpts && q.textOpts[q.ans] === q.right)), 'Rapide / Champion mix in full-sentence questions with several details, each with one right picture');
   const ctx = { rng: U.rng(9), set: { read: 1, vocab: 1, numMax: 20 }, band: 'g1', b: 1, tier: 1, numMax: 20, opt: {} };
   const qs = RC.questions(kid, ctx, 8);
   ok(qs.length >= 8 && qs.every(q => (q.opts && q.ans >= 0 && q.ans < q.opts.length) || (q.textOpts && q.textOpts[q.ans] === q.right)), 'race questions: enough of them, each with a valid answer');

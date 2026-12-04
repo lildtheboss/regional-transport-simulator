@@ -4,9 +4,12 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '1.5.0';
-  ARA.RELEASED = '2026-12-03';
+  ARA.VERSION = '1.5.1';
+  ARA.RELEASED = '2026-12-04';
   ARA.CHANGELOG = [
+    { v: '1.5.1', date: '2026-12-04',
+      fr: ['La course : choisis ta vitesse ! 🐢 🚗 🏎️ 🚀', 'Les voisins ne se laissent plus distancer.'],
+      en: ['La course: four difficulties chosen in the garage (Tranquille, Normal, Rapide, Champion) with bigger prizes for harder ones (×1 to ×2.2).', 'Neighbours who fall behind speed up, so races stay close; after an easy win the next race at that difficulty is set just above the child’s time.', 'Rapide and Champion mix in full-sentence questions with several details (« J’ai perdu ma souris. Elle est blanche. Elle porte un ruban rouge. »). Grade 2–3 races need 10 right answers.'] },
     { v: '1.5.0', date: '2026-12-03',
       fr: ['Nouveau : la course du quartier ! 🏁', 'Le jeu se met à jour et garde ta progression.'],
       en: ['La course du quartier: a racing reward game (tickets from missions or 1 ⭐; questions from each child’s own review).', 'Updates: version number, a “what’s new” note after each update, and an automatic safety copy of all progress before a new version opens it (Tutor settings › Updates can restore it).'] },
