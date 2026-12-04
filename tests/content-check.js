@@ -344,8 +344,28 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   const plan = RC.rivalSeconds(k2, 2, 1); RC.finish(k2, 1, plan / 3, 10, 10, 1, plan);
   ok(RC.rivalSeconds(k2, 2, 1) <= plan * 0.6 + 0.01, 'winning by a lot makes the next race at that level much tighter');
   ok(RC.rivalSeconds(k2, 2, 3) === RC.QUESTIONS[2] * RC.MODES[3].perQ, 'each difficulty adapts separately');
-  const hq = RC.questions(k2, { rng: U.rng(4), set: { read: 2, vocab: 1, numMax: 50 }, band: 'g2', b: 2, tier: 1, numMax: 50, opt: {}, harder: true }, 10);
-  ok(hq.filter(q => q.clue && (q.clue.acc || []).length).length >= 2 && hq.every(q => (q.opts && q.ans >= 0 && q.ans < q.opts.length && A.matches(q.opts[q.ans], q.clue || q.opts[q.ans])) || (q.textOpts && q.textOpts[q.ans] === q.right)), 'Rapide / Champion mix in full-sentence questions with several details, each with one right picture');
+  // the ladder: questions climb as answers are right, vary, and every one has exactly one right answer
+  let laddered = 0, badQ = [], repeats = 0, kinds = new Set();
+  for (let seed = 1; seed <= 40; seed++) for (const b of [0, 1, 2, 3]) {
+    const qs = RC.questions(k2, { rng: U.rng(seed * 31 + b), set: { read: b, vocab: 1, numMax: 100 }, band: ['k', 'g1', 'g2', 'g3'][b], b, tier: 1, numMax: 100, opt: {} }, 10, 0);
+    laddered++;
+    qs.forEach((q, i) => {
+      kinds.add(q.type);
+      if (i && q.type === qs[i - 1].type) repeats++;
+      const okAns = q.textOpts ? q.textOpts[q.ans] != null && q.textOpts.filter(x => x === q.textOpts[q.ans]).length === 1 : q.opts && q.opts[q.ans] && (!q.clue || q.opts.filter(o => A.matches(o, q.clue) && (o.acc || []).length === (q.clue.acc || []).length).length === 1);
+      if (!okAns) badQ.push(q.type + ': ' + q.text);
+      if (q.type === 'nombre' && q.pic.n > RC.LADDER[q.step].num) badQ.push('number above the step: ' + q.pic.n);
+    });
+    if (!(qs[0].step === 0 && qs[9].step === 4)) badQ.push('ladder did not climb');
+  }
+  ok(badQ.length === 0, laddered + ' ladders of 10 questions: one right answer each, numbers within the step, climbing 0 → 4 ' + badQ.slice(0, 4).join(' | '));
+  ok(repeats === 0, 'never the same kind of question twice in a row');
+  ok(kinds.size >= 9, 'many kinds of questions across the ladder: ' + Array.from(kinds).join(', '));
+  const tops = []; for (let seed = 1; seed <= 10; seed++) tops.push(...RC.questions(k2, { rng: U.rng(seed), set: { read: 2, vocab: 1 }, b: 2, tier: 1, opt: {} }, 6, 4));
+  ok(tops.every(q => q.step === 4 && q.type !== 'mot' && !/^(Un|Une|Des) \S+$/.test(q.text)) && tops.filter(q => q.clue && (q.clue.acc || []).length).length >= 5, 'top step: no bare one-word questions; full-sentence clues with several details');
+  ok(tops.concat(RC.questions(k2, { rng: U.rng(3), set: { read: 3 }, b: 3, tier: 1, opt: {} }, 30, 3)).every(q => !/ de [aeiouœéè]/i.test(q.text) || /de (h[ée]risson|hibou)/.test(q.text)), 'elision: « Combien d’œufs ? », never « de œufs »');
+  { const R = { step: 2, streak: 0, missesHere: 0, maxStep: 2 }; RC.climb(R, true); ok(R.step === 2, 'one right answer is not enough to climb'); RC.climb(R, true); ok(R.step === 3, 'two in a row: one step up'); RC.climb(R, false); RC.climb(R, false); ok(R.step === 2 && R.maxStep === 3, 'two misses: one step down (highest step remembered)'); }
+  ok(RC.startStep(2, 0) < RC.startStep(2, 1) && RC.startStep(2, 3) > RC.startStep(2, 1), 'Champion starts higher on the ladder, Tranquille lower');
   const ctx = { rng: U.rng(9), set: { read: 1, vocab: 1, numMax: 20 }, band: 'g1', b: 1, tier: 1, numMax: 20, opt: {} };
   const qs = RC.questions(kid, ctx, 8);
   ok(qs.length >= 8 && qs.every(q => (q.opts && q.ans >= 0 && q.ans < q.opts.length) || (q.textOpts && q.textOpts[q.ans] === q.right)), 'race questions: enough of them, each with a valid answer');

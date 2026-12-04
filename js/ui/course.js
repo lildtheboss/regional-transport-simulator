@@ -47,7 +47,7 @@
       <div class="garage"><h2 class="center">${b === 0 ? 'Choisis ta voiture !' : 'Lis bien et choisis ta voiture !'}</h2>
         <div class="cars">${RC.CARS.map(c => `<button class="car-pick ${r.car === c ? 'on' : ''}" data-car="${c}" ${can ? '' : 'disabled'}><svg viewBox="0 0 150 66">${car(c, s.profile.avatar, '')}</svg><span>${b === 0 ? `<i class="swatch" style="background:${HEX[c]}"></i> ` : ''}la voiture ${U.esc(FR.color(c, 'f'))}</span></button>`).join('')}</div>
         ${can ? `<h3 class="center">Ta course</h3><div class="modes">${RC.MODES.map((m, i) => `<button class="mode-pick ${r.mode === i ? 'on' : ''}" data-mode="${i}"><span class="mode-icon">${m.icon}</span><b>${U.esc(m.fr)}</b><span class="small">🪙 ×${String(m.bonus).replace('.', ',')}</span>${r.bestBy[i] ? `<span class="small muted">record ${r.bestBy[i]} s</span>` : ''}</button>`).join('')}</div>
-          <p class="center muted">Réponds juste pour aller plus vite ! ${RC.QUESTIONS[b]} bonnes réponses pour arriver.${RC.mode(s).harder ? ' Attention : des phrases plus longues !' : ''}</p>` :
+          <p class="center muted">Réponds juste pour aller plus vite ! Plus tu as juste, plus les questions deviennent difficiles ★. ${RC.QUESTIONS[b]} bonnes réponses pour arriver.${RC.mode(s).harder ? ' Attention : on commence avec des phrases plus longues !' : ''}</p>` :
           `<div class="center no-ticket"><p>Tu n’as plus de ticket 🎟.</p><p>Termine une mission pour gagner un ticket, ou échange une étoile ⭐ dans tes récompenses.</p><button class="btn big" id="c-rew">⭐ Mes récompenses</button></div>`}
       </div></div>`;
     U.$('#c-home').onclick = () => { R = null; UI.go('home'); };
@@ -70,7 +70,8 @@
     const colors = rng.sample(RC.CARS.filter(c => c !== s.race.car), 2);
     const need = RC.QUESTIONS[b];
     R = {
-      phase: 'count', b, need, mi, catchUp: M.catchUp, harder: M.harder, right: 0, asked: 0, qs: RC.questions(s, ctx, need), qi: 0, tries: 0,
+      phase: 'count', b, need, mi, catchUp: M.catchUp, right: 0, asked: 0, recent: [], q: null, tries: 0, set,
+      step: RC.startStep(b, mi), startStep: RC.startStep(b, mi), maxStep: RC.startStep(b, mi), streak: 0, missesHere: 0, rng,
       drivers: [{ who: s.profile.avatar, name: s.profile.name, color: s.race.car, me: true }].concat(rivals.map((id, i) => ({ who: ARA.characters[id], name: ARA.characters[id].name, color: colors[i], pace: i ? 1.12 : 1 }))),
       pos: [0, 0, 0], shown: [0, 0, 0], done: [null, null, null], elapsed: 0, last: null, paused: false, count: 3, total: RC.rivalSeconds(s, b, mi)
     };
@@ -78,7 +79,7 @@
 
   // ---------- race ----------
   function race(app, s) {
-    app.innerHTML = `<div class="race-screen"><header class="topbar"><button class="icon-btn" id="c-home">🏠</button><div class="title"><b>La course du quartier</b><span class="loc" id="c-score">${R.right} / ${R.need}</span></div><button class="icon-btn" id="c-pause" aria-label="pause">⏸</button></header>
+    app.innerHTML = `<div class="race-screen"><header class="topbar"><button class="icon-btn" id="c-home">🏠</button><div class="title"><b>La course du quartier</b><span class="loc"><span id="c-score">${R.right} / ${R.need}</span> · <span id="c-level" class="lvl-stars">${stars(R.step)}</span></span></div><button class="icon-btn" id="c-pause" aria-label="pause">⏸</button></header>
       <div class="track-wrap">${trackSvg(R.drivers)}${R.phase === 'count' ? `<div class="countdown" id="c-count">${R.count}</div>` : ''}${R.paused ? '<div class="countdown paused">Pause</div>' : ''}</div>
       <div class="race-q" id="race-q"></div></div>`;
     U.$('#c-home').onclick = () => { R = null; stopLoop(); UI.go('home'); };
@@ -97,21 +98,32 @@
     };
     setTimeout(tick, 700);
   }
+  const stars = (n) => '★'.repeat(n + 1) + '☆'.repeat(RC.LADDER.length - n - 1);
   function renderQ(s) {
     const box = U.$('#race-q'); if (!box || !R) return;
-    if (R.qi >= R.qs.length) { R.qs = R.qs.concat(RC.questions(s, { rng: U.rng(Date.now() % 1e9), set: ST.effective(s), band: ST.bands[R.b], b: R.b, tier: ST.effective(s).vocab, numMax: ST.effective(s).numMax, opt: {}, harder: R.harder }, R.need)); }
-    const q = R.qs[R.qi];
+    if (!R.q) { R.q = RC.makeQ(s, R.step, R.rng, R.set, R.recent); R.recent.push({ type: R.q.type, text: R.q.text }); }
+    const q = R.q;
     const opts = q.textOpts ? `<div class="agree-pic">${W.pic(q.pic)}</div>` + W.options(q.textOpts, 'text') : W.options(q.opts);
     box.innerHTML = `<div class="readtext-wrap">${W.readText(q.text, 'big')}</div>${opts}`;
     U.$$('.opt', box).forEach(bt => bt.addEventListener('click', () => answer(s, q, +bt.dataset.i, bt)));
+    const lv = U.$('#c-level'); if (lv) lv.textContent = stars(R.step);
+  }
+  function banner(text) {
+    const wrap = U.$('.track-wrap'); if (!wrap) return;
+    const el = U.h(`<div class="level-banner">${U.esc(text)}</div>`); wrap.appendChild(el); setTimeout(() => el.remove(), 1400);
   }
   function answer(s, q, i, bt) {
     if (!R || R.phase !== 'race' || R.paused) return;
     const ok = i === q.ans;
-    if (R.tries === 0) { R.asked++; (q.keys || []).forEach(k => PR.record(s.items, k, ok)); }
+    if (R.tries === 0) {
+      R.asked++; (q.keys || []).forEach(k => PR.record(s.items, k, ok));
+      const move = RC.climb(R, ok);
+      if (move > 0) banner('Plus difficile ! ' + stars(R.step));
+      if (move < 0) banner('On souffle un peu… ' + stars(R.step));
+    }
     if (!ok) { R.tries++; bt.classList.add('wrong'); setTimeout(() => bt.classList.remove('wrong'), 500); W.toast(false); return; }
     bt.classList.add('right');
-    R.right++; R.tries = 0; R.qi++;
+    R.right++; R.tries = 0; R.q = null;
     R.pos[0] = R.right / R.need;
     const sc = U.$('#c-score'); if (sc) sc.textContent = R.right + ' / ' + R.need;
     const me = U.$('#racer0'); if (me) { me.classList.remove('boost'); void me.getBBox(); me.classList.add('boost'); }
@@ -173,6 +185,7 @@
       <h2 class="center">${title}</h2>
       <div class="podium">${sorted.map(i => { const d = R.drivers[i], pl = places[i]; return `<div class="pod ${d.me ? 'me' : ''}"><div class="pod-who">${A.person(Object.assign({}, d.who, { expr: pl === 1 ? 'joie' : 'sourire' }), { vb: '30 0 140 130' })}<b>${U.esc(d.name)}</b></div><div class="pod-step" style="height:${H[pl]}px"><span>${ordinal(pl)}</span></div></div>`; }).join('')}</div>
       <p class="center">Bonnes réponses : <b>${R.right}</b> · questions : ${R.asked} · temps : ${Math.round(R.done[0])} s${r.best && R.place === 1 ? ' · record : ' + r.best + ' s' : ''}</p>
+      <p class="center">Niveau atteint : <b class="lvl-stars">${stars(R.maxStep)}</b></p>
       <p class="center race-prize">${RC.MODES[R.mi].icon} ${U.esc(RC.MODES[R.mi].fr)} · +${R.prize.coins} 🪙 · +${R.prize.xp} XP</p>
       <div class="row center-row"><button class="btn big" id="c-again">🏁 Encore une course ${RC.free() ? '' : '(🎟 ' + r.tickets + ')'}</button><button class="btn big ghost" id="c-done">🏠 Maison</button></div></div>`;
     if (!R.popped) { R.popped = true; UI.coinPop(R.prize); }

@@ -11,7 +11,7 @@
   RC.READ = [1.5, 1.2, 1, 1];           // more time per question for younger readers
   /* Difficulty, chosen in the garage. perQ = the neighbours' seconds per question (before adapting);
      catchUp = how strongly a neighbour who falls behind speeds up (keeps races close);
-     harder = full-sentence questions with several details; bonus = prize multiplier. */
+     harder = the ladder starts a step higher (see RC.startStep); bonus = prize multiplier. */
   RC.MODES = [
     { id: 'tranquille', fr: 'Tranquille', icon: '🐢', perQ: 13, catchUp: 0, harder: false, bonus: 1 },
     { id: 'normal', fr: 'Normal', icon: '🚗', perQ: 6.5, catchUp: 1.2, harder: false, bonus: 1.25 },
@@ -61,27 +61,83 @@
     const bonus = RC.MODES[mi].bonus;
     return ARA.progress.reward(s, Math.round(pz.coins * bonus), Math.round(pz.xp * bonus));
   };
-  // Questions: the child's own review items (due first), topped up with familiar ones
-  RC.questions = function (s, ctx, n) {
-    const RV = ARA.review;
-    let keys = RV.pickKeys(s, null, n + 4);
-    const extra = ['c:rouge', 'c:bleu', 'c:vert', 'c:jaune', 'n:chat', 'n:chien', 'n:pomme', 'n:pull', 'num:1-5', 'pos:sous', 'pos:sur', 'n:lapin', 'c:noir', 'num:6-10'];
-    keys = keys.concat(extra.filter(k => keys.indexOf(k) < 0));
-    const out = [];
-    for (const k of keys) {
-      if (out.length >= n + 4) break;
-      try { const q = RV.build(k, ctx); if (q) { if (q.textOpts) q.ans = q.textOpts.indexOf(q.right); out.push(q); } } catch (e) { /* skip */ }
+  /* THE LADDER: questions get harder as the child gets them right.
+     Five steps; each uses longer French (text level b), bigger numbers and new kinds of questions.
+     Two first-try right answers in a row = one step up; two misses on a step = one step down. */
+  RC.LADDER = [
+    { b: 0, tier: 0, num: 10, types: ['mot', 'couleur', 'nombre', 'animal'] },
+    { b: 1, tier: 1, num: 20, types: ['couleur', 'position', 'animal', 'nombreMot', 'mot', 'nombre'] },
+    { b: 2, tier: 1, num: 50, types: ['position', 'accord', 'meteo', 'animal', 'nombre', 'couleur', 'nombreMot'] },
+    { b: 3, tier: 2, num: 100, types: ['animal', 'nuance', 'habitat', 'accord', 'nombre', 'meteo', 'position'] },
+    { b: 3, tier: 2, num: 100, types: ['animal', 'nuance', 'habitat', 'accord', 'nombre', 'position', 'nombreMot'], top: true }
+  ];
+  RC.STEP_UP = 2; RC.STEP_DOWN = 2;
+  // where the ladder starts: by reading level and difficulty (Tranquille starts one step lower, Champion one higher)
+  RC.startStep = (b, mi) => Math.max(0, Math.min(4, b - 1 + [-1, 0, 1, 1][mi]));
+  const POS = ['sous', 'sur', 'devant', 'derriere', 'cote', 'dans'];
+  const BUCKETS = [[10, '1-5', '6-10'], [20, '11-20'], [50, '21-50'], [100, '51-100']];
+  const bucketFor = (L, rng) => { const ok = BUCKETS.filter(x => x[0] <= L.num); const last = ok[ok.length - 1]; return rng.pick(last.slice(1)); };
+  RC.makeQ = function (s, step, rng, set, recent) {
+    const L = RC.LADDER[Math.max(0, Math.min(RC.LADDER.length - 1, step))];
+    const RV = ARA.review, G = ARA.gen, LX = ARA.lex, FR = ARA.fr;
+    const ctx = { rng, set, band: ['k', 'g1', 'g2', 'g3'][L.b], b: L.b, tier: Math.max(L.tier, set.vocab || 0), numMax: L.num, opt: {} };
+    recent = recent || [];
+    const lastTypes = recent.slice(-2).map(x => x.type), seen = recent.map(x => x.text);
+    const build = {
+      mot: () => { const pool = Object.keys(LX.nouns).filter(k => ['ani', 'nour', 'vet', 'obj'].indexOf(LX.nouns[k].cat) >= 0 && (LX.nouns[k].tier || 0) <= Math.max(1, ctx.tier)); return RV.build('n:' + rng.pick(pool), ctx); },
+      couleur: () => { if (L.b === 0) return RV.build('c:' + rng.pick(['rouge', 'bleu', 'jaune', 'vert', 'noir', 'blanc', 'orange', 'rose']), ctx); const q = G.pickColor(Object.assign({}, ctx, { opt: { rounds: 1 } })).rounds[0]; return Object.assign(q, { keys: ['c:' + q.clue.c, 'n:' + q.clue.t] }); },
+      nuance: () => { const q = G.pickColor(Object.assign({}, ctx, { tier: 2, opt: { rounds: 1, shades: true } })).rounds[0]; return Object.assign(q, { keys: ['c:' + q.clue.c, 'n:' + q.clue.t] }); },
+      nombre: () => {
+        const q = G.countRound(Object.assign({}, ctx, { opt: { rounds: 1, max: L.num } })).rounds[0];
+        const t = q.spec.t;
+        const nn = LX.nouns[t], de = nn.v && !nn.ha ? 'd’' : 'de '; // « Combien d’œufs ? » but « Combien de hérissons ? »
+        return { text: L.b === 0 ? 'Combien ?' : 'Combien ' + de + nn.pl + ' ?', pic: q.spec, textOpts: q.labels, ans: q.ans, right: q.labels[q.ans], keys: ['num:' + ARA.progress.numBucket(q.spec.n)] };
+      },
+      nombreMot: () => RV.build('num:' + bucketFor(L, rng), ctx),
+      position: () => RV.build('pos:' + rng.pick(POS), ctx),
+      animal: () => { const q = G.pickAnimal(Object.assign({}, ctx, { opt: { rounds: 1 } })).rounds[0]; return Object.assign(q, { keys: ['n:' + q.clue.t, 'det:animal'] }); },
+      accord: () => { const q = G.pickAgree(ctx).rounds[0]; return Object.assign(q, { keys: [q.akey] }); },
+      meteo: () => RV.build('meteo:' + rng.pick(['chaud', 'froid', 'pluie', 'neige']), ctx),
+      habitat: () => RV.build('hab:' + rng.pick(Object.keys(LX.habitats)), ctx)
+    };
+    // regularly (every 3rd question on the lower steps, every 4th higher up): something from the child's own
+    // spaced review, at this step's text level. It counts as its kind (colour, number…) so kinds never repeat back to back.
+    const FAMILY = { c: 'couleur', n: 'mot', pos: 'position', num: 'nombreMot', hab: 'habitat', meteo: 'meteo', acc: 'accord' };
+    if (recent.length % (step >= 3 ? 4 : 3) === 2) {
+      // from step 3 on, only kinds whose French gets longer with the level (a bare « Un pull » is too easy up there)
+      const due = RV.pickKeys(s, null, 6).filter(k => (step >= 3 ? /^(pos|hab|meteo|acc):/ : step >= 2 ? /^(c|pos|num|hab|meteo|acc):/ : /^(c|n|pos|num|hab|meteo|acc):/).test(k));
+      for (const k of rng.shuffle(due)) {
+        const fam = FAMILY[k.split(':')[0]];
+        if (lastTypes.indexOf(fam) >= 0) continue;
+        try { const q = RV.build(k, ctx); if (q && seen.indexOf(q.text) < 0) { if (q.textOpts) q.ans = q.textOpts.indexOf(q.right); q.type = fam; q.review = true; q.step = step; return q; } } catch (e) { /* next */ }
+      }
     }
-    if (ctx.harder) {
-      // full sentences with several details (« Le lapin blanc porte un ruban bleu. »): every wrong picture shares a detail
-      const G = ARA.gen, hc = Object.assign({}, ctx, { tier: Math.max(1, ctx.tier), b: Math.max(1, ctx.b), opt: { rounds: Math.ceil(n / 2) + 2 } });
-      const gen = [];
-      try { G.pickAnimal(hc).rounds.forEach(q => gen.push(Object.assign(q, { keys: ['n:' + q.clue.t, 'det:animal'] }))); } catch (e) { /* skip */ }
-      try { G.pickColor(Object.assign({}, hc, { opt: { rounds: 3, shades: hc.tier >= 2 } })).rounds.forEach(q => gen.push(Object.assign(q, { keys: ['c:' + q.clue.c, 'n:' + q.clue.t] }))); } catch (e) { /* skip */ }
-      const mixed = []; const a = ctx.rng.shuffle(out), g = ctx.rng.shuffle(gen);
-      while (a.length || g.length) { if (g.length) mixed.push(g.shift()); if (g.length && mixed.length % 3 !== 0) mixed.push(g.shift()); if (a.length) mixed.push(a.shift()); }
-      return mixed;
+    const types = rng.shuffle(L.types);
+    for (let tries = 0; tries < 24; tries++) {
+      const type = types[tries % types.length];
+      if (tries < types.length && lastTypes.indexOf(type) >= 0) continue; // never the same kind twice in a row
+      try {
+        const q = build[type]();
+        if (!q || seen.indexOf(q.text) >= 0) continue;
+        if (q.textOpts && q.ans == null) q.ans = q.textOpts.indexOf(q.right);
+        if (q.textOpts ? q.textOpts[q.ans] == null : !(q.opts && q.opts[q.ans])) continue;
+        q.type = type; q.step = step;
+        return q;
+      } catch (e) { /* try another kind */ }
     }
-    return ctx.rng.shuffle(out);
+    const q = RV.build('c:rouge', ctx); q.type = 'couleur'; q.step = step; return q;
+  };
+  // Move on the ladder after an answer (first try only). Returns +1, -1 or 0.
+  RC.climb = function (R, firstTryRight) {
+    if (firstTryRight) { R.streak++; R.missesHere = 0; if (R.streak >= RC.STEP_UP && R.step < RC.LADDER.length - 1) { R.step++; R.streak = 0; R.maxStep = Math.max(R.maxStep, R.step); return 1; } return 0; }
+    R.streak = 0; R.missesHere++;
+    if (R.missesHere >= RC.STEP_DOWN && R.step > 0) { R.step--; R.missesHere = 0; return -1; }
+    return 0;
+  };
+  // A batch of questions climbing the ladder as if every answer were right (used by the checks)
+  RC.questions = function (s, ctx, n, step) {
+    const out = [], R = { step: step == null ? RC.startStep(ctx.b, 1) : step, streak: 0, missesHere: 0, maxStep: 0 };
+    for (let i = 0; i < n; i++) { const q = RC.makeQ(s, R.step, ctx.rng, ctx.set || {}, out); out.push(q); RC.climb(R, true); }
+    return out;
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -4,9 +4,12 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '1.5.1';
+  ARA.VERSION = '1.5.2';
   ARA.RELEASED = '2026-12-04';
   ARA.CHANGELOG = [
+    { v: '1.5.2', date: '2026-12-04',
+      fr: ['La course : plus tu as juste, plus les questions deviennent difficiles ★★★★★'],
+      en: ['La course: the questions climb a five-step ladder as the child answers right (two first-try right answers = one step up, two misses = one step down). Each step uses longer French, bigger numbers and new kinds of questions: words, colours, counting and number words up to 100, positions, weather, where animals live, agreement, clair / foncé, and long « J’ai perdu… » clues. Never the same kind twice in a row. Their own spaced-review items still come back regularly at the current step. The ★ level shows during the race and on the podium.', 'Fixed « Combien de œufs ? » → « Combien d’œufs ? ».'] },
     { v: '1.5.1', date: '2026-12-04',
       fr: ['La course : choisis ta vitesse ! 🐢 🚗 🏎️ 🚀', 'Les voisins ne se laissent plus distancer.'],
       en: ['La course: four difficulties chosen in the garage (Tranquille, Normal, Rapide, Champion) with bigger prizes for harder ones (×1 to ×2.2).', 'Neighbours who fall behind speed up, so races stay close; after an easy win the next race at that difficulty is set just above the child’s time.', 'Rapide and Champion mix in full-sentence questions with several details (« J’ai perdu ma souris. Elle est blanche. Elle porte un ruban rouge. »). Grade 2–3 races need 10 right answers.'] },

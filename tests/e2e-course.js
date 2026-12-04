@@ -29,7 +29,7 @@ const MONITOR = () => {
   ok((await p.locator('.garage').innerText()).includes('la voiture verte'), 'colour words agree with « voiture » (feminine)');
   ok(await p.locator('.mode-pick').count() === 4 && await p.locator('.mode-pick.on').innerText().then(t => t.includes('Normal')), 'four difficulties (Tranquille, Normal, Rapide, Champion), Normal by default');
   await p.click('[data-mode="3"]');
-  ok((await p.locator('.garage').innerText()).includes('phrases plus longues'), 'Champion warns about longer sentences');
+  ok((await p.locator('.garage').innerText()).includes('phrases plus longues'), 'Champion: starts with longer sentences');
   await p.click('[data-mode="1"]');
   const coins0 = await p.evaluate(() => ARA.store.active().coins);
   await p.click('[data-car="vert"]');
@@ -42,7 +42,7 @@ const MONITOR = () => {
 
   console.log('2. Answering: a wrong answer gives no boost, right answers move the car');
   const answer = async (right) => {
-    const i = await p.evaluate((right) => { const R = ARA.ui.raceState(); const q = R.qs[R.qi]; const n = (q.textOpts || q.opts).length; return right ? q.ans : (q.ans + 1) % n; }, right);
+    const i = await p.evaluate((right) => { const R = ARA.ui.raceState(); const q = R.q; const n = (q.textOpts || q.opts).length; return right ? q.ans : (q.ans + 1) % n; }, right);
     await p.locator(`.race-q .opt[data-i="${i}"]`).click({ force: true });
     await p.waitForTimeout(450);
   };
@@ -53,6 +53,10 @@ const MONITOR = () => {
   await answer(true);
   st = await state();
   ok(st.right === 1 && st.pos[0] > 0, 'right answer: the car moves forward');
+  const step0 = await p.evaluate(() => ARA.ui.raceState().step);
+  await answer(true); await answer(true);
+  ok(await p.evaluate(() => ARA.ui.raceState().step) === step0 + 1 && (await p.locator('#c-level').innerText()).split('★').length - 1 === step0 + 2, 'two right in a row: the questions get harder (one more ★ shown)');
+  ok(await p.evaluate(() => { const r = ARA.ui.raceState().recent; return r.every((x, i) => !i || x.type !== r[i - 1].type); }), 'never the same kind of question twice in a row');
 
   console.log('3. Pause stops the race');
   await p.click('#c-pause');
@@ -68,7 +72,7 @@ const MONITOR = () => {
   st = await state();
   ok(st.phase === 'end' && st.place >= 1 && st.place <= 3, 'the race ends at the finish line (place ' + st.place + ')');
   ok(await p.locator('.podium .pod').count() === 3, 'podium with three drivers');
-  ok((await p.locator('.race-prize').innerText()).includes('Normal'), 'the podium names the difficulty');
+  ok((await p.locator('.race-prize').innerText()).includes('Normal') && (await p.locator('.race-screen').innerText()).includes('Niveau atteint'), 'the podium names the difficulty and the highest ★ level reached');
   ok(await p.evaluate(() => ARA.store.active().coins) > coins0 && await p.evaluate(() => ARA.store.active().race.races) === 1, 'prize coins given and the race recorded');
   const txt = await p.locator('.race-screen').innerText();
   ok(/1re|2e|3e/.test(txt) && !/\b(place|the|you|won|race)\b/i.test(txt.replace(/La course/g, '')), 'French only (feminine ordinal 1re for Zoé)');
