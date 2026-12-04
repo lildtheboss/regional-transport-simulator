@@ -622,7 +622,7 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   const rp = RD.report(kid); ok(rp.helpWords.length >= 1 && rp.readAlone.length >= 1 && rp.looked.indexOf('bonnet') >= 0, 'the report separates help with the words and lists the words looked up');
   // the reading bank: answers and evidence come from the passage itself
   let nb = 0;
-  Object.keys(ARA.readingBank).forEach(th => ARA.readingBank[th].forEach(it => { nb++;
+  Object.keys(ARA.readingBank).filter(th => Array.isArray(ARA.readingBank[th])).forEach(th => ARA.readingBank[th].forEach(it => { nb++;
     const sents = PH.sentences(FRR.typo(it.t));
     ok(sents.length >= 2 && sents.length <= 4, it.id + ': a short passage (2–4 sentences)');
     ok(it.q && (it.o || it.pics) && (it.o || it.pics).length >= 2 && it.why && it.say, it.id + ': question, choices, a follow-up and a model answer');
@@ -674,5 +674,18 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
 }
 
 
+// La lune en papier: the Grade 3 meaning question of each chapter points at real sentences of that chapter
+{
+  const LA = ARA.readingBank.lune || {}; let nl = 0;
+  Object.values(ARA.curriculum.lessons).forEach(l => (l.steps || []).forEach(s => {
+    if (s.type !== 'lirechap') return; const a = LA[s.id]; nl++;
+    ok(!!a, s.id + ': a Grade 3 meaning question');
+    if (!a) return;
+    const n = PH.sentences(s.chapter.g3.lines.join(' ')).length;
+    ok(a.o.length === 3 && U.uniq(a.o).length === 3 && a.ev.length && a.ev.every(i => i >= 0 && i < n) && a.hint, s.id + ': three different choices, evidence inside the text, a hint for a wrong answer');
+    ok(!/^Quel mot manque/.test(a.q), s.id + ': not a missing-word question');
+  }));
+  ok(nl === 8, nl + ' La lune chapters');
+}
 console.log(`\n${checks} checks, ${fails} failures`);
 process.exit(fails ? 1 : 0);

@@ -460,12 +460,14 @@
     rung = U.clamp(rung, 0, 4);
     if (authored && rung >= 3) {   // hand-written question for this exact text (inference / connecting), when the child is ready for it
       const a = shuffleAns(rng, authored.o);
-      add(Math.min(rung, authored.rung != null ? authored.rung : 4), { q: authored.q, opts: a.list, ans: a.ans, ev: authored.ev, evq: authored.evq || 'Quelle phrase t’a aidé ?', words: [], say: authored.say || '' });
+      add(Math.min(rung, authored.rung != null ? authored.rung : 4), { q: authored.q, opts: a.list, ans: a.ans, ev: authored.ev, evq: authored.evq || 'Quelle phrase t’a aidé ?', words: [], say: authored.say || '', hint: authored.hint || '' });
       return qs;
     }
+    // questions about what the text SAYS (who, what, true or false); never a word to copy back into a gap
     if (rung === 0) { picQ(0, 2) || whoQ(0) || spotQ(0); }
-    else if (rung === 1) { clozeQ(1, 2) || anyQ(1, 2) || picQ(1, 3) || whoQ(1) || spotQ(0); }
-    else { (rng() < 0.5 && vfQ(2)) || clozeQ(2, 3) || anyQ(2, 3) || vfQ(2) || picQ(1, 3) || whoQ(1) || spotQ(0); }
+    else if (rung === 1) { picQ(1, 3) || whoQ(1) || vfQ(1) || spotQ(0); }
+    else { vfQ(2) || whoQ(2) || picQ(1, 3) || spotQ(0); }
+    void clozeQ; void anyQ;
     // stronger readers show WHERE the text says it (the same passage, used again)
     const q0 = qs[0];
     if (q0 && sents.length >= 2 && q0.ev) {

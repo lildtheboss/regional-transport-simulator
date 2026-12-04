@@ -43,7 +43,16 @@
       if (!st.lv) st.lv = bandOf(api);
       const C = step.chapter, L = levelOf(C, st.lv), RD = ARA.reading, text = L.lines.join(' ');
       // the question is about exactly the paragraph shown at this level, at the child's rung
-      if (!st.qs) { st.qs = st._done ? [] : RD.storyQs(text, RD.rung(api.s), U.rng((Date.now() >>> 0) || 1), null); st.qi = 0; st.cs = {}; }
+      if (!st.qs) {
+        const rung = RD.rung(api.s), rng = U.rng((Date.now() >>> 0) || 1), lv = L === C.g3 ? 'g3' : '';
+        const ask = lv === 'g3' && ARA.readingBank.lune && ARA.readingBank.lune[step.id];
+        const picks = (L.tasks || []).filter(t => t[0] === 'pick');
+        // ★★★★+ on the Grade 3 text: a question about the meaning (cause, intention, evidence); otherwise the chapter's own questions
+        st.qs = st._done ? [] : (rung >= 3 && ask) ? RD.storyQs(text, rung, rng, ask)
+          : picks.length ? picks.slice(0, rung >= 1 ? 2 : 1).map(t => RD.storyQs(text, 3, rng, { q: t[1], o: t[2].split('|'), rung: Math.min(rung, 2), hint: t[3] })[0])
+          : RD.storyQs(text, rung, rng, null);
+        st.qi = 0; st.cs = {};
+      }
       const q = st.qs[st.qi], ev = !!(q && st.cs && st.cs.phase === 'ev' && q.ev && !q.evp);
       if (!st.qs.length && !st._done) st._free = true;
       const tt = W.trackText(text, 'big', st.at, { ev: ev });

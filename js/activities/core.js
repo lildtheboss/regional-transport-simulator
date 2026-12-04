@@ -96,7 +96,7 @@
   W.bindReadText = function (rootEl, opts) {
     // the magnifier beside a sentence opens the sentence view (a tap on a word shows its meaning instead)
     const open = (s) => { if (opts && opts.onOpen) opts.onOpen(s); ARA.ui.openFocus(s.dataset.sent, opts); };
-    U.$$('.sent', rootEl).forEach(s => s.addEventListener('click', (e) => { if (e.target.closest('.ev-go')) return; if (e.target.closest('.sent-zoom') || e.detail === 0 || !s.querySelector('.sent-zoom')) { e.stopPropagation(); open(s); } }));
+    U.$$('.sent', rootEl).forEach(s => s.addEventListener('click', (e) => { if (s.classList.contains('ev-on') && !e.target.closest('.sent-zoom')) return; if (e.target.closest('.sent-zoom') || e.detail === 0 || !s.querySelector('.sent-zoom')) { e.stopPropagation(); open(s); } }));
   };
   /* Story paragraph: plain, readable text (no sound colours, no crossed-out letters). Each sentence opens the focused
      sentence view; each word carries its position in `spoken` so read-aloud can highlight the word being read. */
@@ -110,7 +110,7 @@
         const c = spoken.indexOf(t.word, pos); if (c >= 0) pos = c + t.word.length;
         return `<span class="tw w" data-c="${c}" data-w="${U.esc(t.word)}">${U.esc(t.word)}</span>`;
       }).join('');
-      return `<span class="sent ${i === at ? 'was' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${words}${W.zoomBtn ? W.zoomBtn(i) : ''}${o && o.ev ? `<button class="ev-go" data-i="${i}">✓ C’est ici</button>` : ''}</span>`;
+      return `<span class="sent ${i === at ? 'was' : ''} ${o && o.ev ? 'ev-on' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${words}${W.zoomBtn ? W.zoomBtn(i) : ''}</span>`;
     }).join(' ');
     return { html: `<div class="readtext rt-off story-plain ${cls || ''}">${html}</div>`, spoken };
   };

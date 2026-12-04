@@ -14,11 +14,11 @@ async function solveReading(p, wait) {
   for (let k = 0; k < 14; k++) {
     const s = await state(p);
     if (!s || s.done || ['lire', 'story', 'lirechap', 'voy'].indexOf(s.type) < 0) return s;
-    if (s.type === 'voy') { if (s.voy < 0) return s; await click(p, `.voy .opt[data-i="${s.voy}"] .opt-go`); await p.waitForTimeout(wait); continue; }
+    if (s.type === 'voy') { if (s.voy < 0) return s; await click(p, `.voy .opt[data-i="${s.voy}"]`); await p.waitForTimeout(wait); continue; }
     const q = s.q; if (!q || q.phase === 'done') { await p.waitForTimeout(300); if (!q) return s; continue; }
-    if (q.phase === 'ev') await click(p, q.evp ? `.ev-opts .opt[data-i="${q.evOk.indexOf(true)}"] .opt-go` : `.ev-go[data-i="${q.ev[0]}"]`);
+    if (q.phase === 'ev') await click(p, q.evp ? `.ev-opts .opt[data-i="${q.evOk.indexOf(true)}"]` : `.sent.ev-on[data-i="${q.ev[0]}"] .w`);
     else if (q.kind === 'act') { if (q.phase === 'q') await click(p, `.tray-it[data-i="${q.obj}"]`); await click(p, `.rd-zone[data-k="${q.phase === 'change' ? q.cgoal : q.goal}"]`); }
-    else await click(p, q.hasOpts ? `#rd-box .opt[data-i="${q.ans}"] .opt-go` : `#rd-box .opt[data-i="${q.ans}"]`);
+    else await click(p, `#rd-box .opt[data-i="${q.ans}"]`);
     await p.waitForTimeout(wait);
   }
   return state(p);

@@ -125,7 +125,16 @@
   UI.bandTexts = bandTexts;
   function tabCurriculum(el) {
     const s = ST.active();
+    // PGCPS K–3 course codes (elementary course guide). District expectations are the reference; nothing here is
+    // attributed to one school's own unit sequence.
+    const MAP = [['Kindergarten', '15400', '15300', '98030', 'Listening, shared reading, pictures, letters and sounds; point, act, name, a short phrase.', 'Count objects, numerals, compare groups, join and separate small sets, shapes and positions, compare attributes.'],
+      ['Grade 1', '15410', '15310', '30100', 'Short captions, notes, directions, stories and simple information texts; letter–sound knowledge; a short message.', 'Addition and subtraction strategies, tens and ones, measuring with equal units, composing shapes.'],
+      ['Grade 2', '15420', '15320', '30200', 'Decode new words, connected text, pronouns, sequence, simple causes, retell or write what happened.', 'Base ten, add/subtract fluency, standard units, data, shapes, time and money.'],
+      ['Grade 3', '15430', '15330', '30300', 'Character actions and motives, word choice, text structure, connect clues, explain with details, short written answers.', 'Multiplication and division within 100, equal groups and arrays, area, fractions from equal parts, 2-D shapes, choosing the operation.']];
     el.innerHTML = `<p>Every lesson is ready to teach: press <b>Teach</b> to start or continue, <b>Repeat fresh</b> for new examples and the next text version, or open any single activity. Lessons can be taught in any order.</p>` +
+      `<details class="unit"><summary><b>Curriculum map · PGCPS course codes</b> <span class="muted">French Reading · French Oral &amp; Written · Mathematics</span></summary>
+        <table class="cmap"><tr><th>Grade</th><th>Reading</th><th>Oral &amp; Written</th><th>Math</th></tr>${MAP.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr><tr><td></td><td colspan="2" class="muted">${U.esc(r[4])}</td><td class="muted">${U.esc(r[5])}</td></tr>`).join('')}</table>
+        <p class="muted">Source: PGCPS elementary course guide (math p. 17, French immersion literacy pp. 61–62). These are district expectations, not a school-specific weekly sequence.</p></details>` +
       CUR.units.map(u => `<details class="unit" ${u.n === (CUR.byId[CUR.nextLesson(s)] || {}).unit ? 'open' : ''}><summary><b>Unit ${u.n} · ${U.esc(u.title)}</b> <span class="muted">${U.esc(u.place)} · ${U.esc(u.en)}</span></summary>
         <p class="muted">${U.esc(u.goal)}</p>${u.school ? `<p class="school"><b>School links (PGCPS French immersion):</b> ${U.esc(u.school)}</p>` : ''}
         ${u.lessons.map(id => lessonCard(CUR.byId[id], s)).join('')}</details>`).join('');

@@ -3,7 +3,8 @@
      a small card with its English meaning IN THAT SENTENCE first, then the French word (js/core/gloss.js › meaning).
      The page stays visible behind it; closing it changes nothing: same question, same choice, same progress.
    · A word tap is caught before anything else, so it can never answer a question or move the lesson on. Written
-     answer choices are chosen with their own « ✓ Je choisis » bar; evidence with « ✓ C’est ici » beside a sentence.
+     An answer tile, or a sentence that can be chosen as evidence, IS the answer: one tap answers. To see the meaning of a
+     word inside one, tap « Traduire » first: the next word tap opens its card instead (and never answers).
    · Silent: the 🔊 button appears only when the tutor has turned read-aloud on for this child. */
 (function (root) {
   'use strict';
@@ -19,7 +20,7 @@
     return { words: ws.map(x => x.dataset.w), i: ws.indexOf(w), box: box };
   };
   const close = () => { if (card) card.classList.remove('show'); if (onWord) onWord.classList.remove('wc-on'); onWord = null; };
-  UI.closeWordCard = close;
+  UI.closeWordCard = () => { close(); UI.trad = false; };
   UI.wordCardOpen = () => !!(card && card.classList.contains('show'));
   function show(w) {
     if (!card) { card = U.h('<div id="wordcard" class="wordcard" role="dialog" aria-label="Sens du mot"></div>'); document.body.appendChild(card); }
@@ -48,18 +49,20 @@
   UI.wordCard = show;
   document.addEventListener('click', (e) => {
     const t = e.target; if (!t || !t.closest) return;
-    const w = t.closest('.w[data-w]'), kidWord = !!(w && w.closest(KID) && !w.closest('.fr'));
+    const tb = t.closest('.trad-btn');
+    if (tb && tb.closest(KID)) { e.stopPropagation(); e.preventDefault(); if (UI.wordCardOpen()) close(); UI.trad = !UI.trad; U.$$('.trad-btn').forEach(b => b.classList.toggle('on', !!UI.trad)); return; }
+    const w0 = t.closest('.w[data-w]');
+    // inside an answer (a tile, or a sentence to pick as evidence) a word is part of the answer, unless « Traduire » is on
+    const inAns = !!(w0 && (w0.closest('.opt') || w0.closest('.sent.ev-on')));
+    const w = inAns && !UI.trad ? null : w0, kidWord = !!(w && w.closest(KID) && !w.closest('.fr'));
     if (UI.wordCardOpen()) {
       if (t.closest('#wordcard')) return;
       close();
       if (!kidWord) { e.stopPropagation(); e.preventDefault(); return; }      // closing the card never answers anything
     }
-    if (kidWord) { e.stopPropagation(); e.preventDefault(); show(w); return; }
-    const opt = t.closest('.opt.has-w');
-    if (opt && opt.closest(KID) && e.detail > 0 && !t.closest('.opt-go')) {    // beside a word is not an answer either
-      e.stopPropagation(); e.preventDefault();
-      const go = opt.querySelector('.opt-go'); if (go) { go.classList.remove('nudge'); void go.offsetWidth; go.classList.add('nudge'); }
-    }
+    if (kidWord) { e.stopPropagation(); e.preventDefault(); if (inAns) { UI.trad = false; U.$$('.trad-btn').forEach(b => b.classList.remove('on')); } show(w); return; }
+    // Traduire is on: a tap beside a word inside an answer does not answer either
+    if (UI.trad && t.closest('.opt, .sent.ev-on') && t.closest(KID) && !t.closest('.sent-zoom')) { e.stopPropagation(); e.preventDefault(); }
   }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   window.addEventListener('resize', close);

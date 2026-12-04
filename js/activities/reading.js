@@ -22,13 +22,13 @@
   };
   // written choices: the words are for looking up, the ✓ bar is for answering
   W.textOpts = function (list, cls) {
-    return `<div class="opts n${list.length} topts ${cls || ''}">` + list.map((o, i) => `<button class="opt has-w" data-i="${i}"><span class="opt-text">${W.words(o)}</span><span class="opt-go">✓ Je choisis</span></button>`).join('') + `</div>`;
+    return `<div class="opts n${list.length} topts ${cls || ''}">` + list.map((o, i) => `<button class="opt has-w" data-i="${i}"><span class="opt-text">${W.words(o)}</span></button>`).join('') + `</div>`;
   };
   // a passage in plain text: tap a word for its meaning, the magnifier opens the sentence view (sounds, syllables, silent letters)
   W.passage = function (text, o) {
     o = o || {};
     const sents = ARA.phonics.sentences(FR.typo(text));
-    return `<div class="readtext rt-off rd-pass ${o.cls || ''}">` + sents.map((s, i) => `<span class="sent ${o.was === i ? 'was' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${W.words(s)}${W.zoomBtn(i)}${o.ev ? `<button class="ev-go" data-i="${i}">✓ C’est ici</button>` : ''}</span>`).join(' ') + `</div>`;
+    return `<div class="readtext rt-off rd-pass ${o.cls || ''}">` + sents.map((s, i) => `<span class="sent ${o.was === i ? 'was' : ''} ${o.ev ? 'ev-on' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${W.words(s)}${W.zoomBtn(i)}</span>`).join(' ') + `</div>`;
   };
   W.bindPassage = function (rootEl, opts) {
     U.$$('.sent-zoom', rootEl).forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); const s = b.closest('.sent'); if (opts && opts.onOpen) opts.onOpen(s); ARA.ui.openFocus(s.dataset.sent, {}); }));   // opens with the child's « Lecture en couleurs » setting
@@ -67,8 +67,9 @@
     if (ch.frame) h += `<div class="rd-frame readtext rt-off">${W.words(ch.frame).replace(/_{3,}/, '<span class="gap-box">?</span>')}</div>`;
     if (ch.pic) h += `<div class="rd-pic">${W.picOpt(ch.pic)}</div>`;
     if (ch.kind === 'act') h += actHtml(ch, cs);
-    else if (ph === 'ev') h += ch.evp ? W.textOpts(ch.evp, 'ev-opts') : `<p class="hint rd-hint">Touche « ✓ C’est ici » à côté de la bonne phrase.</p>`;
+    else if (ph === 'ev') h += ch.evp ? W.textOpts(ch.evp, 'ev-opts') : `<p class="hint rd-hint">Touche la phrase qui le dit.</p>`;
     else h += ch.opts ? W.textOpts(ch.opts) : ch.pics ? W.options(ch.pics.map(p => ({ html: W.picOpt(p) }))) : '';
+    if (!isDone && (h.indexOf('opt has-w') >= 0 || ph === 'ev')) h = h.replace('</p>', '</p><button class="trad-btn" type="button">🔤 Traduire</button>');
     box.innerHTML = `<div class="rd-ch k-${ch.kind} ph-${ph}">${h}</div>`;
     W.bindPassage(box);
     if (isDone) { U.$$('.opt', box).forEach((b, i) => { b.disabled = true; if (i === ch.ans) b.classList.add('right'); }); return; }
@@ -87,12 +88,13 @@
       if (lock.done) return;
       const i = +b.dataset.i;
       if (cs.phase === 'ev') { if (ch.evOk[i]) advance(b); else miss(b, 'Cherche les mots qui donnent la réponse.', !!ch.evSoft); return; }
-      if (i === ch.ans) advance(b); else miss(b, ch.kind === 'text' ? 'Relis le texte.' : 'Relis bien.');
+      if (i === ch.ans) advance(b); else miss(b, ch.hint || (ch.kind === 'text' ? 'Relis le texte.' : 'Relis bien.'));
     }));
-    U.$$('.ev-go', o.passage || box).forEach(b => b.addEventListener('click', (e) => {
+    // evidence: the sentence itself is the answer (the magnifier still opens the sentence view)
+    if (cs.phase === 'ev' && ch.ev && !ch.evp) U.$$('.sent.ev-on', o.passage || box).forEach(s => s.addEventListener('click', (e) => {
+      if (e.target.closest('.sent-zoom')) return;
       e.stopPropagation(); if (lock.done || cs.phase !== 'ev') return;
-      const s = b.closest('.sent');
-      if (ch.ev.indexOf(+b.dataset.i) >= 0) advance(s); else miss(s, 'Relis : quelle phrase le dit ?', !!ch.evSoft);
+      if (ch.ev.indexOf(+s.dataset.i) >= 0) advance(s); else miss(s, 'Relis : quelle phrase le dit ?', !!ch.evSoft);
     }));
     if (ch.kind === 'act') {
       U.$$('.tray-it', box).forEach(b => b.addEventListener('click', () => { if (lock.done) return; cs.sel = +b.dataset.i; U.$$('.tray-it', box).forEach(x => x.classList.toggle('selected', x === b)); const hn = U.$('.rd-hint', box); if (hn) hn.textContent = 'Touche sa place.'; api.save(); }));

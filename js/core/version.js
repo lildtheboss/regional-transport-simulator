@@ -4,9 +4,14 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.1.0';
+  ARA.VERSION = '2.1.1';
   ARA.RELEASED = '2026-12-04';
   ARA.CHANGELOG = [
+    { v: '2.1.1', date: '2026-12-04',
+      fr: ['Touche directement la bonne réponse.', 'Pour voir le sens d’un mot dans une réponse : touche « Traduire », puis le mot.'],
+      en: ['The answer is the button: one tap on a written answer, a picture or a sentence (for evidence) answers it once. « Je choisis » and « C’est ici » are gone. One « Traduire » control per question: turn it on and the next tap on a word inside an answer opens its meaning instead (never an answer, never a miss); words of the passage and of the question still open their meaning with one tap.',
+           'La lune en papier: from ★★★★ on the Grade 3 text, each of the eight chapters asks a question about its meaning (why the girl is behind the curtain, what the real problem is, which detail shows Sami the lamp works, why the girl brings the moon back…) with a hint for a wrong answer and the sentence that proves it. Below that, the chapter’s own who/what/where questions. Story questions never ask for a missing word any more.',
+           'Tutor › Curriculum: a map of the PGCPS K–3 course codes (French Reading 15400–15430, French Oral & Written 15300–15330, Mathematics 98030, 30100–30300).'] },
     { v: '2.1.0', date: '2026-12-04',
       fr: ['Chaque texte arrive avec une question : tu lis pour trouver !', 'Touche un mot pour voir son sens. Touche « ✓ Je choisis » pour répondre.', 'Nouveau : Les voyelles, et tes étoiles de lecture ★.'],
       en: ['Questions drive the reading. A story or chapter now shows its passage and its first question together; answering moves the activity on, and the passage stays for the follow-up (« Quelle phrase du texte le dit ? »). « J’ai lu ! » is gone everywhere. Every lesson also reads in its warm-up (« Le premier indice »: a familiar review question, then one at the child’s rung), in the movement break (a note to read and act on; the tutor can change one word) and in its exit check (« Le dernier indice »: a written clue to act on). Lesson lengths are unchanged: the reading minutes come off the longest activities.',

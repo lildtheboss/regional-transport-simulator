@@ -84,6 +84,20 @@
         ev: [1, 2], lit: { q: 'Comment sont les bougies ?', o: ['allumées', 'cassées', 'cachées'] }, say: 'Son anniversaire : il y a des bougies et on chante pour elle.', why: 'Quand est-ce qu’on allume des bougies ?', words: ['bougie'] },
       { id: 'f4', t: 'Mamie Jo a fait un gâteau au chocolat. Il y a du chocolat autour de la bouche de Léo.', q: 'Qui a goûté le gâteau ?', pics: [{ who: 'leo' }, { who: 'sami' }, { who: 'ines' }],
         evp: [['du chocolat autour de la bouche de Léo', 1], ['un gâteau au chocolat', 1], ['Mamie Jo a fait', 0]], lit: { q: 'Qui a fait le gâteau ?', o: ['Mamie Jo', 'Léo', 'Sami'] }, say: 'Léo : il a du chocolat autour de la bouche.', why: 'Comment le sais-tu ?', words: ['gateau'] }
-    ]
+    ],
+    /* La lune en papier, Grade 3 text of each chapter (by step id): a question that needs the MEANING of the chapter
+       (cause, intention, evidence against a wrong idea), asked from ★★★★. o: the first choice is right; ev: the
+       sentence(s) that prove it (first sentence = 0); hint: what to look at after a wrong answer. Below ★★★★ the
+       chapter's own « pick » questions are asked (who / what / where, with their « Relis… » hint). */
+    lune: {
+      lire1: { q: 'Pourquoi la fille est-elle derrière le rideau ?', o: ['Elle s’occupe de la lumière.', 'Elle a peur du public.', 'Elle joue avec le bateau.'], ev: [1, 3], hint: 'Relis : de quoi s’occupe la fille ?' },
+      lire2: { q: 'L’essai de la fille a-t-il marché ?', o: ['Oui : la voile est éclairée.', 'Non : la voile reste noire.', 'Non : la lampe est cassée.'], ev: [2, 3], hint: 'Relis : qu’est-ce qui apparaît sur la voile ?' },
+      lire3: { q: 'Pourquoi la fille ne sait-elle pas que la boîte a penché ?', o: ['Elle fermait le rideau.', 'Elle portait le panier.', 'Elle regardait la boîte.'], ev: [3], hint: 'Relis la dernière phrase : que fait la fille à ce moment-là ?' },
+      lire4: { q: 'Quel est le problème pendant le spectacle ?', o: ['La lampe n’éclaire pas la voile.', 'Le bateau ne glisse pas.', 'Le rideau ne s’ouvre pas.'], ev: [1, 3], hint: 'Le bateau glisse. Et la voile, comment est-elle ?' },
+      lire5: { q: 'Sami pense que la lampe est cassée. Quel détail lui montrerais-tu pour le faire changer d’avis ?', o: ['Quand elle cache la lampe, la tache disparaît.', 'Un enfant lève la tête.', 'Il murmure que la lune est dans la salle.'], ev: [3], hint: 'Quand la fille cache la lampe, que devient la tache au plafond ?' },
+      lire6: { q: 'Pourquoi la lumière va-t-elle au plafond ?', o: ['Le carton est écrasé, alors la lampe penche.', 'La fille veut éclairer le plafond.', 'La lampe est cassée.'], ev: [1, 2], hint: 'Regarde la boîte : comment est le coin du carton ?' },
+      lire7: { q: 'Pourquoi la fille choisit-elle le tabouret ?', o: ['Son siège est bien plat.', 'Il est en bois.', 'Il est près du rideau.'], ev: [1], hint: 'Au chapitre d’avant, la fille cherchait un support… comment ?' },
+      lire8: { q: 'Au début, la lune est apparue par accident. Pourquoi la fille la fait-elle revenir à la fin ?', o: ['Pour le petit spectateur qui cherche sa lune.', 'Parce que la boîte penche encore.', 'Pour éclairer le bateau.'], ev: [1, 2], hint: 'Qui cherche encore sa lune ?' }
+    }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

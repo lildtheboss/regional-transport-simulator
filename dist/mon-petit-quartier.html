@@ -1049,6 +1049,15 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
   .rd-ch.k-act .rd-note .readtext.big { font-size: 1.5em; }
 }
 
+/* 2.1.1: the answer is the button; « Traduire » turns the next word tap into a lookup */
+.trad-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 4px 0 8px; padding: 4px 14px; border-radius: 999px; border: 2px solid var(--blue); background: #fff; color: var(--blue); font-weight: 700; font-size: .95em; cursor: pointer; }
+.trad-btn.on { background: var(--blue); color: #fff; }
+.opt.has-w { cursor: pointer; justify-content: center; min-height: 56px; }
+.sent.ev-on { cursor: pointer; border-radius: 10px; box-shadow: inset 0 -3px 0 #ffd24a; }
+.sent.ev-on.right { background: #eaffe0; } .sent.ev-on.wrong { background: #ffe0e0; }
+.cmap { width: 100%; border-collapse: collapse; font-size: .9em; } .cmap td, .cmap th { padding: 4px 6px; text-align: left; vertical-align: top; border-bottom: 1px solid #e3e3e3; }
+.trad-btn { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; display: flex; }
+
 </style>
 </head>
 <body>
@@ -1126,9 +1135,14 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.1.0';
+  ARA.VERSION = '2.1.1';
   ARA.RELEASED = '2026-12-04';
   ARA.CHANGELOG = [
+    { v: '2.1.1', date: '2026-12-04',
+      fr: ['Touche directement la bonne réponse.', 'Pour voir le sens d’un mot dans une réponse : touche « Traduire », puis le mot.'],
+      en: ['The answer is the button: one tap on a written answer, a picture or a sentence (for evidence) answers it once. « Je choisis » and « C’est ici » are gone. One « Traduire » control per question: turn it on and the next tap on a word inside an answer opens its meaning instead (never an answer, never a miss); words of the passage and of the question still open their meaning with one tap.',
+           'La lune en papier: from ★★★★ on the Grade 3 text, each of the eight chapters asks a question about its meaning (why the girl is behind the curtain, what the real problem is, which detail shows Sami the lamp works, why the girl brings the moon back…) with a hint for a wrong answer and the sentence that proves it. Below that, the chapter’s own who/what/where questions. Story questions never ask for a missing word any more.',
+           'Tutor › Curriculum: a map of the PGCPS K–3 course codes (French Reading 15400–15430, French Oral & Written 15300–15330, Mathematics 98030, 30100–30300).'] },
     { v: '2.1.0', date: '2026-12-04',
       fr: ['Chaque texte arrive avec une question : tu lis pour trouver !', 'Touche un mot pour voir son sens. Touche « ✓ Je choisis » pour répondre.', 'Nouveau : Les voyelles, et tes étoiles de lecture ★.'],
       en: ['Questions drive the reading. A story or chapter now shows its passage and its first question together; answering moves the activity on, and the passage stays for the follow-up (« Quelle phrase du texte le dit ? »). « J’ai lu ! » is gone everywhere. Every lesson also reads in its warm-up (« Le premier indice »: a familiar review question, then one at the child’s rung), in the movement break (a note to read and act on; the tutor can change one word) and in its exit check (« Le dernier indice »: a written clue to act on). Lesson lengths are unchanged: the reading minutes come off the longest activities.',
@@ -5409,12 +5423,14 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     rung = U.clamp(rung, 0, 4);
     if (authored && rung >= 3) {   // hand-written question for this exact text (inference / connecting), when the child is ready for it
       const a = shuffleAns(rng, authored.o);
-      add(Math.min(rung, authored.rung != null ? authored.rung : 4), { q: authored.q, opts: a.list, ans: a.ans, ev: authored.ev, evq: authored.evq || 'Quelle phrase t’a aidé ?', words: [], say: authored.say || '' });
+      add(Math.min(rung, authored.rung != null ? authored.rung : 4), { q: authored.q, opts: a.list, ans: a.ans, ev: authored.ev, evq: authored.evq || 'Quelle phrase t’a aidé ?', words: [], say: authored.say || '', hint: authored.hint || '' });
       return qs;
     }
+    // questions about what the text SAYS (who, what, true or false); never a word to copy back into a gap
     if (rung === 0) { picQ(0, 2) || whoQ(0) || spotQ(0); }
-    else if (rung === 1) { clozeQ(1, 2) || anyQ(1, 2) || picQ(1, 3) || whoQ(1) || spotQ(0); }
-    else { (rng() < 0.5 && vfQ(2)) || clozeQ(2, 3) || anyQ(2, 3) || vfQ(2) || picQ(1, 3) || whoQ(1) || spotQ(0); }
+    else if (rung === 1) { picQ(1, 3) || whoQ(1) || vfQ(1) || spotQ(0); }
+    else { vfQ(2) || whoQ(2) || picQ(1, 3) || spotQ(0); }
+    void clozeQ; void anyQ;
     // stronger readers show WHERE the text says it (the same passage, used again)
     const q0 = qs[0];
     if (q0 && sents.length >= 2 && q0.ev) {
@@ -6369,7 +6385,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
   W.bindReadText = function (rootEl, opts) {
     // the magnifier beside a sentence opens the sentence view (a tap on a word shows its meaning instead)
     const open = (s) => { if (opts && opts.onOpen) opts.onOpen(s); ARA.ui.openFocus(s.dataset.sent, opts); };
-    U.$$('.sent', rootEl).forEach(s => s.addEventListener('click', (e) => { if (e.target.closest('.ev-go')) return; if (e.target.closest('.sent-zoom') || e.detail === 0 || !s.querySelector('.sent-zoom')) { e.stopPropagation(); open(s); } }));
+    U.$$('.sent', rootEl).forEach(s => s.addEventListener('click', (e) => { if (s.classList.contains('ev-on') && !e.target.closest('.sent-zoom')) return; if (e.target.closest('.sent-zoom') || e.detail === 0 || !s.querySelector('.sent-zoom')) { e.stopPropagation(); open(s); } }));
   };
   /* Story paragraph: plain, readable text (no sound colours, no crossed-out letters). Each sentence opens the focused
      sentence view; each word carries its position in `spoken` so read-aloud can highlight the word being read. */
@@ -6383,7 +6399,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
         const c = spoken.indexOf(t.word, pos); if (c >= 0) pos = c + t.word.length;
         return `<span class="tw w" data-c="${c}" data-w="${U.esc(t.word)}">${U.esc(t.word)}</span>`;
       }).join('');
-      return `<span class="sent ${i === at ? 'was' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${words}${W.zoomBtn ? W.zoomBtn(i) : ''}${o && o.ev ? `<button class="ev-go" data-i="${i}">✓ C’est ici</button>` : ''}</span>`;
+      return `<span class="sent ${i === at ? 'was' : ''} ${o && o.ev ? 'ev-on' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${words}${W.zoomBtn ? W.zoomBtn(i) : ''}</span>`;
     }).join(' ');
     return { html: `<div class="readtext rt-off story-plain ${cls || ''}">${html}</div>`, spoken };
   };
@@ -6660,14 +6676,14 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
       const q = t.qs[st.i];
       let qhtml = '';
       if (q) {
-        if (q.kind === 'evidence') qhtml = `<p class="q">${W.words(q.q)}</p><p class="hint">Touche « ✓ C’est ici » à côté de la bonne phrase.</p>`;
+        if (q.kind === 'evidence') qhtml = `<p class="q">${W.words(q.q)}</p><button class="trad-btn" type="button">🔤 Traduire</button><p class="hint">Touche la phrase qui le dit.</p>`;
         else if (q.pics) qhtml = `<p class="q">${W.words(q.q)}</p>` + W.options(q.pics.map(p => (typeof p === 'string' && /^x:/.test(p)) ? { html: `<span class="ch-pic">${W.storyIcon(W.storyKey(p.slice(2)))}</span><span class="who">${U.esc(FR.typo(p.slice(2)))}</span>` }
           : (typeof p === 'string' && ARA.characters[p]) ? { html: A.person(ARA.characters[p]) + `<span class="who">${U.esc(ARA.characters[p].name)}</span>` } : A.parse(p)));
-        else qhtml = `<p class="q">${W.words(q.q)}</p>` + W.options(q.kind === 'vf' ? ['Vrai', 'Faux'] : q.opts, 'text', true);
+        else qhtml = `<p class="q">${W.words(q.q)}</p><button class="trad-btn" type="button">🔤 Traduire</button>` + W.options(q.kind === 'vf' ? ['Vrai', 'Faux'] : q.opts, 'text', true);
       } else qhtml = `<p class="q">Bravo ! Tu as répondu à toutes les questions.</p>`;
       const sents = ARA.phonics.sentences(t.text);
       const ctx = /^quiz/.test(step.id) ? 'quiz' : null;  // story quizzes (« Les questions ») follow « Sound colours in quizzes »
-      const passage = `<div class="passage ${st.showText ? '' : 'collapsed'}">${t.title ? `<h3>${U.esc(t.title)}</h3>` : ''}<div class="readtext rt-${W.soundMode(ctx)}">${sents.map((s, i) => `<span class="sent ${q && q.kind === 'evidence' ? 'ev' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${W.soundLine(s)}${W.zoomBtn(i)}${q && q.kind === 'evidence' ? `<button class="ev-go" data-i="${i}">✓ C’est ici</button>` : ''}</span>`).join(' ')}</div></div>`;
+      const passage = `<div class="passage ${st.showText ? '' : 'collapsed'}">${t.title ? `<h3>${U.esc(t.title)}</h3>` : ''}<div class="readtext rt-${W.soundMode(ctx)}">${sents.map((s, i) => `<span class="sent ${q && q.kind === 'evidence' ? 'ev ev-on' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${W.soundLine(s)}${W.zoomBtn(i)}</span>`).join(' ')}</div></div>`;
       el.innerHTML = `<div class="questions">${t.pic ? `<div class="q-pic">${W.storyScene(api.resolveScene(t.pic), api.student, api.ls)}</div>` : ''}` +
         `<button class="toggle-text small">${st.showText ? 'Cacher le texte' : 'Relire le texte'}</button>${passage}` +
         `<div class="qbox"><div class="round-dots">${t.qs.map((_, i) => `<span class="${i < st.i ? 'on' : i === st.i ? 'cur' : ''}"></span>`).join('')}</div>${qhtml}</div></div>`;
@@ -6678,7 +6694,6 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
       U.$$('.sent', el).forEach(s => s.addEventListener('click', (e) => {
         if (e.target.closest('.sent-zoom')) { ARA.ui.openFocus(s.dataset.sent); return; }      // the magnifier: sentence view
         if (q && q.kind === 'evidence') {
-          if (!(e.target.closest('.ev-go') || e.detail === 0)) return;                          // only « ✓ C’est ici » chooses a sentence
           if (lock.done || st.i !== round) return;
           const good = (Array.isArray(q.ev) ? q.ev : [q.ev]).indexOf(+s.dataset.i) >= 0;
           W.track(api, st, 'q' + st.i, [qkey], good, credit);
@@ -7493,7 +7508,16 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
       if (!st.lv) st.lv = bandOf(api);
       const C = step.chapter, L = levelOf(C, st.lv), RD = ARA.reading, text = L.lines.join(' ');
       // the question is about exactly the paragraph shown at this level, at the child's rung
-      if (!st.qs) { st.qs = st._done ? [] : RD.storyQs(text, RD.rung(api.s), U.rng((Date.now() >>> 0) || 1), null); st.qi = 0; st.cs = {}; }
+      if (!st.qs) {
+        const rung = RD.rung(api.s), rng = U.rng((Date.now() >>> 0) || 1), lv = L === C.g3 ? 'g3' : '';
+        const ask = lv === 'g3' && ARA.readingBank.lune && ARA.readingBank.lune[step.id];
+        const picks = (L.tasks || []).filter(t => t[0] === 'pick');
+        // ★★★★+ on the Grade 3 text: a question about the meaning (cause, intention, evidence); otherwise the chapter's own questions
+        st.qs = st._done ? [] : (rung >= 3 && ask) ? RD.storyQs(text, rung, rng, ask)
+          : picks.length ? picks.slice(0, rung >= 1 ? 2 : 1).map(t => RD.storyQs(text, 3, rng, { q: t[1], o: t[2].split('|'), rung: Math.min(rung, 2), hint: t[3] })[0])
+          : RD.storyQs(text, rung, rng, null);
+        st.qi = 0; st.cs = {};
+      }
       const q = st.qs[st.qi], ev = !!(q && st.cs && st.cs.phase === 'ev' && q.ev && !q.evp);
       if (!st.qs.length && !st._done) st._free = true;
       const tt = W.trackText(text, 'big', st.at, { ev: ev });
@@ -7626,13 +7650,13 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
   };
   // written choices: the words are for looking up, the ✓ bar is for answering
   W.textOpts = function (list, cls) {
-    return `<div class="opts n${list.length} topts ${cls || ''}">` + list.map((o, i) => `<button class="opt has-w" data-i="${i}"><span class="opt-text">${W.words(o)}</span><span class="opt-go">✓ Je choisis</span></button>`).join('') + `</div>`;
+    return `<div class="opts n${list.length} topts ${cls || ''}">` + list.map((o, i) => `<button class="opt has-w" data-i="${i}"><span class="opt-text">${W.words(o)}</span></button>`).join('') + `</div>`;
   };
   // a passage in plain text: tap a word for its meaning, the magnifier opens the sentence view (sounds, syllables, silent letters)
   W.passage = function (text, o) {
     o = o || {};
     const sents = ARA.phonics.sentences(FR.typo(text));
-    return `<div class="readtext rt-off rd-pass ${o.cls || ''}">` + sents.map((s, i) => `<span class="sent ${o.was === i ? 'was' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${W.words(s)}${W.zoomBtn(i)}${o.ev ? `<button class="ev-go" data-i="${i}">✓ C’est ici</button>` : ''}</span>`).join(' ') + `</div>`;
+    return `<div class="readtext rt-off rd-pass ${o.cls || ''}">` + sents.map((s, i) => `<span class="sent ${o.was === i ? 'was' : ''} ${o.ev ? 'ev-on' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${W.words(s)}${W.zoomBtn(i)}</span>`).join(' ') + `</div>`;
   };
   W.bindPassage = function (rootEl, opts) {
     U.$$('.sent-zoom', rootEl).forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); const s = b.closest('.sent'); if (opts && opts.onOpen) opts.onOpen(s); ARA.ui.openFocus(s.dataset.sent, {}); }));   // opens with the child's « Lecture en couleurs » setting
@@ -7671,8 +7695,9 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     if (ch.frame) h += `<div class="rd-frame readtext rt-off">${W.words(ch.frame).replace(/_{3,}/, '<span class="gap-box">?</span>')}</div>`;
     if (ch.pic) h += `<div class="rd-pic">${W.picOpt(ch.pic)}</div>`;
     if (ch.kind === 'act') h += actHtml(ch, cs);
-    else if (ph === 'ev') h += ch.evp ? W.textOpts(ch.evp, 'ev-opts') : `<p class="hint rd-hint">Touche « ✓ C’est ici » à côté de la bonne phrase.</p>`;
+    else if (ph === 'ev') h += ch.evp ? W.textOpts(ch.evp, 'ev-opts') : `<p class="hint rd-hint">Touche la phrase qui le dit.</p>`;
     else h += ch.opts ? W.textOpts(ch.opts) : ch.pics ? W.options(ch.pics.map(p => ({ html: W.picOpt(p) }))) : '';
+    if (!isDone && (h.indexOf('opt has-w') >= 0 || ph === 'ev')) h = h.replace('</p>', '</p><button class="trad-btn" type="button">🔤 Traduire</button>');
     box.innerHTML = `<div class="rd-ch k-${ch.kind} ph-${ph}">${h}</div>`;
     W.bindPassage(box);
     if (isDone) { U.$$('.opt', box).forEach((b, i) => { b.disabled = true; if (i === ch.ans) b.classList.add('right'); }); return; }
@@ -7691,12 +7716,13 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
       if (lock.done) return;
       const i = +b.dataset.i;
       if (cs.phase === 'ev') { if (ch.evOk[i]) advance(b); else miss(b, 'Cherche les mots qui donnent la réponse.', !!ch.evSoft); return; }
-      if (i === ch.ans) advance(b); else miss(b, ch.kind === 'text' ? 'Relis le texte.' : 'Relis bien.');
+      if (i === ch.ans) advance(b); else miss(b, ch.hint || (ch.kind === 'text' ? 'Relis le texte.' : 'Relis bien.'));
     }));
-    U.$$('.ev-go', o.passage || box).forEach(b => b.addEventListener('click', (e) => {
+    // evidence: the sentence itself is the answer (the magnifier still opens the sentence view)
+    if (cs.phase === 'ev' && ch.ev && !ch.evp) U.$$('.sent.ev-on', o.passage || box).forEach(s => s.addEventListener('click', (e) => {
+      if (e.target.closest('.sent-zoom')) return;
       e.stopPropagation(); if (lock.done || cs.phase !== 'ev') return;
-      const s = b.closest('.sent');
-      if (ch.ev.indexOf(+b.dataset.i) >= 0) advance(s); else miss(s, 'Relis : quelle phrase le dit ?', !!ch.evSoft);
+      if (ch.ev.indexOf(+s.dataset.i) >= 0) advance(s); else miss(s, 'Relis : quelle phrase le dit ?', !!ch.evSoft);
     }));
     if (ch.kind === 'act') {
       U.$$('.tray-it', box).forEach(b => b.addEventListener('click', () => { if (lock.done) return; cs.sel = +b.dataset.i; U.$$('.tray-it', box).forEach(x => x.classList.toggle('selected', x === b)); const hn = U.$('.rd-hint', box); if (hn) hn.textContent = 'Touche sa place.'; api.save(); }));
@@ -8370,7 +8396,21 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
         ev: [1, 2], lit: { q: 'Comment sont les bougies ?', o: ['allumées', 'cassées', 'cachées'] }, say: 'Son anniversaire : il y a des bougies et on chante pour elle.', why: 'Quand est-ce qu’on allume des bougies ?', words: ['bougie'] },
       { id: 'f4', t: 'Mamie Jo a fait un gâteau au chocolat. Il y a du chocolat autour de la bouche de Léo.', q: 'Qui a goûté le gâteau ?', pics: [{ who: 'leo' }, { who: 'sami' }, { who: 'ines' }],
         evp: [['du chocolat autour de la bouche de Léo', 1], ['un gâteau au chocolat', 1], ['Mamie Jo a fait', 0]], lit: { q: 'Qui a fait le gâteau ?', o: ['Mamie Jo', 'Léo', 'Sami'] }, say: 'Léo : il a du chocolat autour de la bouche.', why: 'Comment le sais-tu ?', words: ['gateau'] }
-    ]
+    ],
+    /* La lune en papier, Grade 3 text of each chapter (by step id): a question that needs the MEANING of the chapter
+       (cause, intention, evidence against a wrong idea), asked from ★★★★. o: the first choice is right; ev: the
+       sentence(s) that prove it (first sentence = 0); hint: what to look at after a wrong answer. Below ★★★★ the
+       chapter's own « pick » questions are asked (who / what / where, with their « Relis… » hint). */
+    lune: {
+      lire1: { q: 'Pourquoi la fille est-elle derrière le rideau ?', o: ['Elle s’occupe de la lumière.', 'Elle a peur du public.', 'Elle joue avec le bateau.'], ev: [1, 3], hint: 'Relis : de quoi s’occupe la fille ?' },
+      lire2: { q: 'L’essai de la fille a-t-il marché ?', o: ['Oui : la voile est éclairée.', 'Non : la voile reste noire.', 'Non : la lampe est cassée.'], ev: [2, 3], hint: 'Relis : qu’est-ce qui apparaît sur la voile ?' },
+      lire3: { q: 'Pourquoi la fille ne sait-elle pas que la boîte a penché ?', o: ['Elle fermait le rideau.', 'Elle portait le panier.', 'Elle regardait la boîte.'], ev: [3], hint: 'Relis la dernière phrase : que fait la fille à ce moment-là ?' },
+      lire4: { q: 'Quel est le problème pendant le spectacle ?', o: ['La lampe n’éclaire pas la voile.', 'Le bateau ne glisse pas.', 'Le rideau ne s’ouvre pas.'], ev: [1, 3], hint: 'Le bateau glisse. Et la voile, comment est-elle ?' },
+      lire5: { q: 'Sami pense que la lampe est cassée. Quel détail lui montrerais-tu pour le faire changer d’avis ?', o: ['Quand elle cache la lampe, la tache disparaît.', 'Un enfant lève la tête.', 'Il murmure que la lune est dans la salle.'], ev: [3], hint: 'Quand la fille cache la lampe, que devient la tache au plafond ?' },
+      lire6: { q: 'Pourquoi la lumière va-t-elle au plafond ?', o: ['Le carton est écrasé, alors la lampe penche.', 'La fille veut éclairer le plafond.', 'La lampe est cassée.'], ev: [1, 2], hint: 'Regarde la boîte : comment est le coin du carton ?' },
+      lire7: { q: 'Pourquoi la fille choisit-elle le tabouret ?', o: ['Son siège est bien plat.', 'Il est en bois.', 'Il est près du rideau.'], ev: [1], hint: 'Au chapitre d’avant, la fille cherchait un support… comment ?' },
+      lire8: { q: 'Au début, la lune est apparue par accident. Pourquoi la fille la fait-elle revenir à la fin ?', o: ['Pour le petit spectateur qui cherche sa lune.', 'Parce que la boîte penche encore.', 'Pour éclairer le bateau.'], ev: [1, 2], hint: 'Qui cherche encore sa lune ?' }
+    }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -12710,7 +12750,8 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
      a small card with its English meaning IN THAT SENTENCE first, then the French word (js/core/gloss.js › meaning).
      The page stays visible behind it; closing it changes nothing: same question, same choice, same progress.
    · A word tap is caught before anything else, so it can never answer a question or move the lesson on. Written
-     answer choices are chosen with their own « ✓ Je choisis » bar; evidence with « ✓ C’est ici » beside a sentence.
+     An answer tile, or a sentence that can be chosen as evidence, IS the answer: one tap answers. To see the meaning of a
+     word inside one, tap « Traduire » first: the next word tap opens its card instead (and never answers).
    · Silent: the 🔊 button appears only when the tutor has turned read-aloud on for this child. */
 (function (root) {
   'use strict';
@@ -12726,7 +12767,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
     return { words: ws.map(x => x.dataset.w), i: ws.indexOf(w), box: box };
   };
   const close = () => { if (card) card.classList.remove('show'); if (onWord) onWord.classList.remove('wc-on'); onWord = null; };
-  UI.closeWordCard = close;
+  UI.closeWordCard = () => { close(); UI.trad = false; };
   UI.wordCardOpen = () => !!(card && card.classList.contains('show'));
   function show(w) {
     if (!card) { card = U.h('<div id="wordcard" class="wordcard" role="dialog" aria-label="Sens du mot"></div>'); document.body.appendChild(card); }
@@ -12755,18 +12796,20 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
   UI.wordCard = show;
   document.addEventListener('click', (e) => {
     const t = e.target; if (!t || !t.closest) return;
-    const w = t.closest('.w[data-w]'), kidWord = !!(w && w.closest(KID) && !w.closest('.fr'));
+    const tb = t.closest('.trad-btn');
+    if (tb && tb.closest(KID)) { e.stopPropagation(); e.preventDefault(); if (UI.wordCardOpen()) close(); UI.trad = !UI.trad; U.$$('.trad-btn').forEach(b => b.classList.toggle('on', !!UI.trad)); return; }
+    const w0 = t.closest('.w[data-w]');
+    // inside an answer (a tile, or a sentence to pick as evidence) a word is part of the answer, unless « Traduire » is on
+    const inAns = !!(w0 && (w0.closest('.opt') || w0.closest('.sent.ev-on')));
+    const w = inAns && !UI.trad ? null : w0, kidWord = !!(w && w.closest(KID) && !w.closest('.fr'));
     if (UI.wordCardOpen()) {
       if (t.closest('#wordcard')) return;
       close();
       if (!kidWord) { e.stopPropagation(); e.preventDefault(); return; }      // closing the card never answers anything
     }
-    if (kidWord) { e.stopPropagation(); e.preventDefault(); show(w); return; }
-    const opt = t.closest('.opt.has-w');
-    if (opt && opt.closest(KID) && e.detail > 0 && !t.closest('.opt-go')) {    // beside a word is not an answer either
-      e.stopPropagation(); e.preventDefault();
-      const go = opt.querySelector('.opt-go'); if (go) { go.classList.remove('nudge'); void go.offsetWidth; go.classList.add('nudge'); }
-    }
+    if (kidWord) { e.stopPropagation(); e.preventDefault(); if (inAns) { UI.trad = false; U.$$('.trad-btn').forEach(b => b.classList.remove('on')); } show(w); return; }
+    // Traduire is on: a tap beside a word inside an answer does not answer either
+    if (UI.trad && t.closest('.opt, .sent.ev-on') && t.closest(KID) && !t.closest('.sent-zoom')) { e.stopPropagation(); e.preventDefault(); }
   }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   window.addEventListener('resize', close);
@@ -13287,7 +13330,16 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
   UI.bandTexts = bandTexts;
   function tabCurriculum(el) {
     const s = ST.active();
+    // PGCPS K–3 course codes (elementary course guide). District expectations are the reference; nothing here is
+    // attributed to one school's own unit sequence.
+    const MAP = [['Kindergarten', '15400', '15300', '98030', 'Listening, shared reading, pictures, letters and sounds; point, act, name, a short phrase.', 'Count objects, numerals, compare groups, join and separate small sets, shapes and positions, compare attributes.'],
+      ['Grade 1', '15410', '15310', '30100', 'Short captions, notes, directions, stories and simple information texts; letter–sound knowledge; a short message.', 'Addition and subtraction strategies, tens and ones, measuring with equal units, composing shapes.'],
+      ['Grade 2', '15420', '15320', '30200', 'Decode new words, connected text, pronouns, sequence, simple causes, retell or write what happened.', 'Base ten, add/subtract fluency, standard units, data, shapes, time and money.'],
+      ['Grade 3', '15430', '15330', '30300', 'Character actions and motives, word choice, text structure, connect clues, explain with details, short written answers.', 'Multiplication and division within 100, equal groups and arrays, area, fractions from equal parts, 2-D shapes, choosing the operation.']];
     el.innerHTML = `<p>Every lesson is ready to teach: press <b>Teach</b> to start or continue, <b>Repeat fresh</b> for new examples and the next text version, or open any single activity. Lessons can be taught in any order.</p>` +
+      `<details class="unit"><summary><b>Curriculum map · PGCPS course codes</b> <span class="muted">French Reading · French Oral &amp; Written · Mathematics</span></summary>
+        <table class="cmap"><tr><th>Grade</th><th>Reading</th><th>Oral &amp; Written</th><th>Math</th></tr>${MAP.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr><tr><td></td><td colspan="2" class="muted">${U.esc(r[4])}</td><td class="muted">${U.esc(r[5])}</td></tr>`).join('')}</table>
+        <p class="muted">Source: PGCPS elementary course guide (math p. 17, French immersion literacy pp. 61–62). These are district expectations, not a school-specific weekly sequence.</p></details>` +
       CUR.units.map(u => `<details class="unit" ${u.n === (CUR.byId[CUR.nextLesson(s)] || {}).unit ? 'open' : ''}><summary><b>Unit ${u.n} · ${U.esc(u.title)}</b> <span class="muted">${U.esc(u.place)} · ${U.esc(u.en)}</span></summary>
         <p class="muted">${U.esc(u.goal)}</p>${u.school ? `<p class="school"><b>School links (PGCPS French immersion):</b> ${U.esc(u.school)}</p>` : ''}
         ${u.lessons.map(id => lessonCard(CUR.byId[id], s)).join('')}</details>`).join('');

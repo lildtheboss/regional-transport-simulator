@@ -188,7 +188,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
     });
     if (agree) {
       const groups = await q.evaluate(() => document.querySelectorAll('.agree-pic svg g[transform], .agree-pic svg > svg').length);
-      await q.tap(`.pick .opt[data-i="${agree.ans}"] .opt-go`); await q.waitForTimeout(150);
+      await q.tap(`.pick .opt[data-i="${agree.ans}"]`); await q.waitForTimeout(150);
       ok(agree.n >= 2 && await q.$('.pick .opt.right') && await noScroll(), sz.name + ': plural agreement « ' + agree.text.replace('___', agree.right) + ' » with ' + agree.n + ' in the picture, answered');
     } else ok(true, sz.name + ': (no plural round drawn this time)');
     // tutor drill

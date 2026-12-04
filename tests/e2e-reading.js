@@ -47,10 +47,10 @@ const click = (p, sel) => p.evaluate((sel) => { const e = document.querySelector
 // one phase of the reading question on screen: right (or one wrong try first)
 async function phase(p, right) {
   const c = await cur(p); if (!c) return null;
-  const optSel = (i) => c.phase === 'ev' ? `.ev-opts .opt[data-i="${i}"] .opt-go` : c.hasOpts ? `#rd-box .opt[data-i="${i}"] .opt-go` : `#rd-box .opt[data-i="${i}"]`;
+  const optSel = (i) => c.phase === 'ev' ? `.ev-opts .opt[data-i="${i}"]` : `#rd-box .opt[data-i="${i}"]`;
   if (c.phase === 'ev') {
     if (c.evp) await click(p, optSel(right ? c.evOk.indexOf(true) : c.evOk.indexOf(false)));
-    else { const n = await p.locator('.ev-go').count(); const bad = Array.from({ length: n }, (_, i) => i).find(i => c.ev.indexOf(i) < 0); await click(p, `.ev-go[data-i="${right ? c.ev[0] : bad}"]`); }
+    else { const n = await p.locator('.sent.ev-on').count(); const bad = Array.from({ length: n }, (_, i) => i).find(i => c.ev.indexOf(i) < 0); await click(p, `.sent.ev-on[data-i="${right ? c.ev[0] : bad}"] .w`); }
   } else if (c.kind === 'act') {
     if (c.phase === 'q') await click(p, `.tray-it[data-i="${c.obj}"]`);
     const goal = c.phase === 'change' ? c.cgoal : c.goal;
@@ -105,8 +105,8 @@ const goStep = (p, id) => p.evaluate((id) => { const c = ARA.ui.context(); ARA.u
     if (prof.key === 'decoder') ok(q.rung === 3 && /Pourquoi/.test(q.q) && q.ev && q.ev.length, 'decoder: the story asks why, then for the sentence that says so (« ' + q.q + ' »)');
     else ok(q.rung === 0 && q.onText, 'speaker: the story asks a beginner question about the same text (« ' + q.q + ' »)');
     await phase(p, true); await p.waitForTimeout(900);
-    const mid = await S(p, () => ({ phase: ARA.reading.current && ARA.reading.current.cs.phase, pass: !!document.querySelector('.story .caption .rd-pass .sent'), ev: document.querySelectorAll('.story .caption .ev-go').length, q: (document.querySelector('#rd-box .rq') || {}).textContent }));
-    ok(mid.phase === 'ev' && mid.pass && mid.ev >= 2, prof.key + ': after the answer the same passage stays for the follow-up (« ' + mid.q + ' »), each sentence has its own « ✓ C’est ici »');
+    const mid = await S(p, () => ({ phase: ARA.reading.current && ARA.reading.current.cs.phase, pass: !!document.querySelector('.story .caption .rd-pass .sent'), ev: document.querySelectorAll('.story .caption .sent.ev-on').length, q: (document.querySelector('#rd-box .rq') || {}).textContent }));
+    ok(mid.phase === 'ev' && mid.pass && mid.ev >= 2, prof.key + ': after the answer the same passage stays for the follow-up (« ' + mid.q + ' »), each sentence can be tapped as the evidence');
     await answer(p);
     const after = await ladder(p);
     si = await stepInfo(p);
@@ -117,7 +117,7 @@ const goStep = (p, id) => p.evaluate((id) => { const c = ARA.ui.context(); ARA.u
     await goStep(p, 'voy');
     const v0 = await S(p, () => ({ sp: document.querySelector('.voy-sp').textContent, q: document.querySelector('.voy .rq').textContent, opts: Array.from(document.querySelectorAll('.voy .opt-text')).map(x => x.textContent) }));
     ok(v0.sp === 'ou' && /ou/.test(v0.q) && v0.opts.length === 2, prof.key + ': « Le son du jour » (ou): ' + v0.q + ' ' + v0.opts.join(' / '));
-    for (let k = 0; k < 4; k++) { const a = await S(p, () => { const c = ARA.ui.context(), st = c.holder.stepState.voy; return st.i < st.qs.length ? st.qs[st.i].ans : -1; }); if (a < 0) break; await click(p, `.voy .opt[data-i="${a}"] .opt-go`); await p.waitForTimeout(1000); }
+    for (let k = 0; k < 4; k++) { const a = await S(p, () => { const c = ARA.ui.context(), st = c.holder.stepState.voy; return st.i < st.qs.length ? st.qs[st.i].ans : -1; }); if (a < 0) break; await click(p, `.voy .opt[data-i="${a}"]`); await p.waitForTimeout(1000); }
     si = await stepInfo(p);
     ok(si.done && await p.locator('.voy-phrase .readtext').count() === 1 && /manteau rouge/.test(await p.locator('.voy-phrase .readtext').textContent()), prof.key + ': finding the sound in words finishes it, then the phrase to read together: « le manteau rouge »');
     // a reading round of an ordinary activity counts too (once)
@@ -217,33 +217,31 @@ const goStep = (p, id) => p.evaluate((id) => { const c = ARA.ui.context(); ARA.u
     // a word inside an answer choice, and the choice itself beside the ✓ bar
     const optW = p.locator('#rd-box .opt.has-w .w[data-w]').first();
     if (await optW.count()) {
+      ok(await p.locator('#rd-box .opt-go').count() === 0 && await p.locator('#rd-box .trad-btn').count() === 1, dev.label + ': no « Je choisis » bar; one « Traduire » control for the question');
+      await p.locator('#rd-box .trad-btn').tap();
       await optW.tap();
       const s3 = await state();
-      ok(await S(p, () => document.querySelector('#wordcard').classList.contains('show')) && s3.phase === 'q' && s3.tries === 0 && s3.marked === 0, dev.label + ': tapping a word inside an answer choice shows its meaning and does not choose it');
+      ok(await S(p, () => document.querySelector('#wordcard').classList.contains('show')) && s3.phase === 'q' && s3.tries === 0 && s3.marked === 0, dev.label + ': with « Traduire » on, a word inside an answer shows its meaning and does not choose it');
       // tapping outside closes the card and is swallowed
-      await p.locator('#rd-box .opt.has-w .opt-go').first().tap();
+      await p.locator('#rd-box .rq').tap();
       const s4 = await state();
-      ok(!(await S(p, () => document.querySelector('#wordcard').classList.contains('show'))) && s4.phase === 'q' && s4.tries === 0 && s4.marked === 0, dev.label + ': the tap that closes the card never answers');
-      const box = await p.locator('#rd-box .opt.has-w .opt-text').first().boundingBox();
-      await p.touchscreen.tap(box.x + 3, box.y + 3);
-      const s5 = await state();
-      ok(s5.phase === 'q' && s5.tries === 0 && s5.marked === 0, dev.label + ': a tap beside the words of a choice does not answer either: only « ✓ Je choisis » does');
+      ok(!(await S(p, () => document.querySelector('#wordcard').classList.contains('show'))) && s4.phase === 'q' && s4.tries === 0 && s4.marked === 0 && !(await S(p, () => ARA.ui.trad)), dev.label + ': the tap that closes the card never answers, and « Traduire » turns itself off');
     } else ok(true, dev.label + ': (picture choices on this question)');
     await S(p, () => ARA.ui.closeWordCard());
     // answer with the ✓ bar (or the picture)
     const c1 = await cur(p);
-    const sel = c1.hasOpts ? `#rd-box .opt[data-i="${c1.ans}"] .opt-go` : `#rd-box .opt[data-i="${c1.ans}"]`;
-    await p.locator(sel).tap();
+    await p.locator(`#rd-box .opt[data-i="${c1.ans}"]`).tap();
     await p.waitForTimeout(900);
     const s6 = await state();
-    ok(s6.phase === 'ev' && s6.q !== s0.q && await p.locator('.story .caption .ev-go').count() >= 2, dev.label + ': answering moves on to « ' + s6.q + ' » with the same passage');
+    ok(s6.phase === 'ev' && s6.q !== s0.q && await p.locator('.story .caption .sent.ev-on').count() >= 2, dev.label + ': answering moves on to « ' + s6.q + ' » with the same passage');
     // a word looked up while looking for the evidence: still no answer
+    await p.locator('#rd-box .trad-btn').tap();
     await p.locator('.story .caption .w[data-w]').first().tap();
     const s7 = await state();
     ok(await S(p, () => document.querySelector('#wordcard').classList.contains('show')) && s7.phase === 'ev' && s7.marked === 0 && !s7.done, dev.label + ': a word of the passage can still be looked up; it is not taken as the evidence');
     await S(p, () => ARA.ui.closeWordCard());
     const c2 = await cur(p);
-    await p.locator(`.story .caption .ev-go[data-i="${c2.ev[0]}"]`).tap();
+    await p.locator(`.story .caption .sent.ev-on[data-i="${c2.ev[0]}"] .w`).first().tap();
     await p.waitForTimeout(1000);
     const s8 = await S(p, () => { const c = ARA.ui.context(), st = c.holder.stepState.intro, L = ARA.store.active().reading.log; return { done: !!st._done, next: !document.querySelector('#btn-next').disabled, log: L.length, last: L[L.length - 1], pass: !!document.querySelector('.story .caption .sent') }; });
     ok(s8.done && s8.next && s8.pass, dev.label + ': the evidence found in the same passage finishes the story (Suivant is open)');
@@ -303,7 +301,7 @@ const goStep = (p, id) => p.evaluate((id) => { const c = ARA.ui.context(); ARA.u
     if (!st.opts.length) break;
     if (st.pic && st.opts.indexOf('pull') >= 0 && st.opts.indexOf('poule') >= 0) sawPair = true;
     // the right one: try each ✓ until the question changes (the screen keeps no answer key in the page)
-    for (let i = 0; i < st.opts.length; i++) { await click(p, `#voy .opt[data-i="${i}"] .opt-go`); await p.waitForTimeout(250); if (await p.locator('#voy .opt.right').count()) break; }
+    for (let i = 0; i < st.opts.length; i++) { await click(p, `#voy .opt[data-i="${i}"]`); await p.waitForTimeout(250); if (await p.locator('#voy .opt.right').count()) break; }
     await p.waitForTimeout(1000);
   }
   ok(sawPair, '« pull » and « poule » are matched to the sweater or the hen picture');
@@ -365,7 +363,7 @@ const goStep = (p, id) => p.evaluate((id) => { const c = ARA.ui.context(); ARA.u
   await answer(p);
   const g0 = await ladder(p), gq = await cur(p);
   if (gq.hasOpts) {
-    await p.locator(`#rd-box .opt[data-i="${gq.ans}"] .w[data-w]`).first().click(); await p.keyboard.press('Escape');
+    await p.locator(`#rd-box .trad-btn`).click(); await p.locator(`#rd-box .opt[data-i="${gq.ans}"] .w[data-w]`).first().click(); await p.keyboard.press('Escape');
     await answer(p);
     const g1 = await ladder(p);
     ok(g1.last.res === 'indep' && g1.last.gave && g1.streak === g0.streak && g1.misses === g0.misses && g1.coins - g0.coins >= 2, 'looking up the answer word at ★ costs nothing (same coins, no miss) but does not count toward moving up');
