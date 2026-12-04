@@ -1135,9 +1135,12 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.1.1';
+  ARA.VERSION = '2.1.2';
   ARA.RELEASED = '2026-12-04';
   ARA.CHANGELOG = [
+    { v: '2.1.2', date: '2026-12-04',
+      fr: ['Montre la phrase qui le dit !'],
+      en: ['The evidence question is now « Montre la phrase qui le dit. » (or « Montre les mots qui le disent. » when the child picks clue words) instead of « Quelle phrase t’a aidé ? » / « Quels mots t’ont aidé ? », which were abstract for K–3 and needed « aidée » for a girl.'] },
     { v: '2.1.1', date: '2026-12-04',
       fr: ['Touche directement la bonne réponse.', 'Pour voir le sens d’un mot dans une réponse : touche « Traduire », puis le mot.'],
       en: ['The answer is the button: one tap on a written answer, a picture or a sentence (for evidence) answers it once. « Je choisis » and « C’est ici » are gone. One « Traduire » control per question: turn it on and the next tap on a word inside an answer opens its meaning instead (never an answer, never a miss); words of the passage and of the question still open their meaning with one tap.',
@@ -5274,7 +5277,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     if (it.pics) ch.pics = a.list; else ch.opts = a.list;
     if (it.evp) { const ord = rng.shuffle(it.evp.map((_, i) => i)); ch.evp = ord.map(i => it.evp[i][0]); ch.evOk = ord.map(i => !!it.evp[i][1]); }
     else if (it.ev) ch.ev = it.ev.slice();
-    ch.evq = it.evq || 'Quels mots t’ont aidé ?';
+    ch.evq = it.evq || (it.evp ? 'Montre les mots qui le disent.' : 'Montre la phrase qui le dit.');
     return ch;
   }
 
@@ -5423,7 +5426,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     rung = U.clamp(rung, 0, 4);
     if (authored && rung >= 3) {   // hand-written question for this exact text (inference / connecting), when the child is ready for it
       const a = shuffleAns(rng, authored.o);
-      add(Math.min(rung, authored.rung != null ? authored.rung : 4), { q: authored.q, opts: a.list, ans: a.ans, ev: authored.ev, evq: authored.evq || 'Quelle phrase t’a aidé ?', words: [], say: authored.say || '', hint: authored.hint || '' });
+      add(Math.min(rung, authored.rung != null ? authored.rung : 4), { q: authored.q, opts: a.list, ans: a.ans, ev: authored.ev, evq: authored.evq || 'Montre la phrase qui le dit.', words: [], say: authored.say || '', hint: authored.hint || '' });
       return qs;
     }
     // questions about what the text SAYS (who, what, true or false); never a word to copy back into a gap
@@ -8315,7 +8318,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
    One list per theme (each lesson reads about its own adventure):
      t     the passage (two or three short sentences: everything needed to answer is written here)
      q     the inference question                 o / pics   the choices, the FIRST one is right (they are shuffled on screen)
-     evp   « Quels mots t’ont aidé ? » phrase choices: [words copied from the passage, 1 if it is a real clue]
+     evp   « Montre les mots qui le disent. » phrase choices: [words copied from the passage, 1 if it is a real clue]
            — every genuinely useful clue is marked 1, and the tutor can always accept a spoken explanation
      ev    or: the numbers of the sentences that are valid evidence (first sentence = 0)
      lit   a direct question on the same passage, used when the inference was too much (one demand at a time)

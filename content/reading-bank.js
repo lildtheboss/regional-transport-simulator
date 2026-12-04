@@ -3,7 +3,7 @@
    One list per theme (each lesson reads about its own adventure):
      t     the passage (two or three short sentences: everything needed to answer is written here)
      q     the inference question                 o / pics   the choices, the FIRST one is right (they are shuffled on screen)
-     evp   « Quels mots t’ont aidé ? » phrase choices: [words copied from the passage, 1 if it is a real clue]
+     evp   « Montre les mots qui le disent. » phrase choices: [words copied from the passage, 1 if it is a real clue]
            — every genuinely useful clue is marked 1, and the tutor can always accept a spoken explanation
      ev    or: the numbers of the sentences that are valid evidence (first sentence = 0)
      lit   a direct question on the same passage, used when the inference was too much (one demand at a time)

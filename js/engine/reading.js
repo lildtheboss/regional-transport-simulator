@@ -311,7 +311,7 @@
     if (it.pics) ch.pics = a.list; else ch.opts = a.list;
     if (it.evp) { const ord = rng.shuffle(it.evp.map((_, i) => i)); ch.evp = ord.map(i => it.evp[i][0]); ch.evOk = ord.map(i => !!it.evp[i][1]); }
     else if (it.ev) ch.ev = it.ev.slice();
-    ch.evq = it.evq || 'Quels mots t’ont aidé ?';
+    ch.evq = it.evq || (it.evp ? 'Montre les mots qui le disent.' : 'Montre la phrase qui le dit.');
     return ch;
   }
 
@@ -460,7 +460,7 @@
     rung = U.clamp(rung, 0, 4);
     if (authored && rung >= 3) {   // hand-written question for this exact text (inference / connecting), when the child is ready for it
       const a = shuffleAns(rng, authored.o);
-      add(Math.min(rung, authored.rung != null ? authored.rung : 4), { q: authored.q, opts: a.list, ans: a.ans, ev: authored.ev, evq: authored.evq || 'Quelle phrase t’a aidé ?', words: [], say: authored.say || '', hint: authored.hint || '' });
+      add(Math.min(rung, authored.rung != null ? authored.rung : 4), { q: authored.q, opts: a.list, ans: a.ans, ev: authored.ev, evq: authored.evq || 'Montre la phrase qui le dit.', words: [], say: authored.say || '', hint: authored.hint || '' });
       return qs;
     }
     // questions about what the text SAYS (who, what, true or false); never a word to copy back into a gap

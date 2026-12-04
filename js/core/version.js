@@ -4,9 +4,12 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.1.1';
+  ARA.VERSION = '2.1.2';
   ARA.RELEASED = '2026-12-04';
   ARA.CHANGELOG = [
+    { v: '2.1.2', date: '2026-12-04',
+      fr: ['Montre la phrase qui le dit !'],
+      en: ['The evidence question is now « Montre la phrase qui le dit. » (or « Montre les mots qui le disent. » when the child picks clue words) instead of « Quelle phrase t’a aidé ? » / « Quels mots t’ont aidé ? », which were abstract for K–3 and needed « aidée » for a girl.'] },
     { v: '2.1.1', date: '2026-12-04',
       fr: ['Touche directement la bonne réponse.', 'Pour voir le sens d’un mot dans une réponse : touche « Traduire », puis le mot.'],
       en: ['The answer is the button: one tap on a written answer, a picture or a sentence (for evidence) answers it once. « Je choisis » and « C’est ici » are gone. One « Traduire » control per question: turn it on and the next tap on a word inside an answer opens its meaning instead (never an answer, never a miss); words of the passage and of the question still open their meaning with one tap.',
