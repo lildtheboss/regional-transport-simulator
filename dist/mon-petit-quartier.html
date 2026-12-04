@@ -815,6 +815,29 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
 .ch-replay .off-icon { font-size: 2.6em; }
 @media (max-width: 760px) { .ch-main { grid-template-columns: 1fr; } .ch-scene { order: -1; max-width: 420px; margin: 0 auto; } .ch-line .readtext.big { font-size: 1.5em; } .ch-para .readtext.big { font-size: 1.2em; } .task-word { font-size: 1.9em; } }
 
+/* ---- sentence blocks (Blocs de phrases) ---- */
+.blocs .bl-meta { display: flex; justify-content: space-between; align-items: center; font-size: 1.3em; }
+.bl-hearts { color: #e0475b; letter-spacing: 2px; }
+.bl-rail { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 12px; border-radius: var(--radius); background: #fff; border: 3px dashed var(--line); }
+.bl-slot { min-width: 96px; min-height: 64px; padding: 6px 12px; border-radius: 14px; border: 3px solid var(--rc, var(--ink)); background: #fff; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 1.3em; color: var(--ink); }
+.bl-slot.col.empty { border-style: dashed; background: color-mix(in srgb, var(--rc) 10%, #fff); color: var(--rc); }
+.bl-slot.col.filled { background: color-mix(in srgb, var(--rc) 18%, #fff); box-shadow: var(--shadow); }
+.bl-slot.ord.empty { border-style: dashed; border-color: var(--violet); }
+.bl-slot.ord.filled { background: #e8f4ff; box-shadow: var(--shadow); }
+.bl-slot small { font-size: .55em; font-weight: 700; }
+.bl-slot .bl-num { font-size: 1.1em; color: var(--violet); }
+.bl-slot.fixed { opacity: .85; border-style: solid; }
+.bl-slot.retry { animation: wobble .5s 2; outline: 3px solid #e0475b; outline-offset: 2px; }
+.bl-ico { font-style: normal; font-size: .8em; }
+.bl-bank { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; min-height: 64px; }
+.bl-tile.col { border-color: var(--rc); background: color-mix(in srgb, var(--rc) 14%, #fff); display: inline-flex; align-items: center; gap: 6px; }
+.bl-said { text-align: center; }
+.bl-msg { text-align: center; font-weight: 700; margin: 0; }
+.bl-mini { display: inline-block; padding: 2px 8px; margin: 2px; border-radius: 8px; border: 2px solid var(--rc); background: color-mix(in srgb, var(--rc) 14%, #fff); }
+.bl-mini small { color: var(--rc); font-weight: 700; }
+@keyframes wobble { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@media (max-width: 600px) { .bl-slot { min-width: 72px; min-height: 56px; font-size: 1.1em; padding: 4px 8px; } }
+
 </style>
 </head>
 <body>
@@ -892,9 +915,12 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '1.6.0';
+  ARA.VERSION = '1.6.1';
   ARA.RELEASED = '2026-12-04';
   ARA.CHANGELOG = [
+    { v: '1.6.1', date: '2026-12-04',
+      fr: ['Les phrases se construisent avec des blocs de couleur : Qui ? Action, Quoi ? Où ?…', 'Les vêtements vont mieux : les bottes passent sous les robes.'],
+      en: ['Sentence blocks in every « build a sentence » step: each block has a job and a colour (🙂 Qui ? 🚩 Action ⭐ Quoi ? 📍 Où ? 🕐 Quand ? 🔢 Combien ? 🎨 Comment ? 💡 Pourquoi ? 🔗 small word 💬 politeness). Tap or drag a block: it jumps to the slot of its colour. Four levels per child that climb with first-try successes and step down after a miss: 🌱 first block given, 🌼 one extra block, 🌟 every extra block, 📖 numbered slots only with subject and verb as separate blocks (after three first-try successes in a row). Three hearts; after three misses the sentence is shown and read together, and 📖 rests for two sentences. Wrong blocks bounce back with a short French hint (« Commence par … », « … ne va pas ici »). The finished sentence appears in sound colours.', 'Clothes: bare feet no longer show through shoes, boots or socks; boots go under dresses and skirts (over trousers); socks are drawn; boot and sock shafts cover the legs.'] },
     { v: '1.6.0', date: '2026-12-04',
       fr: ['Nouvelle histoire : La lune en papier 🌙', 'Les lettres ont des couleurs : chaque son a sa couleur, les lettres muettes sont barrées.'],
       en: ['« La lune en papier »: a two-part read-together story mission (unit 8, open from the start in the story cabin). The child is the girl who runs the stage lamp. Eight chapters: read the whole paragraph, then each sentence with a task (find the missing letter group, what a phrase means, who / what it refers to, read with expression, act it out), then a partner replay. Two « find the sentence that shows it » steps and a story quiz per mission, an off-screen craft, and extensions.', 'Reading in colours everywhere children read: each sound has its colour (eau, ou, on, an, ch…), silent letters are red and crossed out, liaisons included. Tutor settings › Levels › « Lecture en couleurs »: colours + silent letters, silent letters only, or plain text, per child.', 'Focus reader: tap a sentence for the sound key (« eau comme dans bateau »; tap a sound to pick out its letters) and tap a word for the word workshop (syllables, sounds, silent letters).', 'Read-aloud (🔊 in stories) stays off on the children’s side unless you turn it on for that child in Levels.'] },
@@ -1924,6 +1950,121 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
+<script>/* js/core/blocks.js */
+/* SENTENCE BLOCKS (« Blocs de phrases » principles for every sentence-building step).
+   A sentence is a row of blocks. Each block has a job, shown by a colour and an icon:
+     qui 🙂 Qui ?   action 🚩 Action   quoi ⭐ Quoi ?   combien 🔢 Combien ?   comment 🎨 Comment ?
+     ou 📍 Où ?     quand 🕐 Quand ?   pourquoi 💡 Pourquoi ?   lien 🔗 Petit mot   poli 💬 Politesse
+   BL.role(tile, index, tiles) finds a block's job from the words (authors can force one with { role } later).
+   BL.split(tile) cuts « Je porte » into « Je » + « porte » for the hardest level (put every word in order).
+   Levels (BL.TIERS), climbing on a first-try success and stepping down after a miss, as in the Blocs game:
+     0 🌱 the first block is given, coloured slots, no extra block
+     1 🌼 coloured slots, nothing given, one extra block
+     2 🌟 coloured slots, every extra block
+     3 📖 numbered slots only (put the blocks in order), subject and verb as separate blocks
+   Three hearts per sentence; after three misses the sentence is shown, and the next one is easier. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA = root.ARA || {};
+  const BL = ARA.blocks = {};
+
+  BL.ROLES = {
+    qui: ['🙂', 'Qui ?', '#3b6fd8'], action: ['🚩', 'Action', '#d9393f'], quoi: ['⭐', 'Quoi ?', '#d79a00'],
+    combien: ['🔢', 'Combien ?', '#0f8b8d'], comment: ['🎨', 'Comment ?', '#e0701f'], ou: ['📍', 'Où ?', '#2f9a4a'],
+    quand: ['🕐', 'Quand ?', '#7b4bc4'], pourquoi: ['💡', 'Pourquoi ?', '#b5487e'], lien: ['🔗', 'Petit mot', '#6b7280'],
+    poli: ['💬', 'Politesse', '#c0508a']
+  };
+  BL.TIERS = ['🌱', '🌼', '🌟', '📖'];
+
+  const norm = (t) => String(t).toLowerCase().replace(/[’']/g, '’').replace(/[.,!?;:«»]/g, ' ').replace(/\s+/g, ' ').trim();
+  const NUM = 'un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|vingt|cent';
+  const DET = new RegExp('^(un|une|des|le|la|les|l’|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|votre|nos|vos|leur|leurs|ce|cet|cette|ces|du|de la|de l’|de|d’|beaucoup|tout le monde|' + NUM + ')( |$|(?<=’))');
+  const SUBJ = /^(je|j’|tu|il|elle|on|nous|vous|ils|elles|c’|ce)( |$|(?<=’))/;
+  const LIEN = /^(et|mais|puis|alors|ou|donc|pour|et que|parce que|parce qu’|est-ce que|ensuite et|car)$/;
+
+  // every verb form the app knows, plus the story verbs that are not in the conjugation list
+  let VERB = null;
+  function verbs() {
+    if (VERB) return VERB;
+    VERB = new Set(['pleut', 'neige', 'vole', 'voles', 'grimpe', 'grimpes', 'saute', 'sautes', 'cache', 'caches', 'chasse', 'décore', 'décorons', 'tourne', 'tournes', 'tourner', 'passe',
+      'range', 'trouve', 'cherche', 'aider', 'm’aider', 't’aider', 'compter', 'porter', 'mettre', 'rester', 'nager', 'vive', 'viens', 'venez', 'va', 'allez', 'mets', 'mettez', 'descends',
+      'pourriez', 'voudrais', 'voudriez', 'aime', 'préfère', 'joue', 'jouent', 'lève', 'murmure', 'découvre', 'disparaît', 'attend', 'éclaire', 'tombe', 'regarde', 'chante', 'danse', 'mange', 'fait', 'fais', 'est', 'sont', 'a', 'ai', 'as', 'en ai', 'peux', 'peut', 'veux', 'voulez', 'réveille', 'lave', 'brosse', 'couche', 'habille', 'lève', 'dormait', 'portait', 'habitez', 'aimes']);
+    const CJ = ARA.conj;
+    if (CJ && CJ.verbs) Object.keys(CJ.verbs).forEach(inf => {
+      const v = CJ.verbs[inf];
+      VERB.add(inf);
+      try { CJ.present(v).forEach(f => VERB.add(f)); } catch (e) { /* skip */ }
+      try { (CJ.imperatif(v) || []).forEach(f => f && VERB.add(String(f).replace(/-.*/, ''))); } catch (e) { /* skip */ }
+      try { CJ.imparfait(v).forEach(f => VERB.add(f)); } catch (e) { /* skip */ }
+    });
+    return VERB;
+  }
+  const hasVerb = (n) => {
+    const V = verbs(), w = n.replace(/^(je|j’|tu|il|elle|on|nous|vous|ils|elles|c’|ne|n’|se|s’|me|m’|te|t’|en|y)\s*/g, '').split(' ');
+    return n.split(' ').some(x => V.has(x) || V.has(x.replace(/^[jmtsnc]’/, ''))) || V.has(w[0]);
+  };
+  const isName = (t) => /^[A-ZÉÈÀÂÎ][a-zéèàâîïôûç-]+( [A-ZÉ][a-zéèç-]+)?[.,!?]*$/.test(String(t).trim()) && !DET.test(norm(t)) && !SUBJ.test(norm(t)) && !hasVerb(norm(t));
+
+  const PREP_END = /(^| )(sur|sous|devant|derrière|entre|du|au|aux|de|à|chez|près de|jusqu’au|jusqu’à)$/;
+  BL.role = function (tile, index, tiles) {
+    const n = norm(tile);
+    if (!n) return 'lien';
+    const prev = tiles && index > 0 && index < tiles.length ? norm(tiles[index - 1]) : '';
+    if (/^(bonjour|bonsoir|merci|pardon|s’il (te|vous) pla[iî]t|chers? |chères? |au revoir|salut|ah bon|oh|bravo)/.test(n) || n === 'vive') return 'poli';
+    if (LIEN.test(n) || n === 'quand' || n === 'qu’est-ce que' || /^parce qu’(il|elle|ils|elles|on)$/.test(n)) return 'lien';
+    if (/^parce (que|qu’)/.test(n) || /^pourquoi$/.test(n)) return 'pourquoi';
+    if (/^(et|mais|puis|alors) /.test(n)) {
+      const rest = tile.replace(/^\s*(et|mais|puis|alors)\s+/i, ''), nr = norm(rest);
+      if (DET.test(nr) && !hasVerb(nr.split(' ').slice(2).join(' ') || '·') && prev) return BL.role(tiles[index - 1], index - 1, tiles);
+      return BL.role(rest, index, tiles);
+    }
+    if (/^(moi|toi|lui|eux)( |$)/.test(n) || /^(je|j’|tu|il|elle|on|nous|vous|ils|elles)$/.test(n)) return 'qui';
+    if (/^((le )?(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)|aujourd’hui|demain|hier|d’abord|ensuite|enfin|maintenant|avant|après|depuis quand|quand |la nuit|le matin|le soir|à \S+ heures?)/.test(n)) return 'quand';
+    if (/^(à|de|d’) ?(\S+)$/.test(n) && verbs().has(n.replace(/^(à|de|d’) ?/, ''))) return 'action';
+    if (/^((se|me|te) |s’|m’|t’)/.test(n) || /^à (porter|compter|mettre|aider|nager|jouer|manger)/.test(n)) return 'action';
+    if (/^(pas )?(dans|sur|sous|derrière|devant|entre|à côté|au|aux|à la|à l’|à le|à gauche|à droite|jusqu’|chez|près|en haut|en bas|ici|là)( |$|(?<=’))/.test(n)) return 'ou';
+    if (new RegExp('^(combien|seulement (' + NUM + ')|(' + NUM + '))$').test(n) || /^combien( |$)/.test(n)) return 'combien';
+    if (SUBJ.test(n) || /^(il y a|est-ce que)/.test(n)) return 'action';
+    if (isName(tile)) return 'qui';
+    if (prev && PREP_END.test(prev) && !hasVerb(n)) return 'ou';
+    if (DET.test(n) && !hasVerb(n.split(' ').slice(2).join(' ') || '·')) {
+      if (!tiles) return 'quoi';
+      const R = (k) => { const m = norm(tiles[k]); return SUBJ.test(m) || (hasVerb(m) && !DET.test(m)); };
+      const verbBefore = tiles.slice(0, index).some((t, k) => R(k));
+      const verbNext = index + 1 < tiles.length && R(index + 1);
+      const newClause = !verbBefore || /^(et|mais|puis|alors|quand|parce que|parce qu’)$/.test(prev) || /^quand$/.test(prev);
+      return newClause && verbNext ? 'qui' : 'quoi';
+    }
+    if (/^[A-ZÉ]/.test(String(tile).trim()) && index === 0 && !hasVerb(n)) return 'qui';
+    if (hasVerb(n)) return 'action';
+    if (/^quoi$/.test(n)) return 'quoi';
+    return 'comment';
+  };
+
+  BL.roles = (tiles) => tiles.map((t, i) => BL.role(t, i, tiles));
+
+  // « Je porte » → ['Je', 'porte'];  « Sami cherche » → ['Sami', 'cherche'];  anything else stays whole
+  BL.split = function (tile) {
+    const m = String(tile).match(/^(Je|Tu|Il|Elle|On|Nous|Vous|Ils|Elles|je|tu|il|elle|on|nous|vous|ils|elles) (\S+)([.,!?]?)$/);
+    if (m && verbs().has(norm(m[2]))) return [m[1], m[2] + m[3]];
+    const n = String(tile).match(/^([A-ZÉ][a-zéèç-]+) (\S+)([.,!?]?)$/);
+    if (n && verbs().has(norm(n[2])) && !DET.test(norm(n[1]))) return [n[1], n[2] + n[3]];
+    return [tile];
+  };
+
+  // first-try success → up one level; a miss → down one; after a shown answer, two sentences before 📖 comes back
+  BL.next = function (P, firstTry, revealed) {
+    P = P || { tier: 0, run: 0, cool: 0 };
+    if (revealed) { P.tier = Math.max(0, P.tier - 1); P.run = 0; P.cool = 2; return P; }
+    if (P.cool) P.cool--;
+    if (firstTry) { P.run++; P.tier = Math.min(P.run >= 3 && !P.cool ? 3 : 2, P.tier + 1); }
+    else { P.run = 0; P.tier = Math.max(0, P.tier - 1); }
+    return P;
+  };
+  BL.startTier = (b) => [0, 1, 1, 2][Math.max(0, Math.min(3, b || 0))];
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
 <script>/* js/core/store.js */
 /* Persistence on this device (localStorage), student profiles, settings, progress,
    observations, stars, rewards and bookshelf. Export / import as a JSON backup. */
@@ -2568,15 +2709,16 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
   const shoe = (x, c, flip) => { const f = flip ? -1 : 1, X = (v) => x + f * v; return `<path d="M${X(0)},296 L${X(0)},284 Q${X(2)},278 ${X(10)},278 L${X(16)},278 Q${X(20)},283 ${X(26)},285 Q${X(36)},287 ${X(36)},293 L${X(36)},296 Z" ${A.st(c)}/>` +
     `<path d="M${X(0)},294 L${X(36)},294" stroke="${A.shade(c, -0.45)}" stroke-width="4"/><path d="M${X(12)},282 L${X(18)},286 M${X(16)},280 L${X(22)},284" stroke="${A.shade(c, 0.6)}" stroke-width="2"/>`; };
   G.chaussures = { bbox: '62 272 76 28', draw: (c, single) => shoe(64, c, false) + (single ? '' : shoe(136, c, true)) };
+  // Boot and sock shafts are wider than the legs (legs span 71–99 and 101–129 with their outline) so no skin shows at the edges.
   G.bottes = { bbox: '60 240 80 58', draw: (c, single) =>
-    `<path d="M73,246 L97,246 L97,294 L64,294 Q64,282 73,280 Z" ${A.st(c)}/><path d="M73,254 L97,254" stroke="${A.shade(c, -0.3)}" stroke-width="3"/>` +
-    (single ? '' : `<path d="M103,246 L127,246 L127,280 Q136,282 136,294 L103,294 Z" ${A.st(c)}/><path d="M103,254 L127,254" stroke="${A.shade(c, -0.3)}" stroke-width="3"/>`) };
+    `<path d="M70,246 L99,246 L99,294 L62,294 Q62,281 70,279 Z" ${A.st(c)}/><path d="M70,254 L99,254" stroke="${A.shade(c, -0.3)}" stroke-width="3"/>` +
+    (single ? '' : `<path d="M101,246 L130,246 L130,279 Q138,281 138,294 L101,294 Z" ${A.st(c)}/><path d="M101,254 L130,254" stroke="${A.shade(c, -0.3)}" stroke-width="3"/>`) };
   G.sandales = { bbox: '62 276 76 22', draw: (c, single) =>
     `<path d="M66,294 L98,294 L98,290 L66,290 Z" ${A.st(A.shade(c, -0.2))}/><path d="M72,288 Q82,278 94,288" fill="none" stroke="${c}" stroke-width="5"/>` +
     (single ? '' : `<path d="M102,294 L134,294 L134,290 L102,290 Z" ${A.st(A.shade(c, -0.2))}/><path d="M106,288 Q118,278 128,288" fill="none" stroke="${c}" stroke-width="5"/>`) };
   G.chaussettes = { bbox: '62 236 76 62', draw: (c, single) =>
-    `<path d="M76,240 L94,240 L94,286 Q94,294 84,294 L70,294 Q64,294 64,288 Q64,282 74,280 Z" ${A.st(c)}/><path d="M76,248 L94,248" stroke="${A.shade(c, -0.3)}" stroke-width="3"/>` +
-    (single ? '' : `<path d="M106,240 L124,240 L126,280 Q136,282 136,288 Q136,294 130,294 L116,294 Q106,294 106,286 Z" ${A.st(c)}/><path d="M106,248 L124,248" stroke="${A.shade(c, -0.3)}" stroke-width="3"/>`) };
+    `<path d="M71,240 L99,240 L99,286 Q99,295 89,295 L70,295 Q62,295 62,288 Q62,281 71,279 Z" ${A.st(c)}/><path d="M71,248 L99,248" stroke="${A.shade(c, -0.3)}" stroke-width="3"/>` +
+    (single ? '' : `<path d="M101,240 L129,240 L129,279 Q138,281 138,288 Q138,295 130,295 L111,295 Q101,295 101,286 Z" ${A.st(c)}/><path d="M101,248 L129,248" stroke="${A.shade(c, -0.3)}" stroke-width="3"/>`) };
   G.chapeau = { bbox: '40 4 120 56', draw: (c) =>
     `<ellipse cx="100" cy="44" rx="58" ry="12" ${A.st(c)}/>` +
     `<path d="M70,44 Q70,8 100,8 Q130,8 130,44 Z" ${A.st(c)}/>` +
@@ -2712,8 +2854,11 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
       body += `<rect x="66" y="196" width="68" height="24" rx="10" ${A.st(skin)}/>` + limb(84, 220, 84, 272, 20, skin) + limb(116, 220, 116, 272, 20, skin);
       body += `<ellipse cx="82" cy="280" rx="13" ry="7" ${A.st(skin)}/><ellipse cx="118" cy="280" rx="13" ry="7" ${A.st(skin)}/>`;
     } else {
-      body += limb(85, 196, 85, 282, 22, skin) + limb(115, 196, 115, 282, 22, skin);
-      body += `<ellipse cx="82" cy="290" rx="13" ry="7" ${A.st(skin)}/><ellipse cx="118" cy="290" rx="13" ry="7" ${A.st(skin)}/>`;
+      const shod = slots.socks || (slots.feet && slots.feet.t !== 'sandales');
+      body += limb(85, 196, 85, shod ? 274 : 282, 22, skin) + limb(115, 196, 115, shod ? 274 : 282, 22, skin);
+      // bare feet only when nothing covers them (shoes, boots and socks hide them completely)
+      if (!shod) body += slots.feet ? `<ellipse cx="82" cy="288" rx="13" ry="6" ${A.st(skin)}/><ellipse cx="118" cy="288" rx="13" ry="6" ${A.st(skin)}/>`  // on a sandal sole
+        : `<ellipse cx="82" cy="290" rx="13" ry="7" ${A.st(skin)}/><ellipse cx="118" cy="290" rx="13" ry="7" ${A.st(skin)}/>`;
     }
     body += limb(72, 120, 54, 198, 15, skin) + limb(128, 120, 146, 198, 15, skin);
     body += `<path d="M66,112 Q100,104 134,112 L132,196 L68,196 Z" ${A.st(skin)}/>`;
@@ -2726,11 +2871,17 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
       // seated figures: show tops; legs covered by a blanket-coloured lap
       clothes += draw('full') || draw('top');
       if (slots.bottom || slots.full) clothes += `<rect x="64" y="194" width="72" height="28" rx="10" ${A.st(col(slots.bottom || slots.full))}/>`;
-      if (slots.feet) clothes += `<ellipse cx="82" cy="282" rx="15" ry="9" ${A.st(col(slots.feet))}/><ellipse cx="118" cy="282" rx="15" ry="9" ${A.st(col(slots.feet))}/>`;
+      const fs = slots.feet || slots.socks;
+      if (fs) clothes += `<ellipse cx="82" cy="282" rx="15" ry="9" ${A.st(col(fs))}/><ellipse cx="118" cy="282" rx="15" ry="9" ${A.st(col(fs))}/>`;
     } else {
+      // Layers, bottom to top: socks, then shoes/boots, then skirts and dresses (a hem falls over the boots);
+      // trousers and shorts go under the boots (tucked in) and shoes.
+      const skirt = (slots.full && slots.full.t !== 'maillot') || (slots.bottom && slots.bottom.t === 'jupe');
+      clothes += draw('socks');
+      if (skirt) clothes += draw('feet');
       clothes += draw('bottom');
       if (slots.full) clothes += draw('full'); else clothes += draw('top');
-      clothes += draw('feet');
+      if (!skirt) clothes += draw('feet');
     }
     clothes += draw('outer');
     clothes += draw('back');
@@ -4847,31 +4998,76 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
     answers: (step, st) => st.ev.map((e, i) => (i === 0 ? 'D’abord, ' : i === st.ev.length - 1 ? 'Enfin, ' : 'Puis, ') + e.cap.charAt(0).toLowerCase() + e.cap.slice(1))
   };
 
-  // ---------- BUILD (rebuild a sentence from movable word groups) ----------
+  // ---------- BUILD: sentence blocks (« Blocs de phrases »: coloured jobs, levels that climb, three hearts) ----------
+  // Each block's job (Qui ? Action Quoi ? Où ? …) comes from ARA.blocks. The child taps or drags a block; in the coloured
+  // levels it lands in the slot of its colour, at 📖 the slots are numbered and the child puts every word in order.
+  const BL = ARA.blocks;
+  const blocsP = (api) => { const p = api.student.progress; if (!p.blocs) p.blocs = { tier: BL.startTier(api.b), run: 0, cool: 0 }; return p.blocs; };
   ACT.build = {
     init(step, api) {
       let s;
       if (step.gen) s = api.gen(step.gen, step.opt);
       else { const v = api.byBand(step.sentences); s = Array.isArray(v) ? v[api.ver % v.length] : v; }
-      const tiles = s.tiles.map((t, i) => ({ t: t, i: i }));
-      const extra = (s.distract && api.b >= 2 && !api.support) ? s.distract.map((t, k) => ({ t: t, i: 100 + k })) : [];
-      return { s: s, bank: api.rng.shuffle(tiles.concat(extra)), line: [] };
+      let tier = api.support ? 0 : blocsP(api).tier;
+      const expand = (tiles) => [].concat(...tiles.map(BL.split));
+      let answer = s.tiles.slice(), alts = (s.alt || []).map(a => a.slice());
+      if (tier === 3) { answer = expand(answer); alts = alts.map(expand); if (answer.length < 2) tier = 2; }
+      if (tier < 3) { answer = s.tiles.slice(); alts = (s.alt || []).map(a => a.slice()); }
+      const roles = BL.roles(answer);
+      const fixed = tier === 0 && answer.length > 1 ? [0] : [];
+      const dlist = tier === 0 ? [] : tier === 1 ? (s.distract || []).slice(0, 1) : (s.distract || []);
+      const roleOf = (d) => {
+        let r = BL.role(d, answer.length, answer);
+        if (roles.indexOf(r) < 0) { // a distractor always competes for a slot that exists: the answer block it looks most like
+          const w = U.norm ? U.norm(d) : d.toLowerCase(); let best = -1, k = 0;
+          answer.forEach((a, i) => { const sc = a.toLowerCase().split(/\s+/).filter(x => w.indexOf(x) >= 0).length; if (sc > best) { best = sc; k = i; } });
+          r = roles[k];
+        }
+        return r;
+      };
+      const tiles = answer.map((t, i) => ({ t, i, role: roles[i] })).filter(x => fixed.indexOf(x.i) < 0)
+        .concat(dlist.map((d, k) => ({ t: d, i: 100 + k, role: roleOf(d), extra: true })));
+      return { s, tier, answer, alts, roles, fixed, bank: api.rng.shuffle(tiles), picked: answer.map((t, i) => fixed.indexOf(i) >= 0 ? -1 - i : null), missed: 0, out: '', retry: -1 };
     },
     render(el, step, st, api) {
-      const s = st.s;
+      const s = st.s, order = st.tier === 3, R = BL.ROLES;
+      const textOf = (id) => id === null ? null : id < 0 ? st.answer[-1 - id] : st.bank.find(x => x.i === id).t;
       let pic = '';
       if (s.pic && s.pic.scene) pic = A.scene({ bg: s.pic.bg || 'parc', landmarks: s.pic.landmarks, objects: s.pic.objects }).svg;
       else if (s.pic && s.pic.item) pic = `<div class="big-pic">${W.pic(s.pic.item)}</div>`;
       else if (s.scene) pic = W.storyScene(api.resolveScene(s.scene), api.student, api.ls);
-      el.innerHTML = `<div class="build">${pic ? `<div class="build-pic">${pic}</div>` : ''}` +
-        `<div class="line" data-drop="line">${st.line.length ? st.line.map(id => { const t = st.bank.find(x => x.i === id); return `<button class="tile placed" data-i="${id}">${U.esc(FR.typo(t.t))}</button>`; }).join('') : '<span class="ph">Touche les mots dans l’ordre.</span>'}</div>` +
-        `<div class="tiles">${st.bank.filter(t => st.line.indexOf(t.i) < 0).map(t => `<button class="tile" data-i="${t.i}">${U.esc(FR.typo(t.t))}</button>`).join('')}</div>` +
-        `<button class="btn check">Vérifie</button></div>`;
-      const add = (id) => { st.line.push(id); api.save(); api.rerender(); };
-      U.$$('.tiles .tile', el).forEach(b => b.addEventListener('click', () => add(+b.dataset.i)));
-      U.$$('.line .tile', el).forEach(b => b.addEventListener('click', () => { st.line = st.line.filter(x => x !== +b.dataset.i); api.save(); api.rerender(); }));
-      // drag support: drag a tile onto the sentence line
-      U.$$('.tiles .tile', el).forEach(b => {
+      const done = !!st.out;
+      const slot = (id, k) => {
+        const role = st.roles[k], [ico, lab, colr] = R[role] || R.comment, t = textOf(id), fixed = id !== null && id < 0;
+        const style = order ? '' : `style="--rc:${colr}"`;
+        const inner = t !== null ? `${order ? '' : `<i class="bl-ico">${ico}</i>`}<span>${U.esc(FR.typo(t))}</span>`
+          : order ? `<b class="bl-num">${k + 1}</b>` : `<i class="bl-ico">${ico}</i><small>${lab}</small>`;
+        return `<button class="bl-slot ${order ? 'ord' : 'col'} ${t !== null ? 'filled' : 'empty'} ${fixed ? 'fixed' : ''} ${st.retry === k ? 'retry' : ''}" data-slot="${k}" ${style} ${done || fixed || t === null ? 'tabindex="-1"' : ''}>${inner}</button>`;
+      };
+      const hearts = '♥'.repeat(Math.max(0, 3 - st.missed)) + '♡'.repeat(Math.min(3, st.missed));
+      const free = st.bank.filter(x => st.picked.indexOf(x.i) < 0);
+      el.innerHTML = `<div class="build blocs">${pic ? `<div class="build-pic">${pic}</div>` : ''}
+        <div class="bl-meta"><span class="bl-tier" title="niveau">${BL.TIERS[st.tier]}</span><span class="bl-hearts" aria-label="${3 - st.missed} essais">${done ? '' : hearts}</span></div>
+        <div class="bl-rail" data-drop="rail">${st.picked.map(slot).join('')}</div>
+        ${done ? `<div class="bl-said readtext big rt-${W.soundMode()}">${W.soundLine(st.answer.join(' ').replace(/\s+([.,!?])/g, '$1'))}</div><p class="bl-msg">${st.out === 'win' ? 'Bravo ! Lis ta phrase.' : 'Voici la phrase. Lis-la avec ton tuteur.'}</p>`
+          : `<div class="bl-bank">${free.map(x => `<button class="tile bl-tile ${order ? '' : 'col'}" data-i="${x.i}" ${order ? '' : `style="--rc:${(R[x.role] || R.comment)[2]}"`}>${order ? '' : `<i class="bl-ico">${(R[x.role] || R.comment)[0]}</i>`}${U.esc(FR.typo(x.t))}</button>`).join('') || '<span class="ph">✓</span>'}</div>
+          <button class="btn check" ${st.picked.some(p => p === null) ? 'disabled' : ''}>Vérifie</button>`}
+      </div>`;
+      if (done) return;
+      const place = (id, target) => {
+        const x = st.bank.find(b => b.i === id); if (!x) return;
+        const open = (k) => st.picked[k] === null || st.picked[k] >= 0;
+        let k = -1;
+        if (target !== undefined && open(target) && (order || st.roles[target] === x.role)) k = target;
+        if (k < 0) k = st.picked.findIndex((p, j) => p === null && (order || st.roles[j] === x.role));
+        if (k < 0 && !order) k = st.picked.findIndex((p, j) => p !== null && p >= 0 && st.roles[j] === x.role);
+        if (k < 0) k = st.picked.findIndex(p => p === null);
+        if (k < 0) return;
+        st.picked[k] = id; st.retry = -1; api.save(); api.rerender();
+      };
+      U.$$('.bl-slot.filled:not(.fixed)', el).forEach(b => b.onclick = () => { st.picked[+b.dataset.slot] = null; st.retry = -1; api.save(); api.rerender(); });
+      U.$$('.bl-tile', el).forEach(b => {
+        b.addEventListener('click', () => { if (!b.dataset.dragged) place(+b.dataset.i); });
         b.addEventListener('pointerdown', (e) => {
           const sx = e.clientX, sy = e.clientY; let g = null;
           const mv = (ev) => {
@@ -4880,21 +5076,46 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
           };
           const up = (ev) => {
             window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up);
-            if (g) { g.remove(); const u = document.elementFromPoint(ev.clientX, ev.clientY); if (u && u.closest('.line')) add(+b.dataset.i); b.dataset.dragged = '1'; setTimeout(() => { delete b.dataset.dragged; }, 50); }
+            if (!g) return;
+            g.remove(); b.dataset.dragged = '1'; setTimeout(() => { delete b.dataset.dragged; }, 60);
+            const u = document.elementFromPoint(ev.clientX, ev.clientY), sl = u && u.closest('.bl-slot');
+            if (sl) place(+b.dataset.i, +sl.dataset.slot); else if (u && u.closest('.bl-rail')) place(+b.dataset.i);
           };
           window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
         });
       });
-      U.$('.check', el).addEventListener('click', () => {
-        const words = st.line.map(id => st.bank.find(x => x.i === id).t);
-        const goods = [s.tiles].concat(s.alt || []);
+      const ck = U.$('.check', el);
+      if (ck) ck.onclick = () => {
+        const words = st.picked.map(textOf);
+        const goods = [st.answer].concat(st.alts);
         const good = goods.some(g => g.length === words.length && g.every((w, k) => w === words[k]));
         W.track(api, st, 'build', ['build'], good);
-        if (good) { W.toast(true); api.setLs(step.save || '_built', words.join(' ')); api.complete(); }
-        else { api.wrong('Relis ta phrase. Est-ce qu’elle a du sens ?'); }
-      });
+        const P = blocsP(api);
+        if (good) {
+          st.out = 'win'; BL.next(P, st.missed === 0, false); ARA.store.save();
+          W.toast(true); api.setLs(step.save || '_built', words.join(' ')); api.complete(); api.rerender(); return;
+        }
+        st.missed++;
+        const k = words.findIndex((w, j) => w !== st.answer[j]);
+        if (st.missed >= 3) {
+          st.out = 'reveal'; st.picked = st.answer.map((t, i) => -1 - i); BL.next(P, false, true); ARA.store.save();
+          api.wrong('Voici la phrase.'); api.complete(); api.rerender(); return;
+        }
+        const wrongTile = st.bank.find(x => x.i === st.picked[k]);
+        const msg = order ? (k === 0 ? `Commence par « ${FR.typo(st.answer[0])} ».` : 'Vérifie l’ordre. Relis ta phrase tout bas.')
+          : wrongTile && wrongTile.extra ? `« ${FR.typo(wrongTile.t)} » ne va pas ici. Regarde bien.`
+          : 'Les blocs de la même couleur sont dans le désordre.';
+        if (st.picked[k] >= 0) st.picked[k] = null;
+        st.retry = k; api.save(); api.wrong(msg); api.rerender();
+      };
     },
-    answers: (step, st) => [st.s.tiles.join(' ')]
+    tutorInfo(step, st) {
+      const R = BL.ROLES, lv = ['🌱 first block given, coloured slots, no extra block', '🌼 coloured slots, one extra block', '🌟 coloured slots, every extra block', '📖 numbered slots only, subject and verb separate: put the words in order'][st.tier];
+      return `<p><b>Sentence blocks · level ${lv}.</b> ${st.missed}/3 misses.</p>
+        <p>${st.answer.map((t, i) => `<span class="bl-mini" style="--rc:${(R[st.roles[i]] || R.comment)[2]}">${U.esc(FR.typo(t))} <small>${(R[st.roles[i]] || R.comment)[1]}</small></span>`).join(' ')}</p>
+        <p class="muted">How they build it: tap or drag a block; in the coloured levels it jumps to the slot of its colour (who, action, what, where, when…). A first-try success moves the child up a level next time, a miss moves them down; 📖 comes only after three first-try successes in a row. After three misses the sentence is shown and read together. Ask them to read the finished sentence aloud (sound colours on), then say a new one by changing one block.</p>`;
+    },
+    answers: (step, st) => [st.answer.join(' ')]
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 

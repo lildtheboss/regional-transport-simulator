@@ -189,31 +189,76 @@
     answers: (step, st) => st.ev.map((e, i) => (i === 0 ? 'D’abord, ' : i === st.ev.length - 1 ? 'Enfin, ' : 'Puis, ') + e.cap.charAt(0).toLowerCase() + e.cap.slice(1))
   };
 
-  // ---------- BUILD (rebuild a sentence from movable word groups) ----------
+  // ---------- BUILD: sentence blocks (« Blocs de phrases »: coloured jobs, levels that climb, three hearts) ----------
+  // Each block's job (Qui ? Action Quoi ? Où ? …) comes from ARA.blocks. The child taps or drags a block; in the coloured
+  // levels it lands in the slot of its colour, at 📖 the slots are numbered and the child puts every word in order.
+  const BL = ARA.blocks;
+  const blocsP = (api) => { const p = api.student.progress; if (!p.blocs) p.blocs = { tier: BL.startTier(api.b), run: 0, cool: 0 }; return p.blocs; };
   ACT.build = {
     init(step, api) {
       let s;
       if (step.gen) s = api.gen(step.gen, step.opt);
       else { const v = api.byBand(step.sentences); s = Array.isArray(v) ? v[api.ver % v.length] : v; }
-      const tiles = s.tiles.map((t, i) => ({ t: t, i: i }));
-      const extra = (s.distract && api.b >= 2 && !api.support) ? s.distract.map((t, k) => ({ t: t, i: 100 + k })) : [];
-      return { s: s, bank: api.rng.shuffle(tiles.concat(extra)), line: [] };
+      let tier = api.support ? 0 : blocsP(api).tier;
+      const expand = (tiles) => [].concat(...tiles.map(BL.split));
+      let answer = s.tiles.slice(), alts = (s.alt || []).map(a => a.slice());
+      if (tier === 3) { answer = expand(answer); alts = alts.map(expand); if (answer.length < 2) tier = 2; }
+      if (tier < 3) { answer = s.tiles.slice(); alts = (s.alt || []).map(a => a.slice()); }
+      const roles = BL.roles(answer);
+      const fixed = tier === 0 && answer.length > 1 ? [0] : [];
+      const dlist = tier === 0 ? [] : tier === 1 ? (s.distract || []).slice(0, 1) : (s.distract || []);
+      const roleOf = (d) => {
+        let r = BL.role(d, answer.length, answer);
+        if (roles.indexOf(r) < 0) { // a distractor always competes for a slot that exists: the answer block it looks most like
+          const w = U.norm ? U.norm(d) : d.toLowerCase(); let best = -1, k = 0;
+          answer.forEach((a, i) => { const sc = a.toLowerCase().split(/\s+/).filter(x => w.indexOf(x) >= 0).length; if (sc > best) { best = sc; k = i; } });
+          r = roles[k];
+        }
+        return r;
+      };
+      const tiles = answer.map((t, i) => ({ t, i, role: roles[i] })).filter(x => fixed.indexOf(x.i) < 0)
+        .concat(dlist.map((d, k) => ({ t: d, i: 100 + k, role: roleOf(d), extra: true })));
+      return { s, tier, answer, alts, roles, fixed, bank: api.rng.shuffle(tiles), picked: answer.map((t, i) => fixed.indexOf(i) >= 0 ? -1 - i : null), missed: 0, out: '', retry: -1 };
     },
     render(el, step, st, api) {
-      const s = st.s;
+      const s = st.s, order = st.tier === 3, R = BL.ROLES;
+      const textOf = (id) => id === null ? null : id < 0 ? st.answer[-1 - id] : st.bank.find(x => x.i === id).t;
       let pic = '';
       if (s.pic && s.pic.scene) pic = A.scene({ bg: s.pic.bg || 'parc', landmarks: s.pic.landmarks, objects: s.pic.objects }).svg;
       else if (s.pic && s.pic.item) pic = `<div class="big-pic">${W.pic(s.pic.item)}</div>`;
       else if (s.scene) pic = W.storyScene(api.resolveScene(s.scene), api.student, api.ls);
-      el.innerHTML = `<div class="build">${pic ? `<div class="build-pic">${pic}</div>` : ''}` +
-        `<div class="line" data-drop="line">${st.line.length ? st.line.map(id => { const t = st.bank.find(x => x.i === id); return `<button class="tile placed" data-i="${id}">${U.esc(FR.typo(t.t))}</button>`; }).join('') : '<span class="ph">Touche les mots dans l’ordre.</span>'}</div>` +
-        `<div class="tiles">${st.bank.filter(t => st.line.indexOf(t.i) < 0).map(t => `<button class="tile" data-i="${t.i}">${U.esc(FR.typo(t.t))}</button>`).join('')}</div>` +
-        `<button class="btn check">Vérifie</button></div>`;
-      const add = (id) => { st.line.push(id); api.save(); api.rerender(); };
-      U.$$('.tiles .tile', el).forEach(b => b.addEventListener('click', () => add(+b.dataset.i)));
-      U.$$('.line .tile', el).forEach(b => b.addEventListener('click', () => { st.line = st.line.filter(x => x !== +b.dataset.i); api.save(); api.rerender(); }));
-      // drag support: drag a tile onto the sentence line
-      U.$$('.tiles .tile', el).forEach(b => {
+      const done = !!st.out;
+      const slot = (id, k) => {
+        const role = st.roles[k], [ico, lab, colr] = R[role] || R.comment, t = textOf(id), fixed = id !== null && id < 0;
+        const style = order ? '' : `style="--rc:${colr}"`;
+        const inner = t !== null ? `${order ? '' : `<i class="bl-ico">${ico}</i>`}<span>${U.esc(FR.typo(t))}</span>`
+          : order ? `<b class="bl-num">${k + 1}</b>` : `<i class="bl-ico">${ico}</i><small>${lab}</small>`;
+        return `<button class="bl-slot ${order ? 'ord' : 'col'} ${t !== null ? 'filled' : 'empty'} ${fixed ? 'fixed' : ''} ${st.retry === k ? 'retry' : ''}" data-slot="${k}" ${style} ${done || fixed || t === null ? 'tabindex="-1"' : ''}>${inner}</button>`;
+      };
+      const hearts = '♥'.repeat(Math.max(0, 3 - st.missed)) + '♡'.repeat(Math.min(3, st.missed));
+      const free = st.bank.filter(x => st.picked.indexOf(x.i) < 0);
+      el.innerHTML = `<div class="build blocs">${pic ? `<div class="build-pic">${pic}</div>` : ''}
+        <div class="bl-meta"><span class="bl-tier" title="niveau">${BL.TIERS[st.tier]}</span><span class="bl-hearts" aria-label="${3 - st.missed} essais">${done ? '' : hearts}</span></div>
+        <div class="bl-rail" data-drop="rail">${st.picked.map(slot).join('')}</div>
+        ${done ? `<div class="bl-said readtext big rt-${W.soundMode()}">${W.soundLine(st.answer.join(' ').replace(/\s+([.,!?])/g, '$1'))}</div><p class="bl-msg">${st.out === 'win' ? 'Bravo ! Lis ta phrase.' : 'Voici la phrase. Lis-la avec ton tuteur.'}</p>`
+          : `<div class="bl-bank">${free.map(x => `<button class="tile bl-tile ${order ? '' : 'col'}" data-i="${x.i}" ${order ? '' : `style="--rc:${(R[x.role] || R.comment)[2]}"`}>${order ? '' : `<i class="bl-ico">${(R[x.role] || R.comment)[0]}</i>`}${U.esc(FR.typo(x.t))}</button>`).join('') || '<span class="ph">✓</span>'}</div>
+          <button class="btn check" ${st.picked.some(p => p === null) ? 'disabled' : ''}>Vérifie</button>`}
+      </div>`;
+      if (done) return;
+      const place = (id, target) => {
+        const x = st.bank.find(b => b.i === id); if (!x) return;
+        const open = (k) => st.picked[k] === null || st.picked[k] >= 0;
+        let k = -1;
+        if (target !== undefined && open(target) && (order || st.roles[target] === x.role)) k = target;
+        if (k < 0) k = st.picked.findIndex((p, j) => p === null && (order || st.roles[j] === x.role));
+        if (k < 0 && !order) k = st.picked.findIndex((p, j) => p !== null && p >= 0 && st.roles[j] === x.role);
+        if (k < 0) k = st.picked.findIndex(p => p === null);
+        if (k < 0) return;
+        st.picked[k] = id; st.retry = -1; api.save(); api.rerender();
+      };
+      U.$$('.bl-slot.filled:not(.fixed)', el).forEach(b => b.onclick = () => { st.picked[+b.dataset.slot] = null; st.retry = -1; api.save(); api.rerender(); });
+      U.$$('.bl-tile', el).forEach(b => {
+        b.addEventListener('click', () => { if (!b.dataset.dragged) place(+b.dataset.i); });
         b.addEventListener('pointerdown', (e) => {
           const sx = e.clientX, sy = e.clientY; let g = null;
           const mv = (ev) => {
@@ -222,20 +267,45 @@
           };
           const up = (ev) => {
             window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up);
-            if (g) { g.remove(); const u = document.elementFromPoint(ev.clientX, ev.clientY); if (u && u.closest('.line')) add(+b.dataset.i); b.dataset.dragged = '1'; setTimeout(() => { delete b.dataset.dragged; }, 50); }
+            if (!g) return;
+            g.remove(); b.dataset.dragged = '1'; setTimeout(() => { delete b.dataset.dragged; }, 60);
+            const u = document.elementFromPoint(ev.clientX, ev.clientY), sl = u && u.closest('.bl-slot');
+            if (sl) place(+b.dataset.i, +sl.dataset.slot); else if (u && u.closest('.bl-rail')) place(+b.dataset.i);
           };
           window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
         });
       });
-      U.$('.check', el).addEventListener('click', () => {
-        const words = st.line.map(id => st.bank.find(x => x.i === id).t);
-        const goods = [s.tiles].concat(s.alt || []);
+      const ck = U.$('.check', el);
+      if (ck) ck.onclick = () => {
+        const words = st.picked.map(textOf);
+        const goods = [st.answer].concat(st.alts);
         const good = goods.some(g => g.length === words.length && g.every((w, k) => w === words[k]));
         W.track(api, st, 'build', ['build'], good);
-        if (good) { W.toast(true); api.setLs(step.save || '_built', words.join(' ')); api.complete(); }
-        else { api.wrong('Relis ta phrase. Est-ce qu’elle a du sens ?'); }
-      });
+        const P = blocsP(api);
+        if (good) {
+          st.out = 'win'; BL.next(P, st.missed === 0, false); ARA.store.save();
+          W.toast(true); api.setLs(step.save || '_built', words.join(' ')); api.complete(); api.rerender(); return;
+        }
+        st.missed++;
+        const k = words.findIndex((w, j) => w !== st.answer[j]);
+        if (st.missed >= 3) {
+          st.out = 'reveal'; st.picked = st.answer.map((t, i) => -1 - i); BL.next(P, false, true); ARA.store.save();
+          api.wrong('Voici la phrase.'); api.complete(); api.rerender(); return;
+        }
+        const wrongTile = st.bank.find(x => x.i === st.picked[k]);
+        const msg = order ? (k === 0 ? `Commence par « ${FR.typo(st.answer[0])} ».` : 'Vérifie l’ordre. Relis ta phrase tout bas.')
+          : wrongTile && wrongTile.extra ? `« ${FR.typo(wrongTile.t)} » ne va pas ici. Regarde bien.`
+          : 'Les blocs de la même couleur sont dans le désordre.';
+        if (st.picked[k] >= 0) st.picked[k] = null;
+        st.retry = k; api.save(); api.wrong(msg); api.rerender();
+      };
     },
-    answers: (step, st) => [st.s.tiles.join(' ')]
+    tutorInfo(step, st) {
+      const R = BL.ROLES, lv = ['🌱 first block given, coloured slots, no extra block', '🌼 coloured slots, one extra block', '🌟 coloured slots, every extra block', '📖 numbered slots only, subject and verb separate: put the words in order'][st.tier];
+      return `<p><b>Sentence blocks · level ${lv}.</b> ${st.missed}/3 misses.</p>
+        <p>${st.answer.map((t, i) => `<span class="bl-mini" style="--rc:${(R[st.roles[i]] || R.comment)[2]}">${U.esc(FR.typo(t))} <small>${(R[st.roles[i]] || R.comment)[1]}</small></span>`).join(' ')}</p>
+        <p class="muted">How they build it: tap or drag a block; in the coloured levels it jumps to the slot of its colour (who, action, what, where, when…). A first-try success moves the child up a level next time, a miss moves them down; 📖 comes only after three first-try successes in a row. After three misses the sentence is shown and read together. Ask them to read the finished sentence aloud (sound colours on), then say a new one by changing one block.</p>`;
+    },
+    answers: (step, st) => [st.answer.join(' ')]
   };
 })(typeof window !== 'undefined' ? window : globalThis);

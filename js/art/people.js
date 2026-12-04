@@ -69,15 +69,16 @@
   const shoe = (x, c, flip) => { const f = flip ? -1 : 1, X = (v) => x + f * v; return `<path d="M${X(0)},296 L${X(0)},284 Q${X(2)},278 ${X(10)},278 L${X(16)},278 Q${X(20)},283 ${X(26)},285 Q${X(36)},287 ${X(36)},293 L${X(36)},296 Z" ${A.st(c)}/>` +
     `<path d="M${X(0)},294 L${X(36)},294" stroke="${A.shade(c, -0.45)}" stroke-width="4"/><path d="M${X(12)},282 L${X(18)},286 M${X(16)},280 L${X(22)},284" stroke="${A.shade(c, 0.6)}" stroke-width="2"/>`; };
   G.chaussures = { bbox: '62 272 76 28', draw: (c, single) => shoe(64, c, false) + (single ? '' : shoe(136, c, true)) };
+  // Boot and sock shafts are wider than the legs (legs span 71–99 and 101–129 with their outline) so no skin shows at the edges.
   G.bottes = { bbox: '60 240 80 58', draw: (c, single) =>
-    `<path d="M73,246 L97,246 L97,294 L64,294 Q64,282 73,280 Z" ${A.st(c)}/><path d="M73,254 L97,254" stroke="${A.shade(c, -0.3)}" stroke-width="3"/>` +
-    (single ? '' : `<path d="M103,246 L127,246 L127,280 Q136,282 136,294 L103,294 Z" ${A.st(c)}/><path d="M103,254 L127,254" stroke="${A.shade(c, -0.3)}" stroke-width="3"/>`) };
+    `<path d="M70,246 L99,246 L99,294 L62,294 Q62,281 70,279 Z" ${A.st(c)}/><path d="M70,254 L99,254" stroke="${A.shade(c, -0.3)}" stroke-width="3"/>` +
+    (single ? '' : `<path d="M101,246 L130,246 L130,279 Q138,281 138,294 L101,294 Z" ${A.st(c)}/><path d="M101,254 L130,254" stroke="${A.shade(c, -0.3)}" stroke-width="3"/>`) };
   G.sandales = { bbox: '62 276 76 22', draw: (c, single) =>
     `<path d="M66,294 L98,294 L98,290 L66,290 Z" ${A.st(A.shade(c, -0.2))}/><path d="M72,288 Q82,278 94,288" fill="none" stroke="${c}" stroke-width="5"/>` +
     (single ? '' : `<path d="M102,294 L134,294 L134,290 L102,290 Z" ${A.st(A.shade(c, -0.2))}/><path d="M106,288 Q118,278 128,288" fill="none" stroke="${c}" stroke-width="5"/>`) };
   G.chaussettes = { bbox: '62 236 76 62', draw: (c, single) =>
-    `<path d="M76,240 L94,240 L94,286 Q94,294 84,294 L70,294 Q64,294 64,288 Q64,282 74,280 Z" ${A.st(c)}/><path d="M76,248 L94,248" stroke="${A.shade(c, -0.3)}" stroke-width="3"/>` +
-    (single ? '' : `<path d="M106,240 L124,240 L126,280 Q136,282 136,288 Q136,294 130,294 L116,294 Q106,294 106,286 Z" ${A.st(c)}/><path d="M106,248 L124,248" stroke="${A.shade(c, -0.3)}" stroke-width="3"/>`) };
+    `<path d="M71,240 L99,240 L99,286 Q99,295 89,295 L70,295 Q62,295 62,288 Q62,281 71,279 Z" ${A.st(c)}/><path d="M71,248 L99,248" stroke="${A.shade(c, -0.3)}" stroke-width="3"/>` +
+    (single ? '' : `<path d="M101,240 L129,240 L129,279 Q138,281 138,288 Q138,295 130,295 L111,295 Q101,295 101,286 Z" ${A.st(c)}/><path d="M101,248 L129,248" stroke="${A.shade(c, -0.3)}" stroke-width="3"/>`) };
   G.chapeau = { bbox: '40 4 120 56', draw: (c) =>
     `<ellipse cx="100" cy="44" rx="58" ry="12" ${A.st(c)}/>` +
     `<path d="M70,44 Q70,8 100,8 Q130,8 130,44 Z" ${A.st(c)}/>` +
@@ -213,8 +214,11 @@
       body += `<rect x="66" y="196" width="68" height="24" rx="10" ${A.st(skin)}/>` + limb(84, 220, 84, 272, 20, skin) + limb(116, 220, 116, 272, 20, skin);
       body += `<ellipse cx="82" cy="280" rx="13" ry="7" ${A.st(skin)}/><ellipse cx="118" cy="280" rx="13" ry="7" ${A.st(skin)}/>`;
     } else {
-      body += limb(85, 196, 85, 282, 22, skin) + limb(115, 196, 115, 282, 22, skin);
-      body += `<ellipse cx="82" cy="290" rx="13" ry="7" ${A.st(skin)}/><ellipse cx="118" cy="290" rx="13" ry="7" ${A.st(skin)}/>`;
+      const shod = slots.socks || (slots.feet && slots.feet.t !== 'sandales');
+      body += limb(85, 196, 85, shod ? 274 : 282, 22, skin) + limb(115, 196, 115, shod ? 274 : 282, 22, skin);
+      // bare feet only when nothing covers them (shoes, boots and socks hide them completely)
+      if (!shod) body += slots.feet ? `<ellipse cx="82" cy="288" rx="13" ry="6" ${A.st(skin)}/><ellipse cx="118" cy="288" rx="13" ry="6" ${A.st(skin)}/>`  // on a sandal sole
+        : `<ellipse cx="82" cy="290" rx="13" ry="7" ${A.st(skin)}/><ellipse cx="118" cy="290" rx="13" ry="7" ${A.st(skin)}/>`;
     }
     body += limb(72, 120, 54, 198, 15, skin) + limb(128, 120, 146, 198, 15, skin);
     body += `<path d="M66,112 Q100,104 134,112 L132,196 L68,196 Z" ${A.st(skin)}/>`;
@@ -227,11 +231,17 @@
       // seated figures: show tops; legs covered by a blanket-coloured lap
       clothes += draw('full') || draw('top');
       if (slots.bottom || slots.full) clothes += `<rect x="64" y="194" width="72" height="28" rx="10" ${A.st(col(slots.bottom || slots.full))}/>`;
-      if (slots.feet) clothes += `<ellipse cx="82" cy="282" rx="15" ry="9" ${A.st(col(slots.feet))}/><ellipse cx="118" cy="282" rx="15" ry="9" ${A.st(col(slots.feet))}/>`;
+      const fs = slots.feet || slots.socks;
+      if (fs) clothes += `<ellipse cx="82" cy="282" rx="15" ry="9" ${A.st(col(fs))}/><ellipse cx="118" cy="282" rx="15" ry="9" ${A.st(col(fs))}/>`;
     } else {
+      // Layers, bottom to top: socks, then shoes/boots, then skirts and dresses (a hem falls over the boots);
+      // trousers and shorts go under the boots (tucked in) and shoes.
+      const skirt = (slots.full && slots.full.t !== 'maillot') || (slots.bottom && slots.bottom.t === 'jupe');
+      clothes += draw('socks');
+      if (skirt) clothes += draw('feet');
       clothes += draw('bottom');
       if (slots.full) clothes += draw('full'); else clothes += draw('top');
-      clothes += draw('feet');
+      if (!skirt) clothes += draw('feet');
     }
     clothes += draw('outer');
     clothes += draw('back');

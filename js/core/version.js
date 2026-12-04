@@ -4,9 +4,12 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '1.6.0';
+  ARA.VERSION = '1.6.1';
   ARA.RELEASED = '2026-12-04';
   ARA.CHANGELOG = [
+    { v: '1.6.1', date: '2026-12-04',
+      fr: ['Les phrases se construisent avec des blocs de couleur : Qui ? Action, Quoi ? Où ?…', 'Les vêtements vont mieux : les bottes passent sous les robes.'],
+      en: ['Sentence blocks in every « build a sentence » step: each block has a job and a colour (🙂 Qui ? 🚩 Action ⭐ Quoi ? 📍 Où ? 🕐 Quand ? 🔢 Combien ? 🎨 Comment ? 💡 Pourquoi ? 🔗 small word 💬 politeness). Tap or drag a block: it jumps to the slot of its colour. Four levels per child that climb with first-try successes and step down after a miss: 🌱 first block given, 🌼 one extra block, 🌟 every extra block, 📖 numbered slots only with subject and verb as separate blocks (after three first-try successes in a row). Three hearts; after three misses the sentence is shown and read together, and 📖 rests for two sentences. Wrong blocks bounce back with a short French hint (« Commence par … », « … ne va pas ici »). The finished sentence appears in sound colours.', 'Clothes: bare feet no longer show through shoes, boots or socks; boots go under dresses and skirts (over trousers); socks are drawn; boot and sock shafts cover the legs.'] },
     { v: '1.6.0', date: '2026-12-04',
       fr: ['Nouvelle histoire : La lune en papier 🌙', 'Les lettres ont des couleurs : chaque son a sa couleur, les lettres muettes sont barrées.'],
       en: ['« La lune en papier »: a two-part read-together story mission (unit 8, open from the start in the story cabin). The child is the girl who runs the stage lamp. Eight chapters: read the whole paragraph, then each sentence with a task (find the missing letter group, what a phrase means, who / what it refers to, read with expression, act it out), then a partner replay. Two « find the sentence that shows it » steps and a story quiz per mission, an off-screen craft, and extensions.', 'Reading in colours everywhere children read: each sound has its colour (eau, ou, on, an, ch…), silent letters are red and crossed out, liaisons included. Tutor settings › Levels › « Lecture en couleurs »: colours + silent letters, silent letters only, or plain text, per child.', 'Focus reader: tap a sentence for the sound key (« eau comme dans bateau »; tap a sound to pick out its letters) and tap a word for the word workshop (syllables, sounds, silent letters).', 'Read-aloud (🔊 in stories) stays off on the children’s side unless you turn it on for that child in Levels.'] },

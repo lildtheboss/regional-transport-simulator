@@ -805,3 +805,26 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
 .ch-replay { text-align: center; background: #fff; border: 3px solid var(--ink); border-radius: var(--radius); padding: 14px; font-size: 1.2em; }
 .ch-replay .off-icon { font-size: 2.6em; }
 @media (max-width: 760px) { .ch-main { grid-template-columns: 1fr; } .ch-scene { order: -1; max-width: 420px; margin: 0 auto; } .ch-line .readtext.big { font-size: 1.5em; } .ch-para .readtext.big { font-size: 1.2em; } .task-word { font-size: 1.9em; } }
+
+/* ---- sentence blocks (Blocs de phrases) ---- */
+.blocs .bl-meta { display: flex; justify-content: space-between; align-items: center; font-size: 1.3em; }
+.bl-hearts { color: #e0475b; letter-spacing: 2px; }
+.bl-rail { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 12px; border-radius: var(--radius); background: #fff; border: 3px dashed var(--line); }
+.bl-slot { min-width: 96px; min-height: 64px; padding: 6px 12px; border-radius: 14px; border: 3px solid var(--rc, var(--ink)); background: #fff; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 1.3em; color: var(--ink); }
+.bl-slot.col.empty { border-style: dashed; background: color-mix(in srgb, var(--rc) 10%, #fff); color: var(--rc); }
+.bl-slot.col.filled { background: color-mix(in srgb, var(--rc) 18%, #fff); box-shadow: var(--shadow); }
+.bl-slot.ord.empty { border-style: dashed; border-color: var(--violet); }
+.bl-slot.ord.filled { background: #e8f4ff; box-shadow: var(--shadow); }
+.bl-slot small { font-size: .55em; font-weight: 700; }
+.bl-slot .bl-num { font-size: 1.1em; color: var(--violet); }
+.bl-slot.fixed { opacity: .85; border-style: solid; }
+.bl-slot.retry { animation: wobble .5s 2; outline: 3px solid #e0475b; outline-offset: 2px; }
+.bl-ico { font-style: normal; font-size: .8em; }
+.bl-bank { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; min-height: 64px; }
+.bl-tile.col { border-color: var(--rc); background: color-mix(in srgb, var(--rc) 14%, #fff); display: inline-flex; align-items: center; gap: 6px; }
+.bl-said { text-align: center; }
+.bl-msg { text-align: center; font-weight: 700; margin: 0; }
+.bl-mini { display: inline-block; padding: 2px 8px; margin: 2px; border-radius: 8px; border: 2px solid var(--rc); background: color-mix(in srgb, var(--rc) 14%, #fff); }
+.bl-mini small { color: var(--rc); font-weight: 700; }
+@keyframes wobble { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@media (max-width: 600px) { .bl-slot { min-width: 72px; min-height: 56px; font-size: 1.1em; padding: 4px 8px; } }

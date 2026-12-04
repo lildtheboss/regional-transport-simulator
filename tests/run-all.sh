@@ -15,3 +15,4 @@ node tests/e2e-visual-math.js
 node tests/e2e-course.js
 node tests/e2e-update.js
 node tests/e2e-lune.js
+node tests/e2e-blocs.js

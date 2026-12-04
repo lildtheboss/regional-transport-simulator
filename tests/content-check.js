@@ -429,5 +429,34 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   });
 }
 
+// ---- sentence blocks (Blocs de phrases) ----
+{
+  const BL = ARA.blocks;
+  let n = 0; const badR = [];
+  ARA.curriculum.lessons.forEach(l => l.steps.forEach(st => {
+    if (st.type !== 'build' || !st.sentences) return;
+    Object.values(st.sentences).forEach(list => [].concat(list).forEach(x => {
+      n++;
+      const roles = BL.roles(x.tiles);
+      if (!roles.every(r => BL.ROLES[r])) badR.push(x.tiles.join(' '));
+      if (x.tiles.length > 2 && !roles.some(r => r === 'action' || r === 'poli')) badR.push('no action: ' + x.tiles.join(' '));
+      if ([].concat(...x.tiles.map(BL.split)).join(' ') !== x.tiles.join(' ')) badR.push('split changes the words: ' + x.tiles.join(' '));
+    }));
+  }));
+  ok(n > 80 && badR.length === 0, n + ' block sentences: every block has a job and an action ' + badR.slice(0, 4).join(' | '));
+  const R = (t) => BL.roles(t).join(' ');
+  ok(R(['Madame Lila', 'range', 'le pull gris', 'sur l’étagère.']) === 'qui action quoi ou', 'roles: qui action quoi où');
+  ok(R(['Le chat gris', 'a sauté', 'sur la table', 'et', 'le pot', 'est tombé.']) === 'qui action ou lien qui action', 'roles: a new clause after « et » starts with Qui ?');
+  ok(R(['Quand il neige,', 'je porte', 'des gants', 'parce que', 'j’ai froid aux mains.']) === 'quand action quoi lien action', 'roles: quand / lien');
+  ok(R(['J’en ai', 'seulement deux,', 'mais', 'pas plus.']).startsWith('action combien lien'), 'roles: combien');
+  ok(BL.split('Je porte').join('|') === 'Je|porte' && BL.split('Sami cherche').join('|') === 'Sami|cherche' && BL.split('le pull gris').length === 1, 'split: subject and verb become two blocks');
+  const P = { tier: 0, run: 0, cool: 0 };
+  BL.next(P, true); BL.next(P, true); ok(P.tier === 2, 'first-try successes climb the levels');
+  BL.next(P, true); ok(P.tier === 3, '📖 after three first-try successes in a row');
+  BL.next(P, false); ok(P.tier === 2 && P.run === 0, 'a miss steps down');
+  BL.next(P, false, true); ok(P.tier === 1 && P.cool === 2, 'a shown answer steps down and rests the 📖 level');
+  BL.next(P, true); BL.next(P, true); ok(P.tier === 2, '📖 waits while the rest lasts'); BL.next(P, true); ok(P.tier === 3, '📖 comes back after the rest');
+}
+
 console.log(`\n${checks} checks, ${fails} failures`);
 process.exit(fails ? 1 : 0);
