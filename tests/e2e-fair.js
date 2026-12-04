@@ -169,7 +169,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
     const i1 = await q.evaluate(() => { const c = ARA.ui.context(); return c.holder.stepState[c.steps[c.cur.idx].id].i; });
     ok(i1 === 1 && await noScroll(), sz.name + ': kindergarten picture question answered (tap), next question, no sideways scroll');
     // story sentence open / close
-    await q.evaluate(() => { ARA.ui.startLesson('u8l1', { fresh: true, noReview: true }); const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(x => x.type === 'chapitre')); }); await q.waitForTimeout(200);
+    await q.evaluate(() => { ARA.ui.startLesson('u8l1', { fresh: true, noReview: true }); const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(x => x.type === 'lirechap')); }); await q.waitForTimeout(200);
     await q.tap('.ch-para .sent[data-i="1"]'); await q.waitForTimeout(150);
     const fOpen = await q.evaluate(() => !document.querySelector('#focus').classList.contains('hidden'));
     const fFit = await q.evaluate(() => { const r = document.querySelector('#focus .focus-card').getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1; });

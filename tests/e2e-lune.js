@@ -16,7 +16,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } };
     const s = ARA.store.add({ name: 'Test', grade: 'G2', form: 'f', avatar: { skin: '#8d5a3b', hair: 'puffs', hairColor: '#1b1b1b', outfit: ['robe:violet'] } });
     ARA.store.setActive(s.id); s.placement.done = true; ARA.store.save();
     ARA.ui.startLesson('u8l1', { fresh: true, noReview: true });
-    const i = ARA.ui.context().steps.findIndex(x => x.type === 'chapitre'); ARA.ui.jump(i);
+    const i = ARA.ui.context().steps.findIndex(x => x.type === 'lirechap'); ARA.ui.jump(i);
   });
   await p.waitForTimeout(300);
   ok(await p.$('.chapitre .ch-para .readtext.rt-off.story-plain') && (await p.$$('.ch-para .tw')).length > 20, 'chapter opens on the whole paragraph in plain text');
@@ -42,8 +42,13 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } };
   ok(await p.$('.ch-para .sent[data-i="2"].was'), 'the mark survives a redraw');
 
   // play the whole chapter
-  await p.click('#ch-go'); await p.waitForTimeout(150);
-  for (let k = 0; k < 4; k++) {
+  ok(await p.$('#ch-read') && !(await p.$('.task-card')), 'the reading step is its own step: the paragraph and « J’ai lu ! », no questions');
+  await p.click('#ch-read'); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => { const c = ARA.ui.context(); return c.holder.stepState[c.steps[c.cur.idx].id]._done; }), '« J’ai lu ! » finishes the reading step');
+  await p.evaluate(() => { const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(x => x.type === 'chapitre')); }); await p.waitForTimeout(150);
+  ok(await p.$('.chapitre .ch-line') && await p.$('.task-card'), 'the activity step starts on sentence 1 with its task');
+  const nSent = await p.$$eval('.ch-dots i', x => x.length);
+  for (let k = 0; k < nSent; k++) {
     const did = await p.$('#ch-did');
     if (did) await did.click();
     else {
@@ -55,7 +60,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } };
     ok(await p.$('#ch-next'), 'sentence ' + (k + 1) + ': solved, next button shown');
     await p.click('#ch-next', { force: true }); await p.waitForTimeout(150);
   }
-  ok(await p.$('#ch-done'), 'partner replay after four sentences');
+  ok(await p.$('#ch-done'), 'partner replay after the last sentence');
   await p.click('#ch-done', { force: true }); await p.waitForTimeout(200);
   ok(await p.evaluate(() => { const b = document.querySelector('#btn-next, .next-btn, [data-act="next"]'); return !b || !b.disabled; }), 'chapter complete: Suivant is open');
 
@@ -72,7 +77,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } };
 
   // the story paragraph stays plain whatever « Lecture en couleurs » says (other lessons follow the setting)
   for (const mode of ['muettes', 'off', 'sons']) {
-    await p.evaluate((m) => { ARA.store.applySettings(ARA.store.active(), { sounds: m }, 'profile'); ARA.ui.startLesson('u8l2', { fresh: true, noReview: true }); const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(x => x.type === 'chapitre')); }, mode);
+    await p.evaluate((m) => { ARA.store.applySettings(ARA.store.active(), { sounds: m }, 'profile'); ARA.ui.startLesson('u8l2', { fresh: true, noReview: true }); const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(x => x.type === 'lirechap')); }, mode);
     await p.waitForTimeout(150);
     ok(await p.$('.chapitre .ch-para .readtext.rt-off'), 'story paragraph plain with « ' + mode + ' »');
     ok(await p.evaluate((m) => { ARA.ui.startLesson('u1l1', { fresh: true, noReview: true }); const c = ARA.ui.context(); const i = c.steps.findIndex(x => x.type === 'pick' || x.type === 'story'); ARA.ui.jump(i); return !!document.querySelector('.readtext.rt-' + m) || !document.querySelector('.readtext'); }, mode), 'other lessons still follow « ' + mode + ' »');
@@ -84,7 +89,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } };
   ok(await p.evaluate(() => { ARA.store.applySettings(ARA.store.active(), { quizSounds: true }, 'profile'); ARA.ui.startLesson('u8l1', { fresh: true, noReview: true }); const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(x => /^quiz/.test(x.id))); const on = !!document.querySelector('.passage .readtext.rt-sons'); ARA.store.applySettings(ARA.store.active(), { quizSounds: false }, 'profile'); return on; }), 'story quiz: colours when the quiz setting is on');
 
   // read-aloud on → 🔊 with word tracking (one highlighted word, no colours); 🐢 slowly in the sentence view
-  await p.evaluate(() => { window.__spoken = []; if (window.speechSynthesis) { window.speechSynthesis.speak = (u) => window.__spoken.push([u.text, u.rate]); window.speechSynthesis.cancel = () => {}; } ARA.store.applySettings(ARA.store.active(), { voice: true }, 'profile'); ARA.ui.startLesson('u8l2', { fresh: true, noReview: true }); const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(x => x.type === 'chapitre')); });
+  await p.evaluate(() => { window.__spoken = []; if (window.speechSynthesis) { window.speechSynthesis.speak = (u) => window.__spoken.push([u.text, u.rate]); window.speechSynthesis.cancel = () => {}; } ARA.store.applySettings(ARA.store.active(), { voice: true }, 'profile'); ARA.ui.startLesson('u8l2', { fresh: true, noReview: true }); const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(x => x.type === 'lirechap')); });
   await p.waitForTimeout(150);
   const audioOn = await p.evaluate(() => ARA.audio && ARA.audio.available());
   if (audioOn) {
@@ -105,15 +110,67 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } };
   }
 
   // voice off: the whole chapter still works (read, tasks, replay) without any sound button
-  await p.evaluate(() => { ARA.ui.startLesson('u8l2', { fresh: true, noReview: true }); const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(x => x.type === 'chapitre')); });
+  await p.evaluate(() => { ARA.ui.startLesson('u8l2', { fresh: true, noReview: true }); const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(x => x.type === 'lirechap')); });
   await p.waitForTimeout(120);
   ok(!(await p.$('#ch-say, [data-say-fr]')), 'voice off: no sound buttons');
   await p.click('.ch-para .sent[data-i="0"]'); await p.waitForTimeout(100);
   ok(!(await p.$('#focus #t-say, #focus #t-slow')) && await p.$('#focus #t-col'), 'voice off: the sentence view still has colours, silent letters and word help');
   await p.click('#t-close');
-  await p.click('#ch-go'); await p.waitForTimeout(100);
+  await p.evaluate(() => { const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(x => x.type === 'chapitre')); }); await p.waitForTimeout(100);
   for (let k = 0; k < 4; k++) { const did = await p.$('#ch-did'); if (did) await did.click(); else await p.click('[data-opt="0"]'); await p.waitForTimeout(100); await p.click('#ch-next', { force: true }); await p.waitForTimeout(100); }
   ok(await p.$('#ch-done'), 'voice off: every sentence task can be done');
+
+  // reading levels: the same chapter at K, Gr 1, Gr 2, Gr 3 (Tutor settings › Levels › Reading)
+  const atBand = (band, id) => p.evaluate(([band, id]) => {
+    ARA.store.applySettings(ARA.store.active(), { read: band }, 'profile');
+    ARA.ui.startLesson('u8l1', { fresh: true, noReview: true }); const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(x => x.id === id));
+    const step = ARA.ui.context().steps.find(x => x.id === id);
+    return { shown: [...document.querySelectorAll('.ch-para .sent, .ch-line .sent')].map(s => s.textContent.replace(/\s+/g, ' ').trim()), lines: step.chapter ? step.chapter[['k', 'g1', 'g2', 'g3'][band]].lines : null };
+  }, [band, id]);
+  const words = (a) => a.join(' ').split(/\s+/).length;
+  const seen = [];
+  for (let band = 0; band < 4; band++) {
+    const r = await atBand(band, 'lire3'); seen.push(r);
+    ok(r.shown.length === r.lines.length && r.shown.every((s, i) => s.replace(/[  ]/g, ' ') === r.lines[i].replace(/[  ]/g, ' ')), 'level ' + band + ': the reading step shows that level’s text (' + r.shown.length + ' sentences)');
+  }
+  ok(seen[0].lines.length === 3 && seen.slice(1).every(r => r.lines.length === 4), 'K reads three short sentences, Gr 1–3 read four');
+  ok(words(seen[0].lines) < words(seen[1].lines) && words(seen[1].lines) < words(seen[2].lines) && words(seen[2].lines) <= words(seen[3].lines), 'the text gets longer level by level (' + seen.map(r => words(r.lines)).join(' < ') + ' words)');
+  ok(/porte/.test(seen[1].lines.join(' ')) && /transporte/.test(seen[3].lines.join(' ')) && !/transporte/.test(seen[1].lines.join(' ')), 'simpler verbs at lower levels (porte → transporte)');
+  ok(seen[3].lines[0] === 'Dans les coulisses, un garçon transporte un grand panier.', 'Gr 3 keeps the original text');
+  // K: picture answers in the activity step and in the quiz
+  await atBand(0, 'ch1');
+  await p.evaluate(() => { const c = ARA.ui.context(); c.holder.stepState.ch1.s = 1; ARA.ui.renderLessonBody(); }); await p.waitForTimeout(100);
+  ok((await p.$$('.ch-opt.pic-opt .ch-pic svg')).length === 3, 'K: the answers are pictures with their word');
+  await p.click('.ch-opt[data-opt="0"]'); await p.waitForTimeout(120);
+  ok(await p.$('#ch-next'), 'K: the picture answer is accepted');
+  await atBand(0, 'quiz1'); await p.waitForTimeout(100);
+  ok((await p.$$('.qbox .opt .ch-pic svg')).length === 3 && await p.evaluate(() => [...document.querySelectorAll('.qbox .opt .who')].every(w => w.textContent.split(' ').length <= 3)), 'K quiz: picture answers, each with a short label');
+  // Gr 1–3: every answer on screen is short
+  for (const band of [1, 2, 3]) {
+    await atBand(band, 'quiz1'); await p.waitForTimeout(60);
+    ok(await p.evaluate(() => [...document.querySelectorAll('.qbox .opt')].every(o => o.textContent.trim().split(/\s+/).length <= 7)), 'level ' + band + ' quiz: short answers');
+  }
+  // the tutor lowers the level for today in the middle of a reading step → the text changes at once; a finished step keeps its text
+  await atBand(3, 'lire1');
+  const before = await p.$$eval('.ch-para .sent', x => x.length);
+  await p.evaluate(() => { ARA.store.applySettings(ARA.store.active(), { read: 0 }, 'today'); ARA.ui.renderLessonBody(); }); await p.waitForTimeout(100);
+  const after = await p.$$eval('.ch-para .sent', x => x.length);
+  ok(before === 4 && after === 3, 'level changed for today: the unfinished reading step switches to the K text (' + before + ' → ' + after + ')');
+  await p.click('#ch-read'); await p.waitForTimeout(100);
+  await p.evaluate(() => { ARA.store.applySettings(ARA.store.active(), { read: 3 }, 'today'); ARA.ui.renderLessonBody(); }); await p.waitForTimeout(100);
+  ok((await p.$$eval('.ch-para .sent', x => x.length)) === 3 && await p.$('.saved-badge'), 'a finished reading step keeps the text it was read with');
+  // saved by 1.8.0 (the old « read first » phase, no level) → an unfinished chapter starts at sentence 1 at the child's level
+  await p.evaluate(() => { ARA.store.applySettings(ARA.store.active(), { read: 1 }, 'profile'); ARA.ui.startLesson('u8l1', { fresh: true, noReview: true }); const c = ARA.ui.context();
+    ARA.ui.jump(c.steps.findIndex(x => x.id === 'ch2'));
+    const sig = c.holder.stepState.ch2._sig;   // same settings as when it was saved: only the 1.9.0 upgrade can reset it
+    c.holder.stepState.ch2 = { phase: 'read', s: 0, solved: {}, tries: {}, order: [[0, 1, 2], [0, 1, 2], [0, 1, 2], []], _sig: sig, _done: false, _tries: 0 };
+    ARA.ui.renderLessonBody(); });
+  await p.waitForTimeout(120);
+  ok(await p.$('.task-card') && await p.evaluate(() => ARA.ui.context().holder.stepState.ch2.lv === 'g1' && ARA.ui.context().holder.stepState.ch2.phase === 'sent'), 'a chapter saved by 1.8.0 reopens on sentence 1 at the child’s level');
+  await p.evaluate(() => { const c = ARA.ui.context(); const sig = c.holder.stepState.ch2._sig; c.holder.stepState.ch2 = { phase: 'replay', s: 3, solved: { 0: true, 1: true, 2: true, 3: true }, tries: {}, order: [], _sig: sig, _done: true }; ARA.ui.renderLessonBody(); });
+  await p.waitForTimeout(100);
+  ok(await p.$('.saved-badge') && await p.evaluate(() => ARA.ui.context().holder.stepState.ch2.lv === 'g3'), 'a chapter finished in 1.8.0 stays finished, with the original text');
+  await p.evaluate(() => ARA.store.applySettings(ARA.store.active(), { read: 2 }, 'profile'));
 
   // every step of both missions renders, the quiz and evidence steps included
   for (const id of ['u8l1', 'u8l2']) {
@@ -127,7 +184,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } };
   }
   // phone: no sideways scroll on a chapter
   await p.setViewportSize({ width: 390, height: 844 });
-  await p.evaluate(() => { ARA.ui.startLesson('u8l2', { fresh: true, noReview: true }); const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(x => x.type === 'chapitre')); });
+  await p.evaluate(() => { ARA.ui.startLesson('u8l2', { fresh: true, noReview: true }); const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(x => x.type === 'lirechap')); });
   await p.waitForTimeout(200);
   ok(!(await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)), 'phone: no sideways scroll');
 

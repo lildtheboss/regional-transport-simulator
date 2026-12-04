@@ -135,7 +135,8 @@
       let qhtml = '';
       if (q) {
         if (q.kind === 'evidence') qhtml = `<p class="q">${U.esc(FR.typo(q.q))}</p><p class="hint">Touche la phrase dans le texte.</p>`;
-        else if (q.pics) qhtml = `<p class="q">${U.esc(FR.typo(q.q))}</p>` + W.options(q.pics.map(p => (typeof p === 'string' && ARA.characters[p]) ? { html: A.person(ARA.characters[p]) + `<span class="who">${U.esc(ARA.characters[p].name)}</span>` } : A.parse(p)));
+        else if (q.pics) qhtml = `<p class="q">${U.esc(FR.typo(q.q))}</p>` + W.options(q.pics.map(p => (typeof p === 'string' && /^x:/.test(p)) ? { html: `<span class="ch-pic">${W.storyIcon(W.storyKey(p.slice(2)))}</span><span class="who">${U.esc(FR.typo(p.slice(2)))}</span>` }
+          : (typeof p === 'string' && ARA.characters[p]) ? { html: A.person(ARA.characters[p]) + `<span class="who">${U.esc(ARA.characters[p].name)}</span>` } : A.parse(p)));
         else qhtml = `<p class="q">${U.esc(FR.typo(q.q))}</p>` + W.options(q.kind === 'vf' ? ['Vrai', 'Faux'] : q.opts, 'text');
       } else qhtml = `<p class="q">Bravo ! Tu as répondu à toutes les questions.</p>`;
       const sents = ARA.phonics.sentences(t.text);

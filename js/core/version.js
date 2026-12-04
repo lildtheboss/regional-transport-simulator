@@ -4,9 +4,14 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '1.8.0';
+  ARA.VERSION = '1.9.0';
   ARA.RELEASED = '2026-12-04';
   ARA.CHANGELOG = [
+    { v: '1.9.0', date: '2026-12-04',
+      fr: ['La lune en papier : l’histoire est à ton niveau de lecture.', 'Chaque chapitre commence par 📖 la lecture, puis les activités.', 'Des réponses plus courtes, et des images pour les plus petits.'],
+      en: ['La lune en papier is written at four reading levels, following Tutor settings › Levels › Reading (or the drawer, just for today): K = three very short sentences per chapter with everyday verbs (a, est, met, allume, voit, trouve); Gr 1 = four short sentences; Gr 2 = longer sentences with a few story words; Gr 3 = the original text. The events are the same at every level, and the verbs get simpler lower down (porte instead of transporte, allume instead of éclaire, met instead of pose).',
+           'Each chapter now has its own 📖 reading step (the whole paragraph, tap a sentence to read it up close) before its activity step (one task per sentence, then the partner replay). An unfinished step switches at once when you change the level; a finished one keeps the text it was read with. Chapters saved by 1.8.0 carry on safely.',
+           'Much simpler answers everywhere: questions such as « Que fait le garçon ? » → « Il porte un panier. », using words the child has just read (at most six words). At K the answers are pictures with their word (the girl is the child’s own character). The « Que veut dire… ? » definition questions are gone. The evidence and quiz steps are levelled too.'] },
     { v: '1.8.0', date: '2026-12-04',
       fr: ['Les lettres muettes et les liaisons sont justes : les‿enfants, un petit‿ami, ils parlent.', 'La lune en papier : le texte est en noir, touche une phrase pour la lire de près.', 'Toucher deux fois une bonne réponse ne saute plus de question.'],
       en: ['Reading overlay: silent letters and liaison follow how the words are said. Silent -ent on verbs only (ils parlent; souvent, vent, moment keep their sound), final consonants silent before a pause or a consonant (un chat orange, un petit chat, des hérissons), required liaisons linked and coloured with the sound you hear (les‿enfants = z, un petit‿ami = t), none after et, across punctuation or before h aspiré (les hérissons), and optional liaisons shown as possible but never required. The same rules drive the sentence view, the word workshop and the quizzes.',

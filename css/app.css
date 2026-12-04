@@ -819,6 +819,11 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
 .gap-box { display: inline-block; min-width: 1.4em; border-bottom: 4px solid var(--ink); color: var(--pink); }
 .ch-opts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 8px 0; }
 .ch-opt { font-size: 1.15em; min-width: 90px; }
+.ch-opt.pic-opt { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 110px; padding: 8px 10px; }
+.ch-pic { display: flex; align-items: flex-end; justify-content: center; width: 96px; height: 84px; }
+.ch-pic > svg { width: 100%; height: 100%; }
+.opt .ch-pic { width: 100%; height: 110px; margin-bottom: 4px; }
+.lirechap .ch-para { margin-top: 6px; }
 .task-hint { background: #eaffe0; border-radius: 10px; padding: 6px 10px; }
 .ch-replay { text-align: center; background: #fff; border: 3px solid var(--ink); border-radius: var(--radius); padding: 14px; font-size: 1.2em; }
 .ch-replay .off-icon { font-size: 2.6em; }

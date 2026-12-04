@@ -65,6 +65,31 @@
      second picture) do nothing until the next round is drawn. A wrong answer leaves it open for the retry.
      Usage: const lock = W.roundLock(); … if (lock.done) return; … if (right) lock.done = true; */
   W.roundLock = () => ({ done: false });
+  /* Story pictures for short answers (« la lampe », « le garçon »…): the girl is the child's own character, the boy with
+     the basket is Sami, the little spectator is Léo. W.storyKey('Le petit garçon.') → 'enfant'; null when there is no picture. */
+  const STORY_KEYS = { 'fille': 'fille', 'garçon': 'garcon', 'petit garçon': 'enfant', 'enfant': 'enfant', 'petit spectateur': 'enfant',
+    'lampe': 'lampe', 'bateau': 'bateau', 'boîte': 'boite', 'panier': 'panier', 'lune': 'lune', 'tabouret': 'tabouret', 'voile': 'voile' };
+  W.storyKey = function (txt) {
+    const s = String(txt).toLowerCase().replace(/[.!?]+$/, '').trim().replace(/^(le |la |les |l’|l'|un |une )/, '');
+    return STORY_KEYS[s] || null;
+  };
+  W.storyIcon = function (key) {
+    const X = A.story, svg = (vb, body) => `<svg viewBox="${vb}" class="story-ico" aria-hidden="true">${body}</svg>`;
+    const who = (p) => p ? A.person(p) : '';
+    switch (key) {
+      case 'fille': { const st = ARA.store && ARA.store.active(); return who(st && st.profile && st.profile.avatar); }
+      case 'garcon': return who(ARA.characters.sami);
+      case 'enfant': return who(ARA.characters.leo);
+      case 'lampe': return svg('-28 -60 150 76', X.beam(50, -18, 118, -18, 26) + X.lamp(0, 0, 0));
+      case 'bateau': return svg('-80 -128 160 172', X.boat(0, 0, false));
+      case 'voile': return svg('-80 -128 160 172', X.boat(0, 0, true));
+      case 'boite': return svg('-56 -80 112 90', X.box(0, 0));
+      case 'lune': return svg('-50 -50 100 100', X.moon(0, 0));
+      case 'tabouret': return svg('-50 -70 100 76', X.stool(0, 0));
+      case 'panier': return W.pic('panier');
+    }
+    return null;
+  };
   W.bindReadText = function (rootEl, opts) {
     U.$$('.sent', rootEl).forEach(s => s.addEventListener('click', (e) => { e.stopPropagation(); if (opts && opts.onOpen) opts.onOpen(s); ARA.ui.openFocus(s.dataset.sent, opts); }));
   };

@@ -103,6 +103,7 @@ const walk = (o, p) => {
 CUR.lessons.forEach(l => walk(l, l.id));
 let bad = 0;
 specs.forEach(([s, where]) => {
+  if (/^x:/.test(s)) { ok(ARA.widgets.storyKey(s.slice(2)), 'story picture ' + s + ' @ ' + where); return; }   // La lune story pictures
   if (ARA.characters[s] || ['fontaine', 'arbre', 'mare', 'panier', 'invitation'].indexOf(s) >= 0 && L.nouns[s]) { if (ARA.characters[s]) return; }
   const p = A.parse(s);
   const n = L.nouns[p.t];
@@ -394,7 +395,7 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   // every word of every story is coded, and the letters always add back up
   const bad = [];
   ARA.curriculum.lessons.filter(l => l.story).forEach(l => l.steps.forEach(s => {
-    const text = s.chapter ? s.chapter.lines.join(' ') : '';
+    const text = s.chapter ? ['k', 'g1', 'g2', 'g3'].map(lv => (s.chapter[lv] || s.chapter).lines.join(' ')).join(' ') + ' ' + (s.chapter.lines || []).join(' ') : '';
     text.split(/[\s,.;:!?«»—–()]+/).filter(w => /[a-zàâçéèêëîïôûùüœ]/i.test(w)).forEach(w => {
       const lw = w.toLowerCase(), seg = PH.sounds(lw, '');
       if (seg.map(g => g[0]).join('') !== lw) bad.push(w);
@@ -435,30 +436,75 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   }
 }
 
-// ---- « La lune en papier » story mission ----
+// ---- « La lune en papier » story mission: four reading levels, a reading step + an activity step per chapter ----
 {
+  const LV = ['k', 'g1', 'g2', 'g3'], W = ARA.widgets, PH = ARA.phonics;
   const lune = ARA.curriculum.lessons.filter(l => /^u8l/.test(l.id));
   ok(lune.length === 2, 'La lune en papier: two missions');
+  const reads = [].concat(...lune.map(l => l.steps.filter(s => s.type === 'lirechap')));
   const chs = [].concat(...lune.map(l => l.steps.filter(s => s.type === 'chapitre')));
-  ok(chs.length === 8, 'eight chapters (' + chs.length + ')');
+  ok(reads.length === 8 && chs.length === 8, 'eight chapters, each with its own 📖 reading step (' + reads.length + ') and activity step (' + chs.length + ')');
+  lune.forEach(l => l.steps.forEach((s, i) => { if (s.type === 'lirechap') ok(l.steps[i + 1] && l.steps[i + 1].type === 'chapitre' && l.steps[i + 1].chapter === s.chapter, s.id + ': the reading step comes right before its activities'); }));
+  const nWords = (s) => s.split(/\s+/).filter(Boolean).length;
+  const avg = { k: [], g1: [], g2: [], g3: [] };
+  const shortAns = (x) => nWords(x) <= 6;
   chs.forEach(s => {
     const C = s.chapter;
-    ok(C.lines.length === 4 && C.tasks.length === 4 && C.replay && C.title, s.id + ': four lines, four tasks, a replay');
-    C.tasks.forEach((t, i) => {
-      if (t[0] === 'sound') {
-        const right = t[3].split('|')[0];
-        ok(t[2].replace(/_+/, right) === t[1], s.id + ' task ' + i + ': the right letters complete the word (' + t[2] + ' + ' + right + ' = ' + t[1] + ')');
-        ok(new Set(t[3].split('|')).size === t[3].split('|').length && t[4], s.id + ' task ' + i + ': distinct choices and a hint');
-        ok(C.lines[i].toLowerCase().includes(t[1].toLowerCase()), s.id + ' task ' + i + ': the word is in its sentence');
-      } else if (t[0] === 'word' || t[0] === 'link') {
-        ok(t[2].split('|').length === 3 && t[3], s.id + ' task ' + i + ': three choices and a hint');
-      } else ok((t[0] === 'voice' || t[0] === 'act') && t[1] && t[2], s.id + ' task ' + i + ': prompt and instruction');
+    ok(C.title && C.icon && LV.every(lv => C[lv] && C.replay[lv]), s.id + ': a version and a partner replay at every level');
+    LV.forEach(lv => {
+      const L = C[lv], para = L.lines.join(' ').toLowerCase();
+      ok(L.lines.length === (lv === 'k' ? 3 : 4) && L.tasks.length === L.lines.length, s.id + ' ' + lv + ': ' + (lv === 'k' ? 3 : 4) + ' sentences, one task each');
+      ok(L.lines.every(x => PH.sentences(x).length === 1), s.id + ' ' + lv + ': each line is one sentence (so evidence numbers line up)');
+      avg[lv].push(...L.lines.map(nWords));
+      if (lv === 'k') ok(L.lines.every(x => nWords(x) <= 8), s.id + ' K: very short sentences: ' + L.lines.filter(x => nWords(x) > 8).join(' / '));
+      L.tasks.forEach((t, i) => {
+        const tag = s.id + ' ' + lv + ' task ' + (i + 1);
+        if (t[0] === 'sound') {
+          const right = t[3].split('|')[0];
+          ok(t[2].replace(/_+/, right) === t[1], tag + ': the right letters complete the word (' + t[2] + ' + ' + right + ')');
+          ok(new Set(t[3].split('|')).size === t[3].split('|').length && t[4], tag + ': distinct choices and a hint');
+          ok(L.lines[i].toLowerCase().includes(t[1].toLowerCase()), tag + ': the word is in its sentence');
+        } else if (t[0] === 'pick') {
+          const o = t[2].split('|');
+          ok(o.length >= 2 && o.length <= 3 && new Set(o).size === o.length && t[3], tag + ': 2–3 distinct choices and a hint');
+          ok(o.every(shortAns), tag + ': short answers (6 words at most): ' + o.filter(x => !shortAns(x)).join(' / '));
+          const key = o[0].toLowerCase().replace(/[.!?]/g, '').split(/\s+/).filter(w => w.length >= 4 && !/^(elle|dans|sous|vers|avec)$/.test(w));
+          ok(/^(non|oui)\.?$/i.test(o[0]) || key.some(w => para.includes(w.replace(/s$/, ''))) || /^(en haut|en bas)$/.test(o[0]), tag + ': the answer uses words from the paragraph (« ' + o[0] + ' »)');
+          if (lv === 'k') ok(o.every(x => W.storyKey(x)) || o.every(x => nWords(x) <= 4), tag + ': K answers are pictures or a few words');
+        } else ok((t[0] === 'voice' || t[0] === 'act') && t[1] && t[2], tag + ': prompt and instruction');
+      });
     });
+    ok(C.g3.lines.join(' ').length >= C.g2.lines.join(' ').length - 15 && C.g2.lines.join(' ').length > C.g1.lines.join(' ').length && C.g1.lines.join(' ').length > C.k.lines.join(' ').length, s.id + ': the text grows from K to Gr 3');
   });
-  lune.forEach(l => {
-    const qz = l.steps.find(s => /^quiz/.test(s.id));
-    ok(qz && qz.texts.all[0].qs.length >= 5, l.id + ' has a quiz');
-  });
+  const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+  ok(mean(avg.k) < mean(avg.g1) && mean(avg.g1) < mean(avg.g2) && mean(avg.g2) <= mean(avg.g3), 'words per sentence climb with the level: ' + LV.map(lv => mean(avg[lv]).toFixed(1)).join(' < '));
+  ok(chs[0].chapter.g3.lines[0] === 'Ce soir, les enfants jouent un spectacle à l’école.' && chs[7].chapter.g3.lines[3] === 'Le rond lumineux revient et l’enfant applaudit de toutes ses forces.', 'Gr 3 is the original text');
+  ok(['fille', 'garçon', 'petit garçon', 'lampe', 'bateau', 'boîte', 'panier', 'lune', 'tabouret'].every(w => W.storyKey('la ' + w) || W.storyKey('le ' + w)) && W.storyKey('Elle allume la lampe.') === null, 'story pictures for the story’s people and objects only');
+  ok(['lampe', 'bateau', 'boite', 'lune', 'tabouret', 'garcon', 'enfant'].every(k => /<svg/.test(W.storyIcon(k) || '')), 'every story picture draws');
+  // evidence + quiz steps: a version at every level, short answers, evidence pointing at the right sentence
+  lune.forEach(l => l.steps.filter(s => s.type === 'questions').forEach(s => {
+    LV.forEach(lv => {
+      const T = s.texts[lv], tag = s.id + ' ' + lv;
+      ok(T && T.text && T.qs.length >= (lv === 'k' ? 2 : 4), tag + ': text and questions');
+      const sents = PH.sentences(T.text);
+      T.qs.forEach((q, i) => {
+        if (q.kind === 'evidence') {
+          const evs = Array.isArray(q.ev) ? q.ev : [q.ev];
+          ok(evs.every(e => e >= 0 && e < sents.length), tag + ' q' + (i + 1) + ': the evidence sentence exists');
+          const prev = T.qs[i - 1];
+          if (q.say) ok(evs.some(e => sents[e].replace(/[\u00a0\u202f]/g, ' ') === q.say), tag + ' q' + (i + 1) + ': the sentence to tap is « ' + q.say + ' » (got « ' + sents[evs[0]] + ' »)');
+          else if (prev && prev.say && prev.kind !== 'evidence' && /^ind/.test(s.id) && lv !== 'g3') ok(evs.some(e => sents[e].replace(/[  ]/g, ' ') === prev.say.replace(/[  ]/g, ' ') || sents[e].toLowerCase().includes(prev.say.toLowerCase().replace(/[.!]$/, ''))), tag + ' q' + (i + 1) + ': the sentence to tap is the one that answers the question (« ' + sents[evs[0]] + ' » vs « ' + prev.say + ' »)');
+        } else if (q.kind === 'vf') ok(typeof q.ans === 'boolean', tag + ' q' + (i + 1) + ': true / false');
+        else if (q.pics) ok(q.pics.length === 3 && q.pics.every(x => W.storyKey(x.slice(2))) && q.ans >= 0 && q.ans < 3, tag + ' q' + (i + 1) + ': three picture answers');
+        else {
+          ok(q.opts.length >= 2 && q.ans >= 0 && q.ans < q.opts.length && new Set(q.opts).size === q.opts.length, tag + ' q' + (i + 1) + ': distinct choices, a right one');
+          ok(q.opts.every(shortAns), tag + ' q' + (i + 1) + ': short answers: ' + q.opts.filter(x => !shortAns(x)).join(' / '));
+        }
+      });
+      const pos = T.qs.filter(q => q.opts || q.pics).map(q => q.ans);
+      if (pos.length >= 3) ok(new Set(pos).size > 1, tag + ': the right answer is not always in the same place');
+    });
+  }));
 }
 
 // ---- Mon coin: eight place styles, a set spot for every reward ----
