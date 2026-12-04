@@ -580,5 +580,99 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   for (let seed = 1; seed <= 20; seed++) ['acc:fs', 'acc:fp', 'acc:ms', 'acc:mp'].forEach(k => { const q = ARA.review.build(k, ctxFor(2, 2, 100, seed * 13)); if (q) { q.ans = q.textOpts.indexOf(q.right); check(q, 'review ' + k); } });
 }
 
+// ---------- reading with a question (2.1): the ladder, the woven reading moments, vowels, word meanings ----------
+{
+  const RD = ARA.reading, GL = ARA.gloss, PH = ARA.phonics, V = ARA.voyelles, FRR = ARA.fr;
+  // every lesson (and its short route) reads in the warm-up, the middle and the exit check; step ids are unique
+  CUR.lessons.forEach(l => {
+    const ids = l.steps.map(s => s.id);
+    ok(U.uniq(ids).length === ids.length, l.id + ': step ids are unique');
+    ok(ids.indexOf('lis1') >= 0 && ids.indexOf('lis1') <= 1 && ids[ids.length - 1] === 'lis2' && ids.indexOf('voy') > 0, l.id + ': reading in the warm-up, « Le son du jour », and the exit check');
+    ok(l.short.indexOf('lis1') >= 0 && l.short.indexOf('voy') > 0 && l.short[l.short.length - 1] === 'lis2', l.id + ': the short route keeps its reading moments');
+    ok(l.steps.filter(s => s.type === 'offscreen').every(s => s.readNote), l.id + ': the movement break has a note to read');
+    ok(V.byId[l.steps.find(s => s.id === 'voy').pat], l.id + ': its vowel pattern exists');
+    ok(RD.THEMES[RD.themeOf(l)], l.id + ': has a reading theme');
+  });
+  ok(RD.startRung(0) === 0 && RD.startRung(3) >= 2 && RD.RUNGS.length === 5, 'five rungs; a new child starts from their reading level');
+  // the generators: every theme × rung gives a well-formed question, and a miss always has an easier bridge
+  const rng = U.rng(2026); let made = 0;
+  Object.keys(RD.THEMES).forEach(th => { for (let r = 0; r < 5; r++) for (let k = 0; k < 40; k++) {
+    const c = RD.make(r, th, rng, { tier: k % 3, colour: k % 4 === 1, change: k % 4 === 2 }); made++;
+    const n = (c.opts || c.pics || c.tray || []).length;
+    const fine = c.q && c.rung === r && (c.kind === 'act' ? (n === 2 && c.obj >= 0 && c.goal >= 0 && c.note) : (n >= 2 && n <= 4 && c.ans >= 0 && c.ans < n)) && !/undefined|NaN|\[object/.test(JSON.stringify(c));
+    if (!fine) ok(false, 'reading question ' + th + ' ★' + (r + 1) + ': ' + JSON.stringify(c).slice(0, 160));
+    if (c.opts) ok(U.uniq(c.opts).length === c.opts.length, 'choices differ: ' + c.opts.join(' / '));
+    if (/^Où (va|est) les |^Où (vont|sont) (le|la) /.test(c.q)) ok(false, 'agreement in « ' + c.q + ' »');
+    if (r > 0) { const b = RD.bridge(c, th, rng, 0); if (!(b && b.bridge && b.rung < r)) ok(false, 'no easier bridge for ' + th + ' ★' + (r + 1) + ' ' + c.kind); }
+  } });
+  ok(made === 1200, made + ' generated reading questions are well-formed, each with an easier bridge');
+  // the ladder rules
+  const kid = { settings: { read: 0 } }; RD.ensure(kid);
+  const rec = (rung, ok2, o) => RD.record(kid, Object.assign({}, o || {}, { ch: Object.assign({ id: 'x' + Math.random(), rung: rung, kind: 'words', q: 'q' }, (o || {}).ch || {}), ok: ok2, tries: ok2 ? 0 : 1 }));
+  rec(0, true); ok(RD.rung(kid) === 0, 'one success is not enough to move up');
+  rec(0, true); ok(RD.rung(kid) === 1, 'two independent first-try successes in a row move up one rung');
+  rec(1, true); rec(1, false); rec(1, true); ok(RD.rung(kid) === 1 && RD.state(kid).streak === 1, 'a miss breaks the streak');
+  rec(1, false); ok(RD.rung(kid) === 0, 'two misses at the current rung ease back one rung');
+  rec(0, true); rec(0, true, { help: 'words' }); ok(RD.rung(kid) === 0 && RD.state(kid).streak === 1 && kid.reading.owed.length >= 1, 'read together: practice, no move, a fresh example is owed');
+  rec(0, true, { look: ['bonnet'], ch: { opts: ['bonnet', 'robe'] } }); ok(RD.rung(kid) === 0, 'the answer word looked up at ★: no miss, no climb');
+  rec(0, true, { look: ['quel'], ch: { opts: ['bonnet', 'robe'] } }); ok(RD.rung(kid) === 1, 'another word looked up: still read alone');
+  rec(3, false); rec(3, false); ok(RD.rung(kid) === 1, 'misses above the child’s rung are not held against them');
+  rec(0, true); rec(0, true); ok(RD.rung(kid) === 1, 'successes below the rung are practice');
+  RD.setRung(kid, 4, 'today'); ok(RD.rung(kid) === 4 && kid.reading.rung === 1, 'a rung just for today leaves the saved rung alone');
+  const rp = RD.report(kid); ok(rp.helpWords.length >= 1 && rp.readAlone.length >= 1 && rp.looked.indexOf('bonnet') >= 0, 'the report separates help with the words and lists the words looked up');
+  // the reading bank: answers and evidence come from the passage itself
+  let nb = 0;
+  Object.keys(ARA.readingBank).forEach(th => ARA.readingBank[th].forEach(it => { nb++;
+    const sents = PH.sentences(FRR.typo(it.t));
+    ok(sents.length >= 2 && sents.length <= 4, it.id + ': a short passage (2–4 sentences)');
+    ok(it.q && (it.o || it.pics) && (it.o || it.pics).length >= 2 && it.why && it.say, it.id + ': question, choices, a follow-up and a model answer');
+    if (it.evp) { ok(it.evp.some(e => e[1]) && it.evp.some(e => !e[1]), it.id + ': evidence has right and wrong phrases'); it.evp.forEach(e => ok(FRR.typo(it.t).toLowerCase().indexOf(FRR.typo(e[0]).toLowerCase()) >= 0, it.id + ': « ' + e[0] + ' » is written in the passage')); }
+    else ok(it.ev && it.ev.every(k => k >= 0 && k < sents.length), it.id + ': evidence sentences exist');
+  }));
+  ok(nb >= 25 && ARA.readingBank.vet[0].t === 'Mamie Jo cherche son manteau rouge. Sur le lit, une manche rouge dépasse de la couverture.', nb + ' inference passages; the Mamie Jo passage is the first');
+  // a question for every text a child meets in a story or chapter, at every rung, about that exact text
+  let nq = 0;
+  CUR.lessons.forEach(l => l.steps.forEach(s => {
+    const texts = [];
+    if (s.type === 'story' && s.cap) ['k', 'g1', 'g2', 'g3'].forEach(b => { const v = U.pickBand(s.cap, b); (Array.isArray(v) ? v : [v]).forEach((t, vi) => t && texts.push([t, s.ask && s.ask[b] ? (Array.isArray(s.ask[b]) ? s.ask[b][vi] : s.ask[b]) : null])); });
+    if (s.type === 'lirechap') ['k', 'g1', 'g2', 'g3'].forEach(b => { const L = s.chapter[b] || s.chapter; if (L.lines) texts.push([L.lines.join(' '), null]); });
+    texts.forEach(([t, au]) => { const sents = PH.sentences(FRR.typo(t)); for (let r = 0; r < 5; r++) { const qs = RD.storyQs(t, r, rng, au); nq++;
+      if (!(qs.length === 1 && qs[0].q && (qs[0].opts || qs[0].pics))) ok(false, l.id + '/' + s.id + ' ★' + (r + 1) + ': no question for « ' + t.slice(0, 50) + ' »');
+      else if (qs[0].ev && !qs[0].ev.every(k => k >= 0 && k < sents.length)) ok(false, l.id + '/' + s.id + ': evidence sentence out of range');
+      if (au) ok(au.o.length >= 2 && au.ev.every(k => k < sents.length), l.id + '/' + s.id + ': written question fits its text'); } });
+  }));
+  ok(nq >= 1000, nq + ' story texts × rungs each have a question about that exact text');
+  // Les voyelles: every example really has (or lacks) the sound, according to the app's own sound table
+  const need = ['a', 'e', 'i', 'o', 'u', 'y', 'é', 'è', 'ê', 'ou', 'oi', 'au / eau', 'on', 'an / en', 'in / ain', '-er', 'ai'];
+  ok(need.every(sp => V.list.some(p => p.sp === sp)), 'Les voyelles covers ' + need.join(', '));
+  const has = (w, p) => { const sp = p.sp.replace(/^-/, '').split(' / '); const so = PH.sounds(w, '');
+    return so.some(([L, id], k) => sp.indexOf(L.toLowerCase()) >= 0 && (p.fams.indexOf(id) >= 0 || (p.id === 'er' && /^e$/i.test(L))) ) || (p.id === 'er' && /er$/.test(w) && so.slice(-1)[0][1] === '_'); };
+  V.list.forEach(p => {
+    ok(p.cue && p.yes.length >= 3 && p.no.length >= 2 && p.phrase, p.id + ': cue, words with and without the sound, a phrase');
+    p.yes.forEach(w => ok(has(w, p), p.id + ': « ' + w + ' » has ' + p.sp + ' with that sound (' + JSON.stringify(PH.sounds(w, '')) + ')'));
+    p.no.forEach(w => ok(!PH.sounds(w, '').some(([L, id]) => p.fams.indexOf(id) >= 0 && id !== '_') || p.id === 'e' || p.id === 'u' || p.id === 'y' || p.id === 'e_grave' || p.id === 'e_circ' || p.id === 'er' || p.id === 'ai' || p.id === 'o' || p.id === 'i' || p.id === 'eau', p.id + ': « ' + w + ' » does not have the sound'));
+    if (p.pair) p.pair.forEach(id => ok(ARA.lex.nouns[id], p.id + ': picture ' + id));
+    (p.mute || []).forEach(w => ok(PH.sounds(w, '').slice(-1)[0][1] === '_', p.id + ': « ' + w + ' » ends with a silent letter'));
+  });
+  ok(/Start with eee, then round your lips/.test(V.byId.u.cue) && V.byId.u.pair.join() === 'pull,poule', 'u: the cue and the pull / poule pictures');
+  ok(PH.sounds('vélo', '').some(x => x[0] === 'é' && x[1] === 'ay') && PH.sounds('mère', '').some(x => x[0] === 'è' && x[1] === 'eh') && PH.sounds('robe', '').slice(-1)[0][1] === '_', 'é in vélo, è in mère, silent final e in robe');
+  // a word in its sentence
+  const mean = (s, w) => { const ws = GL.tokens(s).filter(t => t.w).map(t => t.w); return (GL.meaning(ws, ws.indexOf(w)) || {}).en; };
+  ok(mean('Elle porte un manteau.', 'porte') === 'is wearing', 'porte in « Elle porte un manteau » = is wearing');
+  ok(mean('Ferme la porte.', 'porte') === 'door', 'porte in « Ferme la porte » = door');
+  ok(/^there is/.test(mean('Il y a un chat sous la table.', 'y')) && /^there is/.test(mean('Il y a un chat sous la table.', 'Il')), 'any word of « il y a » shows the whole expression: there is');
+  ok(mean('Mets le bonnet dans le panier.', 'Mets') === 'put' && mean('Mamie Jo cherche son manteau.', 'Jo') === 'Grandma Jo (a name)', 'put / Grandma Jo (a name)');
+  // every word a child can tap has a card: the woven questions, the bank, the captions, the chapters, the vowel screen
+  const texts = [];
+  Object.keys(RD.THEMES).forEach(th => { for (let r = 0; r < 5; r++) for (let k = 0; k < 30; k++) { const c = RD.make(r, th, rng, { tier: 2 }); texts.push(c.q, c.note, c.text, c.frame, c.evq, c.change && c.change.note); (c.opts || []).concat(c.evp || []).forEach(o => texts.push(o)); } });
+  for (let r = 0; r < 5; r++) { const n = RD.moveNote(r, rng); texts.push(n.q, n.a, n.b); }
+  V.list.forEach(p => { texts.push(p.phrase, p.findQ); p.yes.concat(p.no).forEach(w => texts.push(w)); });
+  CUR.lessons.forEach(l => l.steps.forEach(s => { if (s.cap) ['k', 'g1', 'g2', 'g3'].forEach(b => [].concat(U.pickBand(s.cap, b) || []).forEach(t => texts.push(t))); if (s.ask) Object.values(s.ask).forEach(v => [].concat(v).forEach(a => { texts.push(a.q); a.o.forEach(o => texts.push(o)); })); if (s.chapter) ['k', 'g1', 'g2', 'g3'].forEach(b => { const L = s.chapter[b]; if (L && L.lines) L.lines.forEach(t => texts.push(t)); }); }));
+  const noCard = {}; let nw = 0;
+  texts.filter(Boolean).forEach(t => PH.sentences(FRR.typo(t)).forEach(sn => { const ws = GL.tokens(sn).filter(x => x.w).map(x => x.w); ws.forEach((w, i) => { nw++; const m = GL.meaning(ws, i); if (!m || !m.en) noCard[w.toLowerCase()] = 1; }); }));
+  ok(Object.keys(noCard).length === 0, nw + ' tappable words all have an English card' + (Object.keys(noCard).length ? ' (missing: ' + Object.keys(noCard).slice(0, 20).join(', ') + ')' : ''));
+}
+
+
 console.log(`\n${checks} checks, ${fails} failures`);
 process.exit(fails ? 1 : 0);

@@ -2,6 +2,7 @@
 // Run: python3 tests/serve.py 8765 &  then  node tests/e2e-workflows.js
 const { chromium } = require('playwright');
 const fs = require('fs');
+const { solveReading } = require('./lib-reading.js');
 const URL = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const OUT = process.env.SHOTS || '/tmp/claude-0';
 let pass = 0, fail = 0;
@@ -23,7 +24,8 @@ const MONITOR = () => {
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   const cur = () => p.evaluate(() => { const c = ARA.ui.context(); return c ? { lesson: c.lesson.id, idx: c.idx, step: c.steps[c.idx].id, type: c.steps[c.idx].type, side: !!c.side } : null; });
-  const next = async () => { await p.waitForTimeout(350); await p.click('#btn-next', { force: true }); await p.waitForTimeout(200); };
+  // (reading answers earn XP: a « Niveau 2 ! » card may appear — the child taps « Super ! » and goes on)
+  const next = async () => { await p.waitForTimeout(700); if (await p.locator('#lv-ok').isVisible().catch(() => false)) await p.click('#lv-ok'); await p.click('#btn-next', { force: true }); await p.waitForTimeout(200); };
 
   console.log('1. Open the game: no built-in student; type a name to create a profile');
   await p.goto(URL); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await p.reload();
@@ -63,7 +65,9 @@ const MONITOR = () => {
   ok(obs === 1, 'spoken observation recorded separately');
   await p.click('#d-close');
   ok((await p.$eval('#btn-next', e => e.disabled)) === false, 'speaking step never blocks Continue (and Continue is not logged as independent)');
-  await next(); await next();
+  // the warm-up reading question, the story with its question and the sound of the day are answered, not skipped
+  await next(); c = await cur(); ok(c.type === 'lire' && (await p.$eval('#btn-next', e => e.disabled)) === true, 'the warm-up has a reading question to answer (' + c.step + ')');
+  await solveReading(p); await next(); await solveReading(p); await next(); await solveReading(p); await next();
   c = await cur(); ok(c.type === 'pick', 'reached the reading exercise (' + c.step + ')');
 
   console.log('4. Complete a reading exercise (one wrong try first)');

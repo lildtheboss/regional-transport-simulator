@@ -3,6 +3,7 @@
 // screen, the three colour modes, the focus reader's sound key and word workshop, and silence unless the tutor
 // turns read-aloud on. Run: python3 tests/serve.py 8765 &  then  node tests/e2e-lune.js
 const { chromium } = require('playwright');
+const { solveReading } = require('./lib-reading.js');
 const URL = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 let fails = 0, checks = 0;
 const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } };
@@ -20,15 +21,15 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } };
   });
   await p.waitForTimeout(300);
   ok(await p.$('.chapitre .ch-para .readtext.rt-off.story-plain') && (await p.$$('.ch-para .tw')).length > 20, 'chapter opens on the whole paragraph in plain text');
-  ok(await p.evaluate(() => { const r = document.querySelector('.ch-para .readtext'); const ink = getComputedStyle(r).color; return [...r.querySelectorAll('*')].every(e => getComputedStyle(e).color === ink && !getComputedStyle(e).textDecorationLine.includes('line-through')); }), 'no colours and no crossed-out letters in the paragraph');
+  ok(await p.evaluate(() => { const r = document.querySelector('.ch-para .readtext'); const ink = getComputedStyle(r).color; return [...r.querySelectorAll('*')].filter(e => !e.closest('.sent-zoom, .ev-go')).every(e => getComputedStyle(e).color === ink && !getComputedStyle(e).textDecorationLine.includes('line-through')); }), 'no colours and no crossed-out letters in the paragraph');
   ok(await p.$('.ch-scene svg'), 'the stage scene is drawn');
   ok(!(await p.$('#ch-say, [data-say-fr]')), 'no 🔊 on the kids’ side unless the tutor turns read-aloud on');
 
   // tap a sentence → focused sentence view (plain), the tutor turns on colours / silent letters, taps a word, closes
   await p.evaluate(() => window.scrollTo(0, 120));
   const y0 = await p.evaluate(() => window.scrollY);
-  await p.click('.ch-para .sent[data-i="2"]'); await p.waitForTimeout(150);
-  ok(!(await p.$('#focus.hidden')) && await p.$('#focus .focus-line.rt-off'), 'tapping a sentence opens its focused view, in plain text');
+  await p.click('.ch-para .sent[data-i="2"] .sent-zoom'); await p.waitForTimeout(150);
+  ok(!(await p.$('#focus.hidden')) && await p.$('#focus .focus-line.rt-off'), 'the magnifier beside a sentence opens its focused view, in plain text');
   await p.click('#t-mute'); await p.waitForTimeout(80);
   ok(await p.$('#focus .focus-line.rt-muettes .ph-mute') || await p.$('#focus .focus-line.rt-muettes'), '❌ Lettres muettes: silent letters crossed out in red');
   await p.click('#t-col'); await p.waitForTimeout(80);
@@ -42,9 +43,9 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } };
   ok(await p.$('.ch-para .sent[data-i="2"].was'), 'the mark survives a redraw');
 
   // play the whole chapter
-  ok(await p.$('#ch-read') && !(await p.$('.task-card')), 'the reading step is its own step: the paragraph and « J’ai lu ! », no questions');
-  await p.click('#ch-read'); await p.waitForTimeout(150);
-  ok(await p.evaluate(() => { const c = ARA.ui.context(); return c.holder.stepState[c.steps[c.cur.idx].id]._done; }), '« J’ai lu ! » finishes the reading step');
+  ok(!(await p.$('#ch-read')) && await p.$('.lirechap #rd-box .rq') && !(await p.$('.task-card')), 'the reading step is its own step: the paragraph with its first question (no « J’ai lu ! »)');
+  await solveReading(p);
+  ok(await p.evaluate(() => { const c = ARA.ui.context(); return c.holder.stepState[c.steps[c.cur.idx].id]._done; }), 'answering the question finishes the reading step');
   await p.evaluate(() => { const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(x => x.type === 'chapitre')); }); await p.waitForTimeout(150);
   ok(await p.$('.chapitre .ch-line') && await p.$('.task-card'), 'the activity step starts on sentence 1 with its task');
   const nSent = await p.$$eval('.ch-dots i', x => x.length);
@@ -80,7 +81,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } };
     await p.evaluate((m) => { ARA.store.applySettings(ARA.store.active(), { sounds: m }, 'profile'); ARA.ui.startLesson('u8l2', { fresh: true, noReview: true }); const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(x => x.type === 'lirechap')); }, mode);
     await p.waitForTimeout(150);
     ok(await p.$('.chapitre .ch-para .readtext.rt-off'), 'story paragraph plain with « ' + mode + ' »');
-    ok(await p.evaluate((m) => { ARA.ui.startLesson('u1l1', { fresh: true, noReview: true }); const c = ARA.ui.context(); const i = c.steps.findIndex(x => x.type === 'pick' || x.type === 'story'); ARA.ui.jump(i); return !!document.querySelector('.readtext.rt-' + m) || !document.querySelector('.readtext'); }, mode), 'other lessons still follow « ' + mode + ' »');
+    ok(await p.evaluate((m) => { ARA.ui.startLesson('u1l1', { fresh: true, noReview: true }); const c = ARA.ui.context(); const i = c.steps.findIndex(x => x.type === 'pick' || x.type === 'story'); ARA.ui.jump(i); const z = document.querySelector('#stage .sent-zoom'); if (!z) return !document.querySelector('#stage .readtext'); const plain = !document.querySelector('#stage .readtext.rt-sons, #stage .readtext.rt-muettes'); z.click(); const f = !!document.querySelector('#focus:not(.hidden) .focus-line.rt-' + m); document.querySelector('#t-close').click(); return plain && f; }, mode), 'other lessons: the text is plain, its sentence view opens with « ' + mode + ' »');
   }
   await p.evaluate(() => ARA.store.applySettings(ARA.store.active(), { sounds: 'sons' }, 'profile'));
 
@@ -101,7 +102,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } };
     ok(w1.length === 1 && w2.length === 1 && w1[0] !== w2[0].split('@')[0], 'tracking: exactly one word highlighted, moving along (' + w1 + ' → ' + w2 + ')');
     ok(await p.evaluate(() => window.__spoken.length === 1 && window.__spoken[0][1] > 0.8), 'paragraph read at normal speed');
     ok(!(await p.$('.ch-para .ph-c')), 'tracking does not add sound colours');
-    await p.click('.ch-para .sent[data-i="0"]'); await p.waitForTimeout(120);
+    await p.click('.ch-para .sent[data-i="0"] .sent-zoom'); await p.waitForTimeout(120);
     ok(await p.$('#t-slow'), '🐢 Lentement offered in the sentence view');
     await p.click('#t-slow'); await p.waitForTimeout(400);
     ok(await p.evaluate(() => window.__spoken.slice(-1)[0][1] < 0.7) && await p.$('#focus .fw.tw-on'), 'slow playback (rate < 0.7) with the word highlighted');
@@ -113,7 +114,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } };
   await p.evaluate(() => { ARA.ui.startLesson('u8l2', { fresh: true, noReview: true }); const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(x => x.type === 'lirechap')); });
   await p.waitForTimeout(120);
   ok(!(await p.$('#ch-say, [data-say-fr]')), 'voice off: no sound buttons');
-  await p.click('.ch-para .sent[data-i="0"]'); await p.waitForTimeout(100);
+  await p.click('.ch-para .sent[data-i="0"] .sent-zoom'); await p.waitForTimeout(100);
   ok(!(await p.$('#focus #t-say, #focus #t-slow')) && await p.$('#focus #t-col'), 'voice off: the sentence view still has colours, silent letters and word help');
   await p.click('#t-close');
   await p.evaluate(() => { const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(x => x.type === 'chapitre')); }); await p.waitForTimeout(100);
@@ -156,9 +157,9 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } };
   await p.evaluate(() => { ARA.store.applySettings(ARA.store.active(), { read: 0 }, 'today'); ARA.ui.renderLessonBody(); }); await p.waitForTimeout(100);
   const after = await p.$$eval('.ch-para .sent', x => x.length);
   ok(before === 4 && after === 3, 'level changed for today: the unfinished reading step switches to the K text (' + before + ' → ' + after + ')');
-  await p.click('#ch-read'); await p.waitForTimeout(100);
+  await solveReading(p);
   await p.evaluate(() => { ARA.store.applySettings(ARA.store.active(), { read: 3 }, 'today'); ARA.ui.renderLessonBody(); }); await p.waitForTimeout(100);
-  ok((await p.$$eval('.ch-para .sent', x => x.length)) === 3 && await p.$('.saved-badge'), 'a finished reading step keeps the text it was read with');
+  ok((await p.$$eval('.ch-para .sent', x => x.length)) === 3 && await p.$('.rd-bravo'), 'a finished reading step keeps the text it was read with');
   // saved by 1.8.0 (the old « read first » phase, no level) → an unfinished chapter starts at sentence 1 at the child's level
   await p.evaluate(() => { ARA.store.applySettings(ARA.store.active(), { read: 1 }, 'profile'); ARA.ui.startLesson('u8l1', { fresh: true, noReview: true }); const c = ARA.ui.context();
     ARA.ui.jump(c.steps.findIndex(x => x.id === 'ch2'));

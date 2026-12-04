@@ -5,9 +5,11 @@
           ['voice', prompt, instruction]                                 read with expression (tutor listens)
           ['act',   prompt, instruction]                                 mime / act it out
    Two steps per chapter:
-   · lirechap (📖 reading): the whole paragraph at the child's reading level, in plain text. Tap a sentence: the focused
-     sentence view (the tutor can turn on sound colours / crossed-out silent letters, tap a word for help, play it
-     slowly). Closing it returns to the paragraph with that sentence marked. « J'ai lu ! » finishes the step.
+   · lirechap (📖 reading): the whole paragraph at the child's reading level, in plain text, WITH a question about it
+     (js/engine/reading.js › storyQs, at the child's rung). Answering the question finishes the step: there is no
+     « I have read » button. Tap a word: its meaning. The magnifier beside a sentence: the focused sentence view (the
+     tutor can turn on sound colours / crossed-out silent letters, play it slowly); closing it returns to the
+     paragraph with that sentence marked.
    · chapitre (activities): sentence 1…n, each with its task → partner replay → done.
    The level is fixed when the step starts (st.lv) so a finished step always redraws the text it was done with; an
    unfinished step follows a level change (lesson.js regenerates it). Silent unless the tutor turns on read-aloud for
@@ -39,24 +41,30 @@
     init(step, api) { return { lv: bandOf(api), at: null }; },
     render(el, step, st, api) {
       if (!st.lv) st.lv = bandOf(api);
-      const C = step.chapter, L = levelOf(C, st.lv);
-      const tt = W.trackText(L.lines.join(' '), 'big', st.at);
+      const C = step.chapter, L = levelOf(C, st.lv), RD = ARA.reading, text = L.lines.join(' ');
+      // the question is about exactly the paragraph shown at this level, at the child's rung
+      if (!st.qs) { st.qs = st._done ? [] : RD.storyQs(text, RD.rung(api.s), U.rng((Date.now() >>> 0) || 1), null); st.qi = 0; st.cs = {}; }
+      const q = st.qs[st.qi], ev = !!(q && st.cs && st.cs.phase === 'ev' && q.ev && !q.evp);
+      if (!st.qs.length && !st._done) st._free = true;
+      const tt = W.trackText(text, 'big', st.at, { ev: ev });
       el.innerHTML = `<div class="chapitre lirechap"><div class="ch-head"><span class="ch-icon">📖</span><b>${U.esc(FR.typo(C.title))}</b></div>
         <div class="ch-main"><div class="ch-text"><div class="ch-para">${tt.html}</div>
-          <p class="ch-hint">Lis tout le paragraphe. Touche une phrase pour la lire de près.</p>
-          <div class="row center-row">${voiceOn(api) ? '<button class="btn small say-track" id="ch-say">🔊 Écouter le paragraphe</button>' : ''}${st._done ? '<span class="saved-badge">Bravo ✓</span>' : '<button class="btn big" id="ch-read">J’ai lu ! ✓</button>'}</div>
+          ${voiceOn(api) ? '<div class="row center-row"><button class="btn small say-track" id="ch-say">🔊 Écouter le paragraphe</button></div>' : ''}
+          <div class="qbox" id="rd-box"></div>
+          <p class="ch-hint">Touche un mot pour voir son sens. La loupe ouvre la phrase.</p>
         </div>${scenePane(step, api)}</div></div>`;
       W.bindReadText(el, { plain: true, onOpen: (s) => { st.at = +s.dataset.i; U.$$('.ch-para .sent', el).forEach(x => x.classList.toggle('was', x === s)); api.save(); } });
       bindSay(el, tt, api);
-      const rd = U.$('#ch-read', el);
-      if (rd) rd.onclick = () => { if (st._done) return; stopVoice(api); W.toast(true, 'Bravo !'); api.complete(); api.rerender(); };
+      W.storyRun(el, step, st, api, U.$('.ch-para', el));
     },
     tutorInfo(step, st, api) {
       const lv = st.lv || 'g3', L = levelOf(step.chapter, lv);
+      const q = st.qs && st.qs[st.qi];
       return `<p><b>📖 Reading · level ${LV_EN[lv] || lv}</b> (${L.lines.length} sentences). The story is written at four levels (K · Gr 1 · Gr 2 · Gr 3): same events, simpler or richer French. Change it with the reading level below (just for today or for the profile); an unfinished reading step switches at once.</p>
-        <p>Let the child read the whole paragraph. Tap a sentence to open it up close: there you can turn on 🎨 sound colours or ❌ silent letters, tap a word for help, or (with read-aloud on) play it slowly. Closing it returns to the paragraph with that sentence marked.</p>`;
+        ${q && W.chInfo ? W.chInfo(q) : ''}
+        <p>The paragraph comes with a question: the child reads to answer it, and answering finishes the step. A tap on a word shows its English meaning (never an answer). The magnifier beside a sentence opens it up close: there you can turn on 🎨 sound colours or ❌ silent letters, or (with read-aloud on) play it slowly.</p>`;
     },
-    answers: () => [],
+    answers: (step, st) => { const q = st.qs && st.qs[st.qi]; return q ? [ARA.reading.answerOf(q)] : []; },
     text: (step, st) => levelOf(step.chapter, st.lv || 'g3').lines.join(' ')
   };
 
@@ -77,7 +85,7 @@
       let body = '', tt = null;
       if (st.phase === 'read') {
         tt = W.trackText(L.lines.join(' '), 'big', st.at);
-        body = `<div class="ch-para">${tt.html}</div><p class="ch-hint">Touche une phrase pour la lire de près.</p>
+        body = `<div class="ch-para">${tt.html}</div><p class="ch-hint">Touche un mot pour voir son sens. La loupe ouvre la phrase.</p>
           <div class="row center-row">${voiceOn(api) ? '<button class="btn small say-track" id="ch-say">🔊 Écouter le paragraphe</button>' : ''}<button class="btn big" id="ch-back">Retour ▶</button></div>`;
       } else if (st.phase === 'sent') {
         const line = L.lines[st.s], t = L.tasks[st.s], solved = !!st.solved[st.s];
@@ -134,7 +142,7 @@
     }
     if (kind === 'pick' || kind === 'word' || kind === 'link') {
       const [, prompt, choices, hint] = t;
-      const q = kind === 'word' ? `Que veut dire « ${U.esc(FR.typo(prompt))} » ?` : U.esc(FR.typo(prompt));
+      const q = kind === 'word' ? `Que veut dire « ${U.esc(FR.typo(prompt))} » ?` : (W.words ? W.words(prompt) : U.esc(FR.typo(prompt)));
       return `<div class="task-card"><div class="task-kind">${kind === 'word' ? '💬 Le sens' : '❓ La question'}</div><p class="task-q">${q}</p>${opts(choices.split('|'))}${showHint ? `<p class="task-hint">${U.esc(FR.typo(hint))}</p>` : ''}</div>`;
     }
     const [, prompt, how] = t;

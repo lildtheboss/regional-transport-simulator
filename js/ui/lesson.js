@@ -44,7 +44,7 @@
       const lp = s.progress.lessons[lessonId] = s.progress.lessons[lessonId] || { runs: 0 };
       lp.runs = (lp.runs || 0) + 1;
       const rec = opts.noReview ? null : CUR.reviewCandidate(s, lessonId);
-      cur = s.progress.current = { lessonId: lessonId, route: opts.route || 'full', idx: 0, run: lp.runs, stepState: {}, ls: {}, review: rec ? CUR.makeReview(rec) : null, paused: null, today: today, started: new Date().toISOString() };
+      cur = s.progress.current = { lessonId: lessonId, route: opts.route || 'full', idx: 0, rv: 2, run: lp.runs, stepState: {}, ls: {}, review: rec ? CUR.makeReview(rec) : null, paused: null, today: today, started: new Date().toISOString() };
     }
     // Resuming in a NEW session: first bring back something that needed help last time, in a new context
     if (cur.sessionId && cur.sessionId !== sess.id && !opts.noReview && !opts.fresh) {
@@ -69,6 +69,11 @@
     if (!cur) return null;
     const lesson = CUR.byId[cur.lessonId];
     const steps = CUR.routeSteps(lesson, cur);
+    if (!cur.rv) {   // saved before the reading moments were woven into every lesson: stay on the same activity
+      const old = steps.filter(x => !x.woven), at = old[U.clamp(cur.idx || 0, 0, old.length - 1)], k = steps.indexOf(at);
+      if (k >= 0) cur.idx = k;
+      cur.rv = 2;
+    }
     cur.idx = U.clamp(cur.idx || 0, 0, steps.length - 1);
     return { s, cur, lesson, steps, idx: cur.idx, holder: cur };
   }
@@ -234,6 +239,8 @@
     const { st, api } = stateFor(c, step, act);
     stage.className = 'stage act-' + step.type;
     stage.innerHTML = '';
+    if (ARA.reading) { ARA.reading.current = null; ARA.reading.onLook = null; }   // set again by the activity that has a reading question
+    if (UI.closeWordCard) UI.closeWordCard();
     if (c.cur && c.cur.finished && !c.side) { UI.renderFinish(stage, c); }
     else {
       const el = document.createElement('div'); el.className = 'act';
@@ -256,9 +263,9 @@
     const nx = U.$('#btn-next'), pv = U.$('#btn-prev');
     if (!nx) return;
     const finished = c.cur && c.cur.finished && !c.side;
-    const ready = act.free || st._done || (c.holder.meta && c.holder.meta[step.id] && c.holder.meta[step.id].skipped);
+    const ready = act.free || st._free || st._done || (c.holder.meta && c.holder.meta[step.id] && c.holder.meta[step.id].skipped);
     nx.disabled = !ready || finished;
-    nx.classList.toggle('pulse', !!(st._done && !act.free));
+    nx.classList.toggle('pulse', !!(st._done && !act.free && !st._free));
     nx.textContent = c.side ? (c.side.from === 'review' ? 'On continue →' : 'Terminer ✓') : (c.idx === c.steps.length - 1 ? 'Fin de la mission ✓' : 'Suivant →');
     pv.disabled = c.side || c.idx === 0 || finished;
   };
@@ -332,7 +339,7 @@
     const words = toks.filter(t => t.word), nexts = PH.nextWords(toks);
     const nextOf = (k) => nexts[k] || null;
     const s0 = ST.active(), set0 = s0 ? ST.effective(s0) : {};
-    let hi = -1, syl = false, colours = !opts.plain && W.soundMode() === 'sons', mutes = !opts.plain && W.soundMode() !== 'off', fam = null;
+    let hi = opts.word ? words.findIndex(t => t.word.toLowerCase() === String(opts.word).toLowerCase()) : -1, syl = false, colours = !opts.plain && W.soundMode('focus') === 'sons', mutes = !opts.plain && W.soundMode('focus') !== 'off', fam = null;
     const mode = () => colours ? 'sons' : mutes ? 'muettes' : 'off';
     // where each word starts in the spoken sentence (for the tracking highlight)
     const spoken = FR.typo(sentence); let cpos = 0;
@@ -360,7 +367,8 @@
         const w = words[hi].word, nx = nextOf(hi);
         const sounds = PH.soundList(w, nx).filter(x => PH.isColoured(x.letters, x.id));
         const mutes = PH.sounds(w, nx).filter(x => x[1] === '_').map(x => x[0]);
-        sup += `<div class="wk"><div class="wk-word rt-${colours ? 'sons' : 'muettes'}">${PH.soundHtml(w, nx)}</div>`;  // the word workshop always shows its silent letters
+        const mean = ARA.gloss && ARA.gloss.meaning ? ARA.gloss.meaning(words.map(t => t.word), hi) : null;
+        sup += `<div class="wk">${mean && mean.en ? `<div class="wk-en">${U.esc(mean.en)}</div>` : ''}<div class="wk-word rt-${colours ? 'sons' : 'muettes'}">${PH.soundHtml(w, nx)}</div>`;  // the word workshop always shows its silent letters
         if (syl) { const ch = PH.syllables(w); sup += `<div class="fw-syl">${ch.map((c2, i) => `<span class="syl s${i % 2}">${U.esc(c2)}</span>`).join('<span class="sdot">·</span>')}</div>`; }
         if (sounds.length) sup += `<div class="wk-sounds">${sounds.map(x => `<span class="sound-chip" style="--ink:${x.ink}"><b>${U.esc(x.letters)}</b> comme dans <i>${U.esc(x.ex)}</i></span>`).join('')}</div>`;
         const lk = nx ? PH.liaisonKind(w, nx) : 'none';
@@ -438,6 +446,7 @@
         <div class="marks"><button class="mark" data-mark="indep">Independent</button><button class="mark" data-mark="help">With help</button><button class="mark" data-mark="revisit">Revisit</button><button class="mark ghost" data-mark="cont">Just continue</button></div>
         <p class="muted small">${lastMark(s, L.id, step.id)}</p>
       </section>
+      ${readingSection(c, step, st)}
       <section class="${drawerFlag || tries >= 2 ? 'hl warn' : ''}"><h4>Support ${tries ? `<span class="muted">· ${tries} tries</span>` : ''}</h4>
         <div class="row"><button class="btn small" id="d-simpler">${meta.support ? 'Back to normal level' : 'Simpler version'}</button><button class="btn small" id="d-fresh">New examples</button><button class="btn small" id="d-skip">Allow moving on</button></div>
         ${textForFocus ? `<button class="btn small" id="d-focus">Open focus reader (syllables / silent letters)</button>` : ''}
@@ -473,6 +482,7 @@
       W.toast(true, { indep: 'Noted: independent', help: 'Noted: with help', revisit: 'Noted: revisit', cont: 'Continuing' }[mark]);
       UI.renderDrawer();
     });
+    bindReading(d, c, step);
     const doSupport = (fn) => { c.holder.meta = c.holder.meta || {}; const m = c.holder.meta[step.id] = c.holder.meta[step.id] || {}; fn(m); ST.save(); UI.renderLessonBody(); };
     U.$('#d-simpler').onclick = () => doSupport(m => { m.support = !m.support; });
     U.$('#d-fresh').onclick = () => doSupport(m => { m.fresh = (m.fresh || 0) + 1; });
@@ -498,6 +508,57 @@
     U.$('#d-summary').onclick = () => { UI.closeDrawer(); UI.go('summary'); };
     U.$('#d-tutorhub').onclick = () => { UI.closeDrawer(); UI.go('tutor'); };
   };
+  /* READING LADDER (tutor view). The app judges what it can see (the answer); only the tutor knows whether the child
+     read the words alone. « Read together » keeps the practice credit and brings a fresh example later; it never
+     moves the ladder. The two kinds of help are kept apart: reading the WORDS vs understanding the PASSAGE. */
+  const HELP_EN = { '': 'Read alone', words: 'Read together · I read the words', sense: 'Read together · I explained the meaning' };
+  function readingSection(c, step, st) {
+    const RD = ARA.reading; if (!RD) return '';
+    const s = c.s, R = RD.ensure(s), S = RD.state(s), cur = RD.current, last = RD.lastDone, rep = RD.report(s, U.today());
+    const helpBtns = (attr, on) => `<div class="marks rd-marks">${['', 'words', 'sense'].map(h => `<button class="mark ${on === h ? 'on' : ''}" ${attr}="${h}">${HELP_EN[h]}</button>`).join('')}</div>`;
+    const li = (arr) => arr.map(e => `<li>${RD.stars(e.rung)} ${U.esc(FR.typo(e.text || e.q || ''))}${e.look && e.look.length ? ` <span class="muted">(looked up: ${U.esc(e.look.join(', '))})</span>` : ''}</li>`).join('');
+    return `<section class="rd-sec ${cur ? 'hl' : ''}"><h4>Reading ladder <span class="muted">· ${RD.stars(S.rung)} ${U.esc(RD.RUNGS[S.rung].en)}</span></h4>
+        <p class="muted small">${RD.isToday(s) ? `Today only (saved rung: ${RD.stars(R.rung)}). ` : 'Saved in the profile. '}${S.streak}/${RD.UP} independent first-try answers in a row to move up · ${S.misses}/${RD.DOWN} misses to ease back one rung. A word looked up is help, never a miss.</p>
+        <div class="seg" id="d-rung">${[0, 1, 2, 3, 4].map(r => `<button class="${r === S.rung ? 'on' : ''}" data-r="${r}" title="${U.esc(RD.RUNGS[r].en)}">${r + 1}★</button>`).join('')}</div>
+        <div class="row"><label class="inline"><input type="radio" name="rscope" value="today" checked> Just for today</label><label class="inline"><input type="radio" name="rscope" value="profile"> Save to profile</label></div>
+        ${cur ? `<label>This question${cur.cs.look && cur.cs.look.length ? ` <span class="muted">· looked up: ${U.esc(cur.cs.look.join(', '))}</span>` : ''}</label>${helpBtns('data-rh', cur.cs.help || '')}
+          ${cur.tutorOnly ? '<p class="muted small">The child acts in the room: tap what happened to record it (once).</p>' : '<button class="btn small block" id="d-accept">Accept a spoken answer / a clue they pointed to</button><p class="muted small">Mark it before the child answers. Any defensible answer counts: accept it here.</p>'}` : ''}
+        ${last ? `<label>Last answer <span class="muted">· ${U.esc(FR.typo(String(last.text || '').slice(0, 60)))} · ${last.gave ? 'right, after looking up an answer word (practice, no climb)' : ({ indep: 'read alone', together: 'read together', miss: 'missed' })[last.res] || ''}</span></label>${helpBtns('data-ra', last.help || '')}` : ''}
+        ${rv('rdsum', 'Today’s reading (' + rep.n + ')', rep.n ? `<p><b>${rep.indep}</b> read alone${rep.byRung.some(Boolean) ? ' (' + rep.byRung.map((n, r) => n ? (r + 1) + '★ × ' + n : '').filter(Boolean).join(', ') + ')' : ''}.</p>` +
+          (rep.helpWords.length ? `<p><b>Needed help reading the words:</b></p><ul>${li(rep.helpWords)}</ul>` : '') +
+          (rep.helpSense.length ? `<p><b>Read the words, needed help understanding:</b></p><ul>${li(rep.helpSense)}</ul>` : '') +
+          (rep.helpSentence.length ? `<p><b>Missed a full sentence:</b></p><ul>${li(rep.helpSentence)}</ul>` : '') +
+          (rep.looked.length ? `<p><b>Words looked up:</b> ${U.esc(rep.looked.join(', '))}</p>` : '') +
+          (rep.owed ? `<p class="muted">${rep.owed} fresh example(s) owed after supported reading.</p>` : '') : '<p class="muted">No reading question answered yet today.</p>')}
+        <button class="btn small" id="d-voy">Open « Les voyelles »</button>
+      </section>`;
+    function rv(k, label, body) { return `<div class="reveal"><button class="chip ${reveal[k] ? 'on' : ''}" data-rv="${k}">${label}</button>${reveal[k] ? `<div class="rv-body">${body}</div>` : ''}</div>`; }
+  }
+  function bindReading(d, c, step) {
+    const RD = ARA.reading; if (!RD || !U.$('#d-rung', d)) return;
+    const s = c.s;
+    U.$$('#d-rung button', d).forEach(b => b.onclick = () => {
+      RD.setRung(s, +b.dataset.r, (U.$('input[name=rscope]:checked', d) || {}).value || 'today');
+      // the question on screen is rebuilt at the new rung (finished ones are kept)
+      const st = c.holder.stepState[step.id];
+      if (st && !st._done && ['lire', 'story', 'lirechap', 'offscreen'].indexOf(step.type) >= 0) delete c.holder.stepState[step.id];
+      ST.save(); UI.renderLessonBody();
+    });
+    U.$$('[data-rh]', d).forEach(b => b.onclick = () => {
+      const cur = RD.current; if (!cur) return;
+      cur.cs.help = b.dataset.rh || null;
+      if (cur.tutorOnly) cur.accept();
+      ST.save(); UI.renderDrawer();
+    });
+    const ac = U.$('#d-accept', d); if (ac) ac.onclick = () => { const cur = RD.current; if (cur) { cur.accept(); UI.renderLessonBody(); } };
+    U.$$('[data-ra]', d).forEach(b => b.onclick = () => {
+      const last = RD.lastDone; if (!last) return;
+      const e = RD.amend(s, last.cid, b.dataset.ra || null);
+      if (e) { last.res = e.res; last.help = e.help || (e.res === 'miss' ? 'x' : ''); last.gave = !!e.gave; }
+      ST.save(); UI.renderStars(); UI.renderDrawer();
+    });
+    U.$('#d-voy', d).onclick = () => { UI.closeDrawer(); const p = step.pat || (ARA.voyelles.forLesson || {})[c.lesson.id]; UI.openVoyelles(p); };
+  }
   function lastMark(s, lid, sid) {
     const o = s.obs.filter(x => x.lessonId === lid && x.stepId === sid).pop();
     return o ? 'Last mark: ' + ({ indep: 'Independent', help: 'With help', revisit: 'Revisit', cont: 'Continued' }[o.mark]) + ' · ' + U.fmtDate(o.t) : 'Not marked yet. “Just continue” is never counted as independent.';

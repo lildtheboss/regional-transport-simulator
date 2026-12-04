@@ -29,6 +29,7 @@
         </div>
         <p class="muted">On-screen work: ${scr} activities, ${scr ? pct(first / scr) : '—'} right on the first try. Accuracy counts only the <b>first attempt</b> of each question (last 10 attempts per item). Speaking comes only from your marks. Items move up a box when right the first time and back to box 1 after a miss; box 4–5 = mastered.</p>
         <table class="areas"><tr><th>Area</th><th>Status</th><th>First-try accuracy</th><th>Tries</th><th>Details</th><th>Practise</th></tr>${rep.list.slice().sort((a, b) => rep.order.indexOf(a.status) - rep.order.indexOf(b.status)).map(areaRow).join('')}</table>
+        ${readingBlock(s)}
         <h3>Stars by skill</h3><p>${Object.keys(CUR.skillNames).map(k => `${CUR.skillNames[k]} ⭐ ${s.stars.bySkill[k] || 0}`).join(' · ')}</p>
       </div></div>`;
     U.$('#p-back').onclick = () => UI.go('classProgress');
@@ -36,6 +37,21 @@
     U.$$('[data-rev]').forEach(b => b.onclick = () => { ST.setActive(s.id); UI.startReview(b.dataset.rev); });
     U.$$('[data-les]').forEach(b => b.onclick = () => { ST.setActive(s.id); UI.startLesson(b.dataset.les); });
   };
+
+  // the reading ladder: where the child is, what was read alone, and the two kinds of help kept apart
+  function readingBlock(s) {
+    const RD = ARA.reading; if (!RD) return '';
+    const r = RD.report(s), FR = ARA.fr;
+    const li = (arr) => arr.length ? '<ul>' + arr.map(e => `<li>${RD.stars(e.rung)} ${U.esc(FR.typo(e.text || e.q || ''))}${e.tutor ? ' <span class="muted">(your mark)</span>' : ''}${e.look && e.look.length ? ` <span class="muted">· looked up: ${U.esc(e.look.join(', '))}</span>` : ''}</li>`).join('') + '</ul>' : '<p class="muted">Nothing yet.</p>';
+    return `<h3 id="rd-report">Reading ladder · ${RD.stars(r.saved)} <span class="muted small">${U.esc(RD.RUNGS[r.saved].en)}${r.today ? ' · today: ' + RD.stars(r.rung) : ''}</span></h3>
+        <p class="muted">${r.n} reading question(s) answered, ${r.indep} read alone on the first try${r.byRung.some(Boolean) ? ' (' + r.byRung.map((n, k) => n ? (k + 1) + '★ × ' + n : '').filter(Boolean).join(', ') + ')' : ''}. Two independent first-try answers in a row move up one rung; two misses ease back one. Supported reading keeps its practice credit and brings a fresh example later. A word looked up is help and never costs anything.</p>
+        <div class="cards3">
+          <div class="rcard solid"><h3>Read alone</h3>${li(r.readAlone)}</div>
+          <div class="rcard work"><h3>Needed help reading the words</h3>${li(r.helpWords)}</div>
+          <div class="rcard work"><h3>Read the words, needed help understanding</h3>${li(r.helpSense.concat(r.helpSentence))}</div>
+        </div>
+        ${r.looked.length ? `<p><b>Words looked up most:</b> ${U.esc(r.looked.join(', '))}</p>` : ''}`;
+  }
 
   // ---------- all children ----------
   UI.screens.classProgress = function (app) {

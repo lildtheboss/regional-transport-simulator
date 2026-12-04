@@ -4,9 +4,16 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.0.1';
+  ARA.VERSION = '2.1.0';
   ARA.RELEASED = '2026-12-04';
   ARA.CHANGELOG = [
+    { v: '2.1.0', date: '2026-12-04',
+      fr: ['Chaque texte arrive avec une question : tu lis pour trouver !', 'Touche un mot pour voir son sens. Touche « ✓ Je choisis » pour répondre.', 'Nouveau : Les voyelles, et tes étoiles de lecture ★.'],
+      en: ['Questions drive the reading. A story or chapter now shows its passage and its first question together; answering moves the activity on, and the passage stays for the follow-up (« Quelle phrase du texte le dit ? »). « J’ai lu ! » is gone everywhere. Every lesson also reads in its warm-up (« Le premier indice »: a familiar review question, then one at the child’s rung), in the movement break (a note to read and act on; the tutor can change one word) and in its exit check (« Le dernier indice »: a written clue to act on). Lesson lengths are unchanged: the reading minutes come off the longest activities.',
+           'Reading ladder ★ to ★★★★★, saved per child: one familiar word → one detail in a phrase → a full sentence to act on → connecting sentences → inference with evidence. Two independent first-try answers in a row move up; two misses at the current rung ease back one; after a miss the next question removes ONE demand. Tutor drawer › Reading ladder: set the rung (just for today or saved), mark a question « Read together » (I read the words / I explained the meaning: practice credit, no climb, a fresh example later), accept a spoken answer or a clue the child pointed to, correct the last answer. The progress report separates « needed help reading the words » from « read the words, needed help understanding ».',
+           'One tap on a French word (passage, clue, question or written answer choice) shows a small card with its English meaning in that sentence: porte = “is wearing” in « Elle porte un manteau », “door” in « Ferme la porte »; any word of « il y a » shows “there is”. A lookup never answers, never moves on and is never a miss. Written choices are answered with their own « ✓ Je choisis » bar, evidence with « ✓ C’est ici » beside a sentence; the magnifier beside a sentence opens the sentence view (syllables, sound colours, silent letters in red, and the meaning in the word workshop). The text itself now stays plain.',
+           'Les voyelles (new home tile, and « Le son du jour » in every lesson): a, e, i, o, u, y, é, è, ê, ou, oi, au/eau, on, an/en, in/ain, -er, ai. You do the talking (your pronunciation cue is in the tutor view, e.g. for u: “Start with eee, then round your lips…”); the child finds the spelling in a word, matches pull / poule to their pictures, then reads a phrase with you. No sound is played and nothing is recorded.',
+           'To try it with a student: open « Où est le manteau de Mamie Jo ? » (La cabane de Mamie Jo). Checked in Chromium at phone and tablet sizes with touch; not yet on a physical Android device.'] },
     { v: '2.0.1', date: '2026-12-04',
       fr: ['Les dessins sont de nouveau bien nets.', 'Plus aucune image coupée.', 'Chaque lieu a son propre décor.'],
       en: ['Sharp pictures again: 2.0.0 added a hand-inked shading effect that made the drawings blurry and trimmed anything close to the edge of its box (coat sleeves, for example). The effect is removed; every picture is a clean vector drawing at any screen size. The « Simple pictures » switch that went with it is gone too.',

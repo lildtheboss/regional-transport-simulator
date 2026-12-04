@@ -123,7 +123,7 @@ const MONITOR = () => {
   await p.evaluate(() => { ARA.ui.go('tutor', { tab: 'levels' }); }); await p.uncheck('#lv-quizsounds');
   await p.evaluate(() => ARA.ui.go('course')); await p.waitForTimeout(150);
   ok(await p.locator('#race-q .readtext.rt-off').count() === 1, 'turned off again: plain text');
-  ok(await p.evaluate(() => { const s = ARA.store.active(); ARA.ui.startLesson('u1l1', { fresh: true, noReview: true }); const c = ARA.ui.context(); const i = c.steps.findIndex(x => /story|pick|questions/.test(x.type) && document); ARA.ui.jump(i); const on = !!document.querySelector('.readtext.rt-sons'); return on; }), 'lessons keep their own sound-colour setting');
+  ok(await p.evaluate(() => { const s = ARA.store.active(); ARA.ui.startLesson('u1l1', { fresh: true, noReview: true }); const c = ARA.ui.context(); const i = c.steps.findIndex(x => /story|pick|questions/.test(x.type) && document); ARA.ui.jump(i); return !!document.querySelector('#stage .readtext.rt-off') && !document.querySelector('#stage .readtext.rt-sons'); }), 'lesson texts are plain too: the colours are one tap away in the sentence view');
   await p.evaluate(() => ARA.ui.go('course')); await p.waitForTimeout(150);
   await answer(false);
   ok((await state()).asked === 1 && (await state()).right === 0, 'a wrong answer: the question stays');

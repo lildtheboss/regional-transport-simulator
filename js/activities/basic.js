@@ -82,16 +82,16 @@
     render(el, step, st, api) {
       if (st.i >= st.rounds.length) { el.innerHTML = `<div class="done-panel">${st.chosen.map(c => `<div class="card won">${W.pic(c)}</div>`).join('')}</div>`; return; }
       const r = st.rounds[st.i];
-      const prompt = step.prompt ? `<p class="prompt">${U.esc(FR.typo(api.byBand(step.prompt) || ''))}</p>` : '';
+      const prompt = step.prompt ? `<p class="prompt">${W.words(api.byBand(step.prompt) || '')}</p>` : '';
       const head = (step.note ? `<div class="note-card">${W.readText(r.text)}</div>` : W.readText(r.text, 'big'));
-      const opts = r.textOpts ? `<div class="agree-pic">${W.pic(r.pic)}</div>` + W.options(r.textOpts, 'text') : W.options(r.opts);
+      const opts = r.textOpts ? `<div class="agree-pic">${W.pic(r.pic)}</div>` + W.options(r.textOpts, 'text', true) : W.options(r.opts);
       el.innerHTML = `<div class="pick">${prompt}${head}<div class="round-dots">${st.rounds.map((_, i) => `<span class="${i < st.i ? 'on' : i === st.i ? 'cur' : ''}"></span>`).join('')}</div>${opts}</div>`;
       W.bindReadText(el);
       const keys = ACT.pick.keys(step, r), lock = W.roundLock(), round = st.i;
       U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
         if (lock.done || st.i !== round) return;          // double tap: the round was already answered
         const i = +b.dataset.i;
-        W.track(api, st, 'r' + st.i, keys, i === r.ans);
+        W.track(api, st, 'r' + st.i, keys, i === r.ans, r.textOpts || step.gen === 'pickReview' ? null : { rung: [1, 2, 3, 3][api.b] || 1, text: r.text, step: step });
         if (i === r.ans) {
           lock.done = true;
           U.$$('.opt', el).forEach(x => { x.disabled = x !== b; });
@@ -134,35 +134,38 @@
       const q = t.qs[st.i];
       let qhtml = '';
       if (q) {
-        if (q.kind === 'evidence') qhtml = `<p class="q">${U.esc(FR.typo(q.q))}</p><p class="hint">Touche la phrase dans le texte.</p>`;
-        else if (q.pics) qhtml = `<p class="q">${U.esc(FR.typo(q.q))}</p>` + W.options(q.pics.map(p => (typeof p === 'string' && /^x:/.test(p)) ? { html: `<span class="ch-pic">${W.storyIcon(W.storyKey(p.slice(2)))}</span><span class="who">${U.esc(FR.typo(p.slice(2)))}</span>` }
+        if (q.kind === 'evidence') qhtml = `<p class="q">${W.words(q.q)}</p><p class="hint">Touche « ✓ C’est ici » à côté de la bonne phrase.</p>`;
+        else if (q.pics) qhtml = `<p class="q">${W.words(q.q)}</p>` + W.options(q.pics.map(p => (typeof p === 'string' && /^x:/.test(p)) ? { html: `<span class="ch-pic">${W.storyIcon(W.storyKey(p.slice(2)))}</span><span class="who">${U.esc(FR.typo(p.slice(2)))}</span>` }
           : (typeof p === 'string' && ARA.characters[p]) ? { html: A.person(ARA.characters[p]) + `<span class="who">${U.esc(ARA.characters[p].name)}</span>` } : A.parse(p)));
-        else qhtml = `<p class="q">${U.esc(FR.typo(q.q))}</p>` + W.options(q.kind === 'vf' ? ['Vrai', 'Faux'] : q.opts, 'text');
+        else qhtml = `<p class="q">${W.words(q.q)}</p>` + W.options(q.kind === 'vf' ? ['Vrai', 'Faux'] : q.opts, 'text', true);
       } else qhtml = `<p class="q">Bravo ! Tu as répondu à toutes les questions.</p>`;
       const sents = ARA.phonics.sentences(t.text);
       const ctx = /^quiz/.test(step.id) ? 'quiz' : null;  // story quizzes (« Les questions ») follow « Sound colours in quizzes »
-      const passage = `<div class="passage ${st.showText ? '' : 'collapsed'}">${t.title ? `<h3>${U.esc(t.title)}</h3>` : ''}<div class="readtext rt-${W.soundMode(ctx)}">${sents.map((s, i) => `<span class="sent ${q && q.kind === 'evidence' ? 'ev' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${W.soundLine(s)}</span>`).join(' ')}</div></div>`;
+      const passage = `<div class="passage ${st.showText ? '' : 'collapsed'}">${t.title ? `<h3>${U.esc(t.title)}</h3>` : ''}<div class="readtext rt-${W.soundMode(ctx)}">${sents.map((s, i) => `<span class="sent ${q && q.kind === 'evidence' ? 'ev' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${W.soundLine(s)}${W.zoomBtn(i)}${q && q.kind === 'evidence' ? `<button class="ev-go" data-i="${i}">✓ C’est ici</button>` : ''}</span>`).join(' ')}</div></div>`;
       el.innerHTML = `<div class="questions">${t.pic ? `<div class="q-pic">${W.storyScene(api.resolveScene(t.pic), api.student, api.ls)}</div>` : ''}` +
         `<button class="toggle-text small">${st.showText ? 'Cacher le texte' : 'Relire le texte'}</button>${passage}` +
         `<div class="qbox"><div class="round-dots">${t.qs.map((_, i) => `<span class="${i < st.i ? 'on' : i === st.i ? 'cur' : ''}"></span>`).join('')}</div>${qhtml}</div></div>`;
       U.$('.toggle-text', el).addEventListener('click', () => { st.showText = !st.showText; api.rerender(); });
       const qkey = q ? (q.kind === 'evidence' ? 'q:ev' : q.kind === 'inference' ? 'q:inf' : 'q:lit') : null;
       const lock = W.roundLock(), round = st.i;
-      U.$$('.sent', el).forEach(s => s.addEventListener('click', () => {
+      const credit = q ? { rung: q.kind === 'inference' || q.kind === 'evidence' ? 4 : [1, 2, 3, 3][api.b] || 1, text: t.text, q: q.q, step: step } : null;
+      U.$$('.sent', el).forEach(s => s.addEventListener('click', (e) => {
+        if (e.target.closest('.sent-zoom')) { ARA.ui.openFocus(s.dataset.sent); return; }      // the magnifier: sentence view
         if (q && q.kind === 'evidence') {
+          if (!(e.target.closest('.ev-go') || e.detail === 0)) return;                          // only « ✓ C’est ici » chooses a sentence
           if (lock.done || st.i !== round) return;
           const good = (Array.isArray(q.ev) ? q.ev : [q.ev]).indexOf(+s.dataset.i) >= 0;
-          W.track(api, st, 'q' + st.i, [qkey], good);
+          W.track(api, st, 'q' + st.i, [qkey], good, credit);
           if (good) { s.classList.add('right'); next(); }
           else { s.classList.add('wrong'); setTimeout(() => s.classList.remove('wrong'), 600); api.wrong('Relis le texte.'); }
-        } else ARA.ui.openFocus(s.dataset.sent);
+        } else if (e.detail === 0) ARA.ui.openFocus(s.dataset.sent);
       }));
       const next = () => { lock.done = true; W.toast(true); st.i++; api.save(); if (st.i >= t.qs.length) api.complete(); api.later(() => api.rerender(), 600); };
       U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
         if (lock.done || st.i !== round) return;
         const i = +b.dataset.i;
         const ok = q.kind === 'vf' ? (i === 0) === !!q.ans : (Array.isArray(q.ans) ? q.ans.indexOf(i) >= 0 : i === q.ans);
-        W.track(api, st, 'q' + st.i, [qkey], ok);
+        W.track(api, st, 'q' + st.i, [qkey], ok, credit);
         if (ok) { b.classList.add('right'); next(); } else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Relis le texte.'); }
       }));
     },

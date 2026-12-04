@@ -255,9 +255,13 @@
   // Split a passage into sentences (keeps the final punctuation)
   PH.sentences = function (text) {
     const out = [];
-    const re = /[^.!?…]+[.!?…]+[»"]?|[^.!?…]+$/g;
+    const re = /[^.!?…]+[.!?…]+(?:[\s\u00a0\u202f]*[»"])?|[^.!?…]+$/g;
     let m;
-    while ((m = re.exec(text))) { const s = m[0].trim(); if (s) out.push(s); }
+    while ((m = re.exec(text))) {
+      const s = m[0].trim(); if (!s) continue;
+      // « Tu peux m’aider ? » demande-t-elle.  → one sentence: the words after the closing quote belong to it
+      if (out.length && /»$/.test(out[out.length - 1]) && /^[a-zà-ÿ]/.test(s)) out[out.length - 1] += ' ' + s; else out.push(s);
+    }
     return out;
   };
 })(typeof window !== 'undefined' ? window : globalThis);

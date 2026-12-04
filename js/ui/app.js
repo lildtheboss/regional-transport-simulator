@@ -14,6 +14,8 @@
     try { sessionStorage.setItem('ara-screen', JSON.stringify({ screen, params })); } catch (e) { /* ignore */ }
     const app = U.$('#app');
     U.$('#focus').classList.add('hidden');
+    if (UI.closeWordCard) UI.closeWordCard();
+    const vy = U.$('#voy'); if (vy) vy.classList.add('hidden');
     if (screen !== 'lesson') UI.closeDrawer();
     window.scrollTo(0, 0);
     const free = ['welcome', 'tutor', 'profile', 'atelier', 'atelierTopic', 'atelierTables', 'myProgress', 'classProgress'];
@@ -73,6 +75,7 @@
             <button class="tile-big race-btn" id="h-race"><i>${ARA.race.label(s).icon}</i><b>${ARA.race.label(s).name}</b><small>${tickets}</small></button>
             <button class="tile-big" id="h-books"><i>📚</i><b>Mes livres</b></button>
             <button class="tile-big rev" id="h-rev"><i>🔁</i><b>Révision</b>${due ? `<small>${due}</small>` : ''}</button>
+            <button class="tile-big" id="h-voy"><i>🔤</i><b>Les voyelles</b></button>
           </div>
         </div>
       </div><p class="app-version">Mon petit quartier · version ${U.esc(ARA.VERSION)}</p></div>`;
@@ -89,6 +92,7 @@
     U.$('#h-map').onclick = () => UI.go('map');
     U.$('#h-race').onclick = () => UI.go('course', { restart: true });
     U.$('#h-rev').onclick = () => UI.startReview();
+    U.$('#h-voy').onclick = () => UI.openVoyelles();
     U.$('#h-books').onclick = () => UI.go('books');
     U.$('#h-me').onclick = () => UI.go('avatar');
     U.$('#h-hero').onclick = () => UI.go('avatar');

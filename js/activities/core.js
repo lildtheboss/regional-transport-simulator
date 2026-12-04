@@ -8,11 +8,12 @@
 
   W.esc = U.esc;
   // Record mastery for the FIRST attempt only of each tag (a later correct answer after a miss is not counted)
-  W.track = function (api, st, tag, keys, ok) {
+  W.track = function (api, st, tag, keys, ok, read) {
     st._trk = st._trk || {};
     if (st._trk[tag]) return;
     st._trk[tag] = 1;
     (keys || []).filter(Boolean).forEach(k => api.item(k, ok));
+    if (read && W.readCredit) W.readCredit(api, st, tag, ok, read);   // a reading question also moves the reading ladder (once)
   };
   W.pic = function (spec, opts) {
     if (spec && spec.person) {
@@ -44,8 +45,10 @@
      « Sound colours in quizzes » for this child (Tutor › Levels; off by default). */
   W.soundMode = function (ctx) {
     const s = ARA.store && ARA.store.active(); const set = s ? ARA.store.effective(s) : {};
-    if (ctx === 'quiz' && !set.quizSounds) return 'off';
-    return set.sounds || 'sons';
+    if (ctx === 'quiz') return set.quizSounds ? (set.sounds || 'sons') : 'off';
+    // the text a child reads to answer stays clean; colours, silent letters and syllables are one tap away in the
+    // sentence view (the magnifier beside a sentence), which opens with the child's « Lecture en couleurs » setting
+    return ctx === 'focus' ? (set.sounds || 'sons') : 'off';
   };
   W.soundLine = function (sentence) {
     const PH = ARA.phonics, toks = PH.tokens(FR.typo(sentence)), nexts = PH.nextWords(toks);
@@ -54,12 +57,12 @@
       if (t.space) { const gap = prev && prev.nx ? PH.linkHtml(prev.w, prev.nx) : t.space; prev = null; return gap; }
       if (t.punct) { prev = null; return U.esc(t.punct); }
       k++; prev = { w: t.word, nx: nexts[k] };
-      return PH.soundHtml(t.word, nexts[k]);
+      return `<span class="w" data-w="${U.esc(t.word)}">${PH.soundHtml(t.word, nexts[k])}</span>`;     // tap a word: its meaning (lessons)
     }).join('');
   };
   W.readText = function (text, cls, ctx) {
     const sents = ARA.phonics.sentences(text);
-    return `<div class="readtext rt-${W.soundMode(ctx)} ${cls || ''}">` + sents.map((s, i) => `<span class="sent" data-sent="${U.esc(s)}" role="button" tabindex="0">${W.soundLine(s)}</span>`).join(' ') + `</div>`;
+    return `<div class="readtext rt-${W.soundMode(ctx)} ${cls || ''}">` + sents.map((s, i) => `<span class="sent" data-sent="${U.esc(s)}">${W.soundLine(s)}${W.zoomBtn ? W.zoomBtn(i) : ''}</span>`).join(' ') + `</div>`;
   };
   /* Answer lock for one drawn round: once a right answer is accepted, further taps (the same picture twice, or a
      second picture) do nothing until the next round is drawn. A wrong answer leaves it open for the retry.
@@ -91,11 +94,13 @@
     return null;
   };
   W.bindReadText = function (rootEl, opts) {
-    U.$$('.sent', rootEl).forEach(s => s.addEventListener('click', (e) => { e.stopPropagation(); if (opts && opts.onOpen) opts.onOpen(s); ARA.ui.openFocus(s.dataset.sent, opts); }));
+    // the magnifier beside a sentence opens the sentence view (a tap on a word shows its meaning instead)
+    const open = (s) => { if (opts && opts.onOpen) opts.onOpen(s); ARA.ui.openFocus(s.dataset.sent, opts); };
+    U.$$('.sent', rootEl).forEach(s => s.addEventListener('click', (e) => { if (e.target.closest('.ev-go')) return; if (e.target.closest('.sent-zoom') || e.detail === 0 || !s.querySelector('.sent-zoom')) { e.stopPropagation(); open(s); } }));
   };
   /* Story paragraph: plain, readable text (no sound colours, no crossed-out letters). Each sentence opens the focused
      sentence view; each word carries its position in `spoken` so read-aloud can highlight the word being read. */
-  W.trackText = function (text, cls, at) {
+  W.trackText = function (text, cls, at, o) {
     const PH = ARA.phonics, sents = PH.sentences(text), spoken = sents.join(' ');
     let pos = 0;
     const html = sents.map((s, i) => {
@@ -103,9 +108,9 @@
         if (t.space) return t.space;
         if (t.punct) return U.esc(t.punct);
         const c = spoken.indexOf(t.word, pos); if (c >= 0) pos = c + t.word.length;
-        return `<span class="tw" data-c="${c}">${U.esc(t.word)}</span>`;
+        return `<span class="tw w" data-c="${c}" data-w="${U.esc(t.word)}">${U.esc(t.word)}</span>`;
       }).join('');
-      return `<span class="sent ${i === at ? 'was' : ''}" data-i="${i}" data-sent="${U.esc(s)}" role="button" tabindex="0">${words}</span>`;
+      return `<span class="sent ${i === at ? 'was' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${words}${W.zoomBtn ? W.zoomBtn(i) : ''}${o && o.ev ? `<button class="ev-go" data-i="${i}">✓ C’est ici</button>` : ''}</span>`;
     }).join(' ');
     return { html: `<div class="readtext rt-off story-plain ${cls || ''}">${html}</div>`, spoken };
   };
@@ -202,7 +207,8 @@
   };
 
   // Option cards (pictures or text) — returns HTML
-  W.options = function (opts, kind) {
+  W.options = function (opts, kind, words) {
+    if (kind === 'text' && words && W.textOpts) return W.textOpts(opts);     // lessons: tap a word for its meaning, ✓ to answer
     return `<div class="opts n${opts.length}">` + opts.map((o, i) => `<button class="opt" data-i="${i}">${kind === 'text' ? `<span class="opt-text">${U.esc(FR.typo(o))}</span>` : (o.html || W.pic(o))}</button>`).join('') + `</div>`;
   };
 

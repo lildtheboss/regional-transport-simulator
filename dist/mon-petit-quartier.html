@@ -102,8 +102,7 @@ input.bad { border-color: var(--no); }
 .note-card { background: #fffbe6; border-style: dashed; transform: rotate(-.4deg); }
 .readtext { font-size: 1.45em; line-height: 1.6; }
 .readtext.big { font-size: 1.8em; text-align: center; }
-.sent { border-radius: 8px; padding: 0 2px; cursor: pointer; }
-.sent:hover, .sent:focus { background: #fff1c2; outline: none; }
+.sent { border-radius: 8px; padding: 0 2px; }
 .sent.ev { background: #eef6ff; }
 .sent.right { background: #c8f7c5; }
 .sent.wrong { background: #ffd0d0; animation: shake .4s; }
@@ -816,7 +815,7 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
 .ch-para .readtext.big { font-size: 1.45em; line-height: 1.9; }
 .ch-line .readtext.big { font-size: 1.9em; line-height: 1.7; }
 /* story reader: plain paragraph, the last sentence opened stays marked, read-aloud tracking highlights one word */
-.story-plain .sent { border-radius: 8px; cursor: pointer; }
+.story-plain .sent { border-radius: 8px; }
 .story-plain .sent.was { background: #fff6cc; box-shadow: inset 0 -3px 0 var(--yellow); }
 .tw-on { background: #ffe066; border-radius: 6px; box-shadow: 0 0 0 2px #ffe066; }
 .fw.tw-on { background: #ffe066; }
@@ -880,7 +879,7 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
 .hero-home .home-scene { width: 100%; border-radius: var(--radius); border: 3px solid var(--ink); box-shadow: var(--shadow); }
 .home-status { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #fff; border: 3px solid var(--ink); border-radius: var(--radius); padding: 8px 14px; box-shadow: var(--shadow); }
 .home-status .xpbar { flex: 1; min-width: 80px; }
-.home-tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.home-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .tile-big { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 104px; padding: 8px 4px; border-radius: 18px; border: 3px solid var(--ink); background: #fff; box-shadow: var(--shadow); font-size: 1em; }
 .tile-big i { font-style: normal; font-size: 2.2em; line-height: 1.1; }
 .tile-big b { font-size: .9em; text-align: center; }
@@ -931,6 +930,124 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 .home-top h1 { margin: 0; flex: 1; min-width: 0; line-height: 0; }
 .logo { display: block; width: min(100%, 400px); height: auto; }
 .welcome h1 { color: var(--violet); text-shadow: 2px 2px 0 #fff, 4px 4px 0 rgba(255, 210, 26, .9); }
+
+/* ============ READING WITH A QUESTION (2.1) ============
+   A word is tapped for its meaning; an answer is chosen with its own control. The two never share a target. */
+.lesson-screen .w[data-w], #voy .w[data-w] { cursor: help; border-radius: 6px; -webkit-tap-highlight-color: transparent; }
+.lesson-screen .w[data-w]:hover, #voy .w[data-w]:hover { background: #fff1c2; }
+.w.wc-on { background: #ffe066 !important; box-shadow: 0 0 0 2px #ffe066; }
+.wordcard { position: fixed; z-index: 140; display: none; background: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 10px 48px 10px 14px; box-shadow: 0 6px 0 rgba(45, 42, 50, .22), 0 10px 26px rgba(45, 42, 50, .25); font-size: 17px; line-height: 1.3; text-align: left; }
+.wordcard.show { display: block; }
+.wc-en { font-size: 1.35em; font-weight: 700; color: var(--blue); }
+.wc-fr { color: var(--muted); font-style: italic; }
+.wc-ask { font-size: .85em; color: var(--muted); }
+.wc-x { position: absolute; top: 3px; right: 3px; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; font-weight: 700; }
+.wc-row { display: flex; gap: 8px; margin-top: 6px; }
+.wc-row:empty { display: none; }
+.wc-btn { min-height: 40px; padding: 2px 12px; border-radius: 12px; border: 2px solid var(--ink); background: #f4efe6; font-size: .9em; }
+/* beside a sentence: the magnifier (sentence view) and, when the question asks for it, « ✓ C’est ici » */
+.sent-zoom { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin: -6px 2px -6px 6px; padding: 0; vertical-align: middle; border-radius: 50%; border: 2px solid var(--line); background: #fff; color: var(--muted); cursor: pointer; }
+.sent-zoom svg { width: 20px; height: 20px; }
+.sent-zoom:hover { border-color: var(--ink); color: var(--ink); }
+.ev-go { display: inline-flex; align-items: center; min-height: 40px; margin: 2px 2px 2px 6px; padding: 2px 12px; vertical-align: middle; border-radius: 999px; border: 3px solid var(--ok); background: #eaffe0; color: #17662a; font-size: 16px; font-weight: 700; line-height: 1.1; white-space: nowrap; cursor: pointer; }
+.sent.wrong .ev-go { border-color: var(--no); background: #ffe0e0; color: #9c1c1c; }
+/* written answer choices: the words are for looking up, the ✓ bar is the answer */
+.opt.has-w { cursor: default; justify-content: space-between; gap: 8px; padding: 10px 8px 8px; min-height: 0; }
+.opt.has-w .opt-text { line-height: 1.35; padding: 4px 2px; }
+.opt-go { display: flex; align-items: center; justify-content: center; align-self: stretch; min-height: 42px; border-radius: 12px; background: var(--blue); color: #fff; font-weight: 700; font-size: .95em; cursor: pointer; box-shadow: 0 3px 0 rgba(45, 42, 50, .25); }
+.opt.right .opt-go { background: var(--ok); }
+.opt.wrong .opt-go { background: var(--no); }
+.opt:disabled .opt-go { opacity: .55; }
+.opt-go.nudge { animation: nudge .5s; }
+@keyframes nudge { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.08); } }
+.topts { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.topts.n2 { grid-template-columns: repeat(2, 1fr); }
+/* the reading moments (warm-up, exit check) and the question box of a story */
+.lire { max-width: 900px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.rd-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.rd-stars { font-size: 1.25em; color: #e6a700; letter-spacing: 2px; white-space: nowrap; }
+.rd-ch { display: flex; flex-direction: column; gap: 12px; }
+.rq { font-size: 1.45em; font-weight: 700; text-align: center; margin: 2px 0; }
+.rd-bravo { color: var(--ok); }
+.rd-note { max-width: 640px; width: 100%; margin: 0 auto; }
+.rd-note.changed { background: #e8f4ff; border-color: var(--blue); }
+.rd-pic { display: flex; justify-content: center; }
+.rd-pic > svg { width: min(240px, 60%); height: auto; max-height: 200px; }
+.rd-frame { text-align: center; background: #fffdf4; border: 3px dashed var(--ink); border-radius: var(--radius); padding: 8px 14px; }
+.rd-pass { background: #fff; border: 3px solid var(--ink); border-radius: var(--radius); padding: 12px 16px; box-shadow: var(--shadow); line-height: 1.9; }
+.caption .rd-pass, .qbox .rd-pass { border: 0; box-shadow: none; padding: 0; }
+.rd-tip { color: var(--muted); font-size: .9em; text-align: center; margin: 0; }
+.rd-done { flex-direction: column; align-items: center; }
+.rd-big { font-size: 2.2em; color: #e6a700; margin: 0; }
+.rd-hint { margin: 0; }
+.rd-tray { display: flex; justify-content: center; gap: 14px; }
+.tray-it { width: 104px; height: 104px; padding: 6px; border-radius: var(--radius); border: 3px solid var(--ink); background: #fff; box-shadow: var(--shadow); }
+.tray-it svg { width: 100%; height: 100%; }
+.tray-it.selected { outline: 5px solid var(--pink); outline-offset: 2px; }
+.tray-it.wrong { background: #ffd0d0; animation: shake .4s; }
+.rd-scene svg { width: 100%; height: auto; max-height: 46vh; border-radius: var(--radius); border: 3px solid var(--ink); background: #fff; }
+.rd-zone { fill: rgba(255, 210, 26, .38); stroke: var(--ink); stroke-width: 4; stroke-dasharray: 10 8; cursor: pointer; }
+.rd-zone:hover, .rd-zone:focus { fill: rgba(255, 126, 185, .5); outline: none; }
+.rd-zone.wrong { fill: rgba(229, 57, 53, .5); }
+.story.has-q { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 12px; align-items: start; }
+.story.has-q .scene { max-height: 62vh; }
+.story-read { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.story-read .qbox .rq { font-size: 1.25em; }
+.lirechap .qbox { margin-top: 10px; }
+.lirechap .qbox .rq { font-size: 1.2em; }
+.move-note { margin: 14px auto 6px; max-width: 560px; }
+.move-note .rq { font-size: 1.2em; }
+/* Les voyelles */
+.voy { --son: #0060b4; max-width: 860px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.voy-strip { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.voy-strip span { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 4px; border-radius: 999px; background: #f1ebe0; color: var(--muted); font-size: .85em; }
+.voy-strip i { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #fff; font-style: normal; font-weight: 700; }
+.voy-strip span.on { background: #d6f5d1; color: var(--ink); }
+.voy-strip span.cur { background: var(--yellow); color: var(--ink); font-weight: 700; }
+.voy-head { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+.voy-sp { font-size: 3.6em; font-weight: 700; line-height: 1; color: var(--son); background: #fff; border: 4px solid var(--son); border-radius: 22px; padding: 6px 22px 12px; box-shadow: var(--shadow); }
+.voy-say { font-size: 1.15em; margin: 0; max-width: 340px; }
+.voy-phrase { text-align: center; }
+.voy-screen { position: fixed; inset: 0; z-index: 100; background: var(--bg); overflow: auto; padding: 12px; }
+.voy-card { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.voy-top { display: flex; align-items: center; gap: 10px; font-size: 1.2em; }
+.voy-top .grow { flex: 1; }
+.voy-intro { font-size: 1.3em; font-weight: 700; text-align: center; margin: 0; }
+.voy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+.voy-chip { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 96px; padding: 8px 4px; border-radius: 18px; border: 3px solid var(--ink); background: #fff; box-shadow: var(--shadow); }
+.voy-chip b { font-size: 1.7em; line-height: 1.1; color: var(--son); }
+.voy-chip small { color: var(--muted); }
+.voy-chip i { position: absolute; top: 4px; right: 8px; font-style: normal; color: var(--ok); font-weight: 700; }
+.voy-tutor { background: #f3ecff; border: 2px solid var(--violet); border-radius: 14px; padding: 8px 14px; font-size: .95em; }
+.voy-tutor p { margin: 4px 0; }
+/* tutor side */
+.rd-marks { grid-template-columns: 1fr; margin-bottom: 8px; }
+.rd-marks .mark { min-height: 42px; font-weight: 400; text-align: left; padding: 4px 10px; }
+.rd-marks .mark.on { background: var(--yellow); font-weight: 700; }
+.wk-en { font-size: .55em; font-weight: 700; color: var(--blue); }
+@media (max-width: 820px), (orientation: portrait) {
+  .story.has-q { grid-template-columns: 1fr; }
+  .story.has-q .scene { max-height: 30vh; }
+}
+@media (max-width: 520px) {
+  .rq { font-size: 1.2em; }
+  .topts, .topts.n2 { grid-template-columns: 1fr; }
+  .topts.n2:not(.ev-opts) { grid-template-columns: repeat(2, 1fr); }
+  .opt.has-w .opt-text { font-size: 1.15em; }
+  .tray-it { width: 84px; height: 84px; }
+  .voy-sp { font-size: 2.8em; }
+  .rd-pic > svg { max-height: 150px; }
+}
+
+/* read and act on a wide screen: the note and the things on the left, the room on the right (no scrolling) */
+@media (min-width: 821px) and (orientation: landscape) {
+  .rd-ch.k-act { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 1.7fr); gap: 10px 16px; align-items: start; }
+  .rd-ch.k-act .rd-act { display: contents; }
+  .rd-ch.k-act > .rq, .rd-ch.k-act > .rd-note, .rd-ch.k-act .rd-tray, .rd-ch.k-act .rd-hint { grid-column: 1; }
+  .rd-ch.k-act .rd-scene { grid-column: 2; grid-row: 1 / span 5; }
+  .rd-ch.k-act .rd-scene svg { max-height: 58vh; }
+  .rd-ch.k-act .rd-note .readtext.big { font-size: 1.5em; }
+}
 
 </style>
 </head>
@@ -1009,9 +1126,16 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.0.1';
+  ARA.VERSION = '2.1.0';
   ARA.RELEASED = '2026-12-04';
   ARA.CHANGELOG = [
+    { v: '2.1.0', date: '2026-12-04',
+      fr: ['Chaque texte arrive avec une question : tu lis pour trouver !', 'Touche un mot pour voir son sens. Touche « ✓ Je choisis » pour répondre.', 'Nouveau : Les voyelles, et tes étoiles de lecture ★.'],
+      en: ['Questions drive the reading. A story or chapter now shows its passage and its first question together; answering moves the activity on, and the passage stays for the follow-up (« Quelle phrase du texte le dit ? »). « J’ai lu ! » is gone everywhere. Every lesson also reads in its warm-up (« Le premier indice »: a familiar review question, then one at the child’s rung), in the movement break (a note to read and act on; the tutor can change one word) and in its exit check (« Le dernier indice »: a written clue to act on). Lesson lengths are unchanged: the reading minutes come off the longest activities.',
+           'Reading ladder ★ to ★★★★★, saved per child: one familiar word → one detail in a phrase → a full sentence to act on → connecting sentences → inference with evidence. Two independent first-try answers in a row move up; two misses at the current rung ease back one; after a miss the next question removes ONE demand. Tutor drawer › Reading ladder: set the rung (just for today or saved), mark a question « Read together » (I read the words / I explained the meaning: practice credit, no climb, a fresh example later), accept a spoken answer or a clue the child pointed to, correct the last answer. The progress report separates « needed help reading the words » from « read the words, needed help understanding ».',
+           'One tap on a French word (passage, clue, question or written answer choice) shows a small card with its English meaning in that sentence: porte = “is wearing” in « Elle porte un manteau », “door” in « Ferme la porte »; any word of « il y a » shows “there is”. A lookup never answers, never moves on and is never a miss. Written choices are answered with their own « ✓ Je choisis » bar, evidence with « ✓ C’est ici » beside a sentence; the magnifier beside a sentence opens the sentence view (syllables, sound colours, silent letters in red, and the meaning in the word workshop). The text itself now stays plain.',
+           'Les voyelles (new home tile, and « Le son du jour » in every lesson): a, e, i, o, u, y, é, è, ê, ou, oi, au/eau, on, an/en, in/ain, -er, ai. You do the talking (your pronunciation cue is in the tutor view, e.g. for u: “Start with eee, then round your lips…”); the child finds the spelling in a word, matches pull / poule to their pictures, then reads a phrase with you. No sound is played and nothing is recorded.',
+           'To try it with a student: open « Où est le manteau de Mamie Jo ? » (La cabane de Mamie Jo). Checked in Chromium at phone and tablet sizes with touch; not yet on a physical Android device.'] },
     { v: '2.0.1', date: '2026-12-04',
       fr: ['Les dessins sont de nouveau bien nets.', 'Plus aucune image coupée.', 'Chaque lieu a son propre décor.'],
       en: ['Sharp pictures again: 2.0.0 added a hand-inked shading effect that made the drawings blurry and trimmed anything close to the edge of its box (coat sleeves, for example). The effect is removed; every picture is a clean vector drawing at any screen size. The « Simple pictures » switch that went with it is gone too.',
@@ -1972,9 +2096,13 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
   // Split a passage into sentences (keeps the final punctuation)
   PH.sentences = function (text) {
     const out = [];
-    const re = /[^.!?…]+[.!?…]+[»"]?|[^.!?…]+$/g;
+    const re = /[^.!?…]+[.!?…]+(?:[\s\u00a0\u202f]*[»"])?|[^.!?…]+$/g;
     let m;
-    while ((m = re.exec(text))) { const s = m[0].trim(); if (s) out.push(s); }
+    while ((m = re.exec(text))) {
+      const s = m[0].trim(); if (!s) continue;
+      // « Tu peux m’aider ? » demande-t-elle.  → one sentence: the words after the closing quote belong to it
+      if (out.length && /»$/.test(out[out.length - 1]) && /^[a-zà-ÿ]/.test(s)) out[out.length - 1] += ' ' + s; else out.push(s);
+    }
     return out;
   };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -2641,7 +2769,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
   const ARA = root.ARA = root.ARA || {};
   const U = ARA.util;
   const GL = ARA.gloss = {};
-  let auto = null;
+  let auto = null, autoV = null;
   const norm = (w) => String(w || '').toLowerCase().replace(/’/g, '\'').replace(/^[«"“(\-–—\[+]+|[.,!?;:»"”)…\]]+$/g, '').trim();
   const PERSON = ['je', 'tu', 'il/elle', 'nous', 'vous', 'ils/elles'];
 
@@ -2668,7 +2796,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
         const im = CJ.imperatif(v); if (im) im.forEach(f => put(f, inf, en, 'imperative'));
       });
     }
-    auto = {};
+    auto = {}; autoV = raw;
     Object.keys(raw).forEach(k => {
       auto[k] = Object.keys(raw[k]).map(inf => {
         const v = raw[k][inf];
@@ -2798,6 +2926,162 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
   AU.btn = (text, cls) => `<button class="sayb ${cls || ''}" data-say="${U.esc(text)}" aria-label="écouter">🔊</button>`;
   AU.bind = function (rootEl) {
     rootEl.addEventListener('click', (e) => { const b = e.target.closest('[data-say]'); if (b && rootEl.contains(b)) { e.stopPropagation(); AU.say(b.dataset.say); } });
+  };
+
+  /* ---------- A WORD IN ITS SENTENCE (the children's word card) ----------
+     GL.meaning(words, i) → { fr, en } : the English meaning of words[i] in THIS sentence, short, meaning first.
+       « Elle porte un manteau. » porte → is wearing        « Ferme la porte. » porte → door
+       « Il y a un chat. » il / y / a → the whole expression « il y a » = there is
+       « Elle met ses gants. » ses → her, gants → gloves
+     words = the words of one sentence, in order (as written: « l’écharpe », « qu’est-ce » stay whole). */
+  const low = (w) => String(w || '').toLowerCase().replace(/’/g, '\'').replace(/^[«"“(\-–—]+|[.,!?;:»"”)…]+$/g, '');
+  const WHOLE = { 'aujourd\'hui': 'today', 'quelqu\'un': 'someone', 'd\'accord': 'okay' };
+  const pieces = (w) => { const l = low(w); if (WHOLE[l]) return [l]; const m = l.match(/^((?:[ljdnmtsc]|qu|jusqu|lorsqu|puisqu|parce qu)')(.+)$/); return m ? [m[1], m[2]] : [l]; };
+  const EXPR = [
+    ['il y a', 'there is / there are'], ['il n\' y a pas', 'there is no'], ['y a-t-il', 'is there / are there'],
+    ['qu\' est-ce que', 'what'], ['qu\' est-ce qu\'', 'what'], ['qu\' est-ce qui', 'what'], ['est-ce que', '(this makes it a question)'], ['est-ce qu\'', '(this makes it a question)'],
+    ['qui suis-je', 'who am I?'], ['c\' est', 'it is / this is'], ['s\' il te plaît', 'please'], ['s\' il vous plaît', 'please'],
+    ['à côté de', 'next to'], ['à côté d\'', 'next to'], ['à côté du', 'next to the'], ['en face de', 'opposite'], ['au revoir', 'goodbye'],
+    ['parce que', 'because'], ['parce qu\'', 'because'], ['d\' abord', 'first'], ['tout à coup', 'suddenly'], ['tout de suite', 'right away'],
+    ['il pleut', 'it is raining'], ['il neige', 'it is snowing'], ['quel temps fait-il', 'what is the weather like?'],
+    ['il fait beau', 'the weather is nice'], ['il fait chaud', 'it is hot'], ['il fait très chaud', 'it is very hot'], ['il fait froid', 'it is cold'], ['il fait très froid', 'it is very cold'], ['il fait gris', 'it is grey outside'], ['il fait du vent', 'it is windy'], ['il fait du soleil', 'it is sunny'],
+    ['a besoin de', 'needs'], ['a besoin d\'', 'needs'], ['a froid', 'is cold'], ['a très froid', 'is very cold'], ['a chaud', 'is hot'], ['a faim', 'is hungry'], ['a soif', 'is thirsty'], ['a peur', 'is afraid'],
+    ['j\' ai froid', 'I am cold'], ['j\' ai chaud', 'I am hot'], ['j\' ai faim', 'I am hungry'], ['j\' ai soif', 'I am thirsty'],
+    ['oh là là', 'oh dear!'], ['combien de', 'how many'], ['combien d\'', 'how many'], ['de quelle couleur', 'what colour'],
+    ['en premier', 'first'], ['en dernier', 'last'], ['à la fin', 'in the end'], ['tout le monde', 'everyone'], ['quelque chose', 'something'],
+    ['grâce à', 'thanks to'], ['grâce au', 'thanks to the'], ['il faut', 'you have to'], ['faut-il', 'do you have to'], ['il reste', 'there is … left'], ['il manque', 'there is … missing'],
+    ['lunettes de soleil', 'sunglasses'], ['tu peux m\' aider', 'can you help me?'], ['se promène', 'is walking around'], ['se promener', 'to go for a walk'], ['s\' est passé', 'happened'],
+    ['le même', 'the same'], ['la même', 'the same'], ['les mêmes', 'the same'], ['pas maintenant', 'not now'], ['rien du tout', 'nothing at all'], ['un seul', 'only one'], ['une seule', 'only one'],
+    ['vers le haut', 'upwards'], ['par la fenêtre', 'out of the window'], ['a goûté', 'tasted'], ['a fait', 'made'], ['a marché', 'walked'], ['a emporté', 'carried away'], ['a rangé', 'put away'], ['a joué', 'played'], ['a cherché', 'looked for'], ['a tout retrouvé', 'found everything again'],
+    ['l\' heure du goûter', 'snack time'], ['jusqu\' au', 'as far as the'], ['jusqu\' à', 'as far as'], ['pour qui', 'for whom'], ['à qui', 'to whom'], ['un peu', 'a little'], ['bien sûr', 'of course']
+  ].map(([fr, en]) => ({ p: fr.split(' '), en }));
+  const SUBJ = { je: '1s', 'j\'': '1s', tu: '2s', il: '3s', elle: '3s', on: '3s', nous: '1p', vous: '2p', ils: '3p', elles: '3p' };
+  const FEM = /^(elle|elles|inès|lila|madame|mamie|jo|lina|maman|fille)$/, MASC = /^(il|ils|sami|léo|karim|paul|monsieur|moustache|pompon|papa|garçon)$/;
+  const DET = /^(le|la|les|l'|un|une|des|du|de|d'|au|aux|ce|cet|cette|ces|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|nos|votre|vos|leur|leurs|à|sur|sous|dans|devant|derrière|quel|quelle|chaque)$/;
+  const AUX = /^(ai|as|a|avons|avez|ont|suis|es|est|sommes|êtes|sont)$/;
+  const PAST = { find: 'found', put: 'put', take: 'took', give: 'gave', see: 'saw', go: 'went', 'do': 'did', make: 'made', eat: 'ate', come: 'came', say: 'said', have: 'had', be: 'was', read: 'read', write: 'wrote', hide: 'hid', lose: 'lost', leave: 'left', buy: 'bought', sell: 'sold', bring: 'brought', run: 'ran', sleep: 'slept', fall: 'fell', hear: 'heard', hold: 'held', keep: 'kept', know: 'knew', think: 'thought', tell: 'told', wear: 'wore', win: 'won', get: 'got', drink: 'drank', sing: 'sang', sit: 'sat', stand: 'stood', 'catch': 'caught', choose: 'chose', draw: 'drew', forget: 'forgot', meet: 'met', send: 'sent', speak: 'spoke', 'throw': 'threw', understand: 'understood', wake: 'woke', begin: 'began', 'break': 'broke', build: 'built', cut: 'cut', feel: 'felt', fly: 'flew', grow: 'grew', pay: 'paid', ride: 'rode', swim: 'swam', teach: 'taught', become: 'became', can: 'could', want: 'wanted' };
+  const first = (en) => String(en || '').replace(/^to /, '').split(/[,;/]/)[0].trim();
+  const infl = (sense, fn) => { const ws = sense.split(' '); ws[0] = fn(ws[0]); return ws.join(' '); };
+  const s3 = (v) => ({ have: 'has', be: 'is', 'do': 'does', go: 'goes', can: 'can', must: 'must' })[v] || (/(s|sh|ch|x|z|o)$/.test(v) ? v + 'es' : /[^aeiou]y$/.test(v) ? v.slice(0, -1) + 'ies' : v + 's');
+  const past = (v) => PAST[v] || (/e$/.test(v) ? v + 'd' : /[^aeiou]y$/.test(v) ? v.slice(0, -1) + 'ied' : v + 'ed');
+  const PLUR = { fish: 'fish', mouse: 'mice', sheep: 'sheep', scarf: 'scarves', 'winter hat': 'winter hats' };
+  const plur = (en) => PLUR[en] || (/s$/.test(en) ? en : /(sh|ch|x|o)$/.test(en) ? en + 'es' : /[^aeiou]y$/.test(en) ? en.slice(0, -1) + 'ies' : en + 's');
+  const brief = (g) => { let s = String(g || '').split(' — ')[0].replace(/\s*\([^)]*\)/g, '').split(' / ')[0].trim(); const parts = s.split(/,\s*/); return parts.slice(0, 2).join(', '); };
+  const CLOTHES = () => { const o = {}; const L = ARA.lex; if (L) Object.keys(L.nouns).forEach(id => { const n = L.nouns[id]; if (n.cat === 'vet' || n.cat === 'acc') { o[low(n.sg)] = 1; o[low(n.pl)] = 1; } }); return o; };
+  let clothes = null, nounForms = null;
+  function nounEn(l) {
+    if (!nounForms) { nounForms = {}; const L = ARA.lex; if (L) Object.keys(L.nouns).forEach(id => { const n = L.nouns[id]; if (!n.en || id.charAt(0) === '_') return; const many = !!(n.plOnly || n.pair); nounForms[low(n.pl)] = many ? n.en : plur(n.en); if (!nounForms[low(n.sg)] || !many) nounForms[low(n.sg)] = many ? n.en.replace(/s$/, '') : n.en; if (many) nounForms[low(n.pl)] = n.en; }); }
+    return nounForms[l] || null;
+  }
+  const isVerb = (l) => { if (!auto) buildAuto(); const v = autoV[l]; return !!v && Object.keys(v).some(inf => !v[inf].tags.infinitive || Object.keys(v[inf].tags).length > 1); };
+  function subject(flat, k) {
+    // who does the action: look left in the sentence
+    let owner = null, person = null;
+    for (let j = k - 1; j >= 0; j--) {
+      const x = flat[j].l;
+      if (SUBJ[x] && !person) person = SUBJ[x];
+      if (!owner && FEM.test(x)) owner = 'f'; if (!owner && MASC.test(x)) owner = 'm';
+      if (person && owner) break;
+    }
+    return { person, owner };
+  }
+  function verbEn(l, flat, k) {
+    if (!auto) buildAuto();
+    const V = autoV[l] || (VERBH[l] ? { [VERBH[l][0]]: { en: VERBH[l][1], tags: { present: ['il/elle'], imperative: [] } } } : null); if (!V) return null;
+    const inf = Object.keys(V)[0], v = V[inf], tags = v.tags, sense = first(v.en), S = subject(flat, k);
+    // « Les gens marchent » : no pronoun, but the form itself says who (ils / elles)
+    if (!S.person && tags.present && tags.present.length && tags.present.indexOf('il/elle') < 0) S.person = tags.present.indexOf('ils/elles') >= 0 ? '3p' : tags.present.indexOf('nous') >= 0 ? '1p' : tags.present.indexOf('vous') >= 0 ? '2p' : '2s';
+    const prev = k > 0 ? flat[k - 1].l : '', nextN = flat.slice(k + 1, k + 5).map(x => x.l);
+    clothes = clothes || CLOTHES();
+    const wearing = nextN.some(x => clothes[x]) && !flat.slice(k + 1, k + 8).some(x => /^(dans|sur|sous|devant|derrière)$/.test(x.l));
+    const be = S.person === '1s' ? 'am' : (S.person === '2s' || S.person === '1p' || S.person === '2p' || S.person === '3p') ? 'are' : 'is';
+    if (tags.infinitive && Object.keys(tags).length === 1) return 'to ' + (inf === 'mettre' && wearing ? 'put on' : sense);
+    if (tags['past participle'] && AUX.test(prev)) return infl(sense, past);
+    const lead = k === 0 || /[.!?:]$/.test(flat[k - 1].raw || '') || (!S.person && !flat.slice(0, k).some(x => /^[a-zà-ÿ]/.test(x.l) && !DET.test(x.l) && !/^(et|puis|mais|ensuite|maintenant|alors)$/.test(x.l)) && k <= 1 && !/^[A-ZÀ-Ý]/.test(flat[0].raw || ''));
+    if (inf === 'porter') { const w = wearing || !nextN.some(x => /^(panier|sac|boîte|cadeau|livre)$/.test(x)); if (lead && tags.imperative) return w ? 'wear' : 'carry'; return be + (w ? ' wearing' : ' carrying'); }
+    if (inf === 'mettre') { const base = wearing ? 'put on' : 'put'; if (lead && tags.imperative) return base; return (S.person && S.person !== '3s') ? base : wearing ? 'puts on' : 'puts'; }
+    if (tags.present || tags.imperative) {
+      if (lead && tags.imperative) return sense;
+      if (S.person && S.person !== '3s') return sense;
+      return infl(sense, s3);
+    }
+    if (tags.imperfect) return (be === 'am' || be === 'is' ? 'was ' : 'were ') + infl(sense, x => /e$/.test(x) ? x.slice(0, -1) + 'ing' : x + 'ing');
+    if (tags.future) return 'will ' + sense;
+    if (tags.conditional) return 'would ' + sense;
+    return sense;
+  }
+  const FIX = { le: 'the', la: 'the', les: 'the', 'l\'': 'the', un: 'a', une: 'a', des: 'some', du: 'some / of the', de: 'of', 'd\'': 'of', au: 'to the / at the', aux: 'to the', 'à': 'to / at',
+    et: 'and', ou: 'or', 'où': 'where', mais: 'but', est: 'is', a: 'has', sont: 'are', ont: 'have', suis: 'am', es: 'are', ai: 'have', as: 'have', y: 'there', en: 'in / some', qui: 'who', que: 'that / what', 'qu\'': 'that / what',
+    il: 'he / it', elle: 'she / it', ils: 'they', elles: 'they', on: 'we / people', je: 'I', 'j\'': 'I', tu: 'you', nous: 'we', vous: 'you', me: 'me', 'm\'': 'me', te: 'you', 't\'': 'you', se: 'himself / herself', 's\'': 'himself / herself', 'c\'': 'it / this', ce: 'this',
+    mon: 'my', ma: 'my', mes: 'my', ton: 'your', ta: 'your', tes: 'your', notre: 'our', nos: 'our', votre: 'your', vos: 'your', leur: 'their', leurs: 'their',
+    pas: 'not', ne: 'not', 'n\'': 'not', plus: 'more', 'très': 'very', sur: 'on', sous: 'under', dans: 'in', devant: 'in front of', 'derrière': 'behind', avec: 'with', pour: 'for', puis: 'then', ensuite: 'next', maintenant: 'now', aussi: 'also',
+    oui: 'yes', non: 'no', vrai: 'true', faux: 'false', voici: 'here is', 'voilà': 'there it is', lit: 'bed', place: 'town square', ferme: 'farm', porte: 'door', montre: 'watch', marche: 'step', laisse: 'leash' };
+  const VERBH = { ferme: ['fermer', 'close'], fermes: ['fermer', 'close'], lit: ['lire', 'read'], place: ['placer', 'put'], montre: ['montrer', 'show'], marche: ['marcher', 'walk'], laisse: ['laisser', 'leave'] };
+  const HOMO = { porte: 1, portes: 1, ferme: 1, lit: 1, place: 1, montre: 1, marche: 1, laisse: 1, livre: 0, range: 0, cache: 0, joue: 0, court: 0 };
+  function one(flat, k) {
+    const l = flat[k].l, prev = k > 0 ? flat[k - 1].l : '', prev2 = k > 1 ? flat[k - 2].l : '', next = k + 1 < flat.length ? flat[k + 1].l : '';
+    const G = ARA.glossary || {};
+    const S = subject(flat, k);
+    if (WHOLE[l]) return WHOLE[l];
+    if (/^(son|sa|ses)$/.test(l)) return S.owner === 'f' ? 'her' : S.owner === 'm' ? 'his' : 'his / her';
+    if (/^(le|la|les|l')$/.test(l)) {   // « Elle la met dans son sac » : la = it
+      const subjBefore = !!SUBJ[prev] || prev === 'ne' || (/^[A-ZÀ-Ý]/.test((flat[k - 1] || {}).raw || '') && !DET.test(prev) && !isVerb(prev) && !VERBH[prev]);
+      if (k > 0 && subjBefore && isVerb(next) && !nounEn(next)) return l === 'les' ? 'them' : 'it';
+      if (k > 0 && subjBefore && isVerb(next) && nounEn(next) === null) return l === 'les' ? 'them' : 'it';
+      if (k > 0 && (!!SUBJ[prev] || prev === 'ne') && HOMO[next] != null) return l === 'les' ? 'them' : 'it';
+      return 'the';
+    }
+    if (HOMO[l] === 1) {   // door / is wearing, bed / reads, farm / closes…
+      const afterPron = /^(le|la|les|l')$/.test(prev) && (!!SUBJ[prev2] || prev2 === 'ne');
+      if (DET.test(prev) && !afterPron) return FIX[l] + (l === 'portes' ? 's' : '');
+      if (l === 'portes' && DET.test(prev)) return 'doors';
+      return verbEn(l, flat, k) || FIX[l];
+    }
+    if (l === 'fait' && prev === 'il') return 'it is (weather)';
+    if (l === 'va' && autoV[next] && Object.keys(autoV[next]).some(inf => autoV[next][inf].tags.infinitive)) return 'is going to';
+    const K = ARA.glossKids || {}; if (K[l]) return K[l];
+    if (FIX[l] && HOMO[l] == null) return FIX[l];
+    const n = nounEn(l); if (n && !(isVerb(l) && SUBJ[prev])) return n;
+    if (ARA.soundGloss && ARA.soundGloss[l] && !G[l]) return ARA.soundGloss[l];
+    if (G[l]) { if (isVerb(l) && !/^(est|a|sont|ont|suis|es|ai|as|va|vont|fait|peut|veut|dit)$/.test(l)) { const v = verbEn(l, flat, k); if (v) return v; } return brief(G[l]); }
+    const v = verbEn(l, flat, k); if (v) return v;
+    const g = GL.lookup(l); if (g) return brief(g);
+    // « neuves », « cassées », « longues » : try the word without its feminine / plural ending
+    const tries = [l.replace(/s$/, ''), l.replace(/es$/, ''), l.replace(/e$/, ''), l.replace(/x$/, ''), l.replace(/ves$/, 'f').replace(/ve$/, 'f'), l.replace(/euses?$/, 'eux'), l.replace(/elles?$/, 'el'), l.replace(/ées?$/, 'é'), l.replace(/és$/, 'é')].filter(x => x !== l && x.length > 2);
+    for (const x of tries) { const m = K[x] || nounEn(x) || (G[x] && brief(G[x])) || (GL.lookup(x) && brief(GL.lookup(x))); if (m) return m; }
+    if (/^[A-ZÀ-Ý]/.test(flat[k].raw || '')) return flat[k].raw.replace(/[.,!?;:]/g, '') + ' (a name)';
+    return null;
+  }
+  GL.meaning = function (words, i) {
+    if (!auto) buildAuto();
+    const flat = []; words.forEach((w, wi) => pieces(w).forEach(pc => flat.push({ l: pc, wi: wi, raw: w })));
+    const mine = flat.map((x, k) => k).filter(k => flat[k].wi === i);
+    if (!mine.length) return null;
+    const span = (a, b) => words.slice(flat[a].wi, flat[b].wi + 1).join(' ');
+    // 1. a whole expression (longest first)
+    let best = null;
+    EXPR.forEach(E => { for (let a = 0; a + E.p.length <= flat.length; a++) { if (E.p.every((x, j) => flat[a + j].l === x) && mine.some(k => k >= a && k < a + E.p.length) && (!best || E.p.length > best.n)) best = { n: E.p.length, fr: span(a, a + E.p.length - 1), en: E.en }; } });
+    if (best) return { fr: best.fr, en: best.en };
+    // 1b. the people (and pets) of the neighbourhood: a name is a name
+    const NAMES = { jo: 'Jo', sami: 'Sami', 'inès': 'Inès', 'léo': 'Léo', lila: 'Lila', karim: 'Karim', paul: 'Paul', lina: 'Lina', moustache: 'Moustache', pompon: 'Pompon' };
+    const lw = low(words[i]);
+    if (NAMES[lw] && /^[A-ZÀ-Ý]/.test(words[i]) && i > 0) {
+      const prev = low(words[i - 1]), title = { mamie: 'Grandma', madame: 'Mrs', monsieur: 'Mr' }[prev];
+      return title ? { fr: words[i - 1] + ' ' + words[i], en: title + ' ' + NAMES[lw] + ' (a name)' } : { fr: words[i], en: NAMES[lw] + (lw === 'moustache' || lw === 'pompon' ? ' (a pet’s name)' : ' (a name)') };
+    }
+    if (NAMES[lw] && /^[A-ZÀ-Ý]/.test(words[i]) && lw !== 'moustache') return { fr: words[i], en: NAMES[lw] + ' (a name)' };
+    if (/^(mamie|madame|monsieur)$/.test(lw) && words[i + 1] && NAMES[low(words[i + 1])]) return { fr: words[i] + ' ' + words[i + 1], en: { mamie: 'Grandma', madame: 'Mrs', monsieur: 'Mr' }[lw] + ' ' + NAMES[low(words[i + 1])] + ' (a name)' };
+    // 2. ne … pas / ne … plus / ne … jamais / ni … ni
+    const kNe = flat.findIndex(x => x.l === 'ne' || x.l === 'n\''), NEG = { pas: 'not', plus: 'no longer', jamais: 'never', rien: 'nothing', ni: 'neither … nor' };
+    if (kNe >= 0) { const kP = flat.findIndex((x, k) => k > kNe && k <= kNe + 5 && NEG[x.l]); if (kP >= 0 && mine.some(k => k === kP || (k === kNe && flat[kNe].l === 'ne'))) return { fr: 'ne … ' + flat[kP].l, en: NEG[flat[kP].l] }; }
+    // 3. the word itself (with its elided little word: l’écharpe → the scarf, j’adore → I love, n’est → is not)
+    if (mine.length === 2) {
+      const pre = flat[mine[0]].l, core = one(flat, mine[1]);
+      if (core == null) return { fr: words[i], en: null };
+      const en = pre === 'l\'' ? (/^(it|them|the)\b/.test(core) ? core : 'the ' + core) : pre === 'j\'' ? 'I ' + core.replace(/^(is|am|are) /, 'am ').replace(/^has$/, 'have') : pre === 'n\'' ? core + ' … not' : pre === 'd\'' ? core : pre === 'c\'' ? 'it ' + core : pre === 'm\'' ? core + ' me' : pre === 't\'' ? core + ' you' : core;
+      return { fr: words[i], en };
+    }
+    return { fr: words[i], en: one(flat, mine[0]) };
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -4662,6 +4946,534 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
+<script>/* js/engine/reading.js */
+/* THE READING LADDER — questions drive the reading.
+   Five rungs, like the five stars of La course, with one saved level per child:
+     ★      recognise one familiar written word                 (a hat: « bonnet » or « manteau » ?)
+     ★★     notice one meaningful detail in a phrase             (« le bonnet rouge »: the red hat, not the blue one)
+     ★★★    use a full sentence to choose or to act              (« Mets le bonnet sous la chaise. »)
+     ★★★★   connect information across sentences                 (« … Puis elle donne le panier à Sami. » Qui a le panier ?)
+     ★★★★★  make an inference and support it with evidence       (where should Mamie Jo look? which words helped?)
+   Two independent first-try successes in a row move up; two misses at the current rung ease back one rung.
+   After a miss the next question changes ONE demand (RD.bridge), then a fresh example checks the same skill again.
+   « Read together » (the tutor supplied the words or the meaning) is practice: it never climbs, never counts as a
+   miss, and a fresh example is owed later. Looking a word up is help, never a miss.
+   This file has no DOM: it builds questions as plain data (js/activities/reading.js draws them). */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA = root.ARA || {};
+  const U = ARA.util, FR = ARA.fr;
+  const RD = ARA.reading = {};
+  const LX = () => ARA.lex;
+
+  RD.RUNGS = [
+    { fr: 'Je reconnais un mot', en: 'Recognise one familiar written word' },
+    { fr: 'Je lis un détail', en: 'Notice one meaningful detail in a phrase' },
+    { fr: 'Je lis une phrase et j’agis', en: 'Use a full sentence to choose or act' },
+    { fr: 'Je relie deux phrases', en: 'Connect information across sentences' },
+    { fr: 'Je devine et je le prouve', en: 'Infer, and support it with evidence' }];
+  RD.UP = 2; RD.DOWN = 2;
+  RD.stars = (r) => '★'.repeat(r + 1) + '☆'.repeat(4 - r);
+  RD.startRung = (read) => [0, 1, 2, 2][U.clamp(read || 0, 0, 3)];
+
+  // ---------- the child's saved ladder ----------
+  RD.ensure = function (s) {
+    if (!s.reading) s.reading = { rung: RD.startRung((s.settings || {}).read), streak: 0, misses: 0, log: [], owed: [], known: [], today: null };
+    const R = s.reading; R.log = R.log || []; R.owed = R.owed || []; R.known = R.known || [];
+    return R;
+  };
+  // the ladder in use: today's (when the tutor set a rung « just for today ») or the saved one
+  RD.state = function (s) { const R = RD.ensure(s); return (R.today && R.today.date === U.today()) ? R.today : R; };
+  RD.rung = (s) => RD.state(s).rung;
+  RD.isToday = (s) => RD.state(s) !== RD.ensure(s);
+  RD.setRung = function (s, rung, scope) {
+    const R = RD.ensure(s); rung = U.clamp(rung, 0, 4);
+    if (scope === 'profile') { R.rung = rung; R.streak = 0; R.misses = 0; R.today = null; }
+    else R.today = { date: U.today(), rung: rung, streak: 0, misses: 0 };
+    if (ARA.store) ARA.store.save();
+  };
+  function apply(S, e) {
+    // S = ladder in use; e = log entry. Returns the move (+1, −1, 0).
+    if (e.res === 'together' || e.bridge || e.review || (e.gave && e.res === 'indep')) return 0;
+    if (e.res === 'indep') {
+      if (e.rung < S.rung) return 0;                    // easier than the child's rung: good practice, no climb
+      S.streak++;
+      if (S.streak >= RD.UP && S.rung < 4) { S.rung++; S.streak = 0; S.misses = 0; return 1; }
+      if (S.rung >= 4) S.streak = Math.min(S.streak, RD.UP);
+      return 0;
+    }
+    if (e.rung > S.rung) return 0;                      // harder than the child's rung: not held against them
+    S.streak = 0; S.misses++;
+    if (S.misses >= RD.DOWN && S.rung > 0) { S.rung--; S.misses = 0; return -1; }
+    return 0;
+  }
+  /* Record one finished challenge — once (the caller keeps a flag per challenge).
+     o: { ch, ok (right at the first try), tries, help: null | 'words' | 'sense', look: [words looked up], lessonId, stepId } */
+  RD.record = function (s, o) {
+    const R = RD.ensure(s), S = RD.state(s), ch = o.ch;
+    const e = { t: new Date().toISOString(), date: U.today(), lessonId: o.lessonId || null, stepId: o.stepId || null, cid: ch.id, rung: ch.rung, at: S.rung,
+      kind: ch.kind, q: ch.q || '', text: ch.text || ch.note || '', res: o.help ? 'together' : o.ok ? 'indep' : 'miss', help: o.help || null, tries: o.tries || 0,
+      look: (o.look || []).slice(0, 8), w: (ch.words || [])[0] || null, bank: ch.bank || null, bridge: !!ch.bridge, review: !!ch.review, by: o.by || 'app',
+      snap: { rung: S.rung, streak: S.streak, misses: S.misses, today: RD.isToday(s) } };
+    // ★ / ★★ ask the child to recognise a written word: if the meaning of an answer word was looked up, the answer is
+    // good practice (same reward, never a miss) but it does not count toward moving up
+    const keyW = ch.rung <= 1 ? (ch.opts || []).concat(ch.note && ch.kind === 'pics' ? [ch.note] : []).join(' ').toLowerCase().split(/[^a-zà-ÿœ]+/).filter(w => w.length > 2) : [];
+    e.gave = e.look.some(w => keyW.indexOf(String(w).toLowerCase()) >= 0);
+    e.move = apply(S, e);
+    R.log.push(e); if (R.log.length > 400) R.log.shift();
+    if (e.res === 'indep') (ch.words || []).forEach(w => { if (R.known.indexOf(w) < 0) R.known.push(w); });
+    if (R.known.length > 60) R.known = R.known.slice(-60);
+    // a fresh example is owed after a supported read or a miss, to show the same skill independently
+    if ((e.res === 'together' || e.res === 'miss') && !ch.review) { R.owed.push({ rung: ch.bridge ? ch.of : ch.rung, kind: ch.bridge ? ch.ofKind : ch.kind }); if (R.owed.length > 3) R.owed.shift(); }
+    if (ARA.store) ARA.store.save();
+    return e;
+  };
+  /* The tutor changes their mind about the LAST challenge (read alone ↔ read together): undo its effect, apply the new one. */
+  RD.amend = function (s, cid, help) {
+    const R = RD.ensure(s), e = R.log[R.log.length - 1];
+    if (!e || e.cid !== cid) { const old = R.log.slice().reverse().find(x => x.cid === cid); if (old) { old.help = help || null; if (help) old.res = 'together'; } if (ARA.store) ARA.store.save(); return old || null; }
+    const S = e.snap.today ? (R.today && R.today.date === U.today() ? R.today : R) : R;
+    S.rung = e.snap.rung; S.streak = e.snap.streak; S.misses = e.snap.misses;
+    e.help = help || null; e.res = help ? 'together' : e.tries ? 'miss' : 'indep'; e.by = 'tutor'; if (!help) e.gave = false;   // the tutor saw it: read alone
+    e.move = apply(S, e);
+    if (help && !e.review) R.owed.push({ rung: e.rung, kind: e.kind });
+    if (ARA.store) ARA.store.save();
+    return e;
+  };
+  RD.takeLooks = function () { const l = RD.looks || []; RD.looks = []; return l; };
+  RD.takeOwed = function (s, rung) { const R = RD.ensure(s); const i = R.owed.findIndex(o => o.rung === rung); if (i < 0) return null; return R.owed.splice(i, 1)[0]; };
+
+  /* What the tutor needs to see: the rung, what was read alone, and where help was useful — split into
+     « needed help reading the words » and « read the words but needed help understanding ». */
+  RD.report = function (s, sinceDate) {
+    const R = RD.ensure(s), S = RD.state(s);
+    const log = R.log.filter(e => !sinceDate || e.date >= sinceDate);
+    const short = (e) => (e.text || e.q || '').slice(0, 90);
+    const indep = log.filter(e => e.res === 'indep');
+    // decoding help: the tutor said so, or a miss on a one-word / one-phrase question; meaning help: the tutor said so,
+    // or a miss where the child had to connect or infer (the words were read, the sense was lost)
+    const words = log.filter(e => e.help === 'words' || (e.res === 'miss' && e.rung <= 1));
+    const sense = log.filter(e => e.help === 'sense' || (e.res === 'miss' && e.rung >= 3));
+    const mid = log.filter(e => e.res === 'miss' && e.rung === 2 && !e.help);
+    const looked = {}; log.forEach(e => (e.look || []).forEach(w => { looked[w] = (looked[w] || 0) + 1; }));
+    return { rung: S.rung, saved: R.rung, today: RD.isToday(s), streak: S.streak, misses: S.misses, n: log.length,
+      indep: indep.length, byRung: [0, 1, 2, 3, 4].map(r => indep.filter(e => e.rung === r).length),
+      readAlone: indep.slice(-5).reverse().map(e => ({ rung: e.rung, text: short(e), q: e.q })),
+      helpWords: words.slice(-5).reverse().map(e => ({ rung: e.rung, text: short(e), q: e.q, tutor: e.help === 'words', look: e.look })),
+      helpSense: sense.slice(-5).reverse().map(e => ({ rung: e.rung, text: short(e), q: e.q, tutor: e.help === 'sense', look: e.look })),
+      helpSentence: mid.slice(-3).reverse().map(e => ({ rung: e.rung, text: short(e), q: e.q, look: e.look })),
+      looked: Object.keys(looked).sort((a, b) => looked[b] - looked[a]).slice(0, 12), owed: R.owed.length };
+  };
+
+  // ---------- themes: each lesson reads about its own adventure ----------
+  const WHO = RD.WHO = [{ id: 'sami', n: 'Sami', g: 'm' }, { id: 'ines', n: 'Inès', g: 'f' }, { id: 'leo', n: 'Léo', g: 'm' }, { id: 'mamiejo', n: 'Mamie Jo', g: 'f' }, { id: 'lila', n: 'Madame Lila', g: 'f' }, { id: 'karim', n: 'Monsieur Karim', g: 'm' }];
+  const C4 = ['rouge', 'bleu', 'jaune', 'vert'];
+  RD.THEMES = {
+    vet: { nouns: ['bonnet', 'manteau', 'pull', 'robe', 'chapeau', 'jupe', 'pantalon', 'bottes', 'echarpe', 'chemise', 'casquette'], col: C4.concat(['noir', 'blanc']), room: 'home', carry: ['bonnet', 'pull', 'chapeau', 'echarpe', 'bottes', 'manteau'] },
+    ani: { nouns: ['chat', 'chien', 'lapin', 'poule', 'canard', 'oiseau', 'souris', 'tortue', 'cheval', 'mouton'], col: ['noir', 'blanc', 'marron', 'gris'], room: 'parc', carry: ['chat', 'chien', 'lapin', 'poule', 'souris', 'tortue'], animal: true },
+    nour: { nouns: ['pomme', 'banane', 'fraise', 'poire', 'citron', 'carotte', 'tomate', 'gateau', 'baguette', 'fromage'], num: true, room: 'home', carry: ['pomme', 'banane', 'poire', 'citron', 'carotte', 'tomate', 'baguette', 'fromage'] },
+    meteo: { nouns: ['bottes', 'parapluie', 'bonnet', 'chapeau', 'manteau', 'lunettes', 'echarpe', 'gants', 'casquette', 'pull'], col: C4, room: 'home', carry: ['bonnet', 'chapeau', 'parapluie', 'gants', 'bottes', 'casquette'] },
+    parc: { nouns: ['ballon', 'balle', 'chat', 'chien', 'livre', 'oiseau', 'lapin', 'fleur'], col: C4, room: 'parc', carry: ['ballon', 'balle', 'livre', 'chat', 'chien', 'lapin'] },
+    fete: { nouns: ['cadeau', 'ballon', 'bougie', 'gateau', 'fleur', 'livre', 'tasse', 'assiette', 'drapeau', 'crayon'], num: true, col: C4, room: 'home', carry: ['cadeau', 'ballon', 'livre', 'tasse', 'crayon', 'bougie', 'fleur'] }
+  };
+  const UNIT_THEME = { 1: 'vet', 2: 'ani', 3: 'nour', 4: 'meteo', 5: 'parc', 6: 'fete', 8: 'fete' };
+  const LESSON_THEME = { u7l1: 'vet', u7l2: 'ani', u7l3: 'fete', u7l4: 'parc', u7l5: 'meteo', u7l6: 'nour' };
+  RD.themeOf = (lesson) => (lesson && (LESSON_THEME[lesson.id] || UNIT_THEME[lesson.unit])) || 'vet';
+  const ROOMS = {
+    home: { bg: 'cabane', lands: [{ id: 'L0', t: 'table', c: 'marron', x: 200 }, { id: 'L1', t: 'chaise', c: 'bleu', x: 510 }, { id: 'L2', t: 'panier', x: 810 }], spots: [['sur', 'L0'], ['sous', 'L0'], ['sur', 'L1'], ['sous', 'L1'], ['dans', 'L2']] },
+    parc: { bg: 'parc', lands: [{ id: 'L0', t: 'banc', c: 'vert', x: 200 }, { id: 'L1', t: 'boite', c: 'jaune', x: 510 }, { id: 'L2', t: 'panier', x: 810 }], spots: [['sur', 'L0'], ['sous', 'L0'], ['dans', 'L1'], ['dans', 'L2']] }
+  };
+  RD.ROOMS = ROOMS;
+
+  // ---------- small French helpers ----------
+  const noun = (t) => LX().nouns[t];
+  const le = (spec) => FR.np(spec, { det: 'le' });
+  const un = (spec) => FR.np(spec, { det: 'un' });
+  const son = (spec) => FR.np(spec, { det: 'son' });
+  const Cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const plural = (t) => { const n = noun(t); return !!(n.plOnly || n.pair); };
+  const pro = (t) => plural(t) ? 'les' : noun(t).g === 'f' ? 'la' : 'le';                 // object pronoun
+  const il = (g) => g === 'f' ? 'elle' : 'il';
+  const quel = (t) => (plural(t) ? (noun(t).g === 'f' ? 'Quelles ' : 'Quels ') + noun(t).pl : (noun(t).g === 'f' ? 'Quelle ' : 'Quel ') + noun(t).sg);
+  const que = (name) => /^[AEIOUYÉÈÊIÎHaeiouyéèêh]/.test(name) ? 'qu’' + name : 'que ' + name;   // qu’Inès, que Sami
+  const landSpec = (room, id) => { const l = ROOMS[room].lands.find(x => x.id === id); return { t: l.t }; };
+  const where = (room, spot) => FR.pos(spot[0], landSpec(room, spot[1]));
+  let colCache = null;
+  // a colour only makes a fair « detail » when the drawing really changes with it
+  RD.colourable = function (t) {
+    colCache = colCache || {};
+    if (colCache[t] == null) { try { colCache[t] = ARA.art.item({ t: t, c: 'rouge' }) !== ARA.art.item({ t: t, c: 'bleu' }); } catch (e) { colCache[t] = false; } }
+    return colCache[t];
+  };
+  const colsFor = (theme, t) => noun(t).cat === 'ani' ? ['noir', 'blanc', 'marron', 'gris'] : ((RD.THEMES[theme] || {}).col || C4);
+  const things = (list) => { const l = list.filter(x => noun(x).cat !== 'ani'); return l.length >= 2 ? l : ['livre', 'balle', 'ballon']; };
+  const pool = (theme, tier, key) => { const T = RD.THEMES[theme] || RD.THEMES.vet; const list = (T[key || 'nouns']).filter(t => noun(t) && (noun(t).tier || 0) <= Math.max(1, tier || 0)); return list.length >= 3 ? list : T[key || 'nouns']; };
+  let seq = 0;
+  const mk = (rung, kind, o) => Object.assign({ id: 'c' + Date.now().toString(36) + (seq++).toString(36), rung: rung, kind: kind }, o);
+  const shuffleAns = (rng, list) => { const ord = rng.shuffle(list.map((_, i) => i)); return { list: ord.map(i => list[i]), ans: ord.indexOf(0) }; };   // list[0] is the right one
+  const pick2 = (rng, arr, not) => rng.shuffle(arr.filter(x => not.indexOf(x) < 0));
+
+  // ---------- ★ one familiar word ----------
+  function wordQ(theme, rng, o) {
+    const P = pool(theme, o.tier), cand = P.filter(x => (o.avoid || []).indexOf(x) < 0), t = o.word || rng.pick(cand.length ? cand : P);
+    const other = o.other || pick2(rng, P, [t])[0] || (t === 'bonnet' ? 'manteau' : 'bonnet');
+    if (o.flip == null ? rng() < 0.5 : o.flip) {
+      const a = shuffleAns(rng, [t, other]);
+      return mk(0, 'pics', { q: 'Quelle image va avec le mot ?', note: noun(t).sg, pics: a.list, ans: a.ans, words: [t], text: noun(t).sg });
+    }
+    const a = shuffleAns(rng, [noun(t).sg, noun(other).sg]);
+    return mk(0, 'words', { q: 'Quel mot va avec l’image ?', pic: t, opts: a.list, ans: a.ans, words: [t], text: noun(t).sg });
+  }
+
+  // ---------- ★★ one detail in a phrase (a colour, a number, a place) ----------
+  function detailQ(theme, rng, o) {
+    const T = RD.THEMES[theme] || RD.THEMES.vet, P = pool(theme, o.tier);
+    const modes = [];
+    const colN = P.filter(RD.colourable);
+    if (T.col && colN.length) modes.push('col');
+    if (T.num) modes.push('num');
+    modes.push('pos');
+    const mode = o.mode || rng.pick(modes);
+    if (mode === 'col' && colN.length) {
+      const t = o.word && RD.colourable(o.word) ? o.word : rng.pick(colN), cols = colsFor(theme, t), c = o.c || rng.pick(cols), c2 = rng.pick(cols.filter(x => x !== c));
+      const a = shuffleAns(rng, [{ t: t, c: c }, { t: t, c: c2 }]);
+      return mk(1, 'pics', { q: quel(t) + ' faut-il prendre ?', note: le({ t: t, c: c }), pics: a.list, ans: a.ans, words: [t], text: le({ t: t, c: c }), part: { c: c } });
+    }
+    if (mode === 'num' && T.num) {
+      const t = o.word || rng.pick(P.filter(x => !plural(x))), n = rng.int(1, 3), n2 = n === 1 ? 2 : rng() < 0.5 ? n - 1 : n + 1;
+      const a = shuffleAns(rng, [{ t: t, n: n }, { t: t, n: n2 }]);
+      const phrase = FR.np({ t: t, n: n }, { det: 'num' });
+      return mk(1, 'pics', { q: 'Quelle image va avec les mots ?', note: phrase, pics: a.list, ans: a.ans, words: [t], text: phrase });
+    }
+    // a place: the same thing, here or there
+    const room = o.room || T.room, R = ROOMS[room], t = o.word || rng.pick(pool(theme, o.tier, 'carry'));
+    const spot = o.spot || rng.pick(R.spots), others = R.spots.filter(s2 => s2[1] === spot[1] && s2[0] !== spot[0]);
+    const spot2 = others.length ? rng.pick(others) : rng.pick(R.spots.filter(s2 => s2 !== spot && (s2[0] !== spot[0] || s2[1] !== spot[1])));
+    const sc = (sp) => ({ scene: { bg: R.bg, landmarks: R.lands.filter(l => l.id === sp[1] || l.id === spot[1] || l.id === spot2[1]).map(l => Object.assign({}, l)), objects: [{ id: 'o', spec: { t: t }, pos: sp[0], land: sp[1] }] } });
+    const a = shuffleAns(rng, [sc(spot), sc(spot2)]);
+    return mk(1, 'pics', { q: (plural(t) ? 'Où sont ' : 'Où est ') + le({ t: t }) + ' ?', note: where(room, spot), pics: a.list, ans: a.ans, words: [t], text: where(room, spot), part: { spot: spot } });
+  }
+
+  // ---------- ★★★ a full sentence: read and act ----------
+  function actQ(theme, rng, o) {
+    const T = RD.THEMES[theme] || RD.THEMES.vet, room = o.room || T.room, R = ROOMS[room], C = pool(theme, o.tier, 'carry');
+    const t = o.word || rng.pick(C.filter(x => (o.avoid || []).indexOf(x) < 0).concat(C));
+    const spot = o.spot || rng.pick(R.spots), gi = R.spots.findIndex(s2 => s2[0] === spot[0] && s2[1] === spot[1]);
+    const withCol = !!o.colour && T.col && RD.colourable(t);
+    let tray, spec;
+    if (withCol) { const cs = rng.sample(colsFor(theme, t), 2); spec = { t: t, c: cs[0] }; tray = [spec, { t: t, c: cs[1] }]; }
+    else { spec = { t: t }; tray = [spec, { t: pick2(rng, C, [t])[0] || (t === 'livre' ? 'ballon' : 'livre') }]; }
+    const a = shuffleAns(rng, tray);
+    const sentence = (sp) => T.animal || (noun(t).cat === 'ani') ? Cap(le(spec)) + ' va ' + where(room, sp) + '.' : (o.verb || 'Mets') + ' ' + le(spec) + ' ' + where(room, sp) + '.';
+    const ch = mk(2, 'act', { q: (plural(t) ? 'Où vont ' : 'Où va ') + le({ t: t }) + ' ?', note: sentence(spot), room: room, tray: a.list, obj: a.ans, goal: gi, words: [t], text: sentence(spot), part: { spot: spot, word: t } });
+    if (o.q) ch.q = o.q;
+    if (o.noteText) ch.note = ch.text = o.noteText;
+    if (o.change) {   // spot the changed word: the same note again with ONE word different
+      const alt = R.spots.map((s2, i) => i).filter(i => i !== gi && (R.spots[i][1] === spot[1] || R.spots[i][0] === spot[0]));
+      if (alt.length) { const g2 = rng.pick(alt); ch.change = { note: sentence(R.spots[g2]), goal: g2 }; ch.text += ' → ' + ch.change.note; }
+    }
+    return ch;
+  }
+  // a caption with one mistaken detail: which word puts it right?
+  function fixQ(theme, rng, o) {
+    const T = RD.THEMES[theme] || RD.THEMES.vet, room = T.room, R = ROOMS[room], t = rng.pick(pool(theme, o.tier, 'carry'));
+    const land = rng.pick(R.lands.filter(l => R.spots.filter(s2 => s2[1] === l.id).length >= 2)) || R.lands[0];
+    const two = rng.shuffle(R.spots.filter(s2 => s2[1] === land.id)).slice(0, 2), truth = two[0], lie = two[1];
+    const third = ['sur', 'sous', 'dans', 'devant'].find(p => p !== truth[0] && p !== lie[0]);
+    const caption = Cap(le({ t: t })) + ' est ' + where(room, lie) + '.';
+    const fix = (p) => LX().positions[p].fr;
+    const a = shuffleAns(rng, [fix(truth[0]), fix(third)]);
+    return mk(2, 'words', { q: 'Il y a une erreur. Quel mot faut-il à la place de « ' + fix(lie[0]) + ' » ?', pic: { scene: { bg: R.bg, landmarks: [Object.assign({}, land, { x: 500 })], objects: [{ id: 'o', spec: { t: t }, pos: truth[0], land: land.id }] } }, note: caption, opts: a.list, ans: a.ans, words: [t], text: caption });
+  }
+
+  // ---------- ★★★★ two sentences that must be connected ----------
+  const LINKS = {
+    // who has it in the end
+    give(theme, rng, o) {
+      const [A, B, C] = rng.sample(WHO, 3), t = rng.pick(things(pool(theme, o.tier, 'carry'))), box = rng.pick(['panier', 'boite']);
+      const text = `${A.n} met ${son({ t })} dans ${le({ t: box })}. Puis ${il(A.g)} donne ${le({ t: box })} à ${B.n}.`;
+      const a = shuffleAns(rng, [{ who: B.id }, { who: A.id }, { who: C.id }]);
+      return { text, q: `Qui a ${le({ t: box })} à la fin ?`, pics: a.list, ans: a.ans, words: [t, box], say: `${B.n} a ${le({ t: box })}.`,
+        lit: { text: `${A.n} met ${son({ t })} dans ${le({ t: box })}.`, q: `Où est ${le({ t })} ?`, opts: ['dans ' + le({ t: box }), 'sur la table'], } };
+    },
+    // follow a pronoun
+    pron(theme, rng, o) {
+      const A = rng.pick(WHO), t = rng.pick(pool(theme, o.tier, 'carry').filter(x => noun(x).cat !== 'ani').concat(['livre'])), box = rng.pick(['panier', 'boite']);
+      const text = `${A.n} prend ${un({ t })}. ${Cap(il(A.g))} ${pro(t)} met dans ${le({ t: box })}.`;
+      const a = shuffleAns(rng, [le({ t }), le({ t: box }), A.n]);
+      return { text, q: `Dans la deuxième phrase, « ${pro(t)} », c’est…`, opts: a.list, ans: a.ans, words: [t], say: `« ${Cap(pro(t))} », c’est ${le({ t })}.`,
+        lit: { text: `${A.n} met ${le({ t })} dans ${le({ t: box })}.`, q: `Où est ${le({ t })} ?`, opts: ['dans ' + le({ t: box }), 'sous la chaise'] } };
+    },
+    // the order of two events
+    order(theme, rng, o) {
+      const A = rng.pick(WHO), two = rng.sample(pool(theme, o.tier, 'carry'), 2), first = rng() < 0.5;
+      const verb = (RD.THEMES[theme] || {}).animal ? 'caresse' : theme === 'nour' ? 'prend' : theme === 'vet' || theme === 'meteo' ? 'met' : 'range';
+      const np = (t) => verb === 'met' ? son({ t }) : le({ t });
+      const text = `D’abord, ${A.n} ${verb} ${np(two[0])}. Ensuite, ${il(A.g)} ${verb} ${np(two[1])}.`;
+      const a = shuffleAns(rng, first ? [two[0], two[1]] : [two[1], two[0]]);
+      return { text, q: `Qu’est-ce ${que(A.n)} ${verb} ${first ? 'en premier' : 'en dernier'} ?`, pics: a.list, ans: a.ans, words: two, say: `${first ? 'En premier' : 'En dernier'}, ${il(A.g)} ${verb} ${np(first ? two[0] : two[1])}.`,
+        lit: { text: `${A.n} ${verb} ${np(two[0])}.`, q: `Qu’est-ce ${que(A.n)} ${verb} ?`, pics: [two[0], two[1]] } };
+    },
+    // not this one: that one
+    neg(theme, rng, o) {
+      const A = rng.pick(WHO), T = RD.THEMES[theme] || RD.THEMES.vet, P = pool(theme, o.tier, 'carry'), cn = P.filter(RD.colourable);
+      const verb = T.animal ? 'caresse' : 'prend';
+      let right, wrong, third;
+      if (T.col && cn.length) { const t = rng.pick(cn), cs = rng.sample(colsFor(theme, t), 2), o3 = pick2(rng, P, [t])[0] || 'livre'; right = { t, c: cs[1] }; wrong = { t, c: cs[0] }; third = noun(o3).cat === noun(t).cat && RD.colourable(o3) ? { t: o3, c: cs[1] } : { t: o3 }; }
+      else { const ts = rng.sample(P, 3); right = { t: ts[1] }; wrong = { t: ts[0] }; third = { t: ts[2] }; }
+      const text = `${A.n} ne ${verb} pas ${le(wrong)}. ${Cap(il(A.g))} ${verb} ${le(right)}.`;
+      const a = shuffleAns(rng, [right, wrong, third]);
+      return { text, q: `Qu’est-ce ${que(A.n)} ${verb} ?`, pics: a.list, ans: a.ans, words: [right.t], say: `${Cap(il(A.g))} ${verb} ${le(right)}.`,
+        lit: { text: `${A.n} ${verb} ${le(right)}.`, q: `Qu’est-ce ${que(A.n)} ${verb} ?`, pics: [right, wrong] } };
+    },
+    // two people (or two animals), two details: who is it?
+    who(theme, rng, o) {
+      const T = RD.THEMES[theme] || RD.THEMES.vet;
+      if (T.animal || theme === 'parc') {
+        const R = ROOMS.parc, two = rng.sample(['chat', 'chien', 'lapin', 'poule', 'canard', 'souris'], 2), sp = rng.sample(R.spots, 2), k = rng.int(0, 1);
+        const text = `${Cap(le({ t: two[0] }))} est ${where('parc', sp[0])}. ${Cap(le({ t: two[1] }))} est ${where('parc', sp[1])}.`;
+        const a = shuffleAns(rng, [two[k], two[1 - k]]);
+        return { text, q: `Qui est ${where('parc', sp[k])} ?`, pics: a.list, ans: a.ans, words: two, say: `C’est ${le({ t: two[k] })}.`,
+          lit: { text: `${Cap(le({ t: two[k] }))} est ${where('parc', sp[k])}.`, q: 'Quel animal est-ce ?', pics: [two[k], two[1 - k]] } };
+      }
+      const [A, B, C] = rng.sample(WHO, 3), P = pool(theme, o.tier, 'carry'), two = rng.sample(P, 2), k = rng.int(0, 1), verb = theme === 'vet' || theme === 'meteo' ? 'porte' : 'a';
+      const text = `${A.n} ${verb} ${un({ t: two[0] })}. ${B.n} ${verb} ${un({ t: two[1] })}.`;
+      const a = shuffleAns(rng, [{ who: [A, B][k].id }, { who: [A, B][1 - k].id }, { who: C.id }]);
+      return { text, q: `Qui ${verb} ${un({ t: two[k] })} ?`, pics: a.list, ans: a.ans, words: two, say: `C’est ${[A, B][k].n}.`,
+        lit: { text: `${[A, B][k].n} ${verb} ${un({ t: two[k] })}.`, q: `Qu’est-ce ${que([A, B][k].n)} ${verb} ?`, pics: [two[k], two[1 - k]] } };
+    }
+  };
+  function linkQ(theme, rng, o) {
+    const kinds = Object.keys(LINKS), k = o.link && LINKS[o.link] ? o.link : rng.pick(kinds.filter(x => x !== o.notLink));
+    const d = LINKS[k](theme, rng, o);
+    return mk(3, 'text', Object.assign(d, { link: k }));
+  }
+
+  // ---------- ★★★★★ inference + evidence (hand-written, content/reading-bank.js) ----------
+  function inferQ(theme, rng, o) {
+    const B = (ARA.readingBank || {})[theme] || (ARA.readingBank || {}).vet || [];
+    const fresh = B.filter(x => (o.seen || []).indexOf(x.id) < 0);
+    const it = (o.pin && B.find(x => x.id === o.pin)) || rng.pick(fresh.length ? fresh : B);
+    if (!it) return linkQ(theme, rng, o);
+    const a = shuffleAns(rng, it.pics || it.o);
+    const ch = mk(4, 'text', { bank: it.id, text: it.t, q: it.q, ans: a.ans, words: it.words || [], say: it.say || '', why: it.why || '', lit: it.lit ? { text: it.t, q: it.lit.q, opts: it.lit.o, pics: it.lit.pics } : null });
+    if (it.pics) ch.pics = a.list; else ch.opts = a.list;
+    if (it.evp) { const ord = rng.shuffle(it.evp.map((_, i) => i)); ch.evp = ord.map(i => it.evp[i][0]); ch.evOk = ord.map(i => !!it.evp[i][1]); }
+    else if (it.ev) ch.ev = it.ev.slice();
+    ch.evq = it.evq || 'Quels mots t’ont aidé ?';
+    return ch;
+  }
+
+  const MAKE = [wordQ, detailQ, (theme, rng, o) => (o.fix || (!o.noFix && !o.word && !o.spot && !o.change && !o.colour && rng() < 0.2)) ? fixQ(theme, rng, o) : actQ(theme, rng, o), linkQ, inferQ];
+  /* One fresh challenge at a rung. o: { tier, avoid, seen, pin, word, spot, colour, change … } */
+  RD.make = function (rung, theme, rng, o) { rung = U.clamp(rung, 0, 4); return MAKE[rung](theme, rng, o || {}); };
+
+  /* After a miss: the same reading with ONE demand taken away (it never moves the ladder). */
+  RD.bridge = function (ch, theme, rng, tier) {
+    let b = null; const o = { tier: tier };
+    const w = (ch.words || [])[0];
+    if (ch.kind === 'act') b = detailQ(theme, rng, Object.assign(o, { mode: 'pos', room: ch.room, spot: ch.part && ch.part.spot, word: w }));          // just the place phrase, two places
+    else if (ch.rung >= 3 && ch.lit) { const L2 = ch.lit, list = L2.pics || L2.opts, a = shuffleAns(rng, list); b = mk(2, 'text', { text: L2.text, q: L2.q, ans: a.ans, words: ch.words || [] }); if (L2.pics) b.pics = a.list; else b.opts = a.list; }   // one sentence, a direct question
+    else if (ch.rung === 1 && w) b = wordQ(theme, rng, Object.assign(o, { word: w }));                                                               // just the word
+    else if (ch.rung >= 1) b = RD.make(ch.rung - 1, theme, rng, o);
+    if (!b) return null;
+    b.bridge = true; b.of = ch.rung; b.ofKind = ch.kind;
+    return b;
+  };
+  /* The quick familiar question that opens a lesson: a word the child has already read alone, one rung of effort. */
+  RD.review = function (s, theme, rng, tier) {
+    const R = RD.ensure(s), P = (RD.THEMES[theme] || RD.THEMES.vet).nouns, known = R.known.filter(w => noun(w));
+    const w = known.length ? rng.pick(known.slice(-12)) : P[0];
+    const inTheme = P.indexOf(w) >= 0 ? theme : Object.keys(RD.THEMES).find(k => RD.THEMES[k].nouns.indexOf(w) >= 0) || theme;
+    const ch = (RD.rung(s) >= 2 && RD.colourable(w)) ? detailQ(inTheme, rng, { tier: tier, mode: 'col', word: w }) : wordQ(inTheme, rng, { tier: tier, word: w });
+    ch.review = true;
+    return ch;
+  };
+
+  /* The next challenge for a child, in a lesson. slot: 'warm' | 'exit'; k = how many were done in this step;
+     last = the challenge just finished + how it went. Order: bridge after a miss → an owed fresh example → the rung. */
+  RD.next = function (s, o) {
+    const rng = o.rng, theme = o.theme, tier = o.tier || 0, R = RD.ensure(s), rung = RD.rung(s);
+    if (o.last && o.last.miss && !o.last.ch.bridge && !o.last.ch.review) { const b = RD.bridge(o.last.ch, theme, rng, tier); if (b) return b; }
+    const seen = R.log.map(e => e.bank).filter(Boolean);
+    const base = { tier: tier, seen: seen, avoid: R.log.slice(-4).map(e => e.w).filter(Boolean) };
+    const pin = (o.pins || {})[rung];
+    if (pin && !o.usedPin) { const ch = RD.make(rung, theme, rng, Object.assign(base, pin)); ch.pinned = true; return ch; }
+    const owed = RD.takeOwed(s, rung);
+    if (owed) {   // the same skill, a fresh example, a familiar thing
+      const ch = RD.make(rung, theme, rng, Object.assign(base, rung === 3 && o.last && o.last.ch.link ? { link: o.last.ch.link } : {}));
+      ch.fresh = true; return ch;
+    }
+    const S = RD.state(s);
+    // inside a rung the second question in a row asks a little more (a colour too, or a changed word) — one demand at a time
+    const extra = rung === 2 && S.streak >= 1 ? (rng() < 0.5 ? { colour: true } : { change: true }) : {};
+    if (o.slot === 'exit') extra.noFix = true;      // the exit check is an action: read the clue, put the thing in its place
+    return RD.make(rung, theme, rng, Object.assign(base, extra, o.last && o.last.ch.link ? { notLink: o.last.ch.link } : {}));
+  };
+
+  // ---------- questions made from a passage that is already on the screen (stories) ----------
+  const NUMW = ['deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix'];
+  const lowN = (w) => String(w).toLowerCase().replace(/’/g, '\'');
+  let IDX = null;
+  function index() {
+    if (IDX) return IDX;
+    const nouns = {}, cols = {};
+    Object.keys(LX().nouns).forEach(id => { const n = LX().nouns[id]; if (id.charAt(0) === '_' || !n.en) return; nouns[lowN(n.sg)] = { id, pl: false }; if (n.pl !== n.sg) nouns[lowN(n.pl)] = { id, pl: true }; });
+    Object.keys(LX().colors).forEach(id => { const c = LX().colors[id]; if ((c.tier || 0) > 1 || / /.test(c.m)) return; ['m', 'f', 'mp', 'fp'].forEach(k => { const f = lowN(c[k]); (cols[f] = cols[f] || []).push({ id, k }); }); });
+    const names = {}; [['Sami', 'sami'], ['Inès', 'ines'], ['Léo', 'leo'], ['Jo', 'mamiejo'], ['Lila', 'lila'], ['Karim', 'karim'], ['Paul', 'paul']].forEach(([n, id]) => { names[lowN(n)] = id; });
+    return (IDX = { nouns, cols, names });
+  }
+  const WORD = /[A-Za-zÀ-ÖØ-öø-ÿœŒ]+/g;
+  function scan(sent) {
+    // every word of a sentence with its place: [{w, i (char index), low}]
+    const out = []; let m; WORD.lastIndex = 0;
+    while ((m = WORD.exec(sent))) out.push({ w: m[0], i: m.index, low: lowN(m[0]) });
+    return out;
+  }
+  const blank = (sent, tok) => sent.slice(0, tok.i) + '___' + sent.slice(tok.i + tok.w.length);
+  const swap = (sent, tok, w) => sent.slice(0, tok.i) + w + sent.slice(tok.i + tok.w.length);
+  const vowelStart = (w) => /^[aeiouyhàâéèêëîïôöûüœ]/i.test(w);
+  /* RD.storyQs(text, rung, rng) → 1–2 questions about THIS exact text (so the short version of a story never gets a
+     question about a detail only the long version has). Each: { q, opts | pics, ans, rung, kind:'text', ev? }. */
+  RD.storyQs = function (text, rung, rng, authored) {
+    const sents = ARA.phonics.sentences(FR.typo(text)), X = index();
+    const all = sents.map(scan), flat = [].concat(...all.map((ts, si) => ts.map(t => Object.assign({ si }, t))));
+    const inText = {}; flat.forEach(t => { inText[t.low] = 1; });
+    const nounT = flat.filter(t => X.nouns[t.low] && ARA.lex.nouns[X.nouns[t.low].id].cat !== 'lieu' && !/^(a|est|son|sont|as|orange)$/.test(t.low));
+    const colT = flat.filter(t => X.cols[t.low] && !(t.low === 'orange' && nounT.length === 0));
+    const numT = flat.filter(t => NUMW.indexOf(t.low) >= 0);
+    const nameT = flat.filter(t => X.names[t.low] && /^[A-ZÀ-Ý]/.test(t.w));
+    const qs = [];
+    const add = (r, o) => { qs.push(mk(r, 'text', Object.assign({ onText: true, text: sents.join(' ') }, o))); };
+    const picQ = (r, n) => {   // which picture goes with the text
+      if (!nounT.length) return false;
+      const t = rng.pick(nounT), id = X.nouns[t.low].id, cat = ARA.lex.nouns[id].cat;
+      const others = rng.shuffle(Object.keys(ARA.lex.nouns).filter(k => { const nn = ARA.lex.nouns[k]; return nn.cat === cat && k !== id && nn.en && (nn.tier || 0) <= 1 && !inText[lowN(nn.sg)] && !inText[lowN(nn.pl)]; })).slice(0, n - 1);
+      if (others.length < n - 1) return false;
+      const a = shuffleAns(rng, [id].concat(others));
+      add(r, { q: 'Quelle image va avec le texte ?', pics: a.list, ans: a.ans, words: [id], ev: [t.si] }); return true;
+    };
+    const whoQ = (r) => {
+      if (!nameT.length) return false;
+      const t = rng.pick(nameT), id = X.names[t.low], present = {}; nameT.forEach(x => { present[X.names[x.low]] = 1; });
+      const others = rng.shuffle(['sami', 'ines', 'leo', 'mamiejo', 'lila', 'karim', 'paul'].filter(k => !present[k])).slice(0, r >= 1 ? 2 : 1);
+      const a = shuffleAns(rng, [{ who: id }].concat(others.map(k => ({ who: k }))));
+      add(r, { q: 'Qui est dans le texte ?', pics: a.list, ans: a.ans, words: [], ev: [t.si] }); return true;
+    };
+    const spotQ = (r) => {   // always possible: which word is written in the text
+      const cand = flat.filter(t => t.w.length >= 4); const t = cand.length ? rng.pick(cand) : flat[0]; if (!t) return false;
+      const not = rng.shuffle(['maison', 'jardin', 'soleil', 'école', 'bateau', 'dragon', 'lundi', 'fenêtre', 'musique', 'valise'].filter(w => !inText[w] && Math.abs(w.length - t.w.length) <= 4))[0] || 'dragon';
+      const a = shuffleAns(rng, [t.low, not]);
+      add(r, { q: 'Quel mot est écrit dans le texte ?', opts: a.list, ans: a.ans, words: [], ev: [t.si] }); return true;
+    };
+    const clozeQ = (r, n) => {   // a sentence of the text with one detail missing, and a word bank
+      const tries = rng.shuffle(colT.map(t => ['c', t]).concat(numT.map(t => ['n', t]))).concat(rng.shuffle(nounT.map(t => ['t', t])));
+      for (const [k, t] of tries) {
+        let others = [];
+        if (k === 'c') { const f = X.cols[t.low][0]; others = Object.keys(ARA.lex.colors).filter(c => (ARA.lex.colors[c].tier || 0) === 0 && c !== f.id).map(c => ARA.lex.colors[c][f.k]).filter(w => !inText[lowN(w)]); }
+        else if (k === 'n') others = NUMW.filter(w => !inText[w]).slice(0, 6);
+        else { const me = X.nouns[t.low], nn = ARA.lex.nouns[me.id]; others = Object.keys(ARA.lex.nouns).map(id => ARA.lex.nouns[id]).filter(o2 => o2.cat === nn.cat && o2.id !== nn.id && o2.g === nn.g && o2.en && !o2.plOnly === !nn.plOnly && !o2.pair === !nn.pair && (o2.tier || 0) <= 1).map(o2 => me.pl ? o2.pl : o2.sg).filter(w => !inText[lowN(w)] && vowelStart(w) === vowelStart(t.w)); }
+        others = rng.shuffle(U.uniq(others)).slice(0, n - 1);
+        if (others.length < n - 1) continue;
+        const a = shuffleAns(rng, [t.w].concat(others));
+        add(r, { q: 'Quel mot manque ?', frame: blank(sents[t.si], t), opts: a.list, ans: a.ans, words: k === 't' ? [X.nouns[t.low].id] : [], ev: [t.si] }); return true;
+      }
+      return false;
+    };
+    const STOP = /^(avec|dans|pour|mais|elle|elles|sont|cette|très|tout|tous|toute|être|avoir|chez|plus|bien|aussi|alors|puis|comme|quand|voici|voilà|nous|vous|leur|leurs|encore|déjà|quel|quelle|est-ce|parce|sans|sous|vers|entre|donc|ainsi|faire|fait|veut|peux|peut|dit|sur|les|des|une|son|ses|mes|mon|que|qui|pas|oui|non|là|oh)$/;
+    const anyQ = (r, n) => {   // any telling word of the text is missing; at ★★★ the other choices are words of the same text
+      const cand = flat.filter(t => t.w.length >= 4 && !STOP.test(t.low) && all[t.si].length >= 3 && !/[«»]/.test(sents[t.si]));
+      if (!cand.length) return false;
+      const t = rng.pick(cand), cap = /^[A-ZÀ-Ý]/.test(t.w);
+      const same = U.uniq(flat.filter(x => x.low !== t.low && x.w.length >= 4 && !STOP.test(x.low) && all[t.si].every(y => y.low !== x.low) && /^[A-ZÀ-Ý]/.test(x.w) === cap).map(x => x.w));
+      const proper = cap && t.i > 0 && !/[.!?:«]\s*$/.test(sents[t.si].slice(0, t.i));     // a name in the middle of a sentence
+      const out = proper ? ['Sami', 'Inès', 'Léo', 'Karim', 'Lila', 'Paul', 'Moustache', 'Pompon'].filter(w => !inText[lowN(w)])
+        : ['maison', 'jardin', 'soleil', 'bateau', 'dragon', 'fenêtre', 'musique', 'valise', 'cuisine', 'montagne'].filter(w => !inText[w]).map(w => cap ? Cap(w) : w);
+      const others = (r >= 2 && !proper ? rng.shuffle(same).concat(rng.shuffle(out)) : rng.shuffle(out)).slice(0, n - 1);
+      if (others.length < n - 1) return false;
+      const a = shuffleAns(rng, [t.w].concat(others));
+      add(r, { q: 'Quel mot manque ?', frame: blank(sents[t.si], t), opts: a.list, ans: a.ans, words: [], ev: [t.si] }); return true;
+    };
+    const vfQ = (r) => {   // vrai ou faux: a sentence of the text, sometimes with ONE word changed
+      const decl = sents.map((s2, si) => si).filter(si => /\.$/.test(sents[si].trim()) && all[si].length >= 3 && !/[«»]/.test(sents[si]));
+      const opts2 = [];
+      decl.forEach(si => all[si].forEach(t => {
+        if (X.cols[t.low]) { const f = X.cols[t.low][0]; const alt = rng.shuffle(Object.keys(ARA.lex.colors).filter(c => (ARA.lex.colors[c].tier || 0) === 0 && c !== f.id).map(c => ARA.lex.colors[c][f.k]).filter(w => !inText[lowN(w)]))[0]; if (alt) opts2.push({ si, t, alt }); }
+        else if (NUMW.indexOf(t.low) >= 0) { const alt = rng.shuffle(NUMW.filter(w => !inText[w]))[0]; if (alt) opts2.push({ si, t, alt }); }
+      }));
+      if (!opts2.length) return false;
+      const c = rng.pick(opts2), lie = rng() < 0.6;
+      const stmt = lie ? swap(sents[c.si], c.t, c.t.w === c.t.w.toLowerCase() ? c.alt : Cap(c.alt)) : sents[c.si];
+      add(r, { q: 'Vrai ou faux ?', frame: stmt, opts: ['Vrai', 'Faux'], ans: lie ? 1 : 0, vf: true, words: [], ev: [c.si] }); return true;
+    };
+    rung = U.clamp(rung, 0, 4);
+    if (authored && rung >= 3) {   // hand-written question for this exact text (inference / connecting), when the child is ready for it
+      const a = shuffleAns(rng, authored.o);
+      add(Math.min(rung, authored.rung != null ? authored.rung : 4), { q: authored.q, opts: a.list, ans: a.ans, ev: authored.ev, evq: authored.evq || 'Quelle phrase t’a aidé ?', words: [], say: authored.say || '' });
+      return qs;
+    }
+    if (rung === 0) { picQ(0, 2) || whoQ(0) || spotQ(0); }
+    else if (rung === 1) { clozeQ(1, 2) || anyQ(1, 2) || picQ(1, 3) || whoQ(1) || spotQ(0); }
+    else { (rng() < 0.5 && vfQ(2)) || clozeQ(2, 3) || anyQ(2, 3) || vfQ(2) || picQ(1, 3) || whoQ(1) || spotQ(0); }
+    // stronger readers show WHERE the text says it (the same passage, used again)
+    const q0 = qs[0];
+    if (q0 && sents.length >= 2 && q0.ev) {
+      q0.evq = q0.vf && q0.ans === 1 ? 'Quelle phrase du texte dit la vérité ?' : 'Quelle phrase du texte le dit ?';
+      if (rung >= 3 && q0.rung >= 2) q0.rung = 3; else q0.evSoft = true;       // for beginners, pointing to the sentence is practice: a wrong try costs nothing
+    } else if (q0) delete q0.ev;
+    return qs;
+  };
+
+  // ---------- a note to read during the movement break (the tutor watches what the child does) ----------
+  RD.moveNote = function (rung, rng, pin) {
+    const place = [['sous', 'la chaise'], ['sur', 'la chaise'], ['sous', 'la table'], ['sur', 'la table'], ['dans', 'le sac'], ['derrière', 'la porte']];
+    const a = pin || rng.pick(place.slice(0, 4)), flip = { sous: 'sur', sur: 'sous', dans: 'sur', 'derrière': 'devant' }[a[0]];
+    const P = (p) => p + ' ' + a[1];
+    if (rung <= 0 && pin) { const n = pin[1].replace(/^(la|le|l’) ?/, ''), o2 = n === 'chaise' ? 'table' : 'chaise'; return { q: 'Où faut-il chercher ?', a: n, b: o2, en: 'One familiar word: the child goes and looks at that thing for real. Then change the word and see whether they go somewhere else.' }; }
+    if (rung <= 0) { const v = rng.sample(['Saute !', 'Tourne !', 'Danse !', 'Marche !'], 2); return { q: 'Que dit le mot ?', a: v[0], b: v[1], en: 'One word to read and act out. Then change the word and see if the action changes.' }; }
+    if (rung === 1) return { q: 'Où faut-il chercher ?', a: P(a[0]), b: P(flip), en: 'A phrase. Hide a flashcard there first; the child reads and looks in that place.' };
+    if (rung === 2) return { q: 'Où faut-il chercher ?', a: 'Regarde ' + P(a[0]) + '.', b: 'Regarde ' + P(flip) + '.', en: 'The child reads the note and looks there for real. Then change one word and see whether they change where they look.' };
+    if (rung === 3) return { q: 'Que faut-il faire ?', a: 'Prends une carte. Pose-la ' + P(a[0]) + '.', b: 'Prends une carte. Pose-la ' + P(flip) + '.', en: 'Two linked sentences: « la » is the card. The child does both actions.' };
+    return { q: 'Où est la surprise ?', a: 'La surprise n’est pas sur la table. Elle est sous l’objet où l’on s’assoit.', b: 'La surprise n’est pas sous la chaise. Elle est sur l’objet où l’on mange.', en: 'An inference: « where you sit » = the chair (then « where you eat » = the table). Ask which words helped.' };
+  };
+
+  // ---------- weave reading into every lesson (called by curriculum.addUnit) ----------
+  const T_LIRE = { fr: 'Lis la question, puis lis l’indice. Montre-moi.', en: 'A short reading question at this child’s own rung (★ to ★★★★★). Let them read alone first. If you read the words for them, tap « Read together » below: it still counts as practice, and a fresh example comes back later. Tapping a word shows its English meaning; that is help, never a mistake.', follow: 'Quel mot t’a aidé ?', answers: [] };
+  RD.PINS = {   // the lesson a tutor can open to try the whole flow: the examples of the brief, exactly
+    // warm-up: the hat and its two word cards, then « le bonnet rouge ». Movement: « Regarde sous la chaise. » (then « sur »).
+    // exit check: a new note, « Le bonnet va dans le panier. »: putting the hat in the basket completes the check.
+    u7l1: { warm: { review: { word: 'bonnet', other: 'manteau', flip: false }, 1: { mode: 'col', word: 'bonnet', c: 'rouge' } },
+      exit: { 1: { mode: 'pos', word: 'bonnet', spot: ['dans', 'L2'] }, 4: { pin: 'v1' },
+        last: { word: 'bonnet', spot: ['dans', 'L2'], q: 'Où vas-tu mettre le bonnet ?', noteText: 'Le bonnet va dans le panier.' } },
+      note: ['sous', 'la chaise'] }
+  };
+  RD.weave = function (l) {
+    if (!l || !l.steps || l.steps.some(s => s.woven)) return;
+    const theme = RD.themeOf(l), V = ARA.voyelles || {}, pat = (V.forLesson || {})[l.id] || ((V.order || [])[(l.unit * 4 + l.n) % ((V.order || []).length || 1)]);
+    const mkStep = (id, type, title, extra) => Object.assign({ id: id, type: type, title: title, min: 1, core: true, woven: true, skill: 'lecture', theme: theme, tutor: Object.assign({}, T_LIRE) }, extra || {});
+    const warm = mkStep('lis1', 'lire', 'Le premier indice', { slot: 'warm', goal: 'Warm-up reading: one familiar review question, then one at the child’s rung.' });
+    const exit = mkStep('lis2', 'lire', 'Le dernier indice', { slot: 'exit', goal: 'Exit check: a fresh written clue to read and act on. Doing it completes the check.' });
+    const voy = pat ? mkStep('voy', 'voy', 'Le son du jour', { pat: pat, min: 2, goal: 'One vowel spelling, used at once in a word. You do the talking; nothing is recorded and no voice is needed.',
+      tutor: { fr: 'Regarde ces lettres. Écoute-moi… À toi !', en: 'You model the sound, the child says it with you, then finds it in a word. Your pronunciation cue is just below.', follow: 'Tu entends ce son dans quel autre mot ?', answers: [] } }) : null;
+    const iWarm = l.steps.length && /^(speak|place)$/.test(l.steps[0].type) ? 1 : 0;   // right after the lesson's own opening retrieval
+    l.steps.splice(iWarm, 0, warm);
+    if (voy) { const iStory = l.steps.findIndex(s => s.type === 'story'); l.steps.splice(iStory >= 0 ? iStory + 1 : iWarm + 1, 0, voy); }
+    l.steps.push(exit);
+    l.steps.forEach(s => { if (s.type === 'offscreen') s.readNote = true; });
+    // the reading moments are part of the hour, not added to it: their minutes come off the longest activities
+    let debt = warm.min + exit.min + (voy ? voy.min : 0);
+    for (let round = 0; round < 3 && debt > 0; round++) l.steps.filter(s => !s.woven).sort((a, b) => b.min - a.min).forEach(s => { if (debt > 0 && s.min >= 8) { s.min--; debt--; } });
+    if (l.short) {
+      const sh = l.short.slice(), w0 = l.steps[0] && sh.indexOf(l.steps[0].id) === 0 && iWarm === 1 ? 1 : 0;
+      sh.splice(w0, 0, 'lis1');
+      if (voy) { const st = l.steps.find(s => s.type === 'story'); const k = st ? sh.indexOf(st.id) : -1; sh.splice(k >= 0 ? k + 1 : w0 + 1, 0, 'voy'); }
+      sh.push('lis2');
+      l.short = sh;
+    }
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
 <script>/* js/engine/curriculum.js */
 /* Curriculum registry, step defaults, retrieval ("Rappel") generation, session summaries. */
 (function (root) {
@@ -4671,7 +5483,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
   const CUR = ARA.curriculum = { units: [], lessons: [], byId: {} };
 
   const SKILL = { pick: 'lecture', questions: 'lecture', build: 'lecture', sequence: 'lecture', dress: 'lecture', place: 'lecture', route: 'lecture',
-    speak: 'parole', pack: 'nombres', graph: 'nombres', sort: 'observation', search: 'observation', create: 'creation', story: 'lecture', offscreen: 'mouvement' };
+    lire: 'lecture', voy: 'lecture', speak: 'parole', pack: 'nombres', graph: 'nombres', sort: 'observation', search: 'observation', create: 'creation', story: 'lecture', offscreen: 'mouvement' };
   CUR.skillNames = { lecture: 'Lecture', parole: 'Parole', nombres: 'Nombres', observation: 'Observation', creation: 'Création', mouvement: 'Mouvement' };
   const TUTOR = {
     story: { fr: 'Regarde l’image. Qu’est-ce que tu vois ?', en: 'Read the caption with the student (you read, the student points or echoes). Ask what they notice before moving on.', follow: 'Qu’est-ce qui va se passer ?', answers: ['Je vois…', 'Il y a…'] },
@@ -4695,6 +5507,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     unit.lessons = [];
     lessons.forEach((l, i) => {
       l.unit = unit.n; l.n = i + 1; l.loc = l.loc || unit.loc;
+      if (ARA.reading && ARA.reading.weave) ARA.reading.weave(l);   // reading questions in the warm-up, the middle and the exit check
       l.steps.forEach(s => {
         s.skill = s.skill || SKILL[s.type] || 'lecture';
         s.tutor = Object.assign({}, TUTOR[s.type] || {}, s.tutor || {});
@@ -5468,11 +6281,12 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 
   W.esc = U.esc;
   // Record mastery for the FIRST attempt only of each tag (a later correct answer after a miss is not counted)
-  W.track = function (api, st, tag, keys, ok) {
+  W.track = function (api, st, tag, keys, ok, read) {
     st._trk = st._trk || {};
     if (st._trk[tag]) return;
     st._trk[tag] = 1;
     (keys || []).filter(Boolean).forEach(k => api.item(k, ok));
+    if (read && W.readCredit) W.readCredit(api, st, tag, ok, read);   // a reading question also moves the reading ladder (once)
   };
   W.pic = function (spec, opts) {
     if (spec && spec.person) {
@@ -5504,8 +6318,10 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
      « Sound colours in quizzes » for this child (Tutor › Levels; off by default). */
   W.soundMode = function (ctx) {
     const s = ARA.store && ARA.store.active(); const set = s ? ARA.store.effective(s) : {};
-    if (ctx === 'quiz' && !set.quizSounds) return 'off';
-    return set.sounds || 'sons';
+    if (ctx === 'quiz') return set.quizSounds ? (set.sounds || 'sons') : 'off';
+    // the text a child reads to answer stays clean; colours, silent letters and syllables are one tap away in the
+    // sentence view (the magnifier beside a sentence), which opens with the child's « Lecture en couleurs » setting
+    return ctx === 'focus' ? (set.sounds || 'sons') : 'off';
   };
   W.soundLine = function (sentence) {
     const PH = ARA.phonics, toks = PH.tokens(FR.typo(sentence)), nexts = PH.nextWords(toks);
@@ -5514,12 +6330,12 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
       if (t.space) { const gap = prev && prev.nx ? PH.linkHtml(prev.w, prev.nx) : t.space; prev = null; return gap; }
       if (t.punct) { prev = null; return U.esc(t.punct); }
       k++; prev = { w: t.word, nx: nexts[k] };
-      return PH.soundHtml(t.word, nexts[k]);
+      return `<span class="w" data-w="${U.esc(t.word)}">${PH.soundHtml(t.word, nexts[k])}</span>`;     // tap a word: its meaning (lessons)
     }).join('');
   };
   W.readText = function (text, cls, ctx) {
     const sents = ARA.phonics.sentences(text);
-    return `<div class="readtext rt-${W.soundMode(ctx)} ${cls || ''}">` + sents.map((s, i) => `<span class="sent" data-sent="${U.esc(s)}" role="button" tabindex="0">${W.soundLine(s)}</span>`).join(' ') + `</div>`;
+    return `<div class="readtext rt-${W.soundMode(ctx)} ${cls || ''}">` + sents.map((s, i) => `<span class="sent" data-sent="${U.esc(s)}">${W.soundLine(s)}${W.zoomBtn ? W.zoomBtn(i) : ''}</span>`).join(' ') + `</div>`;
   };
   /* Answer lock for one drawn round: once a right answer is accepted, further taps (the same picture twice, or a
      second picture) do nothing until the next round is drawn. A wrong answer leaves it open for the retry.
@@ -5551,11 +6367,13 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     return null;
   };
   W.bindReadText = function (rootEl, opts) {
-    U.$$('.sent', rootEl).forEach(s => s.addEventListener('click', (e) => { e.stopPropagation(); if (opts && opts.onOpen) opts.onOpen(s); ARA.ui.openFocus(s.dataset.sent, opts); }));
+    // the magnifier beside a sentence opens the sentence view (a tap on a word shows its meaning instead)
+    const open = (s) => { if (opts && opts.onOpen) opts.onOpen(s); ARA.ui.openFocus(s.dataset.sent, opts); };
+    U.$$('.sent', rootEl).forEach(s => s.addEventListener('click', (e) => { if (e.target.closest('.ev-go')) return; if (e.target.closest('.sent-zoom') || e.detail === 0 || !s.querySelector('.sent-zoom')) { e.stopPropagation(); open(s); } }));
   };
   /* Story paragraph: plain, readable text (no sound colours, no crossed-out letters). Each sentence opens the focused
      sentence view; each word carries its position in `spoken` so read-aloud can highlight the word being read. */
-  W.trackText = function (text, cls, at) {
+  W.trackText = function (text, cls, at, o) {
     const PH = ARA.phonics, sents = PH.sentences(text), spoken = sents.join(' ');
     let pos = 0;
     const html = sents.map((s, i) => {
@@ -5563,9 +6381,9 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
         if (t.space) return t.space;
         if (t.punct) return U.esc(t.punct);
         const c = spoken.indexOf(t.word, pos); if (c >= 0) pos = c + t.word.length;
-        return `<span class="tw" data-c="${c}">${U.esc(t.word)}</span>`;
+        return `<span class="tw w" data-c="${c}" data-w="${U.esc(t.word)}">${U.esc(t.word)}</span>`;
       }).join('');
-      return `<span class="sent ${i === at ? 'was' : ''}" data-i="${i}" data-sent="${U.esc(s)}" role="button" tabindex="0">${words}</span>`;
+      return `<span class="sent ${i === at ? 'was' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${words}${W.zoomBtn ? W.zoomBtn(i) : ''}${o && o.ev ? `<button class="ev-go" data-i="${i}">✓ C’est ici</button>` : ''}</span>`;
     }).join(' ');
     return { html: `<div class="readtext rt-off story-plain ${cls || ''}">${html}</div>`, spoken };
   };
@@ -5662,7 +6480,8 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
   };
 
   // Option cards (pictures or text) — returns HTML
-  W.options = function (opts, kind) {
+  W.options = function (opts, kind, words) {
+    if (kind === 'text' && words && W.textOpts) return W.textOpts(opts);     // lessons: tap a word for its meaning, ✓ to answer
     return `<div class="opts n${opts.length}">` + opts.map((o, i) => `<button class="opt" data-i="${i}">${kind === 'text' ? `<span class="opt-text">${U.esc(FR.typo(o))}</span>` : (o.html || W.pic(o))}</button>`).join('') + `</div>`;
   };
 
@@ -5789,16 +6608,16 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     render(el, step, st, api) {
       if (st.i >= st.rounds.length) { el.innerHTML = `<div class="done-panel">${st.chosen.map(c => `<div class="card won">${W.pic(c)}</div>`).join('')}</div>`; return; }
       const r = st.rounds[st.i];
-      const prompt = step.prompt ? `<p class="prompt">${U.esc(FR.typo(api.byBand(step.prompt) || ''))}</p>` : '';
+      const prompt = step.prompt ? `<p class="prompt">${W.words(api.byBand(step.prompt) || '')}</p>` : '';
       const head = (step.note ? `<div class="note-card">${W.readText(r.text)}</div>` : W.readText(r.text, 'big'));
-      const opts = r.textOpts ? `<div class="agree-pic">${W.pic(r.pic)}</div>` + W.options(r.textOpts, 'text') : W.options(r.opts);
+      const opts = r.textOpts ? `<div class="agree-pic">${W.pic(r.pic)}</div>` + W.options(r.textOpts, 'text', true) : W.options(r.opts);
       el.innerHTML = `<div class="pick">${prompt}${head}<div class="round-dots">${st.rounds.map((_, i) => `<span class="${i < st.i ? 'on' : i === st.i ? 'cur' : ''}"></span>`).join('')}</div>${opts}</div>`;
       W.bindReadText(el);
       const keys = ACT.pick.keys(step, r), lock = W.roundLock(), round = st.i;
       U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
         if (lock.done || st.i !== round) return;          // double tap: the round was already answered
         const i = +b.dataset.i;
-        W.track(api, st, 'r' + st.i, keys, i === r.ans);
+        W.track(api, st, 'r' + st.i, keys, i === r.ans, r.textOpts || step.gen === 'pickReview' ? null : { rung: [1, 2, 3, 3][api.b] || 1, text: r.text, step: step });
         if (i === r.ans) {
           lock.done = true;
           U.$$('.opt', el).forEach(x => { x.disabled = x !== b; });
@@ -5841,35 +6660,38 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
       const q = t.qs[st.i];
       let qhtml = '';
       if (q) {
-        if (q.kind === 'evidence') qhtml = `<p class="q">${U.esc(FR.typo(q.q))}</p><p class="hint">Touche la phrase dans le texte.</p>`;
-        else if (q.pics) qhtml = `<p class="q">${U.esc(FR.typo(q.q))}</p>` + W.options(q.pics.map(p => (typeof p === 'string' && /^x:/.test(p)) ? { html: `<span class="ch-pic">${W.storyIcon(W.storyKey(p.slice(2)))}</span><span class="who">${U.esc(FR.typo(p.slice(2)))}</span>` }
+        if (q.kind === 'evidence') qhtml = `<p class="q">${W.words(q.q)}</p><p class="hint">Touche « ✓ C’est ici » à côté de la bonne phrase.</p>`;
+        else if (q.pics) qhtml = `<p class="q">${W.words(q.q)}</p>` + W.options(q.pics.map(p => (typeof p === 'string' && /^x:/.test(p)) ? { html: `<span class="ch-pic">${W.storyIcon(W.storyKey(p.slice(2)))}</span><span class="who">${U.esc(FR.typo(p.slice(2)))}</span>` }
           : (typeof p === 'string' && ARA.characters[p]) ? { html: A.person(ARA.characters[p]) + `<span class="who">${U.esc(ARA.characters[p].name)}</span>` } : A.parse(p)));
-        else qhtml = `<p class="q">${U.esc(FR.typo(q.q))}</p>` + W.options(q.kind === 'vf' ? ['Vrai', 'Faux'] : q.opts, 'text');
+        else qhtml = `<p class="q">${W.words(q.q)}</p>` + W.options(q.kind === 'vf' ? ['Vrai', 'Faux'] : q.opts, 'text', true);
       } else qhtml = `<p class="q">Bravo ! Tu as répondu à toutes les questions.</p>`;
       const sents = ARA.phonics.sentences(t.text);
       const ctx = /^quiz/.test(step.id) ? 'quiz' : null;  // story quizzes (« Les questions ») follow « Sound colours in quizzes »
-      const passage = `<div class="passage ${st.showText ? '' : 'collapsed'}">${t.title ? `<h3>${U.esc(t.title)}</h3>` : ''}<div class="readtext rt-${W.soundMode(ctx)}">${sents.map((s, i) => `<span class="sent ${q && q.kind === 'evidence' ? 'ev' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${W.soundLine(s)}</span>`).join(' ')}</div></div>`;
+      const passage = `<div class="passage ${st.showText ? '' : 'collapsed'}">${t.title ? `<h3>${U.esc(t.title)}</h3>` : ''}<div class="readtext rt-${W.soundMode(ctx)}">${sents.map((s, i) => `<span class="sent ${q && q.kind === 'evidence' ? 'ev' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${W.soundLine(s)}${W.zoomBtn(i)}${q && q.kind === 'evidence' ? `<button class="ev-go" data-i="${i}">✓ C’est ici</button>` : ''}</span>`).join(' ')}</div></div>`;
       el.innerHTML = `<div class="questions">${t.pic ? `<div class="q-pic">${W.storyScene(api.resolveScene(t.pic), api.student, api.ls)}</div>` : ''}` +
         `<button class="toggle-text small">${st.showText ? 'Cacher le texte' : 'Relire le texte'}</button>${passage}` +
         `<div class="qbox"><div class="round-dots">${t.qs.map((_, i) => `<span class="${i < st.i ? 'on' : i === st.i ? 'cur' : ''}"></span>`).join('')}</div>${qhtml}</div></div>`;
       U.$('.toggle-text', el).addEventListener('click', () => { st.showText = !st.showText; api.rerender(); });
       const qkey = q ? (q.kind === 'evidence' ? 'q:ev' : q.kind === 'inference' ? 'q:inf' : 'q:lit') : null;
       const lock = W.roundLock(), round = st.i;
-      U.$$('.sent', el).forEach(s => s.addEventListener('click', () => {
+      const credit = q ? { rung: q.kind === 'inference' || q.kind === 'evidence' ? 4 : [1, 2, 3, 3][api.b] || 1, text: t.text, q: q.q, step: step } : null;
+      U.$$('.sent', el).forEach(s => s.addEventListener('click', (e) => {
+        if (e.target.closest('.sent-zoom')) { ARA.ui.openFocus(s.dataset.sent); return; }      // the magnifier: sentence view
         if (q && q.kind === 'evidence') {
+          if (!(e.target.closest('.ev-go') || e.detail === 0)) return;                          // only « ✓ C’est ici » chooses a sentence
           if (lock.done || st.i !== round) return;
           const good = (Array.isArray(q.ev) ? q.ev : [q.ev]).indexOf(+s.dataset.i) >= 0;
-          W.track(api, st, 'q' + st.i, [qkey], good);
+          W.track(api, st, 'q' + st.i, [qkey], good, credit);
           if (good) { s.classList.add('right'); next(); }
           else { s.classList.add('wrong'); setTimeout(() => s.classList.remove('wrong'), 600); api.wrong('Relis le texte.'); }
-        } else ARA.ui.openFocus(s.dataset.sent);
+        } else if (e.detail === 0) ARA.ui.openFocus(s.dataset.sent);
       }));
       const next = () => { lock.done = true; W.toast(true); st.i++; api.save(); if (st.i >= t.qs.length) api.complete(); api.later(() => api.rerender(), 600); };
       U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
         if (lock.done || st.i !== round) return;
         const i = +b.dataset.i;
         const ok = q.kind === 'vf' ? (i === 0) === !!q.ans : (Array.isArray(q.ans) ? q.ans.indexOf(i) >= 0 : i === q.ans);
-        W.track(api, st, 'q' + st.i, [qkey], ok);
+        W.track(api, st, 'q' + st.i, [qkey], ok, credit);
         if (ok) { b.classList.add('right'); next(); } else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Relis le texte.'); }
       }));
     },
@@ -6633,9 +7455,11 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
           ['voice', prompt, instruction]                                 read with expression (tutor listens)
           ['act',   prompt, instruction]                                 mime / act it out
    Two steps per chapter:
-   · lirechap (📖 reading): the whole paragraph at the child's reading level, in plain text. Tap a sentence: the focused
-     sentence view (the tutor can turn on sound colours / crossed-out silent letters, tap a word for help, play it
-     slowly). Closing it returns to the paragraph with that sentence marked. « J'ai lu ! » finishes the step.
+   · lirechap (📖 reading): the whole paragraph at the child's reading level, in plain text, WITH a question about it
+     (js/engine/reading.js › storyQs, at the child's rung). Answering the question finishes the step: there is no
+     « I have read » button. Tap a word: its meaning. The magnifier beside a sentence: the focused sentence view (the
+     tutor can turn on sound colours / crossed-out silent letters, play it slowly); closing it returns to the
+     paragraph with that sentence marked.
    · chapitre (activities): sentence 1…n, each with its task → partner replay → done.
    The level is fixed when the step starts (st.lv) so a finished step always redraws the text it was done with; an
    unfinished step follows a level change (lesson.js regenerates it). Silent unless the tutor turns on read-aloud for
@@ -6667,24 +7491,30 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     init(step, api) { return { lv: bandOf(api), at: null }; },
     render(el, step, st, api) {
       if (!st.lv) st.lv = bandOf(api);
-      const C = step.chapter, L = levelOf(C, st.lv);
-      const tt = W.trackText(L.lines.join(' '), 'big', st.at);
+      const C = step.chapter, L = levelOf(C, st.lv), RD = ARA.reading, text = L.lines.join(' ');
+      // the question is about exactly the paragraph shown at this level, at the child's rung
+      if (!st.qs) { st.qs = st._done ? [] : RD.storyQs(text, RD.rung(api.s), U.rng((Date.now() >>> 0) || 1), null); st.qi = 0; st.cs = {}; }
+      const q = st.qs[st.qi], ev = !!(q && st.cs && st.cs.phase === 'ev' && q.ev && !q.evp);
+      if (!st.qs.length && !st._done) st._free = true;
+      const tt = W.trackText(text, 'big', st.at, { ev: ev });
       el.innerHTML = `<div class="chapitre lirechap"><div class="ch-head"><span class="ch-icon">📖</span><b>${U.esc(FR.typo(C.title))}</b></div>
         <div class="ch-main"><div class="ch-text"><div class="ch-para">${tt.html}</div>
-          <p class="ch-hint">Lis tout le paragraphe. Touche une phrase pour la lire de près.</p>
-          <div class="row center-row">${voiceOn(api) ? '<button class="btn small say-track" id="ch-say">🔊 Écouter le paragraphe</button>' : ''}${st._done ? '<span class="saved-badge">Bravo ✓</span>' : '<button class="btn big" id="ch-read">J’ai lu ! ✓</button>'}</div>
+          ${voiceOn(api) ? '<div class="row center-row"><button class="btn small say-track" id="ch-say">🔊 Écouter le paragraphe</button></div>' : ''}
+          <div class="qbox" id="rd-box"></div>
+          <p class="ch-hint">Touche un mot pour voir son sens. La loupe ouvre la phrase.</p>
         </div>${scenePane(step, api)}</div></div>`;
       W.bindReadText(el, { plain: true, onOpen: (s) => { st.at = +s.dataset.i; U.$$('.ch-para .sent', el).forEach(x => x.classList.toggle('was', x === s)); api.save(); } });
       bindSay(el, tt, api);
-      const rd = U.$('#ch-read', el);
-      if (rd) rd.onclick = () => { if (st._done) return; stopVoice(api); W.toast(true, 'Bravo !'); api.complete(); api.rerender(); };
+      W.storyRun(el, step, st, api, U.$('.ch-para', el));
     },
     tutorInfo(step, st, api) {
       const lv = st.lv || 'g3', L = levelOf(step.chapter, lv);
+      const q = st.qs && st.qs[st.qi];
       return `<p><b>📖 Reading · level ${LV_EN[lv] || lv}</b> (${L.lines.length} sentences). The story is written at four levels (K · Gr 1 · Gr 2 · Gr 3): same events, simpler or richer French. Change it with the reading level below (just for today or for the profile); an unfinished reading step switches at once.</p>
-        <p>Let the child read the whole paragraph. Tap a sentence to open it up close: there you can turn on 🎨 sound colours or ❌ silent letters, tap a word for help, or (with read-aloud on) play it slowly. Closing it returns to the paragraph with that sentence marked.</p>`;
+        ${q && W.chInfo ? W.chInfo(q) : ''}
+        <p>The paragraph comes with a question: the child reads to answer it, and answering finishes the step. A tap on a word shows its English meaning (never an answer). The magnifier beside a sentence opens it up close: there you can turn on 🎨 sound colours or ❌ silent letters, or (with read-aloud on) play it slowly.</p>`;
     },
-    answers: () => [],
+    answers: (step, st) => { const q = st.qs && st.qs[st.qi]; return q ? [ARA.reading.answerOf(q)] : []; },
     text: (step, st) => levelOf(step.chapter, st.lv || 'g3').lines.join(' ')
   };
 
@@ -6705,7 +7535,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
       let body = '', tt = null;
       if (st.phase === 'read') {
         tt = W.trackText(L.lines.join(' '), 'big', st.at);
-        body = `<div class="ch-para">${tt.html}</div><p class="ch-hint">Touche une phrase pour la lire de près.</p>
+        body = `<div class="ch-para">${tt.html}</div><p class="ch-hint">Touche un mot pour voir son sens. La loupe ouvre la phrase.</p>
           <div class="row center-row">${voiceOn(api) ? '<button class="btn small say-track" id="ch-say">🔊 Écouter le paragraphe</button>' : ''}<button class="btn big" id="ch-back">Retour ▶</button></div>`;
       } else if (st.phase === 'sent') {
         const line = L.lines[st.s], t = L.tasks[st.s], solved = !!st.solved[st.s];
@@ -6762,12 +7592,292 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     }
     if (kind === 'pick' || kind === 'word' || kind === 'link') {
       const [, prompt, choices, hint] = t;
-      const q = kind === 'word' ? `Que veut dire « ${U.esc(FR.typo(prompt))} » ?` : U.esc(FR.typo(prompt));
+      const q = kind === 'word' ? `Que veut dire « ${U.esc(FR.typo(prompt))} » ?` : (W.words ? W.words(prompt) : U.esc(FR.typo(prompt)));
       return `<div class="task-card"><div class="task-kind">${kind === 'word' ? '💬 Le sens' : '❓ La question'}</div><p class="task-q">${q}</p>${opts(choices.split('|'))}${showHint ? `<p class="task-hint">${U.esc(FR.typo(hint))}</p>` : ''}</div>`;
     }
     const [, prompt, how] = t;
     return `<div class="task-card"><div class="task-kind">${kind === 'voice' ? '🎙 Lis avec ta voix' : '🤸 Joue la scène'}</div><p class="task-q">${U.esc(FR.typo(prompt))}</p><p>${U.esc(FR.typo(how))}</p>${solved ? '<span class="saved-badge">✓</span>' : '<button class="btn" id="ch-did">C’est fait ! ✓</button>'}</div>`;
   }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* js/activities/reading.js */
+/* READING QUESTIONS ON SCREEN — the child reads because there is a question to answer, a clue to solve or something
+   to do. No « J’ai lu » button anywhere: a passage always comes with its first question, and answering moves on.
+     W.challenge   draws ONE question of the reading ladder (js/engine/reading.js builds it) and runs it
+     ACT.lire      the short reading moments woven into every lesson (warm-up and exit check)
+     ACT.story     the story picture + its text + a question about THAT text (+ « which sentence says so? »)
+     ACT.voy       « Le son du jour »: one vowel spelling, found in a word, read in a phrase (the tutor does the talking)
+     ACT.offscreen gets a written note to read and act on during the movement break
+   Two kinds of tap, never confused: a WORD shows its English meaning (js/ui/wordcard.js); an ANSWER is chosen with
+   its own ✓ control (or a picture). Looking a word up never answers, never costs a star. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA;
+  const U = ARA.util, A = ARA.art, FR = ARA.fr, W = ARA.widgets, ACT = ARA.acts, RD = ARA.reading, GL = ARA.gloss;
+  const ZOOM = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="#fff" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>';
+  W.zoomBtn = (i) => `<button class="sent-zoom" data-i="${i}" aria-label="Lire cette phrase de près">${ZOOM}</button>`;
+
+  // every French word a child reads can be tapped for its meaning
+  W.words = function (text) { return GL.tokens(FR.typo(String(text == null ? '' : text))).map(t => t.s ? t.s : t.p ? U.esc(t.p) : `<span class="w" data-w="${U.esc(t.w)}">${U.esc(t.w)}</span>`).join(''); };
+  W.picOpt = function (p) {
+    if (p && p.who) { const c = ARA.characters[p.who]; return A.person(c) + `<span class="who">${U.esc(c.name)}</span>`; }
+    return W.pic(p);
+  };
+  // written choices: the words are for looking up, the ✓ bar is for answering
+  W.textOpts = function (list, cls) {
+    return `<div class="opts n${list.length} topts ${cls || ''}">` + list.map((o, i) => `<button class="opt has-w" data-i="${i}"><span class="opt-text">${W.words(o)}</span><span class="opt-go">✓ Je choisis</span></button>`).join('') + `</div>`;
+  };
+  // a passage in plain text: tap a word for its meaning, the magnifier opens the sentence view (sounds, syllables, silent letters)
+  W.passage = function (text, o) {
+    o = o || {};
+    const sents = ARA.phonics.sentences(FR.typo(text));
+    return `<div class="readtext rt-off rd-pass ${o.cls || ''}">` + sents.map((s, i) => `<span class="sent ${o.was === i ? 'was' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${W.words(s)}${W.zoomBtn(i)}${o.ev ? `<button class="ev-go" data-i="${i}">✓ C’est ici</button>` : ''}</span>`).join(' ') + `</div>`;
+  };
+  W.bindPassage = function (rootEl, opts) {
+    U.$$('.sent-zoom', rootEl).forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); const s = b.closest('.sent'); if (opts && opts.onOpen) opts.onOpen(s); ARA.ui.openFocus(s.dataset.sent, {}); }));   // opens with the child's « Lecture en couleurs » setting
+  };
+
+  const picName = (p) => { if (!p) return ''; if (p.who) return ARA.characters[p.who].name; if (p.scene) return ''; const s = A.parse(p); try { return FR.np(s, { det: s.n != null ? 'num' : 'le' }); } catch (e) { return ''; } };
+  RD.answerOf = function (ch) {
+    if (!ch) return '';
+    if (ch.kind === 'act') return ch.note + (ch.change ? ' → ' + ch.change.note : '');
+    if (ch.say) return ch.say;
+    if (ch.opts) return ch.opts[ch.ans];
+    return picName((ch.pics || [])[ch.ans]) || ch.note || '';
+  };
+
+  // ---------- read and act: a thing to put in its place ----------
+  function actHtml(ch, cs) {
+    const R = RD.ROOMS[ch.room], lay = A.sceneLayout({ landmarks: R.lands });
+    const put = cs.put != null ? R.spots[cs.put] : null;
+    const sc = A.scene({ bg: R.bg, landmarks: R.lands.map(l => Object.assign({}, l)), objects: put ? [{ id: 'o', spec: ch.tray[ch.obj], pos: put[0], land: put[1] }] : [] });
+    const zones = cs.phase === 'done' ? '' : R.spots.map((sp, k) => { const a = lay.anchor(sp[0], sp[1]); return a && k !== cs.put ? `<circle class="rd-zone" data-k="${k}" cx="${a[0]}" cy="${a[1] - 22}" r="50" tabindex="0" role="button" aria-label="${U.esc(FR.pos(sp[0], { t: R.lands.find(l => l.id === sp[1]).t }))}"/>` : ''; }).join('');
+    const tray = cs.phase === 'q' ? `<div class="rd-tray">${ch.tray.map((t, i) => `<button class="tray-it ${cs.sel === i ? 'selected' : ''}" data-i="${i}">${W.pic(t)}</button>`).join('')}</div><p class="hint rd-hint">${cs.sel == null ? 'Touche l’objet, puis touche sa place.' : 'Touche sa place.'}</p>` : cs.phase === 'change' ? '<p class="hint rd-hint">Touche la nouvelle place.</p>' : '';
+    return `<div class="rd-act">${tray}<div class="rd-scene">${sc.svg.replace('</svg>', zones + '</svg>')}</div></div>`;
+  }
+
+  /* ---------- ONE CHALLENGE ----------
+     cs (saved with the step): { phase: 'q' | 'change' | 'ev' | 'done', tries, sel, put, look: [words looked up], help, rec }
+     o: { onDone(firstTry), rerender(), passage: element already showing the text (stories) } */
+  W.challenge = function (box, ch, cs, api, o) {
+    o = o || {};
+    cs.phase = cs.phase || 'q'; cs.tries = cs.tries || 0; cs.look = cs.look || [];
+    const ph = cs.phase, isDone = ph === 'done';
+    const qText = ph === 'ev' ? ch.evq : ph === 'change' ? 'Attention, un mot a changé ! Où va-t-il maintenant ?' : ch.q;
+    let h = `<p class="rq">${W.words(qText)}</p>`;
+    if (ch.kind === 'text' && !ch.onText) h += W.passage(ch.text, { ev: ph === 'ev' && !!ch.ev && !ch.evp });
+    if (ch.note) h += `<div class="note-card rd-note ${ph === 'change' ? 'changed' : ''}"><div class="readtext big rt-off">${W.words(ph === 'change' ? ch.change.note : ch.note)}</div></div>`;
+    if (ch.frame) h += `<div class="rd-frame readtext rt-off">${W.words(ch.frame).replace(/_{3,}/, '<span class="gap-box">?</span>')}</div>`;
+    if (ch.pic) h += `<div class="rd-pic">${W.picOpt(ch.pic)}</div>`;
+    if (ch.kind === 'act') h += actHtml(ch, cs);
+    else if (ph === 'ev') h += ch.evp ? W.textOpts(ch.evp, 'ev-opts') : `<p class="hint rd-hint">Touche « ✓ C’est ici » à côté de la bonne phrase.</p>`;
+    else h += ch.opts ? W.textOpts(ch.opts) : ch.pics ? W.options(ch.pics.map(p => ({ html: W.picOpt(p) }))) : '';
+    box.innerHTML = `<div class="rd-ch k-${ch.kind} ph-${ph}">${h}</div>`;
+    W.bindPassage(box);
+    if (isDone) { U.$$('.opt', box).forEach((b, i) => { b.disabled = true; if (i === ch.ans) b.classList.add('right'); }); return; }
+    RD.onLook = (w) => { if (cs.phase !== 'done' && cs.look.indexOf(w) < 0) { cs.look.push(w); api.save(); } };
+    const lock = W.roundLock();
+    const miss = (elx, msg, soft) => { if (!soft) cs.tries++; if (elx) { elx.classList.add('wrong'); setTimeout(() => elx.classList.remove('wrong'), 600); } api.save(); if (soft) W.toast(false, msg); else api.wrong(msg); };
+    const advance = (elx) => {
+      lock.done = true; if (elx) elx.classList.add('right');
+      if (cs.phase === 'q' && ch.change) { cs.phase = 'change'; api.save(); W.toast(true); api.later(() => o.rerender && o.rerender(), 650); return; }
+      if (cs.phase !== 'ev' && (ch.evp || ch.ev)) { cs.phase = 'ev'; api.save(); W.toast(true); api.later(() => o.rerender && o.rerender(), 650); return; }
+      cs.phase = 'done'; api.save(); W.toast(true);
+      if (o.onDone) o.onDone(cs.tries === 0);
+    };
+    RD.current = { ch: ch, cs: cs, api: api, accept: () => { if (cs.phase === 'done') return; cs.byTutor = true; cs.phase = 'done'; api.save(); if (o.onDone) o.onDone(cs.tries === 0); } };
+    U.$$('.opt', box).forEach(b => b.addEventListener('click', () => {
+      if (lock.done) return;
+      const i = +b.dataset.i;
+      if (cs.phase === 'ev') { if (ch.evOk[i]) advance(b); else miss(b, 'Cherche les mots qui donnent la réponse.', !!ch.evSoft); return; }
+      if (i === ch.ans) advance(b); else miss(b, ch.kind === 'text' ? 'Relis le texte.' : 'Relis bien.');
+    }));
+    U.$$('.ev-go', o.passage || box).forEach(b => b.addEventListener('click', (e) => {
+      e.stopPropagation(); if (lock.done || cs.phase !== 'ev') return;
+      const s = b.closest('.sent');
+      if (ch.ev.indexOf(+b.dataset.i) >= 0) advance(s); else miss(s, 'Relis : quelle phrase le dit ?', !!ch.evSoft);
+    }));
+    if (ch.kind === 'act') {
+      U.$$('.tray-it', box).forEach(b => b.addEventListener('click', () => { if (lock.done) return; cs.sel = +b.dataset.i; U.$$('.tray-it', box).forEach(x => x.classList.toggle('selected', x === b)); const hn = U.$('.rd-hint', box); if (hn) hn.textContent = 'Touche sa place.'; api.save(); }));
+      const tap = (z) => {
+        if (lock.done) return;
+        const k = +z.dataset.k, goal = cs.phase === 'change' ? ch.change.goal : ch.goal;
+        if (cs.phase === 'q' && cs.sel == null) { W.toast(false, 'Touche d’abord l’objet.'); return; }
+        if (cs.phase === 'q' && cs.sel !== ch.obj) { const t = U.$(`.tray-it[data-i="${cs.sel}"]`, box); cs.sel = null; U.$$('.tray-it', box).forEach(x => x.classList.remove('selected')); miss(t, 'Relis : quel objet ?'); return; }
+        if (k !== goal) { miss(null, 'Relis : où ?'); z.classList.add('wrong'); setTimeout(() => z.classList.remove('wrong'), 600); return; }
+        cs.put = k; advance(null);
+        if (cs.phase === 'done') api.later(() => o.rerender && o.rerender(), 50);
+      };
+      U.$$('.rd-zone', box).forEach(z => { z.addEventListener('click', () => tap(z)); z.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(z); } }); });
+    }
+  };
+
+  /* A challenge is finished: the ladder moves (or not), reading is credited — once. */
+  W.readDone = function (api, step, ch, cs, ok) {
+    if (cs.rec) return cs.rec;
+    const c = ARA.ui.context();
+    const e = RD.record(api.s, { ch: ch, ok: ok, tries: cs.tries, help: cs.help || null, look: cs.look, lessonId: c && c.lesson.id, stepId: step.id, by: cs.byTutor ? 'tutor' : 'app' });
+    cs.rec = { res: e.res, move: e.move };
+    RD.looks = [];
+    // reading counts toward levelling up: independent success pays most, supported practice still pays
+    ARA.progress.reward(api.s, e.res === 'indep' ? 2 + ch.rung : 1, e.res === 'indep' ? 3 + ch.rung : 1);
+    if (ARA.ui.renderStars) ARA.ui.renderStars();
+    RD.lastDone = { cid: ch.id, text: ch.text || ch.note || ch.q, res: e.res, help: e.help || (e.res === 'miss' || e.gave ? 'x' : ''), gave: !!e.gave };
+    if (e.move > 0) api.later(() => W.toast(true, 'Tu montes ! ' + RD.stars(RD.rung(api.s))), 500);
+    if (e.move < 0) api.later(() => W.toast(true, 'On reprend plus doucement. ' + RD.stars(RD.rung(api.s))), 500);
+    return cs.rec;
+  };
+  /* A reading question of an ordinary lesson activity (pick, questions): the same ladder, the same rules, counted once. */
+  W.readCredit = function (api, st, tag, ok, o) {
+    const c = ARA.ui.context(); if (!c || !o.step) return;
+    const ch = { id: 'ls-' + c.lesson.id + '-' + o.step.id + '-' + tag + '-' + (c.holder.run || 1), rung: o.rung, kind: 'lesson', q: o.q || '', text: o.text || '' };
+    W.readDone(api, o.step, ch, { tries: ok ? 0 : 1, look: RD.takeLooks() }, ok);
+  };
+  const kindEn = { words: 'match a word to a picture', pics: 'read a word or phrase, pick the picture', act: 'read and act', text: 'read and answer' };
+  const chInfo = W.chInfo = (ch) => `<p><b>${RD.stars(ch.rung)}</b> ${U.esc(RD.RUNGS[ch.rung].en)} · ${kindEn[ch.kind] || ''}${ch.review ? ' · <b>familiar review</b> (does not move the ladder)' : ''}${ch.bridge ? ' · <b>one demand taken away</b> after the last miss (does not move the ladder)' : ''}${ch.fresh ? ' · fresh example of the same skill' : ''}</p>` +
+    `<p>Answer: <b>${U.esc(FR.typo(RD.answerOf(ch)))}</b></p>${ch.why ? `<p class="muted">Then ask: ${U.esc(FR.typo(ch.why))}</p>` : ''}`;
+
+  // ---------- LIRE: the warm-up and exit-check reading moments ----------
+  ACT.lire = {
+    init: () => ({ n: 2, k: 0, cur: null, cs: null, hist: [], usedPin: false, last: null }),
+    render(el, step, st, api) {
+      const s = api.s, c = ARA.ui.context(), theme = step.theme || RD.themeOf(c.lesson), tier = api.set.vocab || 0;
+      const pins = (RD.PINS[c.lesson.id] || {})[step.slot] || null;
+      if (!st.cur && st.k < st.n) {
+        const rng = U.rng((Date.now() + st.k * 7919) >>> 0), R = RD.ensure(s);
+        const missed = !!(st.last && st.last.miss);
+        // a new lesson opens with a familiar review question (it never moves the ladder), then resumes at the saved rung
+        if (step.slot === 'warm' && st.k === 0) st.cur = pins && pins.review ? Object.assign(RD.make(0, theme, rng, Object.assign({ tier }, pins.review)), { review: true }) : RD.review(s, theme, rng, tier);
+        // the last clue of the lesson is read and acted on (from ★★★); after a miss the easier bridge comes first
+        else if (step.slot === 'exit' && st.k === st.n - 1 && pins && pins.last && !missed && RD.rung(s) >= 2) st.cur = Object.assign(RD.make(2, theme, rng, Object.assign({ tier }, pins.last)), { pinned: true });
+        else { st.cur = RD.next(s, { rng, theme, tier, slot: step.slot, last: st.last, pins: st.usedPin ? null : pins }); if (st.cur.pinned) st.usedPin = true; }
+        st.cs = {}; api.save();
+      }
+      const dots = `<div class="round-dots">${Array.from({ length: st.n }, (_, i) => `<span class="${i < st.k ? 'on' : i === st.k ? 'cur' : ''}"></span>`).join('')}</div>`;
+      const head = `<div class="rd-head"><span class="rd-stars" aria-label="Niveau de lecture">${RD.stars(RD.rung(s))}</span>${dots}</div>`;
+      if (st.k >= st.n) { RD.current = null; el.innerHTML = `<div class="lire">${head}<div class="done-panel rd-done"><p class="rq">Bravo ! Tu as lu ${step.slot === 'exit' ? 'le dernier indice' : 'pour commencer'}.</p><p class="rd-big">${RD.stars(RD.rung(s))}</p></div></div>`; return; }
+      el.innerHTML = `<div class="lire">${head}<div id="rd-box"></div><p class="rd-tip">Touche un mot pour voir son sens.</p></div>`;
+      const ch = st.cur, cs = st.cs;
+      W.challenge(U.$('#rd-box', el), ch, cs, api, { rerender: () => api.rerender(), onDone: (ok) => {
+        const r = W.readDone(api, step, ch, cs, ok);
+        st.hist.push({ id: ch.id, res: r.res, rung: ch.rung }); st.last = { ch: ch, miss: r.res === 'miss' };
+        st.k++; st.cur = null; st.cs = null; api.save();
+        if (st.k >= st.n) api.complete();
+        api.later(() => api.rerender(), 900);
+      } });
+    },
+    tutorInfo: (step, st) => st.cur ? chInfo(st.cur) : '<p>Both questions are done.</p>',
+    answers: (step, st) => st.cur ? [RD.answerOf(st.cur)] : [],
+    text: (step, st) => st.cur ? (st.cur.text || st.cur.note || '') : ''
+  };
+
+  // ---------- STORY: the picture, the text and a question about that exact text, together ----------
+  const storyQs = (step, st, api) => {
+    if (st.qs) return;
+    const band = api.band, capV = step.cap && (step.cap.k || step.cap.g1 || step.cap.g2 || step.cap.g3) ? U.pickBand(step.cap, band) : null;
+    const vi = Array.isArray(capV) ? api.ver % capV.length : 0, askV = step.ask && step.ask[band];
+    st.qs = RD.storyQs(st.cap, RD.rung(api.s), U.rng((Date.now() >>> 0) || 1), askV ? (Array.isArray(askV) ? askV[vi] : askV) : null);
+    st.qi = 0; st.cs = {};
+  };
+  W.storyRun = function (el, step, st, api, passEl) {
+    // the question box of a story / chapter; returns true while a question is open
+    const box = U.$('#rd-box', el), q = st.qs[st.qi];
+    if (!q) { RD.current = null; if (st.qs.length || st._done) box.innerHTML = `<p class="rq rd-bravo">Bravo ! Tu as trouvé dans le texte.</p>`; else box.classList.add('hidden'); return false; }
+    W.challenge(box, q, st.cs, api, { passage: passEl, rerender: () => api.rerender(), onDone: (ok) => {
+      W.readDone(api, step, q, st.cs, ok);
+      st.qi++; st.cs = {}; api.save();
+      if (st.qi >= st.qs.length) api.complete();
+      api.later(() => api.rerender(), 800);
+    } });
+    return true;
+  };
+  ACT.story = {
+    init: () => ({}),
+    render(el, step, st, api) {
+      const scene = W.storyScene(api.resolveScene(step.scene), api.student, api.ls);
+      if (!st.cap) st.cap = api.byBand(step.cap) || '';
+      if (!st.cap) { st._free = true; el.innerHTML = `<div class="story">${scene}</div>`; return; }
+      storyQs(step, st, api);
+      if (!st.qs.length) { st._free = true; el.innerHTML = `<div class="story">${scene}<div class="caption">${W.passage(st.cap)}</div></div>`; W.bindPassage(el); return; }
+      const q = st.qs[st.qi], ev = !!(q && st.cs && st.cs.phase === 'ev' && q.ev && !q.evp);
+      el.innerHTML = `<div class="story has-q"><div class="story-pic">${scene}</div><div class="story-read"><div class="caption">${W.passage(st.cap, { ev: ev })}</div><div class="qbox" id="rd-box"></div></div></div>`;
+      W.bindPassage(U.$('.caption', el));
+      W.storyRun(el, step, st, api, U.$('.caption', el));
+    },
+    tutorInfo: (step, st) => { const q = st.qs && st.qs[st.qi]; return q ? chInfo(q) + '<p class="muted">The question is about exactly the text on screen. Answering it moves the story on; the text stays for the follow-up.</p>' : ''; },
+    answers: (step, st) => { const q = st.qs && st.qs[st.qi]; return q ? [RD.answerOf(q)] : []; },
+    text: (step, st) => st.cap || ''
+  };
+
+  // ---------- OFF-SCREEN: a note to read, then do for real ----------
+  const off = ACT.offscreen, offRender = off.render;
+  off.init = function (step, api) {
+    if (!step.readNote) return {};
+    const c = ARA.ui.context(), rung = RD.rung(api.s);
+    return { note: RD.moveNote(rung, api.rng, (RD.PINS[c.lesson.id] || {}).note), nr: rung, swap: false, ncs: {} };
+  };
+  off.render = function (el, step, st, api) {
+    offRender(el, step, st, api);
+    if (!st.note) { RD.current = null; return; }
+    const txt = st.swap ? st.note.b : st.note.a, box = U.$('.offscreen', el), ret = U.$('.return', box);
+    const card = U.h(`<div class="move-note"><p class="rq">${W.words(st.note.q)}</p><div class="note-card rd-note ${st.swap ? 'changed' : ''}"><div class="readtext big rt-off">${W.words(txt)}</div></div></div>`);
+    box.insertBefore(card, ret);
+    const key = st.swap ? 'b' : 'a';
+    st.ncs[key] = st.ncs[key] || { look: [], tries: 0 };
+    const cs = st.ncs[key], ch = { id: 'mv-' + step.id + '-' + key + '-' + (st._sig || ''), rung: st.nr, kind: 'move', q: st.note.q, text: txt, note: txt };
+    RD.onLook = (w) => { if (cs.look.indexOf(w) < 0) cs.look.push(w); };
+    // only the tutor can judge this one (the child acts in the room): « Read alone » / « Read together » in the tutor view
+    RD.current = { ch: ch, cs: cs, api: api, tutorOnly: true, accept: () => { if (cs.rec) return; W.readDone(api, step, ch, cs, true); W.toast(true); } };
+  };
+  off.tutorButtons = (step, st) => st.note ? [{ id: 'swap', label: st.swap ? 'Back to the first note' : 'Change one word in the note', fn: (s2) => { s2.swap = !s2.swap; } }] : [];
+  off.tutorInfo = (step, st) => st.note ? `<p><b>Note to read ${RD.stars(st.nr)}:</b> « ${U.esc(FR.typo(st.note.a))} » → then « ${U.esc(FR.typo(st.note.b))} ».</p><p>${U.esc(st.note.en)} Mark it in « Reading » below: nothing is judged by the app here.</p>` : '';
+  off.text = (step, st) => st.note ? (st.swap ? st.note.b : st.note.a) : '';
+
+  // ---------- LES VOYELLES: one spelling, found in a word, read in a phrase ----------
+  const V = () => ARA.voyelles;
+  const spellings = (p) => p.sp.split(' / ').map(x => '« ' + x + ' »').join(' ou ');
+  W.voyInit = function (p, rng) {
+    const yes = rng.shuffle(p.yes.filter(w => w.length > 1)), no = rng.shuffle(p.no), qs = [];
+    const two = (a, b) => { const flip = rng() < 0.5; return { opts: flip ? [b, a] : [a, b], ans: flip ? 1 : 0 }; };
+    qs.push(Object.assign({ q: p.findQ || 'Où vois-tu ' + spellings(p) + ' ?', show: yes[0] }, two(yes[0], no[0])));
+    if (p.pair) { const k = rng() < 0.5 ? 0 : 1, nm = (id) => ARA.lex.nouns[id].sg; qs.push(Object.assign({ q: 'Quel mot va avec l’image ?', pic: p.pair[k], show: nm(p.pair[k]) }, two(nm(p.pair[k]), nm(p.pair[1 - k])))); }
+    qs.push(Object.assign({ q: 'Quel mot a le même son que « ' + yes[1] + ' » ?', show: yes[2] || yes[0] }, two(yes[2] || yes[0], no[1] || no[0])));
+    return { pat: p.id, qs: qs, i: 0, tries: 0 };
+  };
+  const ink = (p) => ((ARA.soundFamilies || {})[p.fams[0]] || [])[2] || '#0060b4';
+  W.voy = function (el, st, hk) {
+    const p = V().byId[st.pat], q = st.qs[st.i], done = st.i >= st.qs.length;
+    const strip = ['Regarde', 'Écoute', 'Dis', 'Trouve', 'Lis'].map((t, i) => `<span class="${(done ? i === 4 : i === 3) ? 'cur' : (i < 3 || done) ? 'on' : ''}"><i>${i + 1}</i>${t}</span>`).join('');
+    let body;
+    if (!done) body = `<div class="qbox"><p class="rq">${W.words(q.q)}</p>${q.pic ? `<div class="rd-pic">${W.pic(q.pic)}</div>` : ''}${W.textOpts(q.opts)}</div>`;
+    else body = `<div class="qbox voy-phrase"><p class="rq">${W.words('Lis avec ton tuteur ou ta tutrice.')}</p><div class="readtext big rt-sons">${W.soundLine(p.phrase)}</div>${p.pic ? `<div class="rd-pic">${W.pic(p.pic)}</div>` : ''}</div>`;
+    el.innerHTML = `<div class="voy" style="--son:${ink(p)}"><div class="voy-strip">${strip}</div><div class="voy-head"><div class="voy-sp">${U.esc(p.sp)}</div><p class="voy-say">${W.words('Écoute ton tuteur ou ta tutrice. Puis dis le son.')}</p></div>${body}</div>`;
+    if (done) return;
+    const lock = W.roundLock();
+    U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
+      if (lock.done) return;
+      const ok = +b.dataset.i === q.ans;
+      if (hk.track) hk.track('v' + st.i, ok);
+      if (!ok) { st.tries++; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); hk.wrong('Regarde bien les lettres.'); return; }
+      lock.done = true; b.classList.add('right');
+      const t = U.$('.opt-text', b); if (t) { t.classList.add('rt-sons'); t.innerHTML = ARA.phonics.soundHtml(q.opts[q.ans], ''); }
+      st.i++; W.toast(true); hk.save();
+      if (st.i >= st.qs.length) hk.done();
+      setTimeout(() => { if (el.isConnected) hk.rerender(); }, 900);
+    }));
+  };
+  W.voyCue = (p) => `<p><b>${U.esc(p.sp)}</b> — ${U.esc(p.cue)}</p><p>Model these words: <b>${U.esc(p.yes.join(' · '))}</b>${p.mute ? ` · silent e: <b>${U.esc(p.mute.join(' · '))}</b>` : ''}. Then the phrase: « ${U.esc(FR.typo(p.phrase))} ».</p>${p.note ? `<p class="muted">${U.esc(p.note)}</p>` : ''}`;
+  ACT.voy = {
+    init: (step, api) => W.voyInit(V().byId[step.pat], api.rng),
+    render(el, step, st, api) {
+      RD.current = null;
+      W.voy(el, st, { wrong: api.wrong, save: api.save, done: () => api.complete(), rerender: () => api.rerender(), track: (tag, ok) => W.track(api, st, tag, ['phon:' + V().byId[st.pat].fams[0]], ok) });
+    },
+    tutorInfo: (step, st) => { const p = V().byId[st.pat || step.pat]; const q = st.qs && st.qs[st.i]; return W.voyCue(p) + (q ? `<p>Answer: <b>${U.esc(q.opts[q.ans])}</b></p>` : '') + '<p class="muted">You do the talking: the app plays no sound here and the child never speaks into the device. More sounds: « Les voyelles » (button below).</p>'; },
+    answers: (step, st) => { const q = st.qs && st.qs[st.i]; return q ? [q.opts[q.ans]] : [V().byId[st.pat].phrase]; },
+    text: (step, st) => V().byId[st.pat || step.pat].phrase
+  };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -7046,6 +8156,225 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 
 </script>
 <!-- curriculum: six units, 24 lessons -->
+<script>/* content/gloss-kids.js */
+/* WORD CARDS for the children's reading: short English meanings for words of the lessons that are not in the
+   lexicon, the verb tables or the tutor glossary. One meaning, the one the lessons use. js/core/gloss.js reads this
+   after its sentence rules (« porte » after « la » is a door; after « elle » it is « is wearing »).
+   tests/content-check.js fails when a word a child can tap has no card: add it here. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA = root.ARA || {};
+  const T = `aboie=barks|accroche=hangs up|accrochons=let’s hang up|accueille=welcomes|actions=actions|affaires=things|affiche=poster|aidé=helped|ailes=wings|ajoute=adds|aliments=foods
+allumer=to light|allumée=lit|allumées=lit|animal=animal|anniversaire=birthday|annonce=announces|annonçais=was announcing|applaudissent=clap|apporter=to bring|apportera=will bring|apportez=bring|apporté=brought|apportent=bring
+apprends-moi=teach me|appuyer=to press|arrose=waters|arrêt=stop|article=item|articles=items|assistant=assistant|assistante=assistant|attentifs=paying attention|attentive=paying attention|attrape=catches|attraper=to catch
+aucune=none|automne=autumn|autour=around|autrice=author|badge=badge|bain=bath|bas=bottom|bat=beats|bataille=battle|bec=beak|belle=beautiful|belles=beautiful|beurre=butter|billet=ticket|bonbons=sweets|bonhomme=little man
+bouche=mouth|bouge=moves|bouger=to move|boules=balls|bout=end|boutique=shop|bras=arm|bravo=well done|brillent=shine|brun=brown|bébé=baby|cabane=cabin|cacher=to hide|cachette=hiding place|cachettes=hiding places
+caché=hidden|cachées=hidden|cachés=hidden|carapace=shell|caresse=strokes|cassé=broken|cassée=broken|cassées=broken|catalogue=catalogue|celui-là=that one|centimètres=centimetres|cercle=circle|cet=this|chacun=each one
+change=changes|changé=changed|chargée=in charge|chasse=hunt|choc=shock|chère=dear|clair=light|classe=class|classes=classes|clin=wink|coche=ticks|compare=compares|comparé=compared|complets=complete|comprendre=to understand
+comptent=count|compté=counted|confie=entrusts|connais=know|connaît=knows|consigne=instruction|continuer=to continue|copie=copies|couteau=knife|couvert=covered|coûtent=cost|crie=shouts|crient=shout|crinière=mane|crié=shouted
+crois=think|croque=bites|créais=was creating|crée=creates|créer=to create|cœur=heart|dedans=inside|dehors=outside|dessert=dessert|dessin=drawing|dessiner=to draw|devine=guess|devinent=guess|deviner=to guess
+devinette=riddle|devinettes=riddles|deviné=guessed|diagramme=chart|distribue=hands out|distribuées=handed out|doucement=gently|doux=soft|douze=twelve|dring=ring ring!|début=beginning|décharge=unloads|décides=decide
+décorations=decorations|décorons=let’s decorate|décoré=decorated|décorée=decorated|décris=describe|décrit=describes|défi=challenge|défilé=fashion show|déneiger=to clear the snow|dépasse=sticks out|dépose=puts down
+dérangé=disturbed|désordre=mess|détail=detail|détaillé=detailed|honneur=honour|ombre=shadow|ombres=shadows|œil=eye|endroit=place|endroits=places|enlevé=taken off|enseignante=teacher|entier=whole|entière=whole
+enveloppe=envelope|environ=about|envoyées=sent|erreur=mistake|essaie=tries|exactement=exactly|famille=family|fauteuil=armchair|fermé=closed|feuilles=leaves|fiche=card|fiches=cards|fier=proud|finalement=in the end
+flotte=floats|flottent=float|foin=hay|foncé=dark|forment=make|forêt=forest|fournitures=supplies|frais=cool|fronce=frowns|féminin=feminine|fêterons=will celebrate|garder=to keep|geste=gesture|glissent=slide
+glisser=to slide|glissé=slipped|grand-père=grandfather|grimpe=climbs|groupe=group|gueule=mouth (of an animal)|habillée=dressed|haut=top|haute=high|heureusement=luckily|humeur=mood|hésite=hesitates|image=picture
+images=pictures|imaginaire=imaginary|incroyables=incredible|indications=directions|insectes=insects|interview=interview|invente=makes up|invite=invites|inviter=to invite|invité=guest|invités=guests|jardinier=gardener
+jeudi=Thursday|joie=joy|joli=pretty|joyeuse=joyful|laine=wool|laissent=leave|laissé=left|laisse-la=leave it|laver=to wash|lecture=reading|lendemain=next day|lever=to lift|ligne=line|liste=list|lunettes=glasses
+là-bas=over there|légume=vegetable|air=air|objet=object|objets=objects|étagère=shelf|étal=market stall|instant=moment|intérieur=inside|expérience=experiment|hiver=winter|magique=magic|magnifique=magnificent
+maillot=swimsuit|maman=mum|manche=sleeve|mannequin=model|mannequins=models|marquant=marking|masculin=masculine|matinée=morning|meilleure=best|mercredi=Wednesday|mesurer=to measure|miam=yum|miaou=meow|miaule=meows
+miaule-t-il=is he meowing|milieu=middle|miroir=mirror|mission=mission|moitié=half|montagne=mountain|moto=motorbike|mouiller=to get wet|mouillé=wet|mouillés=wet|muet=silent|muette=silent|mur=wall|mystère=mystery
+mère=mother|mélange=mixes|mélangent=mix|mélanges=mix|mélangé=mixed up|mélangée=mixed up|mélangées=mixed up|mélangés=mixed up|narrateur=narrator|neigera=will snow|nettoie=cleans|ni=nor|nid=nest|nombre=number
+nombres=numbers|note=note|nouveau=new|nouvel=new|oublie=forgets|oublié=forgotten|ouvre=opens|page=page|paille=straw|pain=bread|pancarte=sign|papiers=papers|paquets=parcels|paragraphes=paragraphs|partage=shares
+partenaire=partner|passage=passage|peau=skin|peindre=to paint|penchant=leaning|pencher=to lean|pensionnaires=residents|petits-enfants=grandchildren|pied=foot|pierre=stone|pile=pile|piquants=spikes|pique-nique=picnic
+piste=trail|placés=placed|plaf=splat!|pleure=cries|pleuvra=will rain|plumes=feathers|poche=pocket|poignet=wrist|poing=fist|pompon=pompom|ponds=lay (eggs)|postale=postcard|postales=postcards|pouces=thumbs|presque=almost
+pressée=in a hurry|preuve=proof|prochain=next|prochaine=next|programme=programme|prononce=pronounces|proposer=to suggest|propre=clean|pyjama=pyjamas|père=father|queue=tail|quitté=left|raconté=told|rangement=tidying up
+rappel=reminder|recherche=search|redis=say again|refait=does again|refuge=animal shelter|relais=relay|relie=links|relire=to reread|relisant=rereading|relisez=reread|relit=rereads|remarque=notices|remplis=fill
+remue=wags|rend-il=does he give back|rendez-vous=meeting|rendort=goes back to sleep|rends=give back|renversé=knocked over|renvoie=sends back|repartent=leave again|repartis=left again|repas=meal|reposent=rest
+représente=shows|ressemblent=look like|retour=return|retourne=goes back|retrouvé=found again|revenir=to come back|reviendra=will come back|reviens=come back|riant=laughing|rit=laughs|rondes=round|roulant=rolling
+roule=rolls|rousse=ginger|rue=street|réagit=reacts|réglés=settled|réparation=repair|répare=repairs|résolu=solved|réveil=alarm clock|salue=greets|satisfaite=satisfied|sautant=jumping|saute=jumps|scolaires=for school
+sec=dry|semblant=pretending|serre=squeezes|sert=serves|servir=to serve|servis=served|signée=signed|soin=care|sol=floor|soldes=sales|soleil=sun|solution=solution|sonne=rings|souffle=blows|soufflé=blown|soulèves=lift
+soupire=sighs|sourcils=eyebrows|souviens=remember|souvient=remembers|spéciale=special|styliste=fashion designer|suivi=followed|surface=surface|surveille=watches over|sèche=dry|assoit=sits down|endort=falls asleep
+envole=flies away|habiller=to get dressed|étonne=is surprised|tableau=board|tablier=apron|tape=taps|tapis=rug|tend=holds out|tendre=to hold out|terminaison=ending|terre=ground|timide=shy|tirent=pull|toc=knock
+touchent=touch|toucher=to touch|touché=touched|touffue=bushy|tour=turn|travers=through|traîneau=sledge|trente=thirty|trier=to sort|trésor=treasure|tuteur=tutor|tutrice=tutor|téléphonent=phone|occuper=to take care of
+unique=only|unité=unit|uns=ones|utilise=uses|vendredi=Friday|vent=wind|ventes=sales|vide=empty|vides=empty|visible=visible|visite=visit|vive=long live|vole=flies|vole-t-il=does it fly|vélo=bike|vérifie=checks
+vérité=truth|yards=yards|âge=age|écrasée=squashed|éliminé=ruled out|étale=spreads out|étiquettes=labels|neuves=new|neuve=new|neufs=new|longues=long|longue=long|oreilles=ears|surprise=surprise|rentrée=back to school
+quels=which|quelles=which|quel=which|quelle=which|sac=bag|frigo=fridge|goûter=snack|biscuit=biscuit|biscuits=biscuits|stylo=pen|manger=to eat|jouer=to play|cahier=notebook|été=summer|très=very|frère=brother|fête=party
+tête=head|fenêtre=window|petit=little|lit=bed|trois=three|noir=black|jaune=yellow|gâteau=cake|enfant=child|jardin=garden|main=hand|maison=house|lait=milk|lune=moon|écrit=written|texte=text|phrase=sentence|mot=word|mots=words
+lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|touche=tap|sens=meaning|choisis=choose|ici=here|aidé=helped|dit=says|manque=is missing|faux=false|vrai=true|indice=clue|deuxième=second|premier=first|dernier=last|fin=end|lis=read|écoute=listen|dis-le=say it|dis=say|oncle=uncle|organise=organises`;
+  const K = ARA.glossKids = {};
+  T.split(/[|\n]/).forEach(x => { const i = x.indexOf('='); if (i > 0) K[x.slice(0, i).trim().replace(/’/g, '\'')] = x.slice(i + 1).trim(); });
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* content/voyelles.js */
+/* LES VOYELLES — one vowel spelling at a time, always inside a real word.
+   The tutor does the talking: every activity works with the voice off and the child never speaks into the device.
+   Each pattern:
+     sp     the spelling shown to the child            fams   the sound it makes (ids of content/phonics-sounds.js: same colours everywhere)
+     cue    how to make the sound, for the tutor (English, shown only in the tutor view)
+     yes    words where this spelling makes this sound  (checked against the app's sound table by tests/content-check.js)
+     no     look-alike words WITHOUT the sound          (for « Où vois-tu … ? » and « le même son que … »)
+     pair   two pictured words to match with their picture: [with the sound, without]
+     phrase a useful phrase to read at once, and (pic) what it shows
+     note   an extra line for the tutor (exceptions worth knowing)
+   forLesson: the pattern each lesson brings in (a word of that lesson). Edit freely; the tests re-check every word. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA = root.ARA || {};
+  const P = [
+    { id: 'a', sp: 'a', fams: ['a'], cue: 'Open your mouth wide, tongue low and flat: “ah” as in “father”, but shorter and brighter.',
+      yes: ['chat', 'sac', 'banane', 'table'], no: ['pull', 'livre'], pair: ['chat', 'chien'], phrase: 'le chat est là', pic: 'chat' },
+    { id: 'e', sp: 'e', fams: ['schwa'], cue: 'Relax everything: a short, soft “uh” with lips slightly rounded (like the a in “about”). At the END of a word the e is usually silent (robe, pomme): it only lets you hear the consonant before it.',
+      yes: ['le', 'petit', 'cheval'], no: ['robe', 'pomme'], findQ: 'Écoute ton tuteur ou ta tutrice. Dans quel mot entends-tu « e » ?', mute: ['robe', 'pomme', 'jupe'], pair: ['cheval', 'robe'], phrase: 'le petit cheval', pic: 'cheval',
+      note: 'Three e’s to tell apart: é in vélo (“ay”), è in mère (“eh”), and the silent final e of robe. In the sentence view the silent letters are red and crossed out.' },
+    { id: 'e_aigu', sp: 'é', fams: ['ay'], cue: 'Smile and say the start of “ay” in “say”, but stop before your mouth glides to “ee”. One pure, tense sound.',
+      yes: ['vélo', 'écharpe', 'été', 'bébé'], no: ['mère', 'robe'], pair: ['echarpe', 'robe'], phrase: 'une écharpe', pic: 'echarpe' },
+    { id: 'e_grave', sp: 'è', fams: ['eh'], cue: 'Open your mouth a little more than for é: “eh” as in “bed”.',
+      yes: ['mère', 'père', 'très', 'frère'], no: ['vélo', 'été'], phrase: 'ma mère et mon père' },
+    { id: 'e_circ', sp: 'ê', fams: ['eh'], cue: 'Same sound as è: “eh” as in “bed”. The little hat (accent circonflexe) does not change the sound here.',
+      yes: ['tête', 'fête', 'fenêtre', 'forêt'], no: ['vélo', 'petit'], phrase: 'un bonnet sur la tête', pic: 'bonnet' },
+    { id: 'i', sp: 'i', fams: ['i'], cue: 'A big smile, tongue high and forward: “ee” as in “see”, short and sharp.',
+      yes: ['lit', 'livre', 'souris', 'petit'], no: ['pull', 'chat'], pair: ['livre', 'pull'], phrase: 'un petit livre', pic: 'livre' },
+    { id: 'y', sp: 'y', fams: ['i'], cue: 'On its own or between consonants, y sounds exactly like i: “ee”.',
+      yes: ['stylo', 'pyjama', 'y'], no: ['pull', 'robe'], phrase: 'il y a un chat', pic: 'chat',
+      note: 'Before a vowel (yeux, crayon) y glides like the y of “yes”. Keep that for later: one sound at a time.' },
+    { id: 'o', sp: 'o', fams: ['oh', 'open'], cue: 'Round your lips and keep them still: “oh” without sliding to “oo” at the end.',
+      yes: ['vélo', 'moto', 'robe', 'pomme'], no: ['pull', 'livre'], pair: ['robe', 'pull'], phrase: 'une robe rose', pic: 'robe:rose',
+      note: 'The o is a little more open before a pronounced consonant (robe, pomme) than at the end of a word (vélo). No need to teach the difference yet.' },
+    { id: 'u', sp: 'u', fams: ['u'], cue: 'Start with eee, then round your lips while you hold the sound. The tongue stays forward; only the lips move.',
+      yes: ['pull', 'jupe', 'lune', 'tortue'], no: ['poule', 'rouge'], findQ: 'Où vois-tu « u » tout seul, sans « o » devant ?', pair: ['pull', 'poule'], phrase: 'une jupe et un pull', pic: 'jupe',
+      note: 'Contrast with ou: for ou the tongue pulls back (“oo” as in “food”); for u it stays forward as for “ee”.' },
+    { id: 'ou', sp: 'ou', fams: ['ou'], cue: 'Lips pushed forward in a small circle, tongue pulled back: “oo” as in “food”.',
+      yes: ['poule', 'rouge', 'sous', 'souris'], no: ['pull', 'robe'], pair: ['poule', 'pull'], phrase: 'le manteau rouge', pic: 'manteau:rouge',
+      note: 'For u (pull): “Start with eee, then round your lips while holding the sound.” Model pull and poule one after the other. The sound comes back in « sous la chaise » during the movement break.' },
+    { id: 'oi', sp: 'oi', fams: ['oi'], cue: 'Two letters, one move: “wa” as in “watch”.',
+      yes: ['oiseau', 'poisson', 'noir', 'trois'], no: ['pomme', 'robe'], pair: ['oiseau', 'pomme'], phrase: 'un poisson noir', pic: 'poisson:noir' },
+    { id: 'eau', sp: 'au / eau', fams: ['oh'], cue: 'Same sound as o: “oh” with still, rounded lips. Three letters (eau), one sound.',
+      yes: ['manteau', 'chapeau', 'jaune', 'gâteau'], no: ['pull', 'lune'], pair: ['chapeau', 'pull'], phrase: 'un chapeau jaune', pic: 'chapeau:jaune' },
+    { id: 'on', sp: 'on', fams: ['on'], cue: 'Say “oh”, then let the air go through your nose. Lips rounded; do not pronounce the n.',
+      yes: ['ballon', 'mouton', 'pantalon', 'citron'], no: ['pomme', 'robe'], pair: ['ballon', 'pomme'], phrase: 'un ballon rond', pic: 'ballon',
+      note: 'Before another vowel the n is pronounced and the vowel is no longer nasal (bonne, banane).' },
+    { id: 'an', sp: 'an / en', fams: ['an'], cue: 'Say “ah” with your mouth open, then let the air go through your nose. Do not pronounce the n.',
+      yes: ['manteau', 'pantalon', 'gants', 'enfant'], no: ['chat', 'lune'], pair: ['manteau', 'chat'], phrase: 'un pantalon blanc', pic: 'pantalon:blanc' },
+    { id: 'in', sp: 'in / ain', fams: ['in'], cue: 'Smile as for “eh” (as in “bed”) and let the air go through your nose. Do not pronounce the n.',
+      yes: ['lapin', 'jardin', 'main', 'pain'], no: ['livre', 'banane'], pair: ['lapin', 'livre'], phrase: 'un lapin dans le jardin', pic: 'lapin' },
+    { id: 'er', sp: '-er', fams: ['ay'], cue: 'At the end of a verb (manger, jouer), and in words like panier, -er sounds exactly like é. The r is silent.',
+      yes: ['manger', 'jouer', 'panier', 'cahier'], no: ['mère', 'vert'], findQ: 'Quel mot finit par « er » ?', phrase: 'un panier pour manger', pic: 'panier',
+      note: 'In a few short words the r is heard and the e opens (mer, hiver, vert). Treat those as their own words.' },
+    { id: 'ai', sp: 'ai', fams: ['eh'], cue: 'Usually “eh” as in “bed” (maison, lait). Two letters, one sound.',
+      yes: ['maison', 'lait', 'fraise', 'chaise'], no: ['chat', 'lune'], pair: ['fraise', 'chat'], phrase: 'une fraise sur la chaise', pic: 'fraise',
+      note: 'With n it becomes the nasal sound of main and pain: a different spelling pattern (in / ain).' }
+  ];
+  ARA.voyelles = {
+    list: P, byId: {}, order: P.map(p => p.id),
+    forLesson: {
+      u1l1: 'u', u1l2: 'o', u1l3: 'an', u1l4: 'e_aigu',
+      u2l1: 'a', u2l2: 'oi', u2l3: 'in', u2l4: 'i',
+      u3l1: 'on', u3l2: 'ai', u3l3: 'er', u3l4: 'e',
+      u4l1: 'eau', u4l2: 'ou', u4l3: 'e_circ', u4l4: 'e_grave',
+      u5l1: 'ou', u5l2: 'y', u5l3: 'in', u5l4: 'oi',
+      u6l1: 'on', u6l2: 'e_aigu', u6l3: 'an', u6l4: 'e_circ',
+      u7l1: 'ou', u7l2: 'u', u7l3: 'er', u7l4: 'e_aigu', u7l5: 'i', u7l6: 'on',
+      u8l1: 'u', u8l2: 'oi'
+    }
+  };
+  P.forEach(p => { ARA.voyelles.byId[p.id] = p; });
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* content/reading-bank.js */
+/* READING BANK — the hand-written passages of the top rung (★★★★★: make an inference, then show the evidence).
+   Rungs ★ to ★★★★ are built from the lexicon by js/engine/reading.js, so they never run out.
+   One list per theme (each lesson reads about its own adventure):
+     t     the passage (two or three short sentences: everything needed to answer is written here)
+     q     the inference question                 o / pics   the choices, the FIRST one is right (they are shuffled on screen)
+     evp   « Quels mots t’ont aidé ? » phrase choices: [words copied from the passage, 1 if it is a real clue]
+           — every genuinely useful clue is marked 1, and the tutor can always accept a spoken explanation
+     ev    or: the numbers of the sentences that are valid evidence (first sentence = 0)
+     lit   a direct question on the same passage, used when the inference was too much (one demand at a time)
+     say   a model answer for the tutor            why   a follow-up to talk about (motive, another way to know)
+   tests/content-check.js checks that every evp phrase is really in its passage and that every word has an English card. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA = root.ARA || {};
+  ARA.readingBank = {
+    vet: [
+      { id: 'v1', t: 'Mamie Jo cherche son manteau rouge. Sur le lit, une manche rouge dépasse de la couverture.', q: 'Où Mamie Jo devrait-elle chercher son manteau ?', o: ['sur le lit', 'dans l’armoire', 'sous la chaise'],
+        evp: [['Sur le lit', 1], ['une manche rouge', 1], ['Mamie Jo cherche', 0]], lit: { q: 'De quelle couleur est le manteau ?', o: ['rouge', 'bleu', 'vert'] },
+        say: 'Sur le lit : on voit une manche rouge.', why: 'Pourquoi est-ce que c’est peut-être son manteau ?', words: ['manteau'] },
+      { id: 'v2', t: 'Sami a très froid aux mains. Sur la table, il y a un bonnet, une écharpe et des gants.', q: 'Qu’est-ce que Sami va prendre ?', pics: ['gants:noir', 'bonnet:bleu', 'echarpe:vert'],
+        evp: [['froid aux mains', 1], ['des gants', 1], ['Sur la table', 0]], lit: { q: 'Où sont les gants ?', o: ['sur la table', 'dans le panier', 'sous le lit'] },
+        say: 'Les gants, parce qu’il a froid aux mains.', why: 'Et s’il avait froid à la tête ?', words: ['gants'] },
+      { id: 'v3', t: 'Inès va à l’école. Il pleut très fort. Elle ne veut pas mouiller ses chaussures neuves.', q: 'Qu’est-ce qu’Inès met aux pieds ?', pics: ['bottes:jaune', 'sandales:rouge', 'chaussettes:blanc'],
+        ev: [1, 2], lit: { q: 'Quel temps fait-il ?', o: ['Il pleut.', 'Il neige.', 'Il fait chaud.'] }, say: 'Ses bottes, parce qu’il pleut.', why: 'Pourquoi pas ses sandales ?', words: ['bottes'] },
+      { id: 'v4', t: 'Léo a deux bonnets : un bleu et un rouge. Aujourd’hui, il veut la même couleur que son manteau rouge.', q: 'Quel bonnet Léo va-t-il mettre ?', pics: ['bonnet:rouge', 'bonnet:bleu', 'manteau:rouge'],
+        evp: [['la même couleur', 1], ['son manteau rouge', 1], ['deux bonnets', 0]], lit: { q: 'Combien de bonnets a Léo ?', o: ['deux', 'un', 'trois'] }, say: 'Le bonnet rouge, comme son manteau.', why: 'Comment le sais-tu ?', words: ['bonnet'] },
+      { id: 'v5', t: 'Madame Lila prépare un cadeau pour Sami. Sami adore le bleu, mais il a déjà un pull bleu. Il n’a pas d’écharpe.', q: 'Quel cadeau Madame Lila va-t-elle choisir ?', pics: ['echarpe:bleu', 'pull:bleu', 'echarpe:rouge'],
+        ev: [1, 2], lit: { q: 'Pour qui est le cadeau ?', o: ['pour Sami', 'pour Léo', 'pour Mamie Jo'] }, say: 'Une écharpe bleue : il adore le bleu et il n’a pas d’écharpe.', why: 'Pourquoi pas un pull bleu ?', words: ['echarpe'] }
+    ],
+    ani: [
+      { id: 'a1', t: 'Il fait beau ce matin. Le bol du chat est vide. Moustache miaule devant la porte de la cuisine.', q: 'Que veut Moustache ?', o: ['manger', 'dormir', 'jouer dehors'],
+        ev: [1, 2], lit: { q: 'Où est Moustache ?', o: ['devant la porte de la cuisine', 'sur le lit', 'dans le jardin'] }, say: 'Il veut manger : son bol est vide.', why: 'Pourquoi miaule-t-il devant la cuisine ?', words: ['chat'] },
+      { id: 'a2', t: 'Il y a des traces de pattes sur le tapis. Elles vont jusqu’au panier du chien.', q: 'Qui a marché sur le tapis ?', pics: ['chien:marron', 'chat:noir', 'poisson:rouge'],
+        evp: [['des traces de pattes', 1], ['jusqu’au panier du chien', 1], ['sur le tapis', 0]], lit: { q: 'Où vont les traces ?', o: ['jusqu’au panier du chien', 'jusqu’à la porte', 'jusqu’au jardin'] }, say: 'Le chien : les traces vont jusqu’à son panier.', why: 'Le chat a des pattes aussi. Quel indice change tout ?', words: ['chien'] },
+      { id: 'a3', t: 'Qui suis-je ? J’ai de longues oreilles. J’adore les carottes.', q: 'Qui suis-je ?', pics: ['lapin:blanc', 'chat:noir', 'poule'],
+        evp: [['de longues oreilles', 1], ['J’adore les carottes', 1], ['Qui suis-je', 0]], lit: { q: 'Qu’est-ce que cet animal adore ?', pics: ['carotte', 'fromage', 'poisson:rouge'] }, say: 'Un lapin : de longues oreilles et des carottes.', why: 'Quel indice t’aide le plus ?', words: ['lapin'] },
+      { id: 'a4', t: 'Qui suis-je ? Je vis à la ferme. Le matin, je donne des œufs.', q: 'Qui suis-je ?', pics: ['poule', 'vache', 'chat:noir'],
+        evp: [['je donne des œufs', 1], ['Je vis à la ferme', 1], ['Le matin', 0]], lit: { q: 'Où vit cet animal ?', o: ['à la ferme', 'dans la mer', 'dans la forêt'] }, say: 'Une poule : elle donne des œufs.', why: 'La vache vit à la ferme aussi. Quel indice change tout ?', words: ['poule'] },
+      { id: 'a5', t: 'Le chien de Sami tourne autour de la porte. Il tient sa laisse dans la gueule.', q: 'Que veut le chien ?', o: ['sortir se promener', 'manger', 'dormir'],
+        evp: [['autour de la porte', 1], ['sa laisse', 1], ['Le chien de Sami', 0]], lit: { q: 'Qu’est-ce que le chien tient ?', o: ['sa laisse', 'sa balle', 'son os'] }, say: 'Il veut sortir : il a sa laisse et il attend à la porte.', why: 'À quoi sert une laisse ?', words: ['chien'] },
+      { id: 'a6', t: 'Qui suis-je ? Je porte ma maison sur mon dos. Je marche très lentement.', q: 'Qui suis-je ?', pics: ['tortue', 'lapin:blanc', 'cheval'],
+        evp: [['ma maison sur mon dos', 1], ['très lentement', 1], ['Qui suis-je', 0]], lit: { q: 'Comment marche cet animal ?', o: ['très lentement', 'très vite', 'en sautant'] }, say: 'Une tortue : sa maison est sur son dos.', why: 'Quel animal est très rapide ?', words: ['tortue'] }
+    ],
+    nour: [
+      { id: 'n1', t: 'La liste dit : trois pommes, deux bananes et une poire. Dans le panier, il y a trois pommes et une poire.', q: 'Qu’est-ce qu’il manque dans le panier ?', o: ['deux bananes', 'trois pommes', 'une poire'],
+        evp: [['deux bananes', 1], ['trois pommes et une poire', 1], ['La liste dit', 0]], lit: { q: 'Combien de pommes y a-t-il dans le panier ?', o: ['trois', 'deux', 'une'] }, say: 'Il manque les deux bananes.', why: 'Comment as-tu comparé la liste et le panier ?', words: ['banane'] },
+      { id: 'n2', t: 'Monsieur Karim range ses fruits. Il met les fruits jaunes ensemble. Il a une banane dans la main.', q: 'À côté de quel fruit va-t-il poser la banane ?', pics: ['citron', 'fraise', 'tomate'],
+        ev: [1, 2], lit: { q: 'Qui range les fruits ?', o: ['Monsieur Karim', 'Sami', 'Mamie Jo'] }, say: 'À côté du citron : il est jaune comme la banane.', why: 'De quelle couleur est une banane ?', words: ['banane', 'citron'] },
+      { id: 'n3', t: 'Léo veut faire un gâteau aux fraises. Dans le frigo, il y a du lait, des œufs et du beurre.', q: 'Qu’est-ce que Léo doit acheter ?', o: ['des fraises', 'des œufs', 'du lait'],
+        evp: [['un gâteau aux fraises', 1], ['du lait, des œufs et du beurre', 1], ['Léo veut', 0]], lit: { q: 'Qu’est-ce que Léo veut faire ?', o: ['un gâteau', 'une soupe', 'une salade'] }, say: 'Des fraises : il n’y en a pas dans le frigo.', why: 'Qu’est-ce qu’il a déjà ?', words: ['fraise'] },
+      { id: 'n4', t: 'C’est l’heure du goûter. Inès a quatre biscuits. Elle en donne un à Sami et un à Léo.', q: 'Combien de biscuits reste-t-il à Inès ?', o: ['deux', 'trois', 'quatre'],
+        ev: [1, 2], lit: { q: 'À qui Inès donne-t-elle des biscuits ?', o: ['à Sami et à Léo', 'à Mamie Jo', 'à Moustache'] }, say: 'Deux : quatre moins deux.', why: 'Montre-moi avec tes doigts.', words: ['biscuit'] },
+      { id: 'n5', t: 'Mamie Jo veut faire une soupe orange. Au marché, elle regarde les tomates, les carottes et les citrons.', q: 'Quel légume va-t-elle acheter ?', pics: ['carotte', 'tomate', 'citron'],
+        evp: [['une soupe orange', 1], ['les carottes', 1], ['Au marché', 0]], lit: { q: 'Où est Mamie Jo ?', o: ['au marché', 'à la maison', 'au parc'] }, say: 'Des carottes : elles sont orange.', why: 'Et pour une soupe rouge ?', words: ['carotte'] }
+    ],
+    meteo: [
+      { id: 'm1', t: 'Sami regarde par la fenêtre. Dans la rue, les gens marchent avec des parapluies.', q: 'Quel temps fait-il ?', o: ['Il pleut.', 'Il neige.', 'Il fait chaud.'],
+        evp: [['avec des parapluies', 1], ['par la fenêtre', 0], ['Sami regarde', 0]], lit: { q: 'Qui regarde par la fenêtre ?', o: ['Sami', 'Inès', 'Léo'] }, say: 'Il pleut : les gens ont des parapluies.', why: 'Quand est-ce qu’on prend un parapluie ?', words: ['parapluie'] },
+      { id: 'm2', t: 'Ce matin, tout est blanc dans le jardin. Inès met son bonnet et ses gants.', q: 'Quel temps fait-il ?', o: ['Il neige.', 'Il pleut.', 'Il fait chaud.'],
+        evp: [['tout est blanc', 1], ['son bonnet et ses gants', 1], ['Ce matin', 0]], lit: { q: 'Qu’est-ce qu’Inès met ?', o: ['son bonnet et ses gants', 'son maillot', 'ses sandales'] }, say: 'Il neige : tout est blanc et elle met un bonnet.', why: 'Pourquoi met-elle des gants ?', words: ['bonnet', 'gants'] },
+      { id: 'm3', t: 'Léo prépare son sac. Il prend son maillot, sa casquette et ses lunettes de soleil.', q: 'Où va Léo ?', o: ['à la plage', 'à l’école', 'dans la neige'],
+        evp: [['son maillot', 1], ['ses lunettes de soleil', 1], ['Léo prépare son sac', 0]], lit: { q: 'Qu’est-ce que Léo prépare ?', o: ['son sac', 'un gâteau', 'son lit'] }, say: 'À la plage : il prend son maillot.', why: 'Qu’est-ce qu’il mettrait dans son sac pour la neige ?', words: ['maillot', 'casquette'] },
+      { id: 'm4', t: 'Mamie Jo se promène sur la place. Le vent souffle très fort. Son chapeau n’est plus sur sa tête.', q: 'Qu’est-ce qui s’est passé ?', o: ['Le vent a emporté le chapeau.', 'Mamie Jo a rangé son chapeau.', 'Il pleut sur le chapeau.'],
+        ev: [1, 2], lit: { q: 'Où est Mamie Jo ?', o: ['sur la place', 'à la maison', 'au marché'] }, say: 'Le vent a emporté son chapeau.', why: 'Où est le chapeau maintenant, à ton avis ?', words: ['chapeau'] },
+      { id: 'm5', t: 'Il fait très chaud aujourd’hui. Sami hésite entre son pull et son t-shirt.', q: 'Qu’est-ce que Sami va mettre ?', pics: ['tshirt:jaune', 'pull:rouge', 'manteau:bleu'],
+        evp: [['Il fait très chaud', 1], ['son t-shirt', 1], ['Sami hésite', 0]], lit: { q: 'Quel temps fait-il ?', o: ['Il fait chaud.', 'Il neige.', 'Il pleut.'] }, say: 'Son t-shirt, parce qu’il fait très chaud.', why: 'Quand est-ce qu’on met un pull ?', words: ['tshirt', 'pull'] }
+    ],
+    parc: [
+      { id: 'p1', t: 'Léo cache le ballon dans le parc. Le ballon n’est ni sous le banc ni derrière l’arbre. Il reste un seul endroit : le buisson.', q: 'Où est le ballon ?', o: ['derrière le buisson', 'sous le banc', 'derrière l’arbre'],
+        ev: [1, 2], lit: { q: 'Qui cache le ballon ?', o: ['Léo', 'Sami', 'Inès'] }, say: 'Derrière le buisson : c’est le seul endroit qui reste.', why: 'Comment as-tu éliminé les autres endroits ?', words: ['ballon'] },
+      { id: 'p2', t: 'Le toboggan est tout mouillé. Inès veut garder sa robe sèche.', q: 'Est-ce qu’Inès va glisser sur le toboggan ?', o: ['Non, pas maintenant.', 'Oui, tout de suite.'],
+        evp: [['tout mouillé', 1], ['garder sa robe sèche', 1], ['Le toboggan', 0]], lit: { q: 'Comment est le toboggan ?', o: ['mouillé', 'sec', 'cassé'] }, say: 'Non : le toboggan est mouillé et elle veut rester sèche.', why: 'Que peut-elle faire à la place ?', words: ['toboggan', 'robe'] },
+      { id: 'p3', t: 'C’est l’après-midi au parc. Moustache voit un oiseau dans l’arbre. Il ne bouge plus et regarde vers le haut.', q: 'Que veut faire Moustache ?', o: ['attraper l’oiseau', 'dormir sur le banc', 'boire à la fontaine'],
+        ev: [1, 2], lit: { q: 'Où est l’oiseau ?', o: ['dans l’arbre', 'sur le banc', 'dans la fontaine'] }, say: 'Il veut attraper l’oiseau : il le regarde sans bouger.', why: 'Pourquoi est-ce qu’il ne bouge plus ?', words: ['oiseau'] },
+      { id: 'p4', t: 'L’indice dit : cherche là où les oiseaux font leur nid. Dans le parc, il y a un banc, un arbre et une fontaine.', q: 'Où faut-il chercher ?', o: ['dans l’arbre', 'sous le banc', 'dans la fontaine'],
+        evp: [['les oiseaux font leur nid', 1], ['un arbre', 1], ['un banc', 0]], lit: { q: 'Qu’est-ce qu’il y a dans le parc ?', o: ['un banc, un arbre et une fontaine', 'une école', 'une piscine'] }, say: 'Dans l’arbre : les oiseaux y font leur nid.', why: 'Où est-ce que les oiseaux font leur nid ?', words: ['arbre'] }
+    ],
+    fete: [
+      { id: 'f1', t: 'Il y a huit invités à la fête. Sur la table, Léo compte six assiettes.', q: 'Combien d’assiettes manque-t-il ?', o: ['deux', 'six', 'huit'],
+        evp: [['huit invités', 1], ['six assiettes', 1], ['Sur la table', 0]], lit: { q: 'Qui compte les assiettes ?', o: ['Léo', 'Sami', 'Mamie Jo'] }, say: 'Il en manque deux : huit moins six.', why: 'Pourquoi faut-il huit assiettes ?', words: ['assiette'] },
+      { id: 'f2', t: 'Inès cache quelque chose derrière son dos. Elle dit à Sami de fermer les yeux et de tendre les mains.', q: 'Qu’est-ce qu’Inès a pour Sami ?', o: ['une surprise', 'rien du tout', 'une question'],
+        evp: [['cache quelque chose', 1], ['fermer les yeux', 1], ['Elle dit à Sami', 0]], lit: { q: 'Où Inès cache-t-elle quelque chose ?', o: ['derrière son dos', 'sous la table', 'dans le panier'] }, say: 'Une surprise : elle la cache et il ferme les yeux.', why: 'Pourquoi Sami doit-il tendre les mains ?', words: ['cadeau'] },
+      { id: 'f3', t: 'La cabane est décorée. Toutes les bougies sont allumées. Tout le monde chante pour Mamie Jo.', q: 'Qu’est-ce qu’on fête ?', o: ['l’anniversaire de Mamie Jo', 'la rentrée des classes', 'la fin de l’hiver'],
+        ev: [1, 2], lit: { q: 'Comment sont les bougies ?', o: ['allumées', 'cassées', 'cachées'] }, say: 'Son anniversaire : il y a des bougies et on chante pour elle.', why: 'Quand est-ce qu’on allume des bougies ?', words: ['bougie'] },
+      { id: 'f4', t: 'Mamie Jo a fait un gâteau au chocolat. Il y a du chocolat autour de la bouche de Léo.', q: 'Qui a goûté le gâteau ?', pics: [{ who: 'leo' }, { who: 'sami' }, { who: 'ines' }],
+        evp: [['du chocolat autour de la bouche de Léo', 1], ['un gâteau au chocolat', 1], ['Mamie Jo a fait', 0]], lit: { q: 'Qui a fait le gâteau ?', o: ['Mamie Jo', 'Léo', 'Sami'] }, say: 'Léo : il a du chocolat autour de la bouche.', why: 'Comment le sais-tu ?', words: ['gateau'] }
+    ]
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
 <script>/* content/lessons/u1-boutique.js */
 /* UNIT 1 — La boutique des couleurs (Madame Lila’s boutique)
    Lesson files contain only teaching content. Step types are documented in README.md. */
@@ -8380,6 +9709,12 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
             easier: 'Point and name: « Un pull ! » You add the colour and the sentence.', harder: 'Two items with colours, and a reason: « Je porte un pull parce qu’il fait froid. »', why: 'Porter describes what is already on you (a photo). Mettre (later) is the moment you put it on (a film).' } }),
         S('intro', 'story', 'Oh là là !', 5, { core: true,
           scene: { bg: 'cabane', people: [{ who: 'mamiejo', x: 650, expr: 'inquiet', outfit: ['pull:rose', 'pantalon:violet', 'chaussures:bleu'] }, { who: 'self', x: 300, expr: 'surpris' }], weather: 'neige' },
+          // a question written for each version of the text (same order as cap), asked from ★★★★; below that the app
+          // builds a simpler question from the words of the text. o: the first choice is the right one; ev: the sentence(s) that say so.
+          ask: { g2: [{ q: 'Pourquoi Mamie Jo demande-t-elle de l’aide ?', o: ['Elle ne trouve pas son manteau.', 'Elle ne veut pas sortir.', 'Elle a perdu son chat.'], ev: [1] },
+              { q: 'Pourquoi Mamie Jo ne peut-elle pas sortir tout de suite ?', o: ['Ses affaires sont cachées.', 'Le marché est fermé.', 'Elle est fatiguée.'], ev: [1] }],
+            g3: [{ q: 'Pourquoi Mamie Jo a-t-elle besoin de son manteau ?', o: ['Il neige et elle veut sortir.', 'Elle veut le laver.', 'Elle veut le donner au détective.'], ev: [0, 1] },
+              { q: 'Pourquoi les affaires sont-elles cachées ?', o: ['Le chat a joué avec.', 'Mamie Jo les a rangées.', 'Il neige dans la cabane.'], ev: [0] }] },
           cap: { k: ['Oh là là ! Où est mon manteau ?', 'Il neige ! Où est le manteau ?'],
             g1: ['Il neige. Mamie Jo veut sortir. Mais où est son manteau ?', 'Mamie Jo cherche son manteau rouge. Il n’est pas là !'],
             g2: ['Il neige ! Mamie Jo veut sortir, mais elle ne trouve pas son manteau rouge. « Tu peux m’aider ? » demande-t-elle.', 'Mamie Jo veut aller au marché. Mais son manteau, son bonnet et ses gants sont cachés partout !'],
@@ -9433,7 +10768,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     'veuillez': 'please (formal: Veuillez + infinitive) — vouloir, imperative', 'été': 'been (participle of être) / summer', 'est': 'is (être) / east', 'a': 'has (avoir: il/elle a)', 'as': 'have (avoir: tu as) / ace',
     // ----- « Ce qu’on veut dire » (the six lessons) and unit 7 session plans -----
     'ah': 'ah, oh', 'oh': 'oh', 'hmm': 'hmm', 'bip': 'beep', 'boum': 'boom, bang', 'e': 'the letter e (feminine ending)', 's': 'the letter s (plural ending)', 'oral': 'spoken (à l’oral = in speech)',
-    'aides': '(you) help', 'aider': 'to help', 'animaux': 'animals', 'argent': 'money', 'armoire': 'wardrobe', 'arrête': 'stop', 'assis': 'sitting / sat (t’es assis = you sat down)', 'balance': 'scales',
+    'aides': '(you) help', 'aider': 'to help', 'aidé': 'helped', 'lettre': 'letter', 'lettres': 'letters', 'animaux': 'animals', 'argent': 'money', 'armoire': 'wardrobe', 'arrête': 'stop', 'assis': 'sitting / sat (t’es assis = you sat down)', 'balance': 'scales',
     'brosse': 'brush(es) (se brosser les dents = to brush your teeth)', 'brosse-toi': 'brush (your teeth)! — command', 'brosses': '(you) brush', 'bêtise': 'silly / naughty thing (faire une bêtise = to be naughty)',
     'cabine': 'cubicle (cabine d’essayage = fitting room)', 'cachait': 'was hiding', 'cache': 'hide(s) (se cacher = to hide)', 'cage': 'cage', 'caisse': 'till, checkout', 'camion': 'truck', 'chambre': 'bedroom',
     'changement': 'change', 'chaud': 'hot, warm (il fait chaud = it’s hot)', 'chemin': 'way, path', 'collent': '(they) stick (se coller = to stick together)', 'commandes': 'orders', 'composé': 'compound (passé composé = the perfect tense)',
@@ -10847,7 +12182,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
       const lp = s.progress.lessons[lessonId] = s.progress.lessons[lessonId] || { runs: 0 };
       lp.runs = (lp.runs || 0) + 1;
       const rec = opts.noReview ? null : CUR.reviewCandidate(s, lessonId);
-      cur = s.progress.current = { lessonId: lessonId, route: opts.route || 'full', idx: 0, run: lp.runs, stepState: {}, ls: {}, review: rec ? CUR.makeReview(rec) : null, paused: null, today: today, started: new Date().toISOString() };
+      cur = s.progress.current = { lessonId: lessonId, route: opts.route || 'full', idx: 0, rv: 2, run: lp.runs, stepState: {}, ls: {}, review: rec ? CUR.makeReview(rec) : null, paused: null, today: today, started: new Date().toISOString() };
     }
     // Resuming in a NEW session: first bring back something that needed help last time, in a new context
     if (cur.sessionId && cur.sessionId !== sess.id && !opts.noReview && !opts.fresh) {
@@ -10872,6 +12207,11 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     if (!cur) return null;
     const lesson = CUR.byId[cur.lessonId];
     const steps = CUR.routeSteps(lesson, cur);
+    if (!cur.rv) {   // saved before the reading moments were woven into every lesson: stay on the same activity
+      const old = steps.filter(x => !x.woven), at = old[U.clamp(cur.idx || 0, 0, old.length - 1)], k = steps.indexOf(at);
+      if (k >= 0) cur.idx = k;
+      cur.rv = 2;
+    }
     cur.idx = U.clamp(cur.idx || 0, 0, steps.length - 1);
     return { s, cur, lesson, steps, idx: cur.idx, holder: cur };
   }
@@ -11037,6 +12377,8 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     const { st, api } = stateFor(c, step, act);
     stage.className = 'stage act-' + step.type;
     stage.innerHTML = '';
+    if (ARA.reading) { ARA.reading.current = null; ARA.reading.onLook = null; }   // set again by the activity that has a reading question
+    if (UI.closeWordCard) UI.closeWordCard();
     if (c.cur && c.cur.finished && !c.side) { UI.renderFinish(stage, c); }
     else {
       const el = document.createElement('div'); el.className = 'act';
@@ -11059,9 +12401,9 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     const nx = U.$('#btn-next'), pv = U.$('#btn-prev');
     if (!nx) return;
     const finished = c.cur && c.cur.finished && !c.side;
-    const ready = act.free || st._done || (c.holder.meta && c.holder.meta[step.id] && c.holder.meta[step.id].skipped);
+    const ready = act.free || st._free || st._done || (c.holder.meta && c.holder.meta[step.id] && c.holder.meta[step.id].skipped);
     nx.disabled = !ready || finished;
-    nx.classList.toggle('pulse', !!(st._done && !act.free));
+    nx.classList.toggle('pulse', !!(st._done && !act.free && !st._free));
     nx.textContent = c.side ? (c.side.from === 'review' ? 'On continue →' : 'Terminer ✓') : (c.idx === c.steps.length - 1 ? 'Fin de la mission ✓' : 'Suivant →');
     pv.disabled = c.side || c.idx === 0 || finished;
   };
@@ -11135,7 +12477,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     const words = toks.filter(t => t.word), nexts = PH.nextWords(toks);
     const nextOf = (k) => nexts[k] || null;
     const s0 = ST.active(), set0 = s0 ? ST.effective(s0) : {};
-    let hi = -1, syl = false, colours = !opts.plain && W.soundMode() === 'sons', mutes = !opts.plain && W.soundMode() !== 'off', fam = null;
+    let hi = opts.word ? words.findIndex(t => t.word.toLowerCase() === String(opts.word).toLowerCase()) : -1, syl = false, colours = !opts.plain && W.soundMode('focus') === 'sons', mutes = !opts.plain && W.soundMode('focus') !== 'off', fam = null;
     const mode = () => colours ? 'sons' : mutes ? 'muettes' : 'off';
     // where each word starts in the spoken sentence (for the tracking highlight)
     const spoken = FR.typo(sentence); let cpos = 0;
@@ -11163,7 +12505,8 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
         const w = words[hi].word, nx = nextOf(hi);
         const sounds = PH.soundList(w, nx).filter(x => PH.isColoured(x.letters, x.id));
         const mutes = PH.sounds(w, nx).filter(x => x[1] === '_').map(x => x[0]);
-        sup += `<div class="wk"><div class="wk-word rt-${colours ? 'sons' : 'muettes'}">${PH.soundHtml(w, nx)}</div>`;  // the word workshop always shows its silent letters
+        const mean = ARA.gloss && ARA.gloss.meaning ? ARA.gloss.meaning(words.map(t => t.word), hi) : null;
+        sup += `<div class="wk">${mean && mean.en ? `<div class="wk-en">${U.esc(mean.en)}</div>` : ''}<div class="wk-word rt-${colours ? 'sons' : 'muettes'}">${PH.soundHtml(w, nx)}</div>`;  // the word workshop always shows its silent letters
         if (syl) { const ch = PH.syllables(w); sup += `<div class="fw-syl">${ch.map((c2, i) => `<span class="syl s${i % 2}">${U.esc(c2)}</span>`).join('<span class="sdot">·</span>')}</div>`; }
         if (sounds.length) sup += `<div class="wk-sounds">${sounds.map(x => `<span class="sound-chip" style="--ink:${x.ink}"><b>${U.esc(x.letters)}</b> comme dans <i>${U.esc(x.ex)}</i></span>`).join('')}</div>`;
         const lk = nx ? PH.liaisonKind(w, nx) : 'none';
@@ -11241,6 +12584,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
         <div class="marks"><button class="mark" data-mark="indep">Independent</button><button class="mark" data-mark="help">With help</button><button class="mark" data-mark="revisit">Revisit</button><button class="mark ghost" data-mark="cont">Just continue</button></div>
         <p class="muted small">${lastMark(s, L.id, step.id)}</p>
       </section>
+      ${readingSection(c, step, st)}
       <section class="${drawerFlag || tries >= 2 ? 'hl warn' : ''}"><h4>Support ${tries ? `<span class="muted">· ${tries} tries</span>` : ''}</h4>
         <div class="row"><button class="btn small" id="d-simpler">${meta.support ? 'Back to normal level' : 'Simpler version'}</button><button class="btn small" id="d-fresh">New examples</button><button class="btn small" id="d-skip">Allow moving on</button></div>
         ${textForFocus ? `<button class="btn small" id="d-focus">Open focus reader (syllables / silent letters)</button>` : ''}
@@ -11276,6 +12620,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
       W.toast(true, { indep: 'Noted: independent', help: 'Noted: with help', revisit: 'Noted: revisit', cont: 'Continuing' }[mark]);
       UI.renderDrawer();
     });
+    bindReading(d, c, step);
     const doSupport = (fn) => { c.holder.meta = c.holder.meta || {}; const m = c.holder.meta[step.id] = c.holder.meta[step.id] || {}; fn(m); ST.save(); UI.renderLessonBody(); };
     U.$('#d-simpler').onclick = () => doSupport(m => { m.support = !m.support; });
     U.$('#d-fresh').onclick = () => doSupport(m => { m.fresh = (m.fresh || 0) + 1; });
@@ -11301,10 +12646,157 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     U.$('#d-summary').onclick = () => { UI.closeDrawer(); UI.go('summary'); };
     U.$('#d-tutorhub').onclick = () => { UI.closeDrawer(); UI.go('tutor'); };
   };
+  /* READING LADDER (tutor view). The app judges what it can see (the answer); only the tutor knows whether the child
+     read the words alone. « Read together » keeps the practice credit and brings a fresh example later; it never
+     moves the ladder. The two kinds of help are kept apart: reading the WORDS vs understanding the PASSAGE. */
+  const HELP_EN = { '': 'Read alone', words: 'Read together · I read the words', sense: 'Read together · I explained the meaning' };
+  function readingSection(c, step, st) {
+    const RD = ARA.reading; if (!RD) return '';
+    const s = c.s, R = RD.ensure(s), S = RD.state(s), cur = RD.current, last = RD.lastDone, rep = RD.report(s, U.today());
+    const helpBtns = (attr, on) => `<div class="marks rd-marks">${['', 'words', 'sense'].map(h => `<button class="mark ${on === h ? 'on' : ''}" ${attr}="${h}">${HELP_EN[h]}</button>`).join('')}</div>`;
+    const li = (arr) => arr.map(e => `<li>${RD.stars(e.rung)} ${U.esc(FR.typo(e.text || e.q || ''))}${e.look && e.look.length ? ` <span class="muted">(looked up: ${U.esc(e.look.join(', '))})</span>` : ''}</li>`).join('');
+    return `<section class="rd-sec ${cur ? 'hl' : ''}"><h4>Reading ladder <span class="muted">· ${RD.stars(S.rung)} ${U.esc(RD.RUNGS[S.rung].en)}</span></h4>
+        <p class="muted small">${RD.isToday(s) ? `Today only (saved rung: ${RD.stars(R.rung)}). ` : 'Saved in the profile. '}${S.streak}/${RD.UP} independent first-try answers in a row to move up · ${S.misses}/${RD.DOWN} misses to ease back one rung. A word looked up is help, never a miss.</p>
+        <div class="seg" id="d-rung">${[0, 1, 2, 3, 4].map(r => `<button class="${r === S.rung ? 'on' : ''}" data-r="${r}" title="${U.esc(RD.RUNGS[r].en)}">${r + 1}★</button>`).join('')}</div>
+        <div class="row"><label class="inline"><input type="radio" name="rscope" value="today" checked> Just for today</label><label class="inline"><input type="radio" name="rscope" value="profile"> Save to profile</label></div>
+        ${cur ? `<label>This question${cur.cs.look && cur.cs.look.length ? ` <span class="muted">· looked up: ${U.esc(cur.cs.look.join(', '))}</span>` : ''}</label>${helpBtns('data-rh', cur.cs.help || '')}
+          ${cur.tutorOnly ? '<p class="muted small">The child acts in the room: tap what happened to record it (once).</p>' : '<button class="btn small block" id="d-accept">Accept a spoken answer / a clue they pointed to</button><p class="muted small">Mark it before the child answers. Any defensible answer counts: accept it here.</p>'}` : ''}
+        ${last ? `<label>Last answer <span class="muted">· ${U.esc(FR.typo(String(last.text || '').slice(0, 60)))} · ${last.gave ? 'right, after looking up an answer word (practice, no climb)' : ({ indep: 'read alone', together: 'read together', miss: 'missed' })[last.res] || ''}</span></label>${helpBtns('data-ra', last.help || '')}` : ''}
+        ${rv('rdsum', 'Today’s reading (' + rep.n + ')', rep.n ? `<p><b>${rep.indep}</b> read alone${rep.byRung.some(Boolean) ? ' (' + rep.byRung.map((n, r) => n ? (r + 1) + '★ × ' + n : '').filter(Boolean).join(', ') + ')' : ''}.</p>` +
+          (rep.helpWords.length ? `<p><b>Needed help reading the words:</b></p><ul>${li(rep.helpWords)}</ul>` : '') +
+          (rep.helpSense.length ? `<p><b>Read the words, needed help understanding:</b></p><ul>${li(rep.helpSense)}</ul>` : '') +
+          (rep.helpSentence.length ? `<p><b>Missed a full sentence:</b></p><ul>${li(rep.helpSentence)}</ul>` : '') +
+          (rep.looked.length ? `<p><b>Words looked up:</b> ${U.esc(rep.looked.join(', '))}</p>` : '') +
+          (rep.owed ? `<p class="muted">${rep.owed} fresh example(s) owed after supported reading.</p>` : '') : '<p class="muted">No reading question answered yet today.</p>')}
+        <button class="btn small" id="d-voy">Open « Les voyelles »</button>
+      </section>`;
+    function rv(k, label, body) { return `<div class="reveal"><button class="chip ${reveal[k] ? 'on' : ''}" data-rv="${k}">${label}</button>${reveal[k] ? `<div class="rv-body">${body}</div>` : ''}</div>`; }
+  }
+  function bindReading(d, c, step) {
+    const RD = ARA.reading; if (!RD || !U.$('#d-rung', d)) return;
+    const s = c.s;
+    U.$$('#d-rung button', d).forEach(b => b.onclick = () => {
+      RD.setRung(s, +b.dataset.r, (U.$('input[name=rscope]:checked', d) || {}).value || 'today');
+      // the question on screen is rebuilt at the new rung (finished ones are kept)
+      const st = c.holder.stepState[step.id];
+      if (st && !st._done && ['lire', 'story', 'lirechap', 'offscreen'].indexOf(step.type) >= 0) delete c.holder.stepState[step.id];
+      ST.save(); UI.renderLessonBody();
+    });
+    U.$$('[data-rh]', d).forEach(b => b.onclick = () => {
+      const cur = RD.current; if (!cur) return;
+      cur.cs.help = b.dataset.rh || null;
+      if (cur.tutorOnly) cur.accept();
+      ST.save(); UI.renderDrawer();
+    });
+    const ac = U.$('#d-accept', d); if (ac) ac.onclick = () => { const cur = RD.current; if (cur) { cur.accept(); UI.renderLessonBody(); } };
+    U.$$('[data-ra]', d).forEach(b => b.onclick = () => {
+      const last = RD.lastDone; if (!last) return;
+      const e = RD.amend(s, last.cid, b.dataset.ra || null);
+      if (e) { last.res = e.res; last.help = e.help || (e.res === 'miss' ? 'x' : ''); last.gave = !!e.gave; }
+      ST.save(); UI.renderStars(); UI.renderDrawer();
+    });
+    U.$('#d-voy', d).onclick = () => { UI.closeDrawer(); const p = step.pat || (ARA.voyelles.forLesson || {})[c.lesson.id]; UI.openVoyelles(p); };
+  }
   function lastMark(s, lid, sid) {
     const o = s.obs.filter(x => x.lessonId === lid && x.stepId === sid).pop();
     return o ? 'Last mark: ' + ({ indep: 'Independent', help: 'With help', revisit: 'Revisit', cont: 'Continued' }[o.mark]) + ' · ' + U.fmtDate(o.t) : 'Not marked yet. “Just continue” is never counted as independent.';
   }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* js/ui/wordcard.js */
+/* THE WORD CARD (children's side) and the « Les voyelles » screen.
+   · One tap on a French word, anywhere a child reads in a lesson (passage, clue, question, written answer choice):
+     a small card with its English meaning IN THAT SENTENCE first, then the French word (js/core/gloss.js › meaning).
+     The page stays visible behind it; closing it changes nothing: same question, same choice, same progress.
+   · A word tap is caught before anything else, so it can never answer a question or move the lesson on. Written
+     answer choices are chosen with their own « ✓ Je choisis » bar; evidence with « ✓ C’est ici » beside a sentence.
+   · Silent: the 🔊 button appears only when the tutor has turned read-aloud on for this child. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA;
+  if (typeof document === 'undefined') return;
+  const U = ARA.util, GL = ARA.gloss, RD = ARA.reading, W = ARA.widgets, ST = ARA.store;
+  const UI = ARA.ui = ARA.ui || {};
+  const KID = '.lesson-screen, #voy';
+  let card = null, onWord = null;
+  const ctxOf = (w) => {
+    const box = w.closest('.sent, .opt-text, .rq, .q, .prompt, .frame, .task-q, .seq-cap, .rd-frame, .readtext, .note-card, .voy-say, p') || w.parentElement;
+    const ws = U.$$('.w[data-w]', box);
+    return { words: ws.map(x => x.dataset.w), i: ws.indexOf(w), box: box };
+  };
+  const close = () => { if (card) card.classList.remove('show'); if (onWord) onWord.classList.remove('wc-on'); onWord = null; };
+  UI.closeWordCard = close;
+  UI.wordCardOpen = () => !!(card && card.classList.contains('show'));
+  function show(w) {
+    if (!card) { card = U.h('<div id="wordcard" class="wordcard" role="dialog" aria-label="Sens du mot"></div>'); document.body.appendChild(card); }
+    const c = ctxOf(w), m = GL.meaning(c.words, c.i) || { fr: w.dataset.w, en: null };
+    const s = ST.active(), set = s ? ST.effective(s) : {}, voice = !!(set.voice && ARA.audio && ARA.audio.available());
+    const sent = (w.closest('.sent') || {}).dataset;
+    close(); onWord = w; w.classList.add('wc-on');
+    card.innerHTML = `<button class="wc-x" aria-label="Fermer">✕</button><div class="wc-en">${m.en ? U.esc(m.en) : '?'}</div><div class="wc-fr">${U.esc(m.fr)}</div>` +
+      (m.en ? '' : '<div class="wc-ask">Demande à ton tuteur ou ta tutrice.</div>') +
+      `<div class="wc-row">${voice ? '<button class="wc-btn" id="wc-say">🔊</button>' : ''}${sent && sent.sent ? '<button class="wc-btn" id="wc-more">Atelier du mot</button>' : ''}</div>`;
+    card.classList.add('show');
+    // near the word, never off the screen
+    const r = w.getBoundingClientRect(), cw = Math.min(280, window.innerWidth - 16);
+    card.style.width = cw + 'px';
+    // inside an answer choice the card goes ABOVE the word, so the « ✓ Je choisis » bar under it stays free
+    const ch = card.offsetHeight, inOpt = !!w.closest('.opt'), below = inOpt && r.top - ch - 8 >= 8 ? false : r.bottom + 8 + ch < window.innerHeight;
+    card.style.left = Math.round(U.clamp(r.left + r.width / 2 - cw / 2, 8, window.innerWidth - cw - 8)) + 'px';
+    card.style.top = Math.round(below ? r.bottom + 8 : Math.max(8, r.top - ch - 8)) + 'px';
+    card.querySelector('.wc-x').onclick = close;
+    const sy = card.querySelector('#wc-say'); if (sy) sy.onclick = () => ARA.audio.say(m.fr.replace(/ … /g, ' '));
+    const mo = card.querySelector('#wc-more'); if (mo) mo.onclick = () => { close(); UI.openFocus(sent.sent, { plain: !!w.closest('.story-plain'), word: w.dataset.w }); };
+    const key = String(m.fr).toLowerCase();
+    RD.looks = RD.looks || []; if (RD.looks.indexOf(key) < 0) RD.looks.push(key);
+    if (RD.onLook) { try { RD.onLook(key); } catch (e) { /* the step may be gone */ } }
+  }
+  UI.wordCard = show;
+  document.addEventListener('click', (e) => {
+    const t = e.target; if (!t || !t.closest) return;
+    const w = t.closest('.w[data-w]'), kidWord = !!(w && w.closest(KID) && !w.closest('.fr'));
+    if (UI.wordCardOpen()) {
+      if (t.closest('#wordcard')) return;
+      close();
+      if (!kidWord) { e.stopPropagation(); e.preventDefault(); return; }      // closing the card never answers anything
+    }
+    if (kidWord) { e.stopPropagation(); e.preventDefault(); show(w); return; }
+    const opt = t.closest('.opt.has-w');
+    if (opt && opt.closest(KID) && e.detail > 0 && !t.closest('.opt-go')) {    // beside a word is not an answer either
+      e.stopPropagation(); e.preventDefault();
+      const go = opt.querySelector('.opt-go'); if (go) { go.classList.remove('nudge'); void go.offsetWidth; go.classList.add('nudge'); }
+    }
+  }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  window.addEventListener('resize', close);
+  if (U.on) U.on('view', close);
+
+  // ---------- Les voyelles: open it whenever a child needs pronunciation practice ----------
+  UI.openVoyelles = function (patId) {
+    let v = U.$('#voy'); if (!v) { v = U.h('<div id="voy" class="voy-screen hidden" role="dialog" aria-label="Les voyelles"></div>'); document.body.appendChild(v); }
+    const V = ARA.voyelles, F = ARA.soundFamilies || {}, s = ST.active();
+    let st = patId && V.byId[patId] ? W.voyInit(V.byId[patId], U.rng(Date.now() >>> 0)) : null, tutor = false;
+    const done = (s && s.voy) || {};
+    const draw = () => {
+      const p = st ? V.byId[st.pat] : null, fin = st && st.i >= st.qs.length;
+      v.innerHTML = `<div class="voy-card"><header class="voy-top"><b>Les voyelles</b>${p ? '<button class="btn small ghost" id="v-all">← Tous les sons</button>' : ''}<span class="grow"></span><button class="tutor-btn" id="v-tutor">Tutor</button><button class="icon-btn" id="v-close" aria-label="Fermer">✕</button></header>` +
+        (tutor ? `<div class="voy-tutor">${p ? W.voyCue(p) : '<p>Pick one sound. The child sees the spelling, <b>you</b> say it, you say it together, then the child finds it in a word and reads it in a phrase. No voice is played and nothing is recorded: it all works with the sound off.</p>'}</div>` : '') +
+        (p ? `<div id="v-body"></div>${fin ? '<div class="row center-row"><button class="btn" id="v-again">Encore !</button><button class="btn ghost" id="v-other">Un autre son</button></div>' : ''}`
+          : `<p class="voy-intro">${W.words('Choisis un son.')}</p><div class="voy-grid">${V.list.map(x => `<button class="voy-chip" data-p="${x.id}" style="--son:${(F[x.fams[0]] || [])[2] || '#0060b4'}"><b>${U.esc(x.sp)}</b><small>${U.esc(x.yes[0])}</small>${done[x.id] ? '<i>✓</i>' : ''}</button>`).join('')}</div>`) + `</div>`;
+      U.$('#v-close', v).onclick = () => { close(); v.classList.add('hidden'); };
+      U.$('#v-tutor', v).onclick = () => { tutor = !tutor; draw(); };
+      const all = U.$('#v-all', v); if (all) all.onclick = () => { st = null; draw(); };
+      const ot = U.$('#v-other', v); if (ot) ot.onclick = () => { st = null; draw(); };
+      const ag = U.$('#v-again', v); if (ag) ag.onclick = () => { st = W.voyInit(V.byId[st.pat], U.rng(Date.now() >>> 0)); draw(); };
+      U.$$('.voy-chip', v).forEach(b => b.onclick = () => { st = W.voyInit(V.byId[b.dataset.p], U.rng(Date.now() >>> 0)); draw(); });
+      if (p) W.voy(U.$('#v-body', v), st, { wrong: (m) => W.toast(false, m), save: () => {}, rerender: draw,
+        track: (tag, ok) => { if (s && !st['_t' + tag]) { st['_t' + tag] = 1; ARA.progress.record(ARA.progress.ensure(s).items, 'phon:' + p.fams[0], ok); } },
+        done: () => { if (s) { s.voy = s.voy || {}; s.voy[p.id] = (s.voy[p.id] || 0) + 1; ST.save(); } } });
+    };
+    v.classList.remove('hidden');
+    draw();
+  };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -11325,6 +12817,8 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     try { sessionStorage.setItem('ara-screen', JSON.stringify({ screen, params })); } catch (e) { /* ignore */ }
     const app = U.$('#app');
     U.$('#focus').classList.add('hidden');
+    if (UI.closeWordCard) UI.closeWordCard();
+    const vy = U.$('#voy'); if (vy) vy.classList.add('hidden');
     if (screen !== 'lesson') UI.closeDrawer();
     window.scrollTo(0, 0);
     const free = ['welcome', 'tutor', 'profile', 'atelier', 'atelierTopic', 'atelierTables', 'myProgress', 'classProgress'];
@@ -11384,6 +12878,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
             <button class="tile-big race-btn" id="h-race"><i>${ARA.race.label(s).icon}</i><b>${ARA.race.label(s).name}</b><small>${tickets}</small></button>
             <button class="tile-big" id="h-books"><i>📚</i><b>Mes livres</b></button>
             <button class="tile-big rev" id="h-rev"><i>🔁</i><b>Révision</b>${due ? `<small>${due}</small>` : ''}</button>
+            <button class="tile-big" id="h-voy"><i>🔤</i><b>Les voyelles</b></button>
           </div>
         </div>
       </div><p class="app-version">Mon petit quartier · version ${U.esc(ARA.VERSION)}</p></div>`;
@@ -11400,6 +12895,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     U.$('#h-map').onclick = () => UI.go('map');
     U.$('#h-race').onclick = () => UI.go('course', { restart: true });
     U.$('#h-rev').onclick = () => UI.startReview();
+    U.$('#h-voy').onclick = () => UI.openVoyelles();
     U.$('#h-books').onclick = () => UI.go('books');
     U.$('#h-me').onclick = () => UI.go('avatar');
     U.$('#h-hero').onclick = () => UI.go('avatar');
@@ -11754,11 +13250,11 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
       <label>Speaking</label>${seg('speak', [0, 1, 2, 3], set.speak, ST.speakLabels)}
       <label>Vocabulary familiarity</label>${seg('vocab', [0, 1, 2], set.vocab, ST.vocabLabels)}
       <label>Number range: up to</label>${seg('numMax', ST.numRanges, set.numMax)}
-      <label>Lecture en couleurs (reading texts and the focus reader)</label><div class="seg wide" data-sounds>${[['sons', 'Couleurs des sons + lettres muettes'], ['muettes', 'Lettres muettes seulement'], ['off', 'Sans couleurs']].map(([v, l]) => `<button class="${(set.sounds || 'sons') === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('')}</div>
+      <label>Lecture en couleurs (the sentence view: the magnifier beside a sentence. The text itself stays plain.)</label><div class="seg wide" data-sounds>${[['sons', 'Couleurs des sons + lettres muettes'], ['muettes', 'Lettres muettes seulement'], ['off', 'Sans couleurs']].map(([v, l]) => `<button class="${(set.sounds || 'sons') === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('')}</div>
       <label class="inline"><input type="checkbox" id="lv-voice" ${set.voice ? 'checked' : ''}> 🔊 Read-aloud in stories (« La lune en papier »): lets the child hear a sentence with the device’s French voice. Off = silent.</label>
       <label>La course (the reward game after missions)</label><div class="seg wide" data-racestyle>${[['course', '🏁 Car race with two neighbours'], ['quiz', '🧠 Just a quiz (no cars, no racing)']].map(([v, l]) => `<button class="${(set.raceStyle || 'course') === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('')}</div>
       <p class="muted small">Quiz: same tickets, questions, ★ levels and prizes; the medal follows first-try answers (🥇 80 %+, 🥈 50 %+, 🥉 otherwise). A quiz doesn’t change the race neighbours’ speed.</p>
-      <label class="inline"><input type="checkbox" id="lv-quizsounds" ${set.quizSounds ? 'checked' : ''}> 🎨 Sound colours in quizzes (the La course / Le grand quiz questions). Off by default: plain black text, so the child reads the question without the colour layer. Lessons and stories keep the « Lecture en couleurs » setting above.</label>
+      <label class="inline"><input type="checkbox" id="lv-quizsounds" ${set.quizSounds ? 'checked' : ''}> 🎨 Sound colours in quizzes (the La course / Le grand quiz questions). Off by default: plain black text, so the child reads the question without the colour layer. In lessons the text is plain too; the colours are in the sentence view.</label>
       <div class="row"><label class="inline"><input type="radio" name="scope" value="today"> Just for today</label><label class="inline"><input type="radio" name="scope" value="profile" checked> Save to profile</label></div>
       <hr><label class="inline big"><input type="checkbox" id="lv-teach" ${db.tutor.teachAll ? 'checked' : ''}> Teaching override: open every location and activity</label>
       <label class="inline big"><input type="checkbox" id="lv-ws" ${db.tutor.showWorkshop ? 'checked' : ''}> Show the Atelier du tuteur (my own grammar practice)</label></div>`;
@@ -12142,6 +13638,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
         </div>
         <p class="muted">On-screen work: ${scr} activities, ${scr ? pct(first / scr) : '—'} right on the first try. Accuracy counts only the <b>first attempt</b> of each question (last 10 attempts per item). Speaking comes only from your marks. Items move up a box when right the first time and back to box 1 after a miss; box 4–5 = mastered.</p>
         <table class="areas"><tr><th>Area</th><th>Status</th><th>First-try accuracy</th><th>Tries</th><th>Details</th><th>Practise</th></tr>${rep.list.slice().sort((a, b) => rep.order.indexOf(a.status) - rep.order.indexOf(b.status)).map(areaRow).join('')}</table>
+        ${readingBlock(s)}
         <h3>Stars by skill</h3><p>${Object.keys(CUR.skillNames).map(k => `${CUR.skillNames[k]} ⭐ ${s.stars.bySkill[k] || 0}`).join(' · ')}</p>
       </div></div>`;
     U.$('#p-back').onclick = () => UI.go('classProgress');
@@ -12149,6 +13646,21 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     U.$$('[data-rev]').forEach(b => b.onclick = () => { ST.setActive(s.id); UI.startReview(b.dataset.rev); });
     U.$$('[data-les]').forEach(b => b.onclick = () => { ST.setActive(s.id); UI.startLesson(b.dataset.les); });
   };
+
+  // the reading ladder: where the child is, what was read alone, and the two kinds of help kept apart
+  function readingBlock(s) {
+    const RD = ARA.reading; if (!RD) return '';
+    const r = RD.report(s), FR = ARA.fr;
+    const li = (arr) => arr.length ? '<ul>' + arr.map(e => `<li>${RD.stars(e.rung)} ${U.esc(FR.typo(e.text || e.q || ''))}${e.tutor ? ' <span class="muted">(your mark)</span>' : ''}${e.look && e.look.length ? ` <span class="muted">· looked up: ${U.esc(e.look.join(', '))}</span>` : ''}</li>`).join('') + '</ul>' : '<p class="muted">Nothing yet.</p>';
+    return `<h3 id="rd-report">Reading ladder · ${RD.stars(r.saved)} <span class="muted small">${U.esc(RD.RUNGS[r.saved].en)}${r.today ? ' · today: ' + RD.stars(r.rung) : ''}</span></h3>
+        <p class="muted">${r.n} reading question(s) answered, ${r.indep} read alone on the first try${r.byRung.some(Boolean) ? ' (' + r.byRung.map((n, k) => n ? (k + 1) + '★ × ' + n : '').filter(Boolean).join(', ') + ')' : ''}. Two independent first-try answers in a row move up one rung; two misses ease back one. Supported reading keeps its practice credit and brings a fresh example later. A word looked up is help and never costs anything.</p>
+        <div class="cards3">
+          <div class="rcard solid"><h3>Read alone</h3>${li(r.readAlone)}</div>
+          <div class="rcard work"><h3>Needed help reading the words</h3>${li(r.helpWords)}</div>
+          <div class="rcard work"><h3>Read the words, needed help understanding</h3>${li(r.helpSense.concat(r.helpSentence))}</div>
+        </div>
+        ${r.looked.length ? `<p><b>Words looked up most:</b> ${U.esc(r.looked.join(', '))}</p>` : ''}`;
+  }
 
   // ---------- all children ----------
   UI.screens.classProgress = function (app) {

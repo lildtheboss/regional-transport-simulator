@@ -6,7 +6,7 @@
   const CUR = ARA.curriculum = { units: [], lessons: [], byId: {} };
 
   const SKILL = { pick: 'lecture', questions: 'lecture', build: 'lecture', sequence: 'lecture', dress: 'lecture', place: 'lecture', route: 'lecture',
-    speak: 'parole', pack: 'nombres', graph: 'nombres', sort: 'observation', search: 'observation', create: 'creation', story: 'lecture', offscreen: 'mouvement' };
+    lire: 'lecture', voy: 'lecture', speak: 'parole', pack: 'nombres', graph: 'nombres', sort: 'observation', search: 'observation', create: 'creation', story: 'lecture', offscreen: 'mouvement' };
   CUR.skillNames = { lecture: 'Lecture', parole: 'Parole', nombres: 'Nombres', observation: 'Observation', creation: 'Création', mouvement: 'Mouvement' };
   const TUTOR = {
     story: { fr: 'Regarde l’image. Qu’est-ce que tu vois ?', en: 'Read the caption with the student (you read, the student points or echoes). Ask what they notice before moving on.', follow: 'Qu’est-ce qui va se passer ?', answers: ['Je vois…', 'Il y a…'] },
@@ -30,6 +30,7 @@
     unit.lessons = [];
     lessons.forEach((l, i) => {
       l.unit = unit.n; l.n = i + 1; l.loc = l.loc || unit.loc;
+      if (ARA.reading && ARA.reading.weave) ARA.reading.weave(l);   // reading questions in the warm-up, the middle and the exit check
       l.steps.forEach(s => {
         s.skill = s.skill || SKILL[s.type] || 'lecture';
         s.tutor = Object.assign({}, TUTOR[s.type] || {}, s.tutor || {});

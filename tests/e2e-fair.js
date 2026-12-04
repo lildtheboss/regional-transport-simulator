@@ -170,7 +170,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
     ok(i1 === 1 && await noScroll(), sz.name + ': kindergarten picture question answered (tap), next question, no sideways scroll');
     // story sentence open / close
     await q.evaluate(() => { ARA.ui.startLesson('u8l1', { fresh: true, noReview: true }); const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(x => x.type === 'lirechap')); }); await q.waitForTimeout(200);
-    await q.tap('.ch-para .sent[data-i="1"]'); await q.waitForTimeout(150);
+    await q.tap('.ch-para .sent[data-i="1"] .sent-zoom'); await q.waitForTimeout(150);
     const fOpen = await q.evaluate(() => !document.querySelector('#focus').classList.contains('hidden'));
     const fFit = await q.evaluate(() => { const r = document.querySelector('#focus .focus-card').getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1; });
     await q.tap('#t-close'); await q.waitForTimeout(120);
@@ -188,7 +188,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
     });
     if (agree) {
       const groups = await q.evaluate(() => document.querySelectorAll('.agree-pic svg g[transform], .agree-pic svg > svg').length);
-      await q.tap(`.pick .opt[data-i="${agree.ans}"]`); await q.waitForTimeout(150);
+      await q.tap(`.pick .opt[data-i="${agree.ans}"] .opt-go`); await q.waitForTimeout(150);
       ok(agree.n >= 2 && await q.$('.pick .opt.right') && await noScroll(), sz.name + ': plural agreement « ' + agree.text.replace('___', agree.right) + ' » with ' + agree.n + ' in the picture, answered');
     } else ok(true, sz.name + ': (no plural round drawn this time)');
     // tutor drill

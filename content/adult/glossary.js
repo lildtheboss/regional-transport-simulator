@@ -59,7 +59,7 @@
     'veuillez': 'please (formal: Veuillez + infinitive) — vouloir, imperative', 'été': 'been (participle of être) / summer', 'est': 'is (être) / east', 'a': 'has (avoir: il/elle a)', 'as': 'have (avoir: tu as) / ace',
     // ----- « Ce qu’on veut dire » (the six lessons) and unit 7 session plans -----
     'ah': 'ah, oh', 'oh': 'oh', 'hmm': 'hmm', 'bip': 'beep', 'boum': 'boom, bang', 'e': 'the letter e (feminine ending)', 's': 'the letter s (plural ending)', 'oral': 'spoken (à l’oral = in speech)',
-    'aides': '(you) help', 'aider': 'to help', 'animaux': 'animals', 'argent': 'money', 'armoire': 'wardrobe', 'arrête': 'stop', 'assis': 'sitting / sat (t’es assis = you sat down)', 'balance': 'scales',
+    'aides': '(you) help', 'aider': 'to help', 'aidé': 'helped', 'lettre': 'letter', 'lettres': 'letters', 'animaux': 'animals', 'argent': 'money', 'armoire': 'wardrobe', 'arrête': 'stop', 'assis': 'sitting / sat (t’es assis = you sat down)', 'balance': 'scales',
     'brosse': 'brush(es) (se brosser les dents = to brush your teeth)', 'brosse-toi': 'brush (your teeth)! — command', 'brosses': '(you) brush', 'bêtise': 'silly / naughty thing (faire une bêtise = to be naughty)',
     'cabine': 'cubicle (cabine d’essayage = fitting room)', 'cachait': 'was hiding', 'cache': 'hide(s) (se cacher = to hide)', 'cage': 'cage', 'caisse': 'till, checkout', 'camion': 'truck', 'chambre': 'bedroom',
     'changement': 'change', 'chaud': 'hot, warm (il fait chaud = it’s hot)', 'chemin': 'way, path', 'collent': '(they) stick (se coller = to stick together)', 'commandes': 'orders', 'composé': 'compound (passé composé = the perfect tense)',

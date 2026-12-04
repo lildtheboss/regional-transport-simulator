@@ -51,6 +51,12 @@
             easier: 'Point and name: « Un pull ! » You add the colour and the sentence.', harder: 'Two items with colours, and a reason: « Je porte un pull parce qu’il fait froid. »', why: 'Porter describes what is already on you (a photo). Mettre (later) is the moment you put it on (a film).' } }),
         S('intro', 'story', 'Oh là là !', 5, { core: true,
           scene: { bg: 'cabane', people: [{ who: 'mamiejo', x: 650, expr: 'inquiet', outfit: ['pull:rose', 'pantalon:violet', 'chaussures:bleu'] }, { who: 'self', x: 300, expr: 'surpris' }], weather: 'neige' },
+          // a question written for each version of the text (same order as cap), asked from ★★★★; below that the app
+          // builds a simpler question from the words of the text. o: the first choice is the right one; ev: the sentence(s) that say so.
+          ask: { g2: [{ q: 'Pourquoi Mamie Jo demande-t-elle de l’aide ?', o: ['Elle ne trouve pas son manteau.', 'Elle ne veut pas sortir.', 'Elle a perdu son chat.'], ev: [1] },
+              { q: 'Pourquoi Mamie Jo ne peut-elle pas sortir tout de suite ?', o: ['Ses affaires sont cachées.', 'Le marché est fermé.', 'Elle est fatiguée.'], ev: [1] }],
+            g3: [{ q: 'Pourquoi Mamie Jo a-t-elle besoin de son manteau ?', o: ['Il neige et elle veut sortir.', 'Elle veut le laver.', 'Elle veut le donner au détective.'], ev: [0, 1] },
+              { q: 'Pourquoi les affaires sont-elles cachées ?', o: ['Le chat a joué avec.', 'Mamie Jo les a rangées.', 'Il neige dans la cabane.'], ev: [0] }] },
           cap: { k: ['Oh là là ! Où est mon manteau ?', 'Il neige ! Où est le manteau ?'],
             g1: ['Il neige. Mamie Jo veut sortir. Mais où est son manteau ?', 'Mamie Jo cherche son manteau rouge. Il n’est pas là !'],
             g2: ['Il neige ! Mamie Jo veut sortir, mais elle ne trouve pas son manteau rouge. « Tu peux m’aider ? » demande-t-elle.', 'Mamie Jo veut aller au marché. Mais son manteau, son bonnet et ses gants sont cachés partout !'],

@@ -20,3 +20,4 @@ node tests/e2e-basket.js
 node tests/e2e-moncoin.js
 node tests/e2e-fair.js
 node tests/e2e-pictures.js
+node tests/e2e-reading.js
