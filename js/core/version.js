@@ -4,15 +4,19 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.0.0';
+  ARA.VERSION = '2.0.1';
   ARA.RELEASED = '2026-12-04';
   ARA.CHANGELOG = [
+    { v: '2.0.1', date: '2026-12-04',
+      fr: ['Les dessins sont de nouveau bien nets.', 'Plus aucune image coupée.', 'Chaque lieu a son propre décor.'],
+      en: ['Sharp pictures again: 2.0.0 added a hand-inked shading effect that made the drawings blurry and trimmed anything close to the edge of its box (coat sleeves, for example). The effect is removed; every picture is a clean vector drawing at any screen size. The « Simple pictures » switch that went with it is gone too.',
+           'Nothing cut off: the pencil, the box and the carrot, which touched the edge of their frame, are refitted. A new automatic check opens every screen at phone and tablet sizes and fails if a picture or icon is cut by the box around it.',
+           'Backgrounds no longer look alike: the home is now a bedroom (bed, teddy, toy box), the story cabin has a round window, an armchair and a woven rug, the café has a chalkboard menu, a round table and a checkered floor, the flat has a balcony door on the city, the office a chart and a carpet, the library a globe, the publishing house posters and parcels, and the theatre is blue with a painted set (the school stage of « La lune en papier » stays red). A child’s own shop in « Mon coin » has its own colours instead of copying Madame Lila’s.'] },
     { v: '2.0.0', date: '2026-12-04',
       fr: ['Tout est redessiné comme un dessin animé !', 'Le quartier a de vraies petites maisons, et chaque lieu a un nouveau décor.', 'De nouveaux dessins remplacent les petits symboles.'],
-      en: ['New cartoon art style everywhere. Every picture now has a hand-inked finish (slightly wobbly outlines, soft shading and a light rim) instead of flat shapes. Characters are redrawn with bigger heads, large shiny eyes, round cheeks and clearer feelings (happy, worried, surprised, sad); animals have matching eyes. Skin tones, hair, clothes, colours and quantities are unchanged, so every exercise reads exactly as before.',
+      en: ['New cartoon art style. Characters are redrawn with bigger heads, large shiny eyes, round cheeks and clearer feelings (happy, worried, surprised, sad); animals have matching eyes. Skin tones, hair, clothes, colours and quantities are unchanged, so every exercise reads exactly as before.',
            'The neighbourhood map is redrawn: a shop with an awning, the animal shelter, a market stall, the square with its fountain, the park and a log cabin, on winding sandy paths. All 14 location backgrounds and the eight « Mon coin » places are redrawn in the same style, and pictures now fill their frame on wide screens (no white bars).',
-           'Custom icon set: the device’s emoji (which looked different on every tablet) are replaced by 117 drawn icons in the game’s own style, on buttons, tiles, medals, rewards and Tutor screens. Chunkier buttons, sticker-style cards and a coloured wordmark on the home screen.',
-           'If screens are slow to appear on an older tablet: Tutor settings › Backup › « Simple pictures on this device » turns the ink finish off (device-wide, nothing else changes).'] },
+           'Custom icon set: the device’s emoji (which looked different on every tablet) are replaced by 117 drawn icons in the game’s own style, on buttons, tiles, medals, rewards and Tutor screens. Chunkier buttons, sticker-style cards and a coloured wordmark on the home screen.'] },
     { v: '1.9.0', date: '2026-12-04',
       fr: ['La lune en papier : l’histoire est à ton niveau de lecture.', 'Chaque chapitre commence par 📖 la lecture, puis les activités.', 'Des réponses plus courtes, et des images pour les plus petits.'],
       en: ['La lune en papier is written at four reading levels, following Tutor settings › Levels › Reading (or the drawer, just for today): K = three very short sentences per chapter with everyday verbs (a, est, met, allume, voit, trouve); Gr 1 = four short sentences; Gr 2 = longer sentences with a few story words; Gr 3 = the original text. The events are the same at every level, and the verbs get simpler lower down (porte instead of transporte, allume instead of éclaire, met instead of pose).',

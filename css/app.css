@@ -920,5 +920,5 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 .topbar { border-bottom-color: var(--ink); }
 .navbar { border-top-color: var(--ink); }
 .home-top h1 { margin: 0; flex: 1; min-width: 0; line-height: 0; }
-.logo { display: block; width: min(100%, 400px); height: auto; overflow: visible; filter: drop-shadow(0 4px 0 rgba(45, 42, 50, .2)); transform: rotate(-1.5deg); transform-origin: left center; }
+.logo { display: block; width: min(100%, 400px); height: auto; }
 .welcome h1 { color: var(--violet); text-shadow: 2px 2px 0 #fff, 4px 4px 0 rgba(255, 210, 26, .9); }

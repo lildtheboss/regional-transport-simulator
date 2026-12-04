@@ -197,15 +197,12 @@
     el.innerHTML = `<div class="backup">
       <p>Everything is saved on this device only (no account, no internet). Export a backup file to keep it safe or move it to another device.</p>
       <div class="row"><button class="btn" id="bk-all">Export all students</button><button class="btn" id="bk-one">Export ${U.esc(s.profile.name)} only</button></div>
-      <h3>Pictures</h3>
-      <label class="inline"><input type="checkbox" id="bk-flat" ${ARA.art.flat ? 'checked' : ''}> Simple pictures on this device: turns off the hand-drawn ink and shading. Use it only if screens are slow to appear on an older tablet. Nothing else changes.</label>
       <h3>Restore</h3><input type="file" id="bk-file" accept="application/json,.json">
       <div class="row"><label class="inline"><input type="radio" name="imode" value="merge" checked> Add / update these students (keep others)</label><label class="inline"><input type="radio" name="imode" value="replace"> Replace everything on this device</label></div>
       <button class="btn" id="bk-import">Import backup</button><p id="bk-msg" class="muted"></p>
       <h3>Clear progress</h3><button class="btn danger" id="bk-clear">Clear ${U.esc(s.profile.name)}’s progress…</button></div>`;
     const stamp = () => new Date().toISOString().slice(0, 10);
     U.$('#bk-all').onclick = () => download('petit-monde-backup-' + stamp() + '.json', ST.exportJSON());
-    U.$('#bk-flat').onchange = (e) => ARA.art.setFlat(e.target.checked);
     U.$('#bk-one').onclick = () => download('petit-monde-' + s.profile.name.replace(/\W+/g, '_') + '-' + stamp() + '.json', ST.exportJSON(s.id));
     U.$('#bk-import').onclick = () => {
       const f = U.$('#bk-file').files[0]; const msg = U.$('#bk-msg');

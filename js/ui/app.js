@@ -38,7 +38,8 @@
   // the game's name as a hand-lettered wordmark: one colour per letter, inked like the pictures
   const logo = () => { const cols = ['#8b3dd9', '#ff7eb9', '#ff9f1c', '#37b24d', '#4c8df6', '#e5383b']; let k = 0;
     const letters = 'Mon petit quartier'.split('').map(ch => ch === ' ' ? ' ' : `<tspan fill="${cols[k++ % cols.length]}">${ch}</tspan>`).join('');
-    return `<svg class="logo" viewBox="0 0 470 66" role="img" aria-label="Mon petit quartier"><text x="10" y="48" font-size="44" font-weight="700" textLength="450" lengthAdjust="spacingAndGlyphs" stroke="#2d2a32" stroke-width="9" stroke-linejoin="round" paint-order="stroke">${letters}</text></svg>`; };
+    const at = 'font-size="44" font-weight="700" textLength="450" lengthAdjust="spacingAndGlyphs" stroke-width="9" stroke-linejoin="round"';
+    return `<svg class="logo" viewBox="0 0 470 70" role="img" aria-label="Mon petit quartier"><text x="10" y="53" ${at} fill="#cfc6d8" stroke="#cfc6d8" aria-hidden="true">Mon petit quartier</text><text x="10" y="48" ${at} stroke="#2d2a32" paint-order="stroke">${letters}</text></svg>`; };
   const avatarSvg = (s, vb) => A.person(Object.assign({}, s.profile.avatar, { expr: 'joie' }), { vb: vb || '30 0 140 130' });
   UI.avatarSvg = avatarSvg;
   const roleName = (s) => { const r = ARA.avatarOptions.roles.find(x => x.id === s.profile.role); return r ? r[s.profile.form === 'm' ? 'm' : 'f'] : ''; };

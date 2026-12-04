@@ -56,7 +56,7 @@ The version number is on the home screen and in *Tutor settings › Updates*, wh
 
 ## The art (all drawn by the game, no image files)
 
-Every picture is generated SVG in `js/art/`: `people.js` (characters), `animals.js`, `things.js` (objects, food, clothes), `scenes.js` (the map and the location backgrounds), `homes.js` (the eight « Mon coin » places) and `icons.js` (the icon set that replaces emoji: write an emoji in any text and it is drawn as the matching icon; add new ones in `A.icons` and map them in `MAP`). `core.js` holds the shared outline style and the « ink » finish (a wobble + soft shading filter applied to every picture). If an older tablet is slow, *Tutor settings › Backup › Simple pictures on this device* turns that finish off.
+Every picture is generated SVG in `js/art/`: `people.js` (characters), `animals.js`, `things.js` (objects, food, clothes), `scenes.js` (the map and the location backgrounds), `homes.js` (the eight « Mon coin » places) and `icons.js` (the icon set that replaces emoji: write an emoji in any text and it is drawn as the matching icon; add new ones in `A.icons` and map them in `MAP`). `core.js` holds the shared outline style. Keep the drawings pure vector: an SVG or CSS filter makes them blurry and can trim their edges (`tests/e2e-pictures.js` fails if one comes back).
 
 ## Where to edit the curriculum
 
@@ -103,6 +103,7 @@ After editing, run `node tests/content-check.js`. It catches unknown words, impo
 - `e2e-basket.js`: drag pictures into the basket and back out, tap fallback, boxes of ten, a full list dragged in, phone.
 - `e2e-moncoin.js`: simplified home, choosing a place, a ? spot for every reward, unlocking from the spot, clothes worn at once, show / put away, every style, phone.
 - `e2e-lune.js`: plays a whole « La lune en papier » chapter (wrong then right answers, voice and act tasks, partner replay), the focus reader's sound key and word workshop, the three colour modes, silence unless read-aloud is on, every step of both missions, and phone layout.
+- `e2e-pictures.js`: pictures are sharp and whole: every drawing fits in its frame, no picture or icon is cut off by its box on any screen (phone, small phone, tablet), and no filter turns the drawings into pixels.
 - `e2e-update.js`: opens data saved by older versions: « Nouvelle version ! » once, every child’s progress and the tutor’s scores kept, safety copy and restore, newer data opened by an older copy, fresh install, and the laptop case (new file in another folder, same browser profile).
 - `e2e-fair.js`: fairness and trust. Double taps on every kind of picture question (same picture twice, right then another picture, wrong then retry, last round, leaving during the « bravo », race quiz): exactly one answer recorded and one move on. 6,000 tutor-workshop questions checked against an independent answer key (shared tense forms, être/avoir in a sentence, open vs named « vous », reflexives). Then real screens at Galaxy S24+ and Galaxy Tab S7 sizes, portrait and landscape: a K picture question, a story sentence opened and closed, a plural agreement question whose picture matches, a tutor drill, and reloading a saved profile.
 - `e2e-layout.js`: phone (Galaxy S24+ size) and tablet, portrait and landscape: no sideways scrolling, touch-target sizes.

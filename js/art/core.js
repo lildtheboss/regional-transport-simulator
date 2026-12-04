@@ -22,36 +22,7 @@
     return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
   };
   A.st = (fill, extra) => `fill="${fill}" stroke="${A.OL}" stroke-width="${A.SW}" stroke-linejoin="round" stroke-linecap="round"${extra ? ' ' + extra : ''}`;
-  /* CARTOON INK. Every picture is wrapped in a « toon » filter that (1) wobbles the lines slightly, like a hand-inked
-     drawing, and (2) adds a soft shade along the lower-right edge and a light rim on the upper-left (cel shading).
-     The filters work in drawing units, so there is one per drawing size (A.toon(size) picks it); they live in one
-     hidden <svg> added to the page at start-up. Counts, colours and shapes are untouched: it is only a finish. */
-  const TOON = [40, 80, 160, 320, 640, 1100];
-  A.toonId = (size) => { let k = 0; while (k < TOON.length - 1 && size > TOON[k] * 1.75) k++; return 'toon-' + k; };
-  // « Simple pictures » (Tutor › Backup): a device-wide switch that turns the ink finish off on a slow tablet
-  A.FLAT_KEY = 'mpq-simple-pictures';
-  try { A.flat = typeof localStorage !== 'undefined' && localStorage.getItem(A.FLAT_KEY) === '1'; } catch (e) { A.flat = false; }
-  A.setFlat = (on) => { A.flat = !!on; try { if (on) localStorage.setItem(A.FLAT_KEY, '1'); else localStorage.removeItem(A.FLAT_KEY); } catch (e) { /* private mode: the choice lasts until the page closes */ } };
-  A.toon = (inner, size) => A.flat ? inner : `<g filter="url(#${A.toonId(size)})">${inner}</g>`;
-  A.toonDefs = function () {
-    const f = (n) => (Math.round(n * 1000) / 1000);
-    return '<svg xmlns="http://www.w3.org/2000/svg" id="toon-defs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>' + TOON.map((N, k) =>
-      `<filter id="toon-${k}" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">` +
-      `<feTurbulence type="fractalNoise" baseFrequency="${f(1.3 / N)}" numOctaves="1" seed="11" result="n"/>` +
-      `<feDisplacementMap in="SourceGraphic" in2="n" scale="${f(N * 0.02)}" xChannelSelector="R" yChannelSelector="G" result="w"/>` +
-      `<feOffset in="w" dx="${f(-N * 0.022)}" dy="${f(-N * 0.027)}" result="o1"/><feComposite in="w" in2="o1" operator="out" result="e1"/>` +
-      `<feColorMatrix in="e1" type="matrix" values="0 0 0 0 0.17  0 0 0 0 0.11  0 0 0 0 0.3  0 0 0 0.2 0" result="shade"/>` +
-      `<feOffset in="w" dx="${f(N * 0.014)}" dy="${f(N * 0.017)}" result="o2"/><feComposite in="w" in2="o2" operator="out" result="e2"/>` +
-      `<feColorMatrix in="e2" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.16 0" result="rim"/>` +
-      `<feMerge><feMergeNode in="w"/><feMergeNode in="shade"/><feMergeNode in="rim"/></feMerge></filter>`).join('') + '</defs></svg>';
-  };
-  if (typeof document !== 'undefined' && document.documentElement) {
-    const put = () => { if (document.body && !document.getElementById('toon-defs')) document.body.insertAdjacentHTML('afterbegin', A.toonDefs()); };
-    if (document.body) put(); else document.addEventListener('DOMContentLoaded', put);
-    A.ensureToon = put;
-  }
-  const vbSize = (vb) => { const p = String(vb).trim().split(/[\s,]+/).map(Number); return Math.max(p[2] || 100, p[3] || 100); };
-  A.svg = (vb, inner, cls, label) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" class="${cls || 'pic'}"${label ? ` role="img" aria-label="${ARA.util.esc(label)}"` : ' aria-hidden="true"'}>${A.toon(inner, vbSize(vb))}</svg>`;
+  A.svg = (vb, inner, cls, label) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" class="${cls || 'pic'}"${label ? ` role="img" aria-label="${ARA.util.esc(label)}"` : ' aria-hidden="true"'}>${inner}</svg>`;
 
   // Parse compact spec strings used in lesson files:
   //   'lapin:blanc+ruban:bleu@petit'  'carotte#3'  'pull:bleu_clair'  'chaussures:noir!1' (! = single)

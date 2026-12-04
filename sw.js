@@ -1,5 +1,5 @@
 /* Offline cache: after the first visit over http(s), the whole app works without internet. */
-const CACHE = 'petit-quartier-v13';
+const CACHE = 'petit-quartier-v14';
 const FILES = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icon.svg',
   'fonts/andika-latin-400-normal.woff2', 'fonts/andika-latin-700-normal.woff2',

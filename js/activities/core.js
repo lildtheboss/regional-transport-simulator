@@ -226,7 +226,7 @@
       who.expr = p.expr || 'sourire';
       const x = p.x != null ? p.x : (1000 / (n + 1)) * (i + 1);
       const h = p.h || 330;
-      s += A.toon(`<svg x="${x - h * 0.33}" y="${(p.y || 470) - h}" width="${h * 0.66}" height="${h}" viewBox="-6 -8 212 312">${A.person(who, { raw: true })}</svg>`, h);
+      s += `<svg x="${x - h * 0.33}" y="${(p.y || 470) - h}" width="${h * 0.66}" height="${h}" viewBox="-6 -8 212 312">${A.person(who, { raw: true })}</svg>`;
     });
     (sc.items || []).forEach(it => {
       let spec = it.spec;
@@ -236,7 +236,7 @@
       arr.forEach((sp, k) => {
         const p = A.parse(sp);
         if (p.n != null && p.n > 1) { const g = A.groupInner(p); const w = it.w || 180; const scale = w / g.w; s += `<g transform="translate(${it.x + k * (w + 10)} ${it.y}) scale(${scale})">${g.svg}</g>`; }
-        else s += A.toon(A.place(p, (it.x || 500) + k * ((it.w || 110) + 8), it.y || 360, it.w || 110), it.w || 110);
+        else s += A.place(p, (it.x || 500) + k * ((it.w || 110) + 8), it.y || 360, it.w || 110);
       });
     });
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" class="scene" preserveAspectRatio="xMidYMid meet">${s}</svg>`;
