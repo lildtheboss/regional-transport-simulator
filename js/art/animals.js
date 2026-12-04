@@ -7,7 +7,8 @@
   const A = ARA.art;
   const S = (f) => A.st(f);
   const leg = (x, y1, y2, col, w) => `<rect x="${x}" y="${y1}" width="${w || 8}" height="${y2 - y1}" rx="${(w || 8) / 2}" ${S(col)}/>`;
-  const eye = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r || 2.8}" fill="${A.OL}"/><circle cx="${x + 0.9}" cy="${y - 0.9}" r="${(r || 2.8) / 3}" fill="#fff"/>`;
+  // big glossy cartoon eye: a dark oval with two highlights
+  const eye = (x, y, r) => { const R = (r || 2.8) * 1.3; return `<ellipse cx="${x}" cy="${y}" rx="${R * 0.92}" ry="${R * 1.1}" fill="${A.OL}"/><circle cx="${x + R * 0.3}" cy="${y - R * 0.38}" r="${R * 0.4}" fill="#fff"/><circle cx="${x - R * 0.34}" cy="${y + R * 0.42}" r="${R * 0.18}" fill="#fff" opacity=".85"/>`; };
   const whisk = (x, y) => `<path d="M${x},${y} l14,-3 M${x},${y + 3} l14,1 M${x - 2},${y} l-10,-3 M${x - 2},${y + 3} l-10,1" stroke="${A.OL}" stroke-width="1.2"/>`;
 
   const D = A.animalDefs = {};

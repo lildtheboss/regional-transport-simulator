@@ -23,7 +23,7 @@ const MONITOR = () => {
   const state = () => p.evaluate(() => { const R = ARA.ui.raceState(); return R && { phase: R.phase, right: R.right, need: R.need, asked: R.asked, elapsed: R.elapsed, place: R.place, pos: R.pos }; });
 
   console.log('1. From the home screen to the garage');
-  ok((await p.locator('#h-race').innerText()).includes('🎟 1'), 'home screen: 🏁 La course, with one ticket to start');
+  ok((await p.locator('#h-race').textContent()).includes('🎟 1'), 'home screen: 🏁 La course, with one ticket to start');
   await p.click('#h-race');
   ok(await p.locator('.car-pick').count() === 6, 'garage: six cars, each named by its colour (« la voiture verte »…)');
   ok((await p.locator('.garage').innerText()).includes('la voiture verte'), 'colour words agree with « voiture » (feminine)');

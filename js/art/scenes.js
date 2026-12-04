@@ -8,81 +8,159 @@
 
   // ---------- backgrounds ----------
   const BG = A.backgrounds = {};
-  const sky = (c1, c2) => `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="1000" height="560" fill="url(#sky)"/>`;
-  const cloud = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity=".9"><ellipse cx="0" cy="0" rx="40" ry="22"/><ellipse cx="34" cy="-10" rx="32" ry="24"/><ellipse cx="66" cy="2" rx="34" ry="20"/></g>`;
-  const treeBg = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-10" y="0" width="20" height="60" ${S('#7a4a24')}/><circle cx="0" cy="-20" r="46" ${S('#3c9a4a')}/><circle cx="-24" cy="-4" r="26" fill="#4caf50"/></g>`;
-  BG.boutique = () => `<rect width="1000" height="560" fill="#fde7f0"/>` +
-    `<path d="M0,0 L1000,0 L1000,60 L0,60 Z" fill="#f8bbd0"/>` + Array.from({ length: 10 }, (_, i) => `<path d="M${i * 100},60 q50,40 100,0" fill="${i % 2 ? '#ff7eb9' : '#ffd21a'}" stroke="${A.OL}" stroke-width="2"/>`).join('') +
-    `<rect x="40" y="150" width="260" height="14" rx="4" ${S('#b07a4f')}/><rect x="40" y="250" width="260" height="14" rx="4" ${S('#b07a4f')}/>` +
-    `<rect x="700" y="130" width="230" height="8" rx="4" ${S('#9aa0a6')}/><path d="M715,138 L715,400 M915,138 L915,400" stroke="${A.OL}" stroke-width="5"/>` +
-    `<rect x="380" y="120" width="160" height="240" rx="80" ${S('#cfe8ff')}/><path d="M420,170 L470,140 M430,210 L500,160" stroke="#fff" stroke-width="8" opacity=".7"/>` +
-    `<rect x="0" y="420" width="1000" height="140" fill="#e8c9a8"/><path d="M0,420 L1000,420" stroke="${A.OL}" stroke-width="3"/>` +
-    `<rect x="560" y="330" width="120" height="90" rx="6" ${S('#8a3fd1')}/><text x="620" y="384" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">Mode</text>`;
-  BG.refuge = () => `<rect width="1000" height="560" fill="#e3f4dc"/>` +
-    `<rect x="300" y="30" width="400" height="60" rx="12" ${S('#ffd21a')}/><text x="500" y="72" text-anchor="middle" font-size="34" font-weight="700" fill="${A.OL}">Le refuge</text>` +
-    [40, 250, 760].map(x => `<rect x="${x}" y="150" width="190" height="200" rx="10" ${S('#c8e6c9')}/>` + Array.from({ length: 6 }, (_, i) => `<path d="M${x + 20 + i * 30},150 L${x + 20 + i * 30},350" stroke="${A.OL}" stroke-width="2" opacity=".5"/>`).join('')).join('') +
-    `<rect x="0" y="420" width="1000" height="140" fill="#d7b98a"/><path d="M0,420 L1000,420" stroke="${A.OL}" stroke-width="3"/>` +
-    `<rect x="520" y="360" width="140" height="60" rx="8" ${S('#f2d16b')}/><path d="M530,380 L650,380 M530,400 L650,400" stroke="#c9a33b" stroke-width="3"/>`;
-  BG.marche = () => sky('#bfe6ff', '#eaf7ff') + cloud(120, 70, 1) + cloud(700, 50, 0.8) +
-    [60, 380, 700].map((x, k) => `<rect x="${x}" y="200" width="240" height="160" ${S('#f5deb3')}/>` +
-      Array.from({ length: 6 }, (_, i) => `<path d="M${x + i * 40},150 L${x + i * 40 + 40},150 L${x + i * 40 + 40},200 Q${x + i * 40 + 20},220 ${x + i * 40},200 Z" fill="${i % 2 ? '#fff' : ['#e53935', '#2e9e44', '#1f5fd6'][k]}" stroke="${A.OL}" stroke-width="2"/>`).join('') +
-      `<path d="M${x},150 L${x},360 M${x + 240},150 L${x + 240},360" stroke="${A.OL}" stroke-width="6"/>`).join('') +
-    `<rect x="0" y="420" width="1000" height="140" fill="#cdbfa8"/><path d="M0,420 L1000,420" stroke="${A.OL}" stroke-width="3"/>`;
-  BG.place = () => sky('#a8dcff', '#e8f6ff') + cloud(200, 80, 1) + cloud(760, 60, 0.9) +
-    `<rect x="40" y="170" width="200" height="250" ${S('#ffccbc')}/><rect x="760" y="150" width="210" height="270" ${S('#d1c4e9')}/>` +
-    [70, 150, 790, 880].map(x => `<rect x="${x}" y="220" width="50" height="60" ${S('#bbdefb')}/>`).join('') +
-    `<path d="M0,120 Q250,170 500,120 Q750,170 1000,120" fill="none" stroke="${A.OL}" stroke-width="2"/>` +
-    Array.from({ length: 16 }, (_, i) => `<path d="M${30 + i * 62},${130 + (i % 8 < 4 ? i % 4 : 4 - i % 4) * 6} l12,26 l12,-26 Z" fill="${['#e53935', '#ffd21a', '#1f5fd6', '#2e9e44'][i % 4]}" stroke="${A.OL}" stroke-width="1.5"/>`).join('') +
-    `<rect x="0" y="420" width="1000" height="140" fill="#d9d4cc"/>` + Array.from({ length: 20 }, (_, i) => `<path d="M${i * 50},420 L${i * 50 - 30},560" stroke="#bdb6ab" stroke-width="2"/>`).join('') +
-    `<path d="M0,420 L1000,420" stroke="${A.OL}" stroke-width="3"/>`;
-  BG.parc = () => sky('#9fd8ff', '#e6f7ff') + cloud(150, 70, 1) + cloud(620, 50, 1.1) +
-    `<path d="M0,330 Q250,280 500,320 Q750,360 1000,300 L1000,560 L0,560 Z" fill="#9ccc65"/>` +
-    `<rect x="0" y="420" width="1000" height="140" fill="#8bc34a"/><path d="M0,420 L1000,420" stroke="#6a9e35" stroke-width="3"/>` +
-    `<path d="M300,560 Q420,470 520,420 L560,420 Q480,480 420,560 Z" fill="#e8d5a8" opacity=".8"/>`;
-  BG.cabane = () => `<rect width="1000" height="560" fill="#ffe8c2"/>` + Array.from({ length: 12 }, (_, i) => `<path d="M0,${i * 40} L1000,${i * 40}" stroke="#f2cf98" stroke-width="3"/>`).join('') +
-    `<rect x="60" y="60" width="300" height="340" ${S('#a0622d')}/>` + [130, 220, 310].map(y => `<rect x="60" y="${y}" width="300" height="12" fill="#7a4a24"/>`).join('') +
-    [0, 1, 2].map(r => Array.from({ length: 9 }, (_, i) => `<rect x="${72 + i * 31}" y="${82 + r * 90 + (i % 3) * 4}" width="24" height="${46 - (i % 3) * 4}" fill="${['#e53935', '#1f5fd6', '#ffd21a', '#2e9e44', '#8a3fd1', '#ff8a00'][(i + r) % 6]}" stroke="${A.OL}" stroke-width="1.5"/>`).join('')).join('') +
-    `<rect x="640" y="70" width="240" height="180" rx="10" ${S('#bfe6ff')}/><path d="M760,70 L760,250 M640,160 L880,160" stroke="${A.OL}" stroke-width="5"/>` +
-    `<rect x="0" y="420" width="1000" height="140" fill="#c98f52"/><ellipse cx="560" cy="490" rx="260" ry="50" ${S('#ff9cc8')}/><path d="M0,420 L1000,420" stroke="${A.OL}" stroke-width="3"/>`;
-  BG.maison = () => `<rect width="1000" height="560" fill="#e0f2f1"/>` +
-    `<rect x="80" y="80" width="220" height="200" rx="10" ${S('#bfe6ff')}/><path d="M190,80 L190,280 M80,180 L300,180" stroke="${A.OL}" stroke-width="5"/>` +
-    `<rect x="620" y="90" width="300" height="330" ${S('#ffe0b2')}/><path d="M770,90 L770,420" stroke="${A.OL}" stroke-width="3"/><circle cx="755" cy="260" r="6" fill="${A.OL}"/><circle cx="785" cy="260" r="6" fill="${A.OL}"/>` +
-    `<rect x="0" y="420" width="1000" height="140" fill="#b0bec5"/><path d="M0,420 L1000,420" stroke="${A.OL}" stroke-width="3"/>`;
+  /* Cartoon backgrounds. Each one has two layers:
+     - a flat base (sky or wall, floor) that is drawn far wider than the picture, so a frame that is wider than the picture
+       shows more wall and floor instead of white bars;
+     - the furniture and scenery, drawn with thick outlines and passed through the same hand-inked filter as the characters. */
+  const OL = A.OL, X0 = -600, XW = 2200;
+  const K = (f, w) => `fill="${f}" stroke="${OL}" stroke-width="${w || 4}" stroke-linejoin="round" stroke-linecap="round"`;
+  const Ln = (c, w) => `fill="none" stroke="${c || OL}" stroke-width="${w || 4}" stroke-linecap="round" stroke-linejoin="round"`;
+  const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+  // lettering stays crisp: text is lifted out of the inked group and drawn on top of it
+  const ink = (s) => { const tx = []; s = s.replace(/<text[^>]*>[^<]*<\/text>/g, (m) => { tx.push(m); return ''; }); return A.toon(s, 320) + tx.join(''); };
+  const CL = ['#e5383b', '#4c8df6', '#ffd21a', '#37b24d', '#8b3dd9', '#ff9f1c', '#ff7eb9'];
+  const CLOUD = 'M-36,16 Q-58,14 -54,-4 Q-50,-22 -28,-18 Q-20,-42 8,-36 Q26,-50 46,-32 Q74,-34 78,-10 Q96,-2 84,14 Q78,20 66,16 Z';
+  const sky = (c1, c2) => { const id = 'sky' + (c1 + c2).replace(/#/g, ''); return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect x="${X0}" y="-200" width="${XW}" height="960" fill="url(#${id})"/>`; };
+  const farTown = (c1, c2) => rep(16, i => `<path d="M${X0 + i * 140},424 v-${96 + (i % 3) * 34} l70,-46 l70,46 V424 Z" fill="${i % 2 ? c1 : c2}"/>`);
+  const cloud = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="${CLOUD}" fill="#fff" stroke="#a9cfee" stroke-width="4" stroke-linejoin="round"/><path d="M-30,6 Q4,14 44,7" ${Ln('#dcecf8', 5)}/></g>`;
+  const treeBg = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-12,62 Q-8,30 -10,0 H10 Q8,30 12,62 Z" ${K('#8a5524')}/><path d="M-1,18 q4,12 0,26" ${Ln('#6b3f18', 3)}/><circle cx="-30" cy="-6" r="30" ${K('#2f9e44')}/><circle cx="30" cy="-6" r="30" ${K('#2f9e44')}/><circle cx="0" cy="-34" r="40" ${K('#37b24d')}/><path d="M-18,-54 Q-6,-66 10,-64" ${Ln('#8ce99a', 6)}/></g>`;
+  const bush = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-44,14 Q-56,-12 -28,-16 Q-20,-40 6,-30 Q30,-42 38,-16 Q60,-8 44,14 Z" ${K(c || '#51cf66')}/><path d="M-20,-12 q8,-8 18,-4" ${Ln('#b2f2bb', 5)}/></g>`;
+  const flower = (x, y, c, s) => `<g transform="translate(${x} ${y}) scale(${s || 1})"><path d="M0,0 V28" ${Ln('#2f9e44', 4)}/><path d="M0,18 q10,-9 15,2 q-9,4 -15,-2" fill="#51cf66"/>` + [0, 72, 144, 216, 288].map(a => `<circle cx="${(9 * Math.cos(a * Math.PI / 180)).toFixed(1)}" cy="${(9 * Math.sin(a * Math.PI / 180)).toFixed(1)}" r="6.5" fill="${c}" stroke="${OL}" stroke-width="2"/>`).join('') + `<circle r="5" fill="#ffd21a" stroke="${OL}" stroke-width="2"/></g>`;
+  const wall = (c, pat, pc) => {
+    let s = `<rect x="${X0}" y="-200" width="${XW}" height="640" fill="${c}"/>`;
+    if (pat === 'dots') s += rep(135, i => `<circle cx="${X0 + 18 + (i % 27) * 84 + (Math.floor(i / 27) % 2) * 42}" cy="${36 + Math.floor(i / 27) * 80}" r="7" fill="${pc}"/>`);
+    if (pat === 'stripes') s += rep(37, i => `<rect x="${X0 + i * 60}" y="-200" width="30" height="620" fill="${pc}"/>`);
+    if (pat === 'planks') s += rep(11, i => `<path d="M${X0},${i * 42 - 6} h${XW}" stroke="${pc}" stroke-width="4"/>`) + rep(34, i => `<path d="M${X0 + 30 + i * 63 + (i % 3) * 22},${((i * 5) % 10) * 42 - 6} v42" stroke="${pc}" stroke-width="3"/>`);
+    if (pat === 'paws') s += rep(48, i => { const x = X0 + 60 + (i % 12) * 186 + (Math.floor(i / 12) % 2) * 93, y = 50 + Math.floor(i / 12) * 96; return `<g fill="${pc}"><ellipse cx="${x}" cy="${y + 6}" rx="11" ry="9"/><circle cx="${x - 13}" cy="${y - 6}" r="5"/><circle cx="${x - 4.5}" cy="${y - 13}" r="5"/><circle cx="${x + 4.5}" cy="${y - 13}" r="5"/><circle cx="${x + 13}" cy="${y - 6}" r="5"/></g>`; });
+    return s + `<rect x="${X0}" y="398" width="${XW}" height="24" fill="${A.shade(c, -0.16)}" stroke="${OL}" stroke-width="4"/>`;
+  };
+  const floor = (c, kind) => {
+    const d = A.shade(c, -0.13);
+    let s = `<rect x="${X0}" y="420" width="${XW}" height="340" fill="${c}"/>`;
+    if (kind === 'tiles') s += rep(31, i => `<path d="M${500 + (i - 15) * 70},420 L${500 + (i - 15) * 130},760" stroke="${d}" stroke-width="3"/>`) + `<path d="M${X0},448 h${XW} M${X0},492 h${XW} M${X0},556 h${XW}" stroke="${d}" stroke-width="3"/>`;
+    else if (kind === 'cobble') s += rep(4, r => rep(31, i => `<ellipse cx="${X0 + i * 74 + (r % 2) * 37}" cy="${442 + r * 34 + r * r * 3}" rx="30" ry="${10 + r * 2}" fill="${A.shade(c, (i + r) % 3 ? 0.1 : -0.05)}" stroke="${d}" stroke-width="3"/>`));
+    else if (kind !== 'plain') s += rep(31, i => `<path d="M${500 + (i - 15) * 80},420 L${500 + (i - 15) * 150},760" stroke="${d}" stroke-width="4"/>`) + rep(12, i => `<path d="M${40 + i * 86},${452 + (i * 37) % 80} h40" stroke="${d}" stroke-width="3" stroke-linecap="round"/>`);
+    return s + `<rect x="${X0}" y="420" width="${XW}" height="12" fill="#000" opacity=".07"/><path d="M${X0},420 h${XW}" stroke="${OL}" stroke-width="4"/>`;
+  };
+  const awning = (c1, c2, y) => `<rect x="${X0}" y="-200" width="${XW}" height="${200 + y}" fill="${c1}"/>` + rep(22, i => `<path d="M${X0 + i * 100},${y - 2} h100 v8 q-50,44 -100,0 Z" ${K(i % 2 ? '#fff' : c2)}/>`) + `<path d="M${X0},${y - 2} h${XW}" ${Ln(OL, 4)}/>`;
+  const sign = (x, y, w, txt, c) => `<path d="M${x + 40},${y - 34} V${y} M${x + w - 40},${y - 34} V${y}" ${Ln(OL, 4)}/><rect x="${x}" y="${y}" width="${w}" height="58" rx="16" ${K(c || '#ffd21a')}/><path d="M${x + 18},${y + 13} H${x + w * 0.4}" ${Ln('#fff', 5)} opacity=".6"/><text x="${x + w / 2}" y="${y + 40}" text-anchor="middle" font-size="30" font-weight="800" fill="${OL}">${txt}</text>`;
+  const books = (x, y, w, seed) => {
+    let s = '', cx = x + 6, i = seed || 0;
+    while (cx < x + w - 30) {
+      const bw = 17 + (i * 7) % 11, bh = 40 + (i * 11) % 22, lean = i % 6 === 5;
+      s += `<g${lean ? ` transform="rotate(11 ${cx + bw} ${y})"` : ''}><rect x="${cx}" y="${y - bh}" width="${bw}" height="${bh}" rx="3" ${K(CL[i % 7], 3)}/><path d="M${cx + 4},${y - bh + 10} h${bw - 8}" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".75"/></g>`;
+      cx += bw + (lean ? 14 : 1); i++;
+    }
+    return s;
+  };
+  const shelf = (x, y, w) => books(x, y, w, Math.round((x + y) / 10)) + `<rect x="${x - 8}" y="${y}" width="${w + 16}" height="14" rx="5" ${K('#b9793f')}/>`;
+  const bookcase = (x, y, w, h, rows, c) => {
+    c = c || '#c98a4b'; const rh = (h - 28) / rows;
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" ${K(c)}/><rect x="${x + 14}" y="${y + 14}" width="${w - 28}" height="${h - 28}" rx="5" ${K(A.shade(c, -0.36), 3)}/>` +
+      rep(rows, r => { const last = r === rows - 1, by = y + 14 + (r + 1) * rh - (last ? 2 : 8); return books(x + 16, by, w - 32, r * 3 + Math.round(x / 10)) + (last ? '' : `<rect x="${x + 14}" y="${by}" width="${w - 28}" height="12" ${K(c, 3)}/>`); });
+  };
+  const windowK = (x, y, w, h, o) => {
+    o = o || {}; const fr = o.frame || '#fff';
+    let s = `<rect x="${x - 12}" y="${y - 12}" width="${w + 24}" height="${h + 24}" rx="12" ${K(fr)}/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="#bfe6ff"/>` +
+      `<path d="M${x},${y + h} V${y + h * 0.78} Q${x + w * 0.3},${y + h * 0.56} ${x + w * 0.58},${y + h * 0.76} Q${x + w * 0.8},${y + h * 0.62} ${x + w},${y + h * 0.7} V${y + h} Z" fill="#9be07f"/>` +
+      `<g transform="translate(${x + w * 0.62} ${y + h * 0.3}) scale(${(w / 420).toFixed(2)})"><path d="${CLOUD}" fill="#fff"/></g>` +
+      `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" ${Ln(OL, 3)}/>` +
+      `<path d="M${x + w / 2},${y} v${h} M${x},${y + h / 2} h${w}" ${Ln(OL, 10)}/><path d="M${x + w / 2},${y} v${h} M${x},${y + h / 2} h${w}" stroke="${fr}" stroke-width="4" fill="none"/>` +
+      `<path d="M${x + 14},${y + h * 0.34} L${x + w * 0.26},${y + 14}" ${Ln('#fff', 7)} opacity=".85"/>` +
+      `<rect x="${x - 22}" y="${y + h + 8}" width="${w + 44}" height="14" rx="6" ${K(fr)}/>`;
+    if (o.curtain) s += `<path d="M${x - 16},${y - 16} H${x + w * 0.36} Q${x + w * 0.3},${y + h * 0.5} ${x - 2},${y + h * 0.8} L${x - 16},${y + h + 6} Z" ${K(o.curtain)}/><path d="M${x + w + 16},${y - 16} H${x + w * 0.64} Q${x + w * 0.7},${y + h * 0.5} ${x + w + 2},${y + h * 0.8} L${x + w + 16},${y + h + 6} Z" ${K(o.curtain)}/>` +
+      `<path d="M${x - 34},${y - 20} h${w + 68}" ${Ln(OL, 9)}/><path d="M${x - 32},${y - 20} h${w + 64}" ${Ln('#b9793f', 4)}/><circle cx="${x - 36}" cy="${y - 20}" r="8" ${K('#ffd21a', 3)}/><circle cx="${x + w + 36}" cy="${y - 20}" r="8" ${K('#ffd21a', 3)}/>`;
+    return s;
+  };
+  const plant = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s || 1})"><path d="M0,-40 Q-34,-70 -44,-112 Q-14,-96 0,-40 Z" ${K('#37b24d')}/><path d="M0,-40 Q34,-76 50,-104 Q14,-100 0,-40 Z" ${K('#2f9e44')}/><path d="M0,-40 Q-6,-96 4,-136 Q22,-96 0,-40 Z" ${K('#51cf66')}/><path d="M-30,-44 H30 L22,0 H-22 Z" ${K('#e8590c')}/><rect x="-34" y="-52" width="68" height="14" rx="5" ${K('#f76707')}/></g>`;
+  const rug = (cx, cy, rx, ry, c) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" ${K(c)}/><ellipse cx="${cx}" cy="${cy}" rx="${rx - 22}" ry="${ry - 10}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="10 12" stroke-linecap="round" opacity=".85"/>`;
+  const sparkle = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s || 1})" d="M0,-16 Q2,-2 16,0 Q2,2 0,16 Q-2,2 -16,0 Q-2,-2 0,-16 Z" fill="#fff" stroke="#ffd21a" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const bunting = (y, n) => `<path d="M-40,${y} Q250,${y + 56} 500,${y + 4} Q750,${y + 56} 1040,${y}" ${Ln(OL, 3)}/>` + rep(n, i => { const x = (i + 0.5) / n * 1000, u = x < 500 ? x / 500 : (x - 500) / 500, fy = y + 112 * u * (1 - u) + (x < 500 ? 4 * u : 4 * (1 - u) * (1 - u)); return `<path d="M${(x - 13).toFixed(0)},${fy.toFixed(1)} L${x.toFixed(0)},${(fy + 30).toFixed(1)} L${(x + 13).toFixed(0)},${fy.toFixed(1)} Z" ${K(['#e5383b', '#ffd21a', '#4c8df6', '#37b24d', '#ff7eb9'][i % 5], 3)}/>`; });
+  const lampPost = (x) => `<path d="M${x},420 V232" ${Ln(OL, 13)}/><path d="M${x},418 V234" ${Ln('#4a6076', 6)}/><path d="M${x - 20},232 h40 l-8,-44 h-24 Z" ${K('#ffe680')}/><path d="M${x - 26},188 h52 l-12,-16 h-28 Z" ${K('#4a6076')}/><rect x="${x - 16}" y="412" width="32" height="12" rx="4" ${K('#4a6076')}/>`;
+  const house = (x, w, h, c, rc, tilt) => {
+    const y = 420 - h, wy = y + 34, dx = x + w / 2 - 30;
+    const win = (wx) => `<rect x="${wx - 15}" y="${wy}" width="14" height="62" rx="3" ${K(rc, 3)}/><rect x="${wx + 47}" y="${wy}" width="14" height="62" rx="3" ${K(rc, 3)}/><rect x="${wx}" y="${wy}" width="46" height="62" rx="5" ${K('#bfe6ff', 3)}/><path d="M${wx + 23},${wy} v62 M${wx},${wy + 31} h46" ${Ln(OL, 3)}/><path d="M${wx + 6},${wy + 22} l12,-14" ${Ln('#fff', 4)}/>` +
+      `<rect x="${wx - 8}" y="${wy + 62}" width="62" height="14" rx="4" ${K('#b9793f', 3)}/>` + ['#e5383b', '#ffd21a', '#ff7eb9'].map((fc, i) => `<circle cx="${wx + 6 + i * 17}" cy="${wy + 58}" r="7" fill="${fc}" stroke="${OL}" stroke-width="2"/>`).join('');
+    return `<g transform="rotate(${tilt || 0} ${x + w / 2} 420)"><rect x="${x}" y="${y}" width="${w}" height="${h + 4}" rx="6" ${K(c)}/><path d="M${x - 18},${y + 8} L${x + w / 2},${y - 74} L${x + w + 18},${y + 8} Z" ${K(rc)}/><path d="M${x + w * 0.28},${y - 12} q9,8 18,0 q9,8 18,0 M${x + w * 0.5},${y - 30} q9,8 18,0" ${Ln(A.shade(rc, -0.22), 3)}/>` +
+      win(x + 26) + win(x + w - 72) +
+      `<path d="M${dx},424 V330 Q${dx},300 ${dx + 30},300 Q${dx + 60},300 ${dx + 60},330 V424 Z" ${K(A.shade(rc, -0.1))}/><circle cx="${dx + 46}" cy="368" r="5" ${K('#ffd21a', 2.5)}/><path d="M${dx + 12},330 Q${dx + 30},312 ${dx + 48},330" ${Ln(A.shade(rc, 0.3), 4)}/></g>`;
+  };
+
+  // shared with the « Mon coin » scenes (js/art/homes.js)
+  A.bgKit = { K, Ln, rep, ink, X0, XW, CL, sky, cloud, treeBg, bush, flower, wall, floor, windowK, plant, rug, sparkle, bunting, books };
+
+  BG.boutique = () => wall('#ffe6f0', 'dots', '#ffd3e5') + awning('#ff9ec7', '#ff7eb9', 54) + floor('#f1d3ae', 'planks') + ink(
+    [150, 252].map((y, r) => rep(4, i => { const hh = 26 + ((i + r) % 2) * 12; return `<rect x="${50 + i * 62}" y="${y - hh}" width="50" height="${hh}" rx="7" ${K(CL[(i + r * 2) % 6], 3)}/><path d="M${50 + i * 62},${y - hh / 2} h50" ${Ln(OL, 2)}/>`; }) + `<rect x="30" y="${y}" width="280" height="14" rx="5" ${K('#b9793f')}/>`).join('') +
+    `<ellipse cx="460" cy="238" rx="90" ry="128" ${K('#ffd21a')}/><ellipse cx="460" cy="238" rx="73" ry="111" ${K('#d3ecff', 3)}/><path d="M418,206 L462,160 M430,262 L504,184" ${Ln('#fff', 10)} opacity=".85"/>` + sparkle(566, 128, 1.2) + sparkle(366, 350, 0.9) +
+    `<path d="M716,134 V420 M916,134 V420" ${Ln(OL, 11)}/><path d="M716,136 V418 M916,136 V418" ${Ln('#ced4da', 5)}/><rect x="694" y="122" width="244" height="16" rx="8" ${K('#dee2e6')}/>` +
+    rep(4, i => { const gx = 726 + i * 46, gl = 74 + (i % 2) * 34; return `<path d="M${gx + 22},138 v16" ${Ln(OL, 3)}/><path d="M${gx},168 l22,-14 l22,14 l-8,9 v${gl} h-28 v-${gl} Z" ${K(['#4c8df6', '#ffd21a', '#37b24d', '#e5383b'][i], 3)}/>`; }) +
+    `<rect x="552" y="332" width="136" height="92" rx="10" ${K('#8b3dd9')}/><rect x="542" y="320" width="156" height="18" rx="8" ${K('#b197fc')}/><text x="620" y="392" text-anchor="middle" font-size="28" font-weight="800" fill="#fff">Mode</text>` +
+    rug(300, 494, 190, 34, '#ff9ec7') + plant(962, 426, 0.9));
+  BG.refuge = () => wall('#e4f5dc', 'paws', '#d0eac5') + floor('#e6c995', 'tiles') + ink(
+    sign(310, 34, 380, 'Le refuge') +
+    [40, 250, 760].map((x, k) => `<rect x="${x}" y="150" width="190" height="214" rx="18" ${K(['#ffd8a8', '#bde0fe', '#ffc9de'][k])}/><path d="M${x + 24},364 V236 Q${x + 24},180 ${x + 95},180 Q${x + 166},180 ${x + 166},236 V364 Z" ${K('#7d6148', 3)}/><ellipse cx="${x + 95}" cy="352" rx="60" ry="13" ${K(['#e5383b', '#ffd21a', '#4c8df6'][k], 3)}/><circle cx="${x + 95}" cy="165" r="10" ${K('#fff', 3)}/>`).join('') +
+    `<path d="M514,374 H666 L652,422 H528 Z" ${K('#e0a458')}/><path d="M520,392 H660 M525,408 H655" ${Ln('#b9793f', 3)}/><path d="M522,374 Q556,340 598,366 Q630,344 658,374 Z" ${K('#ff9ec7')}/>` +
+    `<path d="M452,402 H508 L500,424 H460 Z" ${K('#4c8df6')}/><ellipse cx="480" cy="402" rx="28" ry="6" ${K('#8a5524', 3)}/>`);
+  const AW = ['#e5383b', '#37b24d', '#4c8df6'], PR = ['#e5383b', '#ff9f1c', '#ffd21a', '#51cf66', '#8b3dd9'];
+  BG.marche = () => sky('#aee0ff', '#eefaff') + farTown('#cfe5f6', '#dbeefa') + floor('#dccfb9', 'cobble') + ink(cloud(140, 84, 1) + cloud(650, 60, 0.8) +
+    [60, 380, 700].map((x, k) => `<rect x="${x + 2}" y="160" width="14" height="262" rx="5" ${K('#8a5524')}/><rect x="${x + 224}" y="160" width="14" height="262" rx="5" ${K('#8a5524')}/>` +
+      `<path d="M${x - 20},132 Q${x + 120},104 ${x + 260},132 V184 H${x - 20} Z" ${K(AW[k])}/>` + rep(7, i => `<path d="M${x - 20 + i * 40},182 h40 v8 q-20,26 -40,0 Z" ${K(i % 2 ? '#fff' : AW[k], 3)}/>`) +
+      rep(3, j => { const cx = x + 24 + j * 76; return `<circle cx="${cx + 18}" cy="278" r="15" ${K(PR[(j + k) % 5], 3)}/><circle cx="${cx + 46}" cy="278" r="15" ${K(PR[(j + k) % 5], 3)}/><circle cx="${cx + 32}" cy="262" r="15" ${K(PR[(j + k) % 5], 3)}/><path d="M${cx},284 h64 l-6,34 h-52 Z" ${K('#e0a458', 3)}/><path d="M${cx + 4},298 h56" ${Ln('#b9793f', 3)}/>`; }) +
+      `<rect x="${x - 10}" y="314" width="260" height="110" rx="10" ${K('#f3dcab')}/><path d="M${x - 10},346 h260 M${x + 76},346 v78 M${x + 164},346 v78" ${Ln('#d6b673', 4)}/>`).join(''));
+  BG.place = () => sky('#9fd8ff', '#e9f7ff') + farTown('#cbe6f8', '#d8eefb') + floor('#e4ded4', 'tiles') + ink(
+    cloud(250, 70, 1) + cloud(700, 56, 0.9) + treeBg(296, 340, 1.05) +
+    house(26, 214, 236, '#ffc9b5', '#e5553b', -1) + house(762, 220, 258, '#d9c8f5', '#7b52c7', 1) + lampPost(700) +
+    `<g transform="translate(404 262)">${LM.fontaine.back()}${LM.fontaine.draw()}</g>` + bunting(108, 16));
+  BG.parc = () => sky('#93d5ff', '#e8f8ff') +
+    `<path d="M${X0},330 Q-300,300 -30,340 Q200,250 460,320 Q720,380 1030,280 Q1300,240 1600,300 V760 H${X0} Z" fill="#a9e07d" stroke="${OL}" stroke-width="4"/>` +
+    ink(cloud(300, 74, 1) + cloud(720, 54, 1.1) + treeBg(96, 262, 1.15) + treeBg(908, 238, 1.25) + treeBg(690, 292, 0.75) + bush(250, 322, 1) + bush(560, 346, 0.9)) +
+    `<path d="M${X0},420 Q-300,440 -30,420 Q250,392 520,414 Q780,436 1030,404 Q1300,390 1600,420 V760 H${X0} Z" fill="#8fd168" stroke="${OL}" stroke-width="4"/>` +
+    ink(`<path d="M290,600 Q400,480 520,416 L570,418 Q480,490 450,600 Z" ${K('#f5e4b5', 3)}/>` + flower(110, 452, '#ff7eb9', 1) + flower(176, 506, '#fff', 0.9) + flower(862, 462, '#e5383b', 1) + flower(934, 508, '#ffd21a', 0.9) + flower(646, 520, '#b197fc', 0.8) +
+      `<g ${Ln('#5fb548', 4)}>` + [[40, 520], [240, 462], [720, 470], [800, 532], [600, 452]].map(([x, y]) => `<path d="M${x},${y} l5,-14 l5,14 M${x + 14},${y + 2} l4,-10 l4,10"/>`).join('') + `</g>`);
+  BG.cabane = () => wall('#ffe3b3', 'planks', '#f1c888') + floor('#d49a5d', 'planks') + ink(
+    bookcase(46, 56, 320, 346, 3) + windowK(640, 84, 236, 170, { frame: '#c98a4b', curtain: '#ff8fab' }) +
+    `<path d="M380,24 Q700,90 1020,24" ${Ln(OL, 3)}/>` + rep(9, i => { const u = (i + 0.5) / 9; return `<ellipse cx="${(380 + 640 * u).toFixed(0)}" cy="${(24 + 132 * u * (1 - u) + 12).toFixed(1)}" rx="8" ry="11" ${K(CL[i % 7], 2.5)}/>`; }) +
+    `<path d="M876,424 Q852,346 916,338 Q986,334 996,424 Z" ${K('#74c0fc')}/><path d="M900,366 Q930,352 960,366" ${Ln('#d0ebff', 5)}/>` +
+    rug(540, 494, 250, 40, '#ff9ec7') + plant(440, 426, 0.8));
+  BG.maison = () => wall('#e3f4f1', 'stripes', '#d5eeea') + floor('#cdb597', 'planks') + ink(
+    windowK(92, 96, 206, 176, { curtain: '#ffd43b' }) +
+    `<rect x="392" y="118" width="140" height="106" rx="8" ${K('#b9793f')}/><rect x="406" y="132" width="112" height="78" rx="4" ${K('#d0ebff', 3)}/><circle cx="492" cy="156" r="12" fill="#ffd43b"/><path d="M408,208 Q440,170 470,196 Q492,180 516,204 V208 Z" fill="#8fd168"/>` +
+    `<path d="M644,404 v18 M896,404 v18" ${Ln(OL, 10)}/><rect x="620" y="88" width="300" height="320" rx="12" ${K('#f6c98a')}/><rect x="604" y="72" width="332" height="26" rx="10" ${K('#e0a458')}/><path d="M770,100 V406" ${Ln(OL, 4)}/><rect x="640" y="118" width="112" height="268" rx="8" ${Ln('#dba862', 4)}/><rect x="788" y="118" width="112" height="268" rx="8" ${Ln('#dba862', 4)}/><circle cx="754" cy="254" r="8" ${K('#ffd21a', 3)}/><circle cx="786" cy="254" r="8" ${K('#ffd21a', 3)}/>` +
+    rug(330, 494, 200, 36, '#74c0fc') + plant(566, 426, 1));
   // ----- Mon parcours (tutor's town) -----
-  const floor = (c) => `<rect x="0" y="420" width="1000" height="140" fill="${c}"/><path d="M0,420 L1000,420" stroke="${A.OL}" stroke-width="3"/>`;
-  const sign = (x, y, w, txt, c) => `<rect x="${x}" y="${y}" width="${w}" height="54" rx="10" ${S(c || '#ffd21a')}/><text x="${x + w / 2}" y="${y + 37}" text-anchor="middle" font-size="28" font-weight="700" fill="${A.OL}">${txt}</text>`;
-  const shelf = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="12" rx="3" ${S('#a0622d')}/>` + Array.from({ length: Math.floor(w / 28) }, (_, i) => `<rect x="${x + 6 + i * 28}" y="${y - 44 + (i % 3) * 4}" width="20" height="${44 - (i % 3) * 4}" fill="${['#e53935', '#1f5fd6', '#ffd21a', '#2e9e44', '#8a3fd1', '#ff8a00'][i % 6]}" stroke="${A.OL}" stroke-width="1.5"/>`).join('');
-  BG.cafe = () => `<rect width="1000" height="560" fill="#fff3e0"/>` + Array.from({ length: 10 }, (_, i) => `<path d="M${i * 100},0 L${i * 100 + 50},0 L${i * 100 + 50},70 L${i * 100},70 Z" fill="#e53935" opacity=".85"/>`).join('') + `<path d="M0,70 L1000,70" stroke="${A.OL}" stroke-width="3"/>` +
-    sign(330, 95, 340, 'Café de la gare', '#ffe0b2') + `<rect x="60" y="180" width="260" height="190" rx="8" ${S('#bfe6ff')}/><path d="M190,180 L190,370 M60,275 L320,275" stroke="${A.OL}" stroke-width="5"/>` +
-    `<rect x="600" y="300" width="360" height="120" ${S('#8d5a3b')}/><rect x="590" y="288" width="380" height="18" rx="4" ${S('#5d3a22')}/><rect x="640" y="200" width="70" height="88" rx="8" ${S('#9aa0a6')}/><circle cx="675" cy="230" r="14" fill="#333"/>` +
-    `<circle cx="880" cy="160" r="46" ${S('#fff')}/><path d="M880,160 L880,128 M880,160 L902,170" stroke="${A.OL}" stroke-width="5"/>` + floor('#c8a27a');
-  BG.appart = () => `<rect width="1000" height="560" fill="#e8f0fe"/>` + Array.from({ length: 25 }, (_, i) => `<path d="M${i * 40},0 L${i * 40},420" stroke="#d6e2fb" stroke-width="10"/>`).join('') +
-    `<rect x="380" y="70" width="240" height="200" rx="8" ${S('#bfe6ff')}/><path d="M500,70 L500,270 M380,170 L620,170" stroke="${A.OL}" stroke-width="5"/><path d="M360,62 Q500,40 640,62" stroke="#c2185b" stroke-width="10" fill="none"/>` +
-    `<rect x="60" y="270" width="250" height="110" rx="20" ${S('#7e57c2')}/><rect x="60" y="230" width="250" height="60" rx="20" ${S('#9575cd')}/><rect x="40" y="250" width="40" height="130" rx="14" ${S('#7e57c2')}/><rect x="290" y="250" width="40" height="130" rx="14" ${S('#7e57c2')}/>` +
-    `<rect x="730" y="120" width="40" height="300" ${S('#a0622d')}/>${shelf(690, 200, 140)}${shelf(690, 300, 140)}` + floor('#d7b98a');
-  BG.bureau = () => `<rect width="1000" height="560" fill="#eceff1"/>` + sign(360, 30, 280, 'Le bureau', '#b3e5fc') +
-    [60, 380, 700].map(x => `<rect x="${x}" y="150" width="240" height="140" rx="6" ${S('#cfd8dc')}/><rect x="${x + 20}" y="170" width="200" height="100" rx="4" fill="#e3f2fd" stroke="${A.OL}" stroke-width="2"/>` + `<rect x="${x}" y="320" width="240" height="16" ${S('#90a4ae')}/><rect x="${x + 80}" y="250" width="80" height="60" rx="4" ${S('#37474f')}/><rect x="${x + 70}" y="306" width="100" height="10" ${S('#263238')}/>`).join('') + floor('#b0bec5');
-  BG.mediatheque = () => `<rect width="1000" height="560" fill="#fff8e1"/>` + sign(320, 24, 360, 'La médiathèque', '#c5e1a5') +
-    `<rect x="40" y="100" width="300" height="320" ${S('#a0622d')}/>${shelf(40, 180, 300)}${shelf(40, 270, 300)}${shelf(40, 360, 300)}` +
-    `<rect x="660" y="100" width="300" height="320" ${S('#a0622d')}/>${shelf(660, 180, 300)}${shelf(660, 270, 300)}${shelf(660, 360, 300)}` +
-    `<rect x="420" y="120" width="160" height="200" rx="80" ${S('#bfe6ff')}/>` + floor('#a5d6a7');
-  BG.theatre = () => `<rect width="1000" height="560" fill="#3e1a2e"/><rect x="100" y="60" width="800" height="360" fill="#5d2a42"/>` +
-    `<path d="M100,60 Q170,250 120,420 L100,420 Z M100,60 L260,60 Q220,250 250,420 L100,420 Z" fill="#c62828" stroke="${A.OL}" stroke-width="3"/><path d="M900,60 L740,60 Q780,250 750,420 L900,420 Z" fill="#c62828" stroke="${A.OL}" stroke-width="3"/>` +
-    `<path d="M80,40 Q500,110 920,40 L920,70 Q500,140 80,70 Z" fill="#b71c1c" stroke="${A.OL}" stroke-width="3"/>` + Array.from({ length: 9 }, (_, i) => `<circle cx="${160 + i * 85}" cy="410" r="8" fill="#ffd21a"/>`).join('') +
-    `<ellipse cx="500" cy="300" rx="200" ry="40" fill="#ffd21a" opacity=".18"/>` + `<rect x="0" y="420" width="1000" height="140" fill="#6d4c41"/><path d="M0,420 L1000,420" stroke="${A.OL}" stroke-width="3"/>`;
-  BG.edition = () => `<rect width="1000" height="560" fill="#f3e5f5"/>` + sign(290, 24, 420, 'La maison d’édition', '#e1bee7') +
-    `<rect x="60" y="110" width="200" height="300" ${S('#795548')}/>${shelf(60, 190, 200)}${shelf(60, 280, 200)}${shelf(60, 370, 200)}` +
-    `<rect x="340" y="250" width="380" height="20" ${S('#5d4037')}/><path d="M370,270 L370,420 M690,270 L690,420" stroke="${A.OL}" stroke-width="8"/>` +
-    [0, 1, 2].map(i => `<rect x="${400 + i * 90}" y="${200 - i * 6}" width="70" height="50" fill="#fff" stroke="${A.OL}" stroke-width="2" transform="rotate(${-6 + i * 6} ${435 + i * 90} 225)"/>`).join('') +
-    `<rect x="780" y="110" width="170" height="220" rx="8" ${S('#bfe6ff')}/><path d="M865,110 L865,330 M780,220 L950,220" stroke="${A.OL}" stroke-width="5"/>` + floor('#bcaaa4');
+  BG.cafe = () => wall('#fff1dc', 'stripes', '#ffe8c8') + awning('#e5383b', '#e5383b', 60) + floor('#c8a27a', 'tiles') + ink(
+    sign(330, 112, 340, 'Café de la gare', '#ffe0b2') + windowK(70, 200, 236, 156, {}) +
+    `<rect x="600" y="300" width="360" height="124" rx="8" ${K('#9c6644')}/><path d="M690,318 v100 M780,318 v100 M870,318 v100" ${Ln('#7f5539', 4)}/><rect x="588" y="286" width="384" height="20" rx="8" ${K('#5d3a22')}/>` +
+    `<rect x="640" y="200" width="76" height="88" rx="10" ${K('#adb5bd')}/><circle cx="678" cy="232" r="15" ${K('#343a40', 3)}/><rect x="660" y="262" width="36" height="10" rx="4" ${K('#495057', 3)}/><path d="M760,262 h34 l-4,24 h-26 Z" ${K('#fff', 3)}/><path d="M794,268 q12,2 2,14" ${Ln(OL, 3)}/>` +
+    `<circle cx="880" cy="180" r="44" ${K('#fff')}/><path d="M880,180 V150 M880,180 L900,190" ${Ln(OL, 5)}/>`);
+  BG.appart = () => wall('#e8f0fe', 'stripes', '#dce7fc') + floor('#d7b98a', 'planks') + ink(
+    windowK(380, 84, 240, 180, { curtain: '#e64980' }) +
+    `<path d="M70,398 v22 M302,398 v22" ${Ln(OL, 9)}/><rect x="60" y="232" width="252" height="120" rx="26" ${K('#9775fa')}/><rect x="40" y="268" width="46" height="130" rx="18" ${K('#7950f2')}/><rect x="286" y="268" width="46" height="130" rx="18" ${K('#7950f2')}/><rect x="76" y="318" width="220" height="70" rx="18" ${K('#845ef7')}/><path d="M186,322 v62" ${Ln(OL, 3)}/>` +
+    bookcase(690, 110, 180, 312, 3) + rug(520, 494, 210, 36, '#ffa8a8') + plant(940, 426, 1));
+  BG.bureau = () => wall('#eef2f5', 'dots', '#e0e7ec') + floor('#b8c4cc', 'tiles') + ink(sign(360, 34, 280, 'Le bureau', '#b3e5fc') +
+    [60, 380, 700].map(x => `<rect x="${x + 30}" y="150" width="180" height="120" rx="12" ${K('#495057')}/><rect x="${x + 44}" y="164" width="152" height="92" rx="5" ${K('#d0ebff', 3)}/><path d="M${x + 58},200 l18,-20" ${Ln('#fff', 6)}/><path d="M${x + 120},270 v30" ${Ln(OL, 12)}/><rect x="${x + 80}" y="296" width="80" height="12" rx="5" ${K('#495057')}/>` +
+      `<path d="M${x + 14},328 V420 M${x + 226},328 V420" ${Ln(OL, 11)}/><path d="M${x + 14},330 V418 M${x + 226},330 V418" ${Ln('#b9793f', 5)}/><rect x="${x - 6}" y="308" width="252" height="20" rx="8" ${K('#e0a458')}/>`).join(''));
+  BG.mediatheque = () => wall('#fff6da', 'dots', '#ffecb5') + floor('#b5ddb0', 'tiles') + ink(sign(320, 30, 360, 'La médiathèque', '#c5e1a5') +
+    bookcase(40, 104, 300, 318, 3) + bookcase(660, 104, 300, 318, 3) +
+    `<path d="M410,330 V210 Q410,120 500,120 Q590,120 590,210 V330 Z" ${K('#fff')}/><path d="M424,318 V212 Q424,134 500,134 Q576,134 576,212 V318 Z" ${K('#bfe6ff', 3)}/><path d="M500,134 V318 M424,226 H576" ${Ln(OL, 4)}/><path d="M440,200 l30,-34" ${Ln('#fff', 7)} opacity=".85"/>`);
+  BG.theatre = () => `<rect x="${X0}" y="-200" width="${XW}" height="960" fill="#3e1a2e"/><rect x="100" y="60" width="800" height="362" fill="#5d2a42"/><rect x="${X0}" y="420" width="${XW}" height="340" fill="#7f5539"/>` + rep(30, i => `<path d="M${X0 + i * 80},420 v340" stroke="#6b4530" stroke-width="3"/>`) + `<path d="M${X0},420 h${XW}" stroke="${OL}" stroke-width="4"/><ellipse cx="500" cy="250" rx="230" ry="150" fill="#ffd21a" opacity=".1"/>` + ink(
+    `<path d="M100,60 H260 Q220,250 250,422 H100 Z" ${K('#c62828')}/><path d="M150,64 Q138,250 152,420 M200,64 Q180,250 204,420" ${Ln('#8e1c1c', 6)}/><path d="M900,60 H740 Q780,250 750,422 H900 Z" ${K('#c62828')}/><path d="M850,64 Q862,250 848,420 M800,64 Q820,250 796,420" ${Ln('#8e1c1c', 6)}/>` +
+    `<path d="M80,36 Q500,110 920,36 V72 Q500,146 80,72 Z" ${K('#b71c1c')}/>` + rep(22, i => { const u = i / 21; return `<circle cx="${(80 + 840 * u).toFixed(0)}" cy="${(74 + 148 * u * (1 - u)).toFixed(1)}" r="7" ${K('#ffd21a', 2.5)}/>`; }) +
+    rep(9, i => `<circle cx="${160 + i * 85}" cy="408" r="9" ${K('#ffd21a', 3)}/>`));
+  BG.edition = () => wall('#f5e6f7', 'stripes', '#eedaf1') + floor('#c4b0a8', 'planks') + ink(sign(290, 30, 420, 'La maison d’édition', '#e1bee7') +
+    bookcase(56, 110, 210, 312, 3, '#a47148') +
+    `<path d="M370,272 V422 M690,272 V422" ${Ln(OL, 12)}/><path d="M370,274 V420 M690,274 V420" ${Ln('#8a5524', 6)}/><rect x="334" y="250" width="392" height="24" rx="8" ${K('#b9793f')}/>` +
+    [0, 1, 2].map(i => `<rect x="${400 + i * 92}" y="${202 - i * 5}" width="72" height="50" rx="4" ${K('#fff', 3)} transform="rotate(${-6 + i * 6} ${436 + i * 92} 226)"/>`).join('') +
+    windowK(784, 116, 164, 200, {}));
   // ----- « La lune en papier »: a school stage seen from the wings -----
-  BG.spectacle = () => `<rect width="1000" height="560" fill="#1f2c45"/>` +
-    `<rect x="0" y="0" width="1000" height="70" fill="#162036"/>` + Array.from({ length: 6 }, (_, i) => `<circle cx="${120 + i * 150}" cy="32" r="10" fill="#3a4a6b"/>`).join('') +
-    `<path d="M0,0 L170,0 Q140,200 165,420 L0,420 Z" fill="#b03a3a" stroke="${A.OL}" stroke-width="3"/><path d="M40,0 L40,420 M90,0 Q80,210 95,420 M130,0 Q115,210 132,420" stroke="#8e2c2c" stroke-width="5" fill="none"/>` +
-    `<path d="M1000,0 L830,0 Q860,200 835,420 L1000,420 Z" fill="#b03a3a" stroke="${A.OL}" stroke-width="3"/><path d="M960,0 L960,420 M910,0 Q920,210 905,420 M870,0 Q885,210 868,420" stroke="#8e2c2c" stroke-width="5" fill="none"/>` +
-    `<path d="M0,60 Q500,120 1000,60 L1000,90 Q500,150 0,90 Z" fill="#9b2f2f" stroke="${A.OL}" stroke-width="3"/>` +
-    `<rect x="0" y="420" width="1000" height="40" fill="#a0693b"/><path d="M0,420 L1000,420" stroke="${A.OL}" stroke-width="3"/>` + Array.from({ length: 10 }, (_, i) => `<path d="M${i * 100},420 L${i * 100},460" stroke="#7d4f2b" stroke-width="3"/>`).join('') +
-    `<rect x="0" y="460" width="1000" height="100" fill="#141b2c"/>` + Array.from({ length: 9 }, (_, i) => `<path d="M${40 + i * 110},560 L${40 + i * 110},500 Q${90 + i * 110},478 ${140 + i * 110},500 L${140 + i * 110},560 Z" fill="#2a3552" stroke="#0e1320" stroke-width="3"/>`).join('');
+  BG.spectacle = () => `<rect x="${X0}" y="-200" width="${XW}" height="960" fill="#1f2c45"/>` + rep(11, i => `<path d="M${130 + i * 74},70 Q${122 + i * 74},250 ${132 + i * 74},420" stroke="#243352" stroke-width="10" fill="none"/>`) +
+    `<rect x="${X0}" y="-200" width="${XW}" height="270" fill="#162036"/><rect x="${X0}" y="-200" width="602" height="622" fill="#c0392b"/><rect x="998" y="-200" width="602" height="622" fill="#c0392b"/>` +
+    `<rect x="${X0}" y="420" width="${XW}" height="42" fill="#b9793f"/>` + rep(23, i => `<path d="M${X0 + i * 100},420 v42" stroke="#8a5524" stroke-width="3"/>`) + `<path d="M${X0},420 h${XW} M${X0},462 h${XW}" stroke="${OL}" stroke-width="4"/><rect x="${X0}" y="464" width="${XW}" height="300" fill="#141b2c"/>` +
+    ink(rep(6, i => `<path d="M${102 + i * 150},10 h36 l10,34 h-56 Z" ${K('#3a4a6b', 3)}/><ellipse cx="${120 + i * 150}" cy="46" rx="26" ry="7" fill="#ffe680" stroke="${OL}" stroke-width="3"/>`) +
+      `<path d="M-40,-40 H170 Q140,200 166,422 H-40 Z" ${K('#c0392b')}/><path d="M40,0 Q34,210 44,420 M92,0 Q80,210 96,420 M134,0 Q116,210 134,420" ${Ln('#8e2c2c', 6)}/><path d="M66,10 Q58,200 70,410" ${Ln('#e0685c', 5)} opacity=".7"/>` +
+      `<path d="M1040,-40 H830 Q860,200 834,422 H1040 Z" ${K('#c0392b')}/><path d="M960,0 Q966,210 956,420 M908,0 Q920,210 904,420 M866,0 Q884,210 866,420" ${Ln('#8e2c2c', 6)}/><path d="M934,10 Q942,200 930,410" ${Ln('#e0685c', 5)} opacity=".7"/>` +
+      `<path d="M-40,56 Q500,120 1040,56 V92 Q500,156 -40,92 Z" ${K('#a93226')}/>` + rep(23, i => { const u = i / 22; return `<circle cx="${(-40 + 1080 * u).toFixed(0)}" cy="${(94 + 128 * u * (1 - u)).toFixed(1)}" r="8" ${K('#ffd21a', 2.5)}/>`; }) +
+      rep(9, i => `<path d="M${40 + i * 110},600 V504 Q${90 + i * 110},476 ${140 + i * 110},504 V600 Z" fill="#2a3552" stroke="#0b101c" stroke-width="4"/>`));
   // story props (raw SVG, placed by scene.svg)
   A.story = {
     boat: (x, y, lit, s) => { s = s || 1; return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-70,0 L70,0 L45,36 L-45,36 Z" fill="#f4e3bd" stroke="${A.OL}" stroke-width="3"/><path d="M-70,0 L-40,-6 L40,-6 L70,0" fill="#e9d3a2" stroke="${A.OL}" stroke-width="2"/><path d="M0,-6 L0,-120" stroke="${A.OL}" stroke-width="4"/><path d="M4,-118 L4,-12 L70,-12 Z" fill="${lit ? '#fff7c2' : '#7d8597'}" stroke="${A.OL}" stroke-width="3"/>${lit ? '<circle cx="32" cy="-44" r="30" fill="#ffe680" opacity=".75"/>' : ''}<path d="M-4,-110 L-4,-20 L-48,-20 Z" fill="${lit ? '#fdf5da' : '#6b7385'}" stroke="${A.OL}" stroke-width="3"/></g>`; },
@@ -169,7 +247,7 @@
       const w = objSize(o); const spec = A.parse(o.spec);
       const nn = ARA.lex.nouns[spec.t];
       const h = nn && nn.cat === 'ani' ? w * 100 / 120 : w;
-      return `<g class="sobj" data-obj="${o.id}">${A.place(spec, a[0] - w / 2, a[1] - h + (nn && nn.cat === 'ani' ? h * 0.04 : 0), w)}</g>`;
+      return `<g class="sobj" data-obj="${o.id}">${A.toon(A.place(spec, a[0] - w / 2, a[1] - h + (nn && nn.cat === 'ani' ? h * 0.04 : 0), w), w)}</g>`;
     };
     let out = cfg.bgSvg != null ? cfg.bgSvg : A.background(cfg.bg || 'parc');
     if (cfg.weather) out += A.weather(cfg.weather);
@@ -200,18 +278,52 @@
   A.map = function (opts) {
     opts = opts || {};
     const imp = opts.improvements || [];
-    let s = `<rect width="1000" height="640" fill="#bfe8a6"/>`;
-    s += `<path d="M190,190 L500,150 L810,200 M500,150 L500,380 M190,190 L500,380 L810,200 M500,380 L190,470 M500,380 L810,480" stroke="#f3e3c3" stroke-width="44" stroke-linecap="round" fill="none"/>`;
-    s += `<path d="M190,190 L500,150 L810,200 M500,150 L500,380 M190,190 L500,380 L810,200 M500,380 L190,470 M500,380 L810,480" stroke="#e6d0a4" stroke-width="4" stroke-dasharray="14 12" fill="none"/>`;
-    [[60, 80], [930, 70], [60, 600], [940, 600], [360, 560], [640, 560], [330, 60], [680, 60]].forEach(([x, y]) => { s += `<g transform="translate(${x} ${y}) scale(.6)"><rect x="-8" y="0" width="16" height="30" ${S('#7a4a24')}/><circle cx="0" cy="-12" r="30" ${S('#43a047')}/></g>`; });
+    // ---- cartoon map: soft hills, a winding sandy road, and one hand-drawn building per place ----
+    const st4 = (f) => `fill="${f}" stroke="${A.OL}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+    const win = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" ${st4('#bfe6ff')}/><path d="M${x + 6},${y + h - 7} L${x + w - 9},${y + 6}" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/>`;
+    const shadow = (rx) => `<ellipse cx="0" cy="62" rx="${rx || 94}" ry="12" fill="#1b4d1b" opacity=".16"/>`;
+    const mapTree = (x, y, sc) => `<g transform="translate(${x} ${y}) scale(${sc})"><ellipse cx="0" cy="34" rx="30" ry="8" fill="#1b4d1b" opacity=".16"/><rect x="-8" y="0" width="16" height="34" rx="4" ${st4('#8a5524')}/><circle cx="-18" cy="-8" r="20" ${st4('#2f9e44')}/><circle cx="18" cy="-8" r="20" ${st4('#2f9e44')}/><circle cx="0" cy="-24" r="26" ${st4('#37b24d')}/><path d="M-12,-36 Q-6,-44 4,-44" stroke="#8ce99a" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
+    const bush = (x, y, sc) => `<g transform="translate(${x} ${y}) scale(${sc})"><path d="M-30,10 Q-38,-10 -18,-12 Q-12,-28 4,-20 Q22,-28 26,-10 Q42,-4 30,10 Z" ${st4('#51cf66')}/><path d="M-14,-8 q6,-6 12,-3" stroke="#b2f2bb" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+    const bloom = (x, y, c) => `<circle cx="${x}" cy="${y}" r="6.5" fill="${c}" stroke="${A.OL}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="2.4" fill="#fff3bf"/>`;
+    const ROAD = 'M190,190 Q340,120 500,150 Q670,130 810,200 M500,150 Q530,270 500,380 M190,190 Q300,330 500,380 Q700,340 810,200 M500,380 Q330,390 190,470 M500,380 Q670,390 810,480';
+    let s = `<defs><linearGradient id="mapg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d3f3b4"/><stop offset="1" stop-color="#a5de86"/></linearGradient></defs><rect width="1000" height="640" fill="url(#mapg)"/>`;
+    s += `<ellipse cx="130" cy="330" rx="170" ry="60" fill="#bfe9a2"/><ellipse cx="880" cy="350" rx="160" ry="56" fill="#bfe9a2"/><ellipse cx="500" cy="610" rx="300" ry="60" fill="#97d477" opacity=".7"/><ellipse cx="500" cy="40" rx="260" ry="46" fill="#e0f7c6" opacity=".8"/>`;
+    s += `<path d="${ROAD}" stroke="#d9bf8a" stroke-width="54" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${ROAD}" stroke="#f8ebc9" stroke-width="44" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${ROAD}" stroke="#e3cb9a" stroke-width="5" stroke-dasharray="4 20" stroke-linecap="round" fill="none"/>`;
+    s += `<g stroke="#6cbf55" stroke-width="3.5" fill="none" stroke-linecap="round">` + [[110, 250], [300, 560], [700, 590], [900, 300], [420, 250], [620, 260], [80, 520], [930, 560], [560, 90]].map(([x, y]) => `<path d="M${x},${y} l4,-11 l4,11 M${x + 12},${y + 2} l3,-8 l3,8"/>`).join('') + `</g>`;
+    s += A.toon(`<ellipse cx="520" cy="598" rx="62" ry="22" ${st4('#8fd3ff')}/><path d="M492,594 q10,-6 20,0 M526,606 q10,-6 20,0" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".9"/><ellipse cx="553" cy="591" rx="11" ry="6" fill="#51cf66" stroke="${A.OL}" stroke-width="2.5"/>`, 160);
+    s += A.toon([[60, 80, .8], [935, 70, .8], [55, 590, .85], [945, 600, .85], [350, 565, .7], [330, 55, .7], [680, 50, .7]].map(a => mapTree(a[0], a[1], a[2])).join('') +
+      [[250, 320, .7], [760, 330, .7], [420, 520, .6], [590, 500, .6], [100, 420, .6]].map(a => bush(a[0], a[1], a[2])).join('') +
+      [[230, 300, '#ff7eb9'], [272, 334, '#ffd21a'], [740, 312, '#e5383b'], [782, 346, '#b197fc'], [400, 506, '#fff'], [612, 484, '#ff7eb9'], [120, 404, '#ffd21a'], [84, 436, '#e5383b']].map(a => bloom(a[0], a[1], a[2])).join(''), 320);
+    const BUILD = {
+      boutique: (L) => shadow() + `<rect x="-70" y="-34" width="140" height="94" rx="8" ${st4(L.color)}/><path d="M-82,-30 Q-82,-76 -42,-84 L42,-84 Q82,-76 82,-30 Z" ${st4(L.roof)}/><path d="M-50,-72 Q-30,-80 -10,-78" stroke="#c69cf4" stroke-width="5" fill="none" stroke-linecap="round"/>` +
+        `<rect x="-30" y="-74" width="60" height="26" rx="13" ${st4('#fff')}/><path d="M0,-52 q-11,-8 -7,-15 q4,-5 7,1 q3,-6 7,-1 q4,7 -7,15 Z" fill="#e5383b"/>` +
+        Array.from({ length: 8 }, (_, i) => `<path d="M${-76 + i * 19},-32 h19 v16 q-9.5,11 -19,0 Z" ${st4(i % 2 ? '#fff' : '#ff9ec7')}/>`).join('') +
+        win(-58, -2, 52, 42) + `<path d="M-37,8 h10 l8,26 h-26 Z" fill="#8b3dd9" stroke="${A.OL}" stroke-width="2.5" stroke-linejoin="round"/><path d="M-37,8 q5,5 10,0" fill="none" stroke="${A.OL}" stroke-width="2.5"/>` +
+        `<rect x="12" y="0" width="40" height="60" rx="7" ${st4('#8b3dd9')}/><rect x="20" y="8" width="24" height="20" rx="4" fill="#d0bfff" stroke="${A.OL}" stroke-width="2.5"/><circle cx="20" cy="36" r="3.5" fill="#ffd21a" stroke="${A.OL}" stroke-width="2"/>`,
+      refuge: (L) => shadow(110) + `<path d="M76,60 V36 l7,-7 l7,7 V60 M94,60 V36 l7,-7 l7,7 V60 M-108,60 V36 l7,-7 l7,7 V60 M-90,60 V36 l7,-7 l7,7 V60" ${st4('#fff')}/><path d="M72,46 H112 M-112,46 H-72" stroke="${A.OL}" stroke-width="4" stroke-linecap="round"/>` +
+        `<rect x="-70" y="-30" width="140" height="90" rx="8" ${st4(L.color)}/><path d="M-84,-28 L-62,-70 L0,-100 L62,-70 L84,-28 Z" ${st4(L.roof)}/><path d="M-52,-62 L-6,-86" stroke="#8ce99a" stroke-width="5" fill="none" stroke-linecap="round"/>` +
+        `<circle cx="0" cy="-56" r="21" ${st4('#fff')}/><ellipse cx="0" cy="-50" rx="8.5" ry="6.5" fill="#8a5524"/><circle cx="-10" cy="-60" r="3.6" fill="#8a5524"/><circle cx="-3.5" cy="-66" r="3.6" fill="#8a5524"/><circle cx="3.5" cy="-66" r="3.6" fill="#8a5524"/><circle cx="10" cy="-60" r="3.6" fill="#8a5524"/>` +
+        `<path d="M-20,60 V22 Q-20,0 0,0 Q20,0 20,22 V60 Z" ${st4('#8a5524')}/><path d="M0,2 V60" stroke="${A.OL}" stroke-width="3"/><circle cx="-6" cy="34" r="3" fill="#ffd21a" stroke="${A.OL}" stroke-width="1.8"/>` + win(-60, -12, 30, 30) + win(30, -12, 30, 30),
+      marche: (L) => shadow(100) + `<rect x="-70" y="-44" width="9" height="104" rx="3" ${st4('#8a5524')}/><rect x="61" y="-44" width="9" height="104" rx="3" ${st4('#8a5524')}/>` +
+        `<rect x="-78" y="14" width="156" height="46" rx="7" ${st4('#e0a458')}/><path d="M-78,32 H78 M-30,14 V60 M30,14 V60" stroke="#b9793f" stroke-width="3.5"/>` +
+        [['#e5383b', -56], ['#ff9f1c', -36], ['#ffd21a', -16], ['#51cf66', 4], ['#e5383b', 24], ['#ff9f1c', 44]].map(a => `<circle cx="${a[1]}" cy="6" r="10" ${st4(a[0])}/>`).join('') + `<circle cx="-46" cy="-10" r="10" ${st4('#51cf66')}/><circle cx="-6" cy="-10" r="10" ${st4('#e5383b')}/><circle cx="34" cy="-10" r="10" ${st4('#ffd21a')}/>` +
+        Array.from({ length: 6 }, (_, i) => `<path d="M${-87 + i * 29},-84 h29 v40 q-14.5,15 -29,0 Z" ${st4(i % 2 ? '#fff' : L.roof)}/>`).join('') + `<path d="M-87,-84 Q0,-100 87,-84" ${st4(L.color)}/>`,
+      cabane: (L) => shadow() + `<rect x="30" y="-96" width="22" height="44" rx="3" ${st4('#c9705a')}/><g fill="#fff" stroke="#c9d6df" stroke-width="2.5" opacity=".95"><circle cx="43" cy="-110" r="9"/><circle cx="54" cy="-128" r="12"/><circle cx="46" cy="-150" r="8"/></g>` +
+        `<rect x="-68" y="-30" width="136" height="90" rx="7" ${st4('#e0a458')}/><path d="M-68,-6 H68 M-68,18 H68 M-68,42 H68" stroke="#b9793f" stroke-width="4"/>` +
+        `<path d="M-88,-24 L0,-96 L88,-24 Q0,-38 -88,-24 Z" ${st4(L.roof)}/><path d="M-50,-44 L-8,-78" stroke="#d9a066" stroke-width="5" fill="none" stroke-linecap="round"/>` +
+        `<path d="M-18,60 V26 Q-18,8 0,8 Q18,8 18,26 V60 Z" ${st4('#8a5524')}/><circle cx="10" cy="38" r="3" fill="#ffd21a" stroke="${A.OL}" stroke-width="1.8"/>` +
+        `<circle cx="-44" cy="6" r="14" ${st4('#bfe6ff')}/><path d="M-44,-8 V20 M-58,6 H-30" stroke="${A.OL}" stroke-width="3"/>` +
+        `<path d="M30,-2 Q38,-8 46,-2 Q54,-8 62,-2 V18 Q54,12 46,18 Q38,12 30,18 Z" ${st4('#fff')}/><path d="M46,-2 V18" stroke="${A.OL}" stroke-width="2.5"/>`,
+      place: (L) => `<ellipse cx="0" cy="12" rx="96" ry="58" ${st4('#e9e3da')}/><ellipse cx="0" cy="12" rx="72" ry="42" fill="none" stroke="#cfc6b8" stroke-width="3" stroke-dasharray="14 10"/><g transform="translate(-50 -42) scale(.5)">${LM.fontaine.back()}${LM.fontaine.draw()}</g>` +
+        `<path d="M-84,-52 Q0,-28 84,-52" fill="none" stroke="${A.OL}" stroke-width="2.5"/>` + [-64, -38, -12, 14, 40, 66].map((x, i) => `<path d="M${x - 8},${-46 + (3 - Math.abs(2.5 - i)) * 3.2} l8,14 l8,-14 Z" fill="${['#e5383b', '#ffd21a', '#4c8df6', '#51cf66', '#ff7eb9', '#8b3dd9'][i]}" stroke="${A.OL}" stroke-width="2" stroke-linejoin="round"/>`).join(''),
+      parc: (L) => `<ellipse cx="0" cy="12" rx="100" ry="62" ${st4(L.color)}/><ellipse cx="10" cy="26" rx="60" ry="22" fill="#b7e07a" opacity=".8"/>` + mapTree(-48, -22, .95) + `<path d="M-22,34 H22 M-22,44 H22" stroke="${A.OL}" stroke-width="11" stroke-linecap="round"/><path d="M-22,34 H22 M-22,44 H22" stroke="#4c8df6" stroke-width="5.5" stroke-linecap="round"/><path d="M-16,48 V58 M16,48 V58" stroke="${A.OL}" stroke-width="4" stroke-linecap="round"/>` +
+        `<path d="M40,-40 V20 M56,-40 V20 M40,-26 H56 M40,-10 H56 M40,6 H56" stroke="${A.OL}" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M56,-40 Q84,-30 92,24 H78 Q74,-10 56,-22 Z" ${st4('#ff9f1c')}/>` + bloom(-84, 30, '#ff7eb9') + bloom(-66, 46, '#fff') + bloom(0, 58, '#ffd21a')
+    };
     Object.keys(A.mapLocations).forEach(k => {
       const L = A.mapLocations[k];
       const locked = opts.locked && opts.locked.indexOf(k) >= 0;
-      s += `<g class="maploc${locked ? ' locked' : ''}" data-loc="${k}" transform="translate(${L.x} ${L.y})">`;
-      if (k === 'parc') s += `<ellipse cx="0" cy="10" rx="90" ry="60" ${S(L.color)}/><g transform="translate(-40 -10) scale(.7)"><rect x="-8" y="0" width="16" height="40" ${S('#7a4a24')}/><circle cx="0" cy="-16" r="36" ${S('#2e7d32')}/></g><g transform="translate(30 30) scale(.5)">${LM.banc.draw('vert').replace(/<path/g, '<path')}</g>`;
-      else if (k === 'place') s += `<ellipse cx="0" cy="10" rx="90" ry="55" ${S('#e0dbd3')}/><g transform="translate(-50 -40) scale(.5)">${LM.fontaine.back()}${LM.fontaine.draw()}</g>`;
-      else s += `<rect x="-70" y="-40" width="140" height="100" rx="6" ${S(L.color)}/><path d="M-84,-36 L0,-96 L84,-36 Z" ${S(L.roof)}/><rect x="-16" y="16" width="32" height="44" ${S('#7a4a24')}/><rect x="-56" y="-20" width="30" height="26" ${S('#bfe6ff')}/><rect x="26" y="-20" width="30" height="26" ${S('#bfe6ff')}/>`;
-      if (locked) s += `<g><circle cx="0" cy="0" r="30" fill="#fff" stroke="${A.OL}" stroke-width="3"/><rect x="-12" y="-4" width="24" height="18" rx="3" fill="${A.OL}"/><path d="M-7,-4 L-7,-12 Q0,-22 7,-12 L7,-4" fill="none" stroke="${A.OL}" stroke-width="4"/></g>`;
+      s += `<g class="maploc${locked ? ' locked' : ''}" data-loc="${k}" transform="translate(${L.x} ${L.y})">` + A.toon((BUILD[k] || BUILD.cabane)(L), 240);
+      if (locked) s += `<g><circle cx="0" cy="0" r="32" fill="#fff" stroke="${A.OL}" stroke-width="4"/><rect x="-13" y="-4" width="26" height="20" rx="4" fill="#ffd21a" stroke="${A.OL}" stroke-width="3"/><path d="M-8,-4 L-8,-12 Q0,-23 8,-12 L8,-4" fill="none" stroke="${A.OL}" stroke-width="4"/><circle cx="0" cy="5" r="3" fill="${A.OL}"/></g>`;
       s += `</g>`;
     });
     // neighbourhood improvements chosen by the student

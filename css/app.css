@@ -897,3 +897,28 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
 .theme-card .home-scene { border-radius: 10px; }
 .unlock-card { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
 .unlock-card svg, .unlock-card .rew-icon { width: 120px; height: 120px; font-size: 80px; }
+
+/* ---------- custom icons (js/art/icons.js): the game's own drawings instead of the device's emoji ---------- */
+.ico { display: inline-block; position: relative; width: 1.25em; height: 1.25em; vertical-align: -0.26em; line-height: 1; flex: none; }
+.ico > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ico.ico-g { width: 1em; height: 1em; vertical-align: -0.14em; }
+.ico-t { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; font-size: 1px; line-height: 1; pointer-events: none; white-space: nowrap; }
+
+/* ---------- cartoon finish for the interface (2.0.0): chunky buttons, sticker cards, a wordmark ---------- */
+:root { --shadow: 0 5px 0 rgba(45, 42, 50, .22); --radius: 20px; }
+body { background-color: var(--bg); background-image: radial-gradient(circle at 18px 18px, rgba(255, 126, 185, .13) 5px, transparent 6px), radial-gradient(circle at 58px 52px, rgba(255, 210, 26, .2) 6px, transparent 7px), radial-gradient(circle at 96px 22px, rgba(76, 141, 246, .11) 4px, transparent 5px); background-size: 120px 84px; }
+.btn { border-radius: 18px; box-shadow: 0 5px 0 var(--ink), inset 0 -5px 0 rgba(45, 42, 50, .13), inset 0 3px 0 rgba(255, 255, 255, .55); transition: transform .08s, box-shadow .08s; }
+.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink), inset 0 -2px 0 rgba(45, 42, 50, .13), inset 0 3px 0 rgba(255, 255, 255, .55); }
+.btn.small { border-radius: 14px; box-shadow: 0 3px 0 var(--ink), inset 0 -3px 0 rgba(45, 42, 50, .12), inset 0 2px 0 rgba(255, 255, 255, .55); }
+.btn.small:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.btn.huge { border-radius: 24px; }
+.btn:disabled { box-shadow: 0 3px 0 var(--ink); transform: none; }
+.opt, .card, .tile, .tile-big, .student { transition: transform .08s; }
+.opt:active, .tile-big:active, .student:active, .place-card:active { transform: translateY(3px) scale(.985); }
+.tile-big { border-radius: 22px; }
+.chip { border-width: 3px; }
+.topbar { border-bottom-color: var(--ink); }
+.navbar { border-top-color: var(--ink); }
+.home-top h1 { margin: 0; flex: 1; min-width: 0; line-height: 0; }
+.logo { display: block; width: min(100%, 400px); height: auto; overflow: visible; filter: drop-shadow(0 4px 0 rgba(45, 42, 50, .2)); transform: rotate(-1.5deg); transform-origin: left center; }
+.welcome h1 { color: var(--violet); text-shadow: 2px 2px 0 #fff, 4px 4px 0 rgba(255, 210, 26, .9); }

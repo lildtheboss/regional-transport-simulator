@@ -35,6 +35,10 @@
     });
   };
 
+  // the game's name as a hand-lettered wordmark: one colour per letter, inked like the pictures
+  const logo = () => { const cols = ['#8b3dd9', '#ff7eb9', '#ff9f1c', '#37b24d', '#4c8df6', '#e5383b']; let k = 0;
+    const letters = 'Mon petit quartier'.split('').map(ch => ch === ' ' ? ' ' : `<tspan fill="${cols[k++ % cols.length]}">${ch}</tspan>`).join('');
+    return `<svg class="logo" viewBox="0 0 470 66" role="img" aria-label="Mon petit quartier"><text x="10" y="48" font-size="44" font-weight="700" textLength="450" lengthAdjust="spacingAndGlyphs" stroke="#2d2a32" stroke-width="9" stroke-linejoin="round" paint-order="stroke">${letters}</text></svg>`; };
   const avatarSvg = (s, vb) => A.person(Object.assign({}, s.profile.avatar, { expr: 'joie' }), { vb: vb || '30 0 140 130' });
   UI.avatarSvg = avatarSvg;
   const roleName = (s) => { const r = ARA.avatarOptions.roles.find(x => x.id === s.profile.role); return r ? r[s.profile.form === 'm' ? 'm' : 'f'] : ''; };
@@ -55,13 +59,13 @@
     const avail = ST.available(s);
     const tickets = ARA.race.free() ? '' : '🎟 ' + ARA.race.ensure(s).tickets;
     app.innerHTML = `<div class="home">
-      <header class="home-top"><h1>Mon petit quartier</h1><button class="tutor-btn" id="h-tutor">Tutor ⚙</button></header>
+      <header class="home-top"><h1>${logo()}</h1><button class="tutor-btn" id="h-tutor">Tutor ⚙</button></header>
       <div class="students">${ST.list().map(st => `<button class="student ${st.id === s.id ? 'on' : ''}" data-id="${st.id}">${avatarSvg(st)}<b>${U.esc(st.profile.name)}</b><span class="muted">Niv. ${st.level || 1}</span></button>`).join('')}<button class="student add" id="h-add"><span class="plus-big">＋</span><b>Nouveau</b><span class="muted">Écris un prénom</span></button></div>
       <div class="home-main">
         <button class="hero hero-home" id="h-hero" aria-label="Mon personnage">${A.home(UI.homeTheme(s), { owned: UI.ownedShown(s), avatar: s.profile.avatar, name: s.profile.name })}<span class="hero-name">${U.esc(s.profile.name)}</span></button>
         <div class="home-actions">
           <div class="home-status"><span class="tc-lvl">Niv. ${s.level}</span><div class="xpbar big"><i style="width:${Math.round(100 * s.xp / need)}%"></i></div><span class="tc-coins">🪙 ${s.coins}</span><span class="tc-stars">⭐ ${avail}</span>${pending ? `<button class="btn small pulse" id="h-collect">Encaisser 🪙 ${pending}</button>` : ''}</div>
-          <button class="btn huge" id="h-continue">▶ ${resuming ? 'Continuer' : 'Jouer'}<small>${U.esc(nl.title)}${resuming ? ' — étape ' + (cur.idx + 1) : ''}</small></button>
+          <button class="btn huge" id="h-continue"><span>▶ ${resuming ? 'Continuer' : 'Jouer'}</span><small>${U.esc(nl.title)}${resuming ? ' — étape ' + (cur.idx + 1) : ''}</small></button>
           <div class="home-tiles">
             <button class="tile-big" id="h-map"><i>🗺</i><b>Mon quartier</b></button>
             <button class="tile-big" id="h-me"><i>🪞</i><b>Mon personnage</b>${avail ? `<small>⭐ ${avail}</small>` : ''}</button>

@@ -159,22 +159,37 @@
     return '';
   }
 
+  /* Cartoon face (head centre 100,66): big oval eyes with two highlights, closed « ^ ^ » eyes for joy, round cheeks,
+     thick eyebrows that carry the feeling, and a mouth with a tongue when it opens. */
   function face(expr, skin) {
-    const blush = `<circle cx="80" cy="80" r="6" fill="#ff6f91" opacity=".28"/><circle cx="120" cy="80" r="6" fill="#ff6f91" opacity=".28"/>`;
-    const eyes = expr === 'surpris'
-      ? `<ellipse cx="88" cy="66" rx="5" ry="7" fill="${A.OL}"/><ellipse cx="112" cy="66" rx="5" ry="7" fill="${A.OL}"/>`
-      : `<ellipse cx="88" cy="67" rx="4.2" ry="5.6" fill="${A.OL}"/><ellipse cx="112" cy="67" rx="4.2" ry="5.6" fill="${A.OL}"/>`;
-    const shine = `<circle cx="89.5" cy="65" r="1.6" fill="#fff"/><circle cx="113.5" cy="65" r="1.6" fill="#fff"/>`;
-    let brows = `<path d="M81,56 Q88,52 94,56 M106,56 Q112,52 119,56" stroke="${A.OL}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
-    if (expr === 'inquiet') brows = `<path d="M81,54 L94,58 M106,58 L119,54" stroke="${A.OL}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
-    if (expr === 'surpris') brows = `<path d="M81,52 Q88,47 94,52 M106,52 Q112,47 119,52" stroke="${A.OL}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
-    let mouth = `<path d="M89,82 Q100,93 111,82" stroke="${A.OL}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
-    if (expr === 'joie') mouth = `<path d="M87,80 Q100,99 113,80 Z" fill="#7a1f2b" stroke="${A.OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M93,90 Q100,95 107,90" fill="#ff7f8a"/>`;
-    if (expr === 'surpris') mouth = `<ellipse cx="100" cy="86" rx="5" ry="6.5" fill="#7a1f2b" stroke="${A.OL}" stroke-width="2.2"/>`;
-    if (expr === 'inquiet') mouth = `<path d="M90,88 Q100,81 110,88" stroke="${A.OL}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
-    const nose = `<path d="M98,74 Q100,77 102,74" stroke="${A.shade(skin, -0.35)}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
-    return blush + eyes + shine + brows + nose + mouth;
+    const OLc = A.OL, dark = A.shade(skin, -0.38);
+    const blush = `<ellipse cx="75" cy="81" rx="7.5" ry="5" fill="#ff5d8f" opacity=".34"/><ellipse cx="125" cy="81" rx="7.5" ry="5" fill="#ff5d8f" opacity=".34"/>`;
+    const eye = (cx, rx, ry, cy) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff" stroke="${OLc}" stroke-width="2"/>` +
+      `<ellipse cx="${cx + (cx < 100 ? 0.8 : -0.8)}" cy="${cy + 0.6}" rx="${rx - 1.9}" ry="${ry - 1.7}" fill="#3b2a20"/>` +
+      `<circle cx="${cx + 1.4}" cy="${cy - 2.4}" r="2.3" fill="#fff"/><circle cx="${cx - 1.8}" cy="${cy + 2.6}" r="1.1" fill="#fff" opacity=".85"/>`;
+    let eyes = eye(86, 6.4, 8, 67) + eye(114, 6.4, 8, 67);
+    if (expr === 'surpris') eyes = eye(86, 7.2, 9.4, 66) + eye(114, 7.2, 9.4, 66);
+    if (expr === 'joie') eyes = `<path d="M79,69 Q86,59 93,69 M107,69 Q114,59 121,69" stroke="${OLc}" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if (expr === 'triste') eyes = eye(86, 6, 7, 69) + eye(114, 6, 7, 69) + `<path d="M79,62 L93,65 M121,62 L107,65" stroke="${skin}" stroke-width="4.5" stroke-linecap="round"/>`;
+    let brows = `<path d="M78,54 Q86,49 94,53 M106,53 Q114,49 122,54" stroke="${OLc}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+    if (expr === 'inquiet') brows = `<path d="M78,51 L94,56 M106,56 L122,51" stroke="${OLc}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+    if (expr === 'triste') brows = `<path d="M78,56 L93,51 M107,51 L122,56" stroke="${OLc}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+    if (expr === 'surpris') brows = `<path d="M78,49 Q86,43 94,48 M106,48 Q114,43 122,49" stroke="${OLc}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+    if (expr === 'joie') brows = `<path d="M78,53 Q86,47 94,51 M106,51 Q114,47 122,53" stroke="${OLc}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+    let mouth = `<path d="M88,83 Q100,95 112,83" stroke="${OLc}" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M86,82 q-2,-1 -2,-3 M114,82 q2,-1 2,-3" stroke="${dark}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+    if (expr === 'joie') mouth = `<path d="M85,81 Q100,104 115,81 Q100,86 85,81 Z" fill="#7a1f2b" stroke="${OLc}" stroke-width="2.6" stroke-linejoin="round"/><path d="M92,92 Q100,98 108,92 Q100,89 92,92 Z" fill="#ff7f8a"/>`;
+    if (expr === 'surpris') mouth = `<ellipse cx="100" cy="88" rx="5.5" ry="7" fill="#7a1f2b" stroke="${OLc}" stroke-width="2.6"/>`;
+    if (expr === 'inquiet') mouth = `<path d="M90,90 Q95,84 100,88 Q105,92 110,86" stroke="${OLc}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+    if (expr === 'triste') mouth = `<path d="M90,91 Q100,82 110,91" stroke="${OLc}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+    const nose = `<path d="M97,76 Q100,79.5 103,76" stroke="${dark}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+    return blush + eyes + brows + nose + mouth;
   }
+  // a soft shine on the hair (not on a hijab or a bald head)
+  const hairShine = (style, col) => (style === 'hijab' || style === 'bald' || !style) ? '' :
+    `<path d="M80,40 Q92,33 106,35" stroke="${A.shade(col || '#1b1b1b', 0.42)}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>`;
+  A.PORTRAIT = '20 0 160 134';
+  const HEAD = 1.28, FIG = 0.92;   // chibi proportions: the head grows from the neck, then the whole figure is fitted back into its box
+  const headG = (inner) => inner ? `<g transform="translate(100 108) scale(${HEAD}) translate(-100 -108)">${inner}</g>` : '';
 
   // Normalise an outfit list into slots
   A.outfitSlots = function (outfit) {
@@ -205,10 +220,11 @@
         `<rect x="56" y="100" width="88" height="110" rx="10" ${A.st('#4c6ef5')}/>`;
     }
     if (slots.back && G.sacados.back) back += G.sacados.back(col(slots.back));
-    if (slots.outer && slots.outer.t === 'impermeable') back += G.impermeable.back(col(slots.outer));
-    back += hair(p.hair, p.hairColor, 'back');
+    let backHead = '';
+    if (slots.outer && slots.outer.t === 'impermeable') backHead += G.impermeable.back(col(slots.outer));   // the hood
+    backHead += hair(p.hair, p.hairColor, 'back');
+    back += headG(backHead);
     // body
-    body += `<circle cx="66" cy="70" r="7" ${A.st(skin)}/><circle cx="134" cy="70" r="7" ${A.st(skin)}/>`;
     if (seated) {
       body += limb(86, 200, 84, 214, 22, skin) + limb(114, 200, 116, 214, 22, skin);
       body += `<rect x="66" y="196" width="68" height="24" rx="10" ${A.st(skin)}/>` + limb(84, 220, 84, 272, 20, skin) + limb(116, 220, 116, 272, 20, skin);
@@ -222,7 +238,7 @@
     }
     body += limb(72, 120, 54, 198, 15, skin) + limb(128, 120, 146, 198, 15, skin);
     body += `<path d="M66,112 Q100,104 134,112 L132,196 L68,196 Z" ${A.st(skin)}/>`;
-    body += `<circle cx="52" cy="204" r="9.5" ${A.st(skin)}/><circle cx="148" cy="204" r="9.5" ${A.st(skin)}/>`;
+    body += `<circle cx="52" cy="204" r="11" ${A.st(skin)}/><circle cx="148" cy="204" r="11" ${A.st(skin)}/>`;
     // base clothes (simple cream top and shorts) when nothing covers the body
     if (!slots.full && !slots.top) clothes += `<path d="M68,112 Q100,104 132,112 L132,198 L68,198 Z" ${A.st(CREAM)}/>` + `<path d="M88,108 Q100,120 112,108" fill="none" stroke="${A.OL}" stroke-width="2"/>`;
     if (!slots.full && !slots.bottom && !seated) clothes += `<path d="M68,184 L132,184 L132,212 L102,212 L100,204 L98,212 L68,212 Z" ${A.st(CREAM)}/>`;
@@ -248,22 +264,27 @@
     // neck & head
     let head = '';
     if (p.hair !== 'hijab') head += `<path d="M91,92 L91,108 Q100,116 109,108 L109,92 Z" ${A.st(skin)}/>`;
-    head += `<circle cx="100" cy="66" r="34" ${A.st(skin)}/>`;
-    head += face(p.expr || opts.expr || 'sourire', skin);
-    if (p.beard) head += `<path d="M68,70 Q70,110 100,112 Q130,110 132,70 Q124,92 100,94 Q76,92 68,70 Z" ${A.st(p.beard)}/><path d="M89,82 Q100,90 111,82" stroke="#fff" stroke-width="2.5" fill="none"/>`;
-    if (p.mustache) head += `<path d="M86,80 Q93,74 100,79 Q107,74 114,80 Q107,84 100,81 Q93,84 86,80 Z" fill="${p.mustache}" stroke="${A.OL}" stroke-width="1.5"/>`;
-    head += hair(p.hair, p.hairColor, 'front');
-    if (p.glasses) head += `<circle cx="88" cy="67" r="10" fill="none" stroke="${p.glasses}" stroke-width="3"/><circle cx="112" cy="67" r="10" fill="none" stroke="${p.glasses}" stroke-width="3"/><path d="M98,67 L102,67" stroke="${p.glasses}" stroke-width="3"/>`;
+    let hd = '';
+    if (p.hair !== 'hijab') hd += `<ellipse cx="65" cy="71" rx="6.5" ry="8" ${A.st(skin)}/><ellipse cx="135" cy="71" rx="6.5" ry="8" ${A.st(skin)}/><path d="M63,69 q3,2 1,5 M137,69 q-3,2 -1,5" stroke="${A.shade(skin, -0.35)}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+    hd += `<ellipse cx="100" cy="66.5" rx="35.5" ry="34" ${A.st(skin)}/>`;
+    hd += face(p.expr || opts.expr || 'sourire', skin);
+    if (p.beard) hd += `<path d="M68,70 Q70,110 100,112 Q130,110 132,70 Q124,92 100,94 Q76,92 68,70 Z" ${A.st(p.beard)}/><path d="M89,82 Q100,90 111,82" stroke="#fff" stroke-width="2.5" fill="none"/>`;
+    if (p.mustache) hd += `<path d="M86,80 Q93,74 100,79 Q107,74 114,80 Q107,84 100,81 Q93,84 86,80 Z" fill="${p.mustache}" stroke="${A.OL}" stroke-width="1.5"/>`;
+    hd += hair(p.hair, p.hairColor, 'front') + hairShine(p.hair, p.hairColor);
+    if (p.glasses) hd += `<circle cx="88" cy="67" r="10" fill="none" stroke="${p.glasses}" stroke-width="3"/><circle cx="112" cy="67" r="10" fill="none" stroke="${p.glasses}" stroke-width="3"/><path d="M98,67 L102,67" stroke="${p.glasses}" stroke-width="3"/>`;
     // accessories on top
     let acc = '';
     acc += draw('neck');
     if (slots.hands) acc += draw('hands');
-    if (slots.face) acc += draw('face');
-    if (slots.head) acc += draw('head');
+    if (slots.face) hd += draw('face');
+    if (slots.head) hd += draw('head');
     if (slots.hand) acc += draw('hand');
-    const inner = `<g>${back}${body}${clothes}${head}${acc}</g>`;
+    const inner = `<g transform="translate(100 300) scale(${FIG}) translate(-100 -300)">${back}${body}${clothes}${head}${headG(hd)}${acc}</g>`;
     if (opts.raw) return inner;
-    return A.svg(opts.vb || '-6 -8 212 312', inner, 'pic person ' + (opts.cls || ''), opts.label);
+    // head-and-shoulders crops asked for by the screens (« 40 0 120 110 »…) all become one portrait frame that fits the bigger head
+    let vb = opts.vb || '-6 -8 212 312';
+    if (opts.vb && +String(opts.vb).split(/\s+/)[3] <= 140) vb = A.PORTRAIT;
+    return A.svg(vb, inner, 'pic person ' + (opts.cls || ''), opts.label);
   };
 
   // Stand-alone clothing picture (cropped from the body coordinates)
