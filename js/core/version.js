@@ -4,9 +4,12 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '1.7.0';
+  ARA.VERSION = '1.7.1';
   ARA.RELEASED = '2026-12-04';
   ARA.CHANGELOG = [
+    { v: '1.7.1', date: '2026-12-04',
+      fr: ['Pas envie de voitures ? La course peut devenir un quiz 🧠.'],
+      en: ['Tutor settings › Levels › « La course »: choose 🏁 Car race or 🧠 Just a quiz, per child (profile or just for today). The quiz has no cars, no neighbours and no countdown: the child picks a difficulty, taps « Commencer le quiz », answers the same questions (same ★ ladder, same spaced-review items) with a progress bar, and gets a medal: 🥇 for 80 %+ right the first time, 🥈 for 50 %+, 🥉 otherwise; prizes are the same as 1st/2nd/3rd place. It uses the same tickets. The home tile, the mission-end button and Mon personnage say « Le quiz » instead of « La course ». A quiz is logged separately and does not change the race neighbours’ speed.'] },
     { v: '1.7.0', date: '2026-12-04',
       fr: ['Choisis ton coin : château, cabane, fusée, ferme, plage, boutique, stade ou atelier !', 'Tes récompenses arrivent dans ton coin, chacune à sa place.', 'Au marché, glisse les fruits dans le panier.'],
       en: ['Mon personnage is now the rewards hub. Each child chooses their own place (castle, treehouse, space station, farm, beach, shop, stadium, art studio). Every reward has a set spot in every place, shown as a faint ? until it is unlocked with ⭐ (tap the ? to unlock). Clothes bought are worn at once and wait in the wardrobe. Tabs: 👕 Habiller · ⭐ Débloquer (show / put away, race tickets) · 🏠 Mon coin. Rewards no longer appear on the map.', 'Simpler home screen: one big ▶ Jouer button and five picture tiles; the child’s place is the home picture.', 'Shopping basket: drag pictures into the basket and drag them out to take one away (tap still works); boxes of ten for big numbers instead of +10 buttons.', 'Reward names fit the child’s place (« des pots de fleurs », « une enseigne avec mon prénom »…).'] },

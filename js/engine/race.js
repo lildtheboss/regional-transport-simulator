@@ -36,6 +36,21 @@
     if (ARA.store.available(s) < 1) return false;
     s.stars.spent = (s.stars.spent || 0) + 1; RC.ensure(s).tickets++; ARA.store.save(); return true;
   };
+  /* Quiz style (Tutor › Levels › La course): same tickets, questions, ladder and prizes, but no cars and no
+     neighbours — for a child who doesn't like cars or racing. The prize follows first-try answers. */
+  RC.isQuiz = (s) => !!(ARA.store && ARA.store.effective(s).raceStyle === 'quiz');
+  RC.label = (s) => RC.isQuiz(s) ? { icon: '🧠', name: 'Le quiz', full: 'Le grand quiz', go: 'On fait le quiz !', ticket: 'pour le quiz' }
+    : { icon: '🏁', name: 'La course', full: 'La course du quartier', go: 'On fait la course !', ticket: 'pour la course' };
+  RC.QUIZ_MEDAL = [0.8, 0.5];           // first-try share for 🥇 / 🥈 (below = 🥉)
+  RC.finishQuiz = function (s, secs, first, asked, mi) {
+    const r = RC.ensure(s); mi = mi == null ? r.mode : mi;
+    const acc = asked ? first / asked : 0;
+    const place = acc >= RC.QUIZ_MEDAL[0] ? 1 : acc >= RC.QUIZ_MEDAL[1] ? 2 : 3;
+    r.quizzes = (r.quizzes || 0) + 1; if (place === 1) r.quizGold = (r.quizGold || 0) + 1;
+    r.log.push({ t: new Date().toISOString(), quiz: true, place, secs: Math.round(secs), right: first, asked, mode: RC.MODES[mi].id }); if (r.log.length > 30) r.log.shift();
+    const pz = RC.PRIZE[place - 1], bonus = RC.MODES[mi].bonus;
+    return Object.assign({ place }, ARA.progress.reward(s, Math.round(pz.coins * bonus), Math.round(pz.xp * bonus)));
+  };
   RC.useTicket = function (s) { const r = RC.ensure(s); if (RC.free()) return true; if (r.tickets <= 0) return false; r.tickets--; ARA.store.save(); return true; };
   RC.mode = (s) => RC.MODES[Math.max(0, Math.min(RC.MODES.length - 1, RC.ensure(s).mode))];
   // Seconds the faster neighbour needs to finish (without catching up), for this child, this mode

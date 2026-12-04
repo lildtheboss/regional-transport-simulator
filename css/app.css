@@ -758,6 +758,13 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
 @media (max-width: 520px) { .modes { grid-template-columns: repeat(2, 1fr); } }
 .lvl-stars { color: #e6a800; letter-spacing: 1px; }
 .level-banner { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); background: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 8px 18px; font-size: 1.5em; font-weight: 700; box-shadow: var(--shadow); animation: lvlpop 1.4s ease-out forwards; pointer-events: none; white-space: nowrap; }
+/* quiz style of La course (no cars) */
+.quiz-head { min-height: 56px; display: flex; align-items: center; }
+.quiz-bar { flex: 1; height: 26px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; overflow: hidden; }
+.quiz-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffd21a, #2e9e44); transition: width .35s ease-out; }
+.quiz-medal { font-size: 5em; line-height: 1.1; animation: medalpop .7s ease-out; }
+@keyframes medalpop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+.quiz-screen .garage .btn.huge { margin-top: 10px; }
 @keyframes lvlpop { 0% { transform: translate(-50%, -50%) scale(.6); opacity: 0; } 15% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
 
 /* ===== sound colours + silent letters (like « La lune en papier ») ===== */

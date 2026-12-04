@@ -767,6 +767,13 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
 @media (max-width: 520px) { .modes { grid-template-columns: repeat(2, 1fr); } }
 .lvl-stars { color: #e6a800; letter-spacing: 1px; }
 .level-banner { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); background: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 8px 18px; font-size: 1.5em; font-weight: 700; box-shadow: var(--shadow); animation: lvlpop 1.4s ease-out forwards; pointer-events: none; white-space: nowrap; }
+/* quiz style of La course (no cars) */
+.quiz-head { min-height: 56px; display: flex; align-items: center; }
+.quiz-bar { flex: 1; height: 26px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; overflow: hidden; }
+.quiz-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffd21a, #2e9e44); transition: width .35s ease-out; }
+.quiz-medal { font-size: 5em; line-height: 1.1; animation: medalpop .7s ease-out; }
+@keyframes medalpop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+.quiz-screen .garage .btn.huge { margin-top: 10px; }
 @keyframes lvlpop { 0% { transform: translate(-50%, -50%) scale(.6); opacity: 0; } 15% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
 
 /* ===== sound colours + silent letters (like « La lune en papier ») ===== */
@@ -961,9 +968,12 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '1.7.0';
+  ARA.VERSION = '1.7.1';
   ARA.RELEASED = '2026-12-04';
   ARA.CHANGELOG = [
+    { v: '1.7.1', date: '2026-12-04',
+      fr: ['Pas envie de voitures ? La course peut devenir un quiz 🧠.'],
+      en: ['Tutor settings › Levels › « La course »: choose 🏁 Car race or 🧠 Just a quiz, per child (profile or just for today). The quiz has no cars, no neighbours and no countdown: the child picks a difficulty, taps « Commencer le quiz », answers the same questions (same ★ ladder, same spaced-review items) with a progress bar, and gets a medal: 🥇 for 80 %+ right the first time, 🥈 for 50 %+, 🥉 otherwise; prizes are the same as 1st/2nd/3rd place. It uses the same tickets. The home tile, the mission-end button and Mon personnage say « Le quiz » instead of « La course ». A quiz is logged separately and does not change the race neighbours’ speed.'] },
     { v: '1.7.0', date: '2026-12-04',
       fr: ['Choisis ton coin : château, cabane, fusée, ferme, plage, boutique, stade ou atelier !', 'Tes récompenses arrivent dans ton coin, chacune à sa place.', 'Au marché, glisse les fruits dans le panier.'],
       en: ['Mon personnage is now the rewards hub. Each child chooses their own place (castle, treehouse, space station, farm, beach, shop, stadium, art studio). Every reward has a set spot in every place, shown as a faint ? until it is unlocked with ⭐ (tap the ? to unlock). Clothes bought are worn at once and wait in the wardrobe. Tabs: 👕 Habiller · ⭐ Débloquer (show / put away, race tickets) · 🏠 Mon coin. Rewards no longer appear on the map.', 'Simpler home screen: one big ▶ Jouer button and five picture tiles; the child’s place is the home picture.', 'Shopping basket: drag pictures into the basket and drag them out to take one away (tap still works); boxes of ten for big numbers instead of +10 buttons.', 'Reward names fit the child’s place (« des pots de fleurs », « une enseigne avec mon prénom »…).'] },
@@ -4718,6 +4728,21 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
   RC.buyTicket = function (s) {
     if (ARA.store.available(s) < 1) return false;
     s.stars.spent = (s.stars.spent || 0) + 1; RC.ensure(s).tickets++; ARA.store.save(); return true;
+  };
+  /* Quiz style (Tutor › Levels › La course): same tickets, questions, ladder and prizes, but no cars and no
+     neighbours — for a child who doesn't like cars or racing. The prize follows first-try answers. */
+  RC.isQuiz = (s) => !!(ARA.store && ARA.store.effective(s).raceStyle === 'quiz');
+  RC.label = (s) => RC.isQuiz(s) ? { icon: '🧠', name: 'Le quiz', full: 'Le grand quiz', go: 'On fait le quiz !', ticket: 'pour le quiz' }
+    : { icon: '🏁', name: 'La course', full: 'La course du quartier', go: 'On fait la course !', ticket: 'pour la course' };
+  RC.QUIZ_MEDAL = [0.8, 0.5];           // first-try share for 🥇 / 🥈 (below = 🥉)
+  RC.finishQuiz = function (s, secs, first, asked, mi) {
+    const r = RC.ensure(s); mi = mi == null ? r.mode : mi;
+    const acc = asked ? first / asked : 0;
+    const place = acc >= RC.QUIZ_MEDAL[0] ? 1 : acc >= RC.QUIZ_MEDAL[1] ? 2 : 3;
+    r.quizzes = (r.quizzes || 0) + 1; if (place === 1) r.quizGold = (r.quizGold || 0) + 1;
+    r.log.push({ t: new Date().toISOString(), quiz: true, place, secs: Math.round(secs), right: first, asked, mode: RC.MODES[mi].id }); if (r.log.length > 30) r.log.shift();
+    const pz = RC.PRIZE[place - 1], bonus = RC.MODES[mi].bonus;
+    return Object.assign({ place }, ARA.progress.reward(s, Math.round(pz.coins * bonus), Math.round(pz.xp * bonus)));
   };
   RC.useTicket = function (s) { const r = RC.ensure(s); if (RC.free()) return true; if (r.tickets <= 0) return false; r.tickets--; ARA.store.save(); return true; };
   RC.mode = (s) => RC.MODES[Math.max(0, Math.min(RC.MODES.length - 1, RC.ensure(s).mode))];
@@ -9989,8 +10014,8 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
     const scene = L.outcome && L.outcome.scene ? W.storyScene(L.outcome.scene, c.s, c.cur.ls) : '';
     const cap = L.outcome ? (U.pickBand(L.outcome.cap, ST.band(ST.effective(c.s))) || '') : '';
     stage.innerHTML = `<div class="finish">${scene}<h2>Mission accomplie !</h2>${cap ? W.readText(Array.isArray(cap) ? cap[0] : cap, 'big') : ''}
-      <p class="stars-line">⭐ ${c.s.stars.total} — ${ST.available(c.s)} à dépenser · 🎟 +1 ticket pour la course !</p>
-      <div class="finish-btns"><button class="btn big race-btn" id="f-race">🏁 La course !</button><button class="btn big" id="f-rew">Choisir une récompense</button><button class="btn big ghost" id="f-map">La carte</button><button class="btn big ghost" id="f-books">Ma bibliothèque</button></div></div>`;
+      <p class="stars-line">⭐ ${c.s.stars.total} — ${ST.available(c.s)} à dépenser · 🎟 +1 ticket ${ARA.race ? ARA.race.label(c.s).ticket : 'pour la course'} !</p>
+      <div class="finish-btns"><button class="btn big race-btn" id="f-race">${ARA.race ? ARA.race.label(c.s).icon + ' ' + ARA.race.label(c.s).name : '🏁 La course'} !</button><button class="btn big" id="f-rew">Choisir une récompense</button><button class="btn big ghost" id="f-map">La carte</button><button class="btn big ghost" id="f-books">Ma bibliothèque</button></div></div>`;
     W.bindReadText(stage);
     U.$('#f-rew').onclick = () => UI.go('rewards');
     U.$('#f-race').onclick = () => UI.go('course', { restart: true });
@@ -10249,7 +10274,7 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
           <div class="home-tiles">
             <button class="tile-big" id="h-map"><i>🗺</i><b>Mon quartier</b></button>
             <button class="tile-big" id="h-me"><i>🪞</i><b>Mon personnage</b>${avail ? `<small>⭐ ${avail}</small>` : ''}</button>
-            <button class="tile-big race-btn" id="h-race"><i>🏁</i><b>La course</b><small>${tickets}</small></button>
+            <button class="tile-big race-btn" id="h-race"><i>${ARA.race.label(s).icon}</i><b>${ARA.race.label(s).name}</b><small>${tickets}</small></button>
             <button class="tile-big" id="h-books"><i>📚</i><b>Mes livres</b></button>
             <button class="tile-big rev" id="h-rev"><i>🔁</i><b>Révision</b>${due ? `<small>${due}</small>` : ''}</button>
           </div>
@@ -10417,7 +10442,7 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
           ${st.have ? (r.kind === 'outfit' ? '<span class="muted">Dans mon armoire ✓</span>' : `<button class="btn small ${hidden ? 'ghost' : ''}" data-show="${r.id}">${hidden ? 'Rangé' : 'Dans mon coin ✓'}</button>`)
             : lockText(r, st) ? `<span class="muted">${lockText(r, st)}</span>` : `<button class="btn small" ${st.can ? '' : 'disabled'} data-buy="${r.id}">⭐ ${r.cost}</button>`}</div>`;
       };
-      panel = `<div class="race-card"><div class="rc-left">🏁 <b>La course du quartier</b><span class="muted">🎟 ${rc.tickets} · 🏆 ${rc.wins}</span><span class="muted small">Une mission terminée = un ticket.</span></div><button class="btn small" id="r-ticket" ${avail >= 1 ? '' : 'disabled'}>🎟 1 ticket = ⭐ 1</button><button class="btn small alt" id="r-race">On fait la course !</button></div>
+      panel = `<div class="race-card"><div class="rc-left">${ARA.race.label(s).icon} <b>${ARA.race.label(s).full}</b><span class="muted">🎟 ${rc.tickets}${ARA.race.isQuiz(s) ? '' : ' · 🏆 ' + rc.wins}</span><span class="muted small">Une mission terminée = un ticket.</span></div><button class="btn small" id="r-ticket" ${avail >= 1 ? '' : 'disabled'}>🎟 1 ticket = ⭐ 1</button><button class="btn small alt" id="r-race">${ARA.race.label(s).go}</button></div>
         ${['outfit', 'animal', 'improvement', 'sticker'].map(k => `<h3>${{ outfit: '👕 Vêtements', animal: '🐾 Animaux', improvement: '🌈 Décorations', sticker: '🖼 Tableaux' }[k]}</h3><div class="rewards">${R.list.filter(r => r.kind === k).map(card).join('')}</div>`).join('')}`;
     } else {
       panel = `<h2 class="center">${s.home.theme ? 'Change ton coin' : 'Choisis ton coin !'}</h2><div class="theme-pick">${A.homeOrder.map(t => `<button class="theme-card ${s.home.theme === t ? 'on' : ''}" data-theme="${t}">${A.home(t, { owned: UI.ownedShown(s) })}<b>${A.homes[t].icon} ${U.esc(A.homes[t].fr)}</b></button>`).join('')}</div>`;
@@ -10624,12 +10649,15 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
       <label>Number range: up to</label>${seg('numMax', ST.numRanges, set.numMax)}
       <label>Lecture en couleurs (reading texts and the focus reader)</label><div class="seg wide" data-sounds>${[['sons', 'Couleurs des sons + lettres muettes'], ['muettes', 'Lettres muettes seulement'], ['off', 'Sans couleurs']].map(([v, l]) => `<button class="${(set.sounds || 'sons') === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('')}</div>
       <label class="inline"><input type="checkbox" id="lv-voice" ${set.voice ? 'checked' : ''}> 🔊 Read-aloud in stories (« La lune en papier »): lets the child hear a sentence with the device’s French voice. Off = silent.</label>
+      <label>La course (the reward game after missions)</label><div class="seg wide" data-racestyle>${[['course', '🏁 Car race with two neighbours'], ['quiz', '🧠 Just a quiz (no cars, no racing)']].map(([v, l]) => `<button class="${(set.raceStyle || 'course') === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('')}</div>
+      <p class="muted small">Quiz: same tickets, questions, ★ levels and prizes; the medal follows first-try answers (🥇 80 %+, 🥈 50 %+, 🥉 otherwise). A quiz doesn’t change the race neighbours’ speed.</p>
       <div class="row"><label class="inline"><input type="radio" name="scope" value="today"> Just for today</label><label class="inline"><input type="radio" name="scope" value="profile" checked> Save to profile</label></div>
       <hr><label class="inline big"><input type="checkbox" id="lv-teach" ${db.tutor.teachAll ? 'checked' : ''}> Teaching override: open every location and activity</label>
       <label class="inline big"><input type="checkbox" id="lv-ws" ${db.tutor.showWorkshop ? 'checked' : ''}> Show the Atelier du tuteur (my own grammar practice)</label></div>`;
     const scope = () => (U.$('input[name=scope]:checked', el) || {}).value || 'profile';
     U.$$('.seg[data-set] button', el).forEach(b => b.onclick = () => { ST.applySettings(s, { [b.parentElement.dataset.set]: +b.dataset.v }, scope()); UI.go('tutor', { tab: 'levels' }); });
     U.$$('[data-sounds] button', el).forEach(b => b.onclick = () => { ST.applySettings(s, { sounds: b.dataset.v }, scope()); UI.go('tutor', { tab: 'levels' }); });
+    U.$$('[data-racestyle] button', el).forEach(b => b.onclick = () => { ST.applySettings(s, { raceStyle: b.dataset.v }, scope()); UI.go('tutor', { tab: 'levels' }); });
     U.$('#lv-voice', el).onchange = (e) => { ST.applySettings(s, { voice: e.target.checked }, 'profile'); };
     U.$$('[data-preset]', el).forEach(b => b.onclick = () => { const p = ST.presets[b.dataset.preset]; ST.applySettings(s, { read: p.read, speak: p.speak, vocab: p.vocab, numMax: p.numMax }, scope()); UI.go('tutor', { tab: 'levels' }); });
     const c = U.$('#lv-clear', el); if (c) c.onclick = () => { s.progress.current.today = null; ST.save(); UI.go('tutor', { tab: 'levels' }); };
@@ -11542,7 +11570,8 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
 </script>
 <script>/* js/ui/course.js */
 /* LA COURSE DU QUARTIER (children's side, French only, silent) — see js/engine/race.js.
-   garage (read the colour words, pick a car) → 3, 2, 1, Partez ! → race (each right answer = a boost) → podium. */
+   garage (read the colour words, pick a car) → 3, 2, 1, Partez ! → race (each right answer = a boost) → podium.
+   Quiz style (Tutor › Levels): choose a difficulty → the same questions and ★ ladder with a progress bar → medal. */
 (function (root) {
   'use strict';
   const ARA = root.ARA;
@@ -11577,9 +11606,9 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
     RC.ensure(s); PR.ensure(s);
     stopLoop();
     if (!R || p.restart) R = { phase: 'garage' };
-    if (R.phase === 'garage') return garage(app, s);
-    if (R.phase === 'end') return podium(app, s);
-    return race(app, s);
+    if (R.phase === 'garage') return RC.isQuiz(s) ? quizStart(app, s) : garage(app, s);
+    if (R.phase === 'end') return R.quiz ? quizEnd(app, s) : podium(app, s);
+    return R.quiz ? quizPlay(app, s) : race(app, s);
   };
 
   // ---------- garage ----------
@@ -11616,8 +11645,60 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
       phase: 'count', b, need, mi, catchUp: M.catchUp, right: 0, asked: 0, recent: [], q: null, tries: 0, set,
       step: RC.startStep(b, mi), startStep: RC.startStep(b, mi), maxStep: RC.startStep(b, mi), streak: 0, missesHere: 0, rng,
       drivers: [{ who: s.profile.avatar, name: s.profile.name, color: s.race.car, me: true }].concat(rivals.map((id, i) => ({ who: ARA.characters[id], name: ARA.characters[id].name, color: colors[i], pace: i ? 1.12 : 1 }))),
-      pos: [0, 0, 0], shown: [0, 0, 0], done: [null, null, null], elapsed: 0, last: null, paused: false, count: 3, total: RC.rivalSeconds(s, b, mi)
+      pos: [0, 0, 0], shown: [0, 0, 0], done: [null, null, null], elapsed: 0, last: null, paused: false, count: 3, total: RC.rivalSeconds(s, b, mi),
+      quiz: RC.isQuiz(s), first: 0
     };
+    if (R.quiz) R.phase = 'race';
+  }
+
+  // ---------- quiz style: no cars, no neighbours ----------
+  function quizStart(app, s) {
+    const r = RC.ensure(s), b = ST.effective(s).read, can = RC.canRace(s);
+    app.innerHTML = `<div class="race-screen quiz-screen"><header class="topbar"><button class="icon-btn" id="c-home">🏠</button><div class="title"><b>Le grand quiz</b><span class="loc">${RC.free() ? 'Quiz libres' : '🎟 ' + r.tickets + ' ticket' + (r.tickets > 1 ? 's' : '')}${r.quizGold ? ' · 🥇 ' + r.quizGold : ''}</span></div><div class="hud">${UI.hudHtml(s)}</div></header>
+      <div class="garage"><h2 class="center">🧠 Le grand quiz</h2>
+        ${can ? `<h3 class="center">Ton quiz</h3><div class="modes">${RC.MODES.map((m, i) => `<button class="mode-pick ${r.mode === i ? 'on' : ''}" data-mode="${i}"><b>${U.esc(m.fr)}</b><span class="small">🪙 ×${String(m.bonus).replace('.', ',')}</span></button>`).join('')}</div>
+          <p class="center muted">Réponds à ${RC.QUESTIONS[b]} questions. Plus tu as juste du premier coup, plus les questions deviennent difficiles ★.${RC.mode(s).harder ? ' On commence avec des phrases plus longues !' : ''}</p>
+          <div class="center"><button class="btn huge" id="c-start">▶ Commencer le quiz</button></div>` :
+          `<div class="center no-ticket"><p>Tu n’as plus de ticket 🎟.</p><p>Termine une mission pour gagner un ticket, ou échange une étoile ⭐ dans tes récompenses.</p><button class="btn big" id="c-rew">⭐ Mes récompenses</button></div>`}
+      </div></div>`;
+    U.$('#c-home').onclick = () => { R = null; UI.go('home'); };
+    const rw = U.$('#c-rew'); if (rw) rw.onclick = () => UI.go('rewards');
+    U.$$('[data-mode]').forEach(bt => bt.onclick = () => { r.mode = +bt.dataset.mode; ST.save(); UI.go('course'); });
+    const go = U.$('#c-start'); if (go) go.onclick = () => {
+      if (!RC.useTicket(s)) { UI.go('course', { restart: true }); return; }
+      start(s);
+      UI.go('course');
+    };
+  }
+  const bar = () => `<div class="quiz-bar"><i style="width:${Math.round(100 * R.right / R.need)}%"></i></div>`;
+  function quizPlay(app, s) {
+    app.innerHTML = `<div class="race-screen quiz-screen"><header class="topbar"><button class="icon-btn" id="c-home">🏠</button><div class="title"><b>Le grand quiz</b><span class="loc"><span id="c-score">${R.right} / ${R.need}</span> · <span id="c-level" class="lvl-stars">${stars(R.step)}</span></span></div><div class="hud">${UI.hudHtml(s)}</div></header>
+      <div class="quiz-head track-wrap" id="quiz-head">${bar()}</div>
+      <div class="race-q" id="race-q"></div></div>`;
+    U.$('#c-home').onclick = () => { R = null; UI.go('home'); };
+    renderQ(s);
+  }
+  function quizDone(s) {
+    R.prize = RC.finishQuiz(s, R.elapsed, R.first, R.asked, R.mi);
+    R.place = R.prize.place;
+    R.phase = 'end';
+    ST.save();
+    UI.go('course');
+  }
+  function quizEnd(app, s) {
+    const r = RC.ensure(s);
+    const medal = ['🥇', '🥈', '🥉'][R.place - 1];
+    const title = R.place === 1 ? 'Bravo ! Médaille d’or !' : R.place === 2 ? 'Bravo ! Médaille d’argent !' : 'Bien joué ! Tu as fini le quiz !';
+    app.innerHTML = `<div class="race-screen quiz-screen"><header class="topbar"><button class="icon-btn" id="c-home">🏠</button><div class="title"><b>Le grand quiz</b><span class="loc">${r.quizzes} quiz${r.quizGold ? ' · 🥇 ' + r.quizGold : ''}</span></div><div class="hud">${UI.hudHtml(s)}</div></header>
+      <h2 class="center">${title}</h2>
+      <div class="quiz-medal center" id="c-medal">${medal}</div>
+      <p class="center">Juste du premier coup : <b>${R.first} / ${R.asked}</b></p>
+      <p class="center">Niveau atteint : <b class="lvl-stars">${stars(R.maxStep)}</b></p>
+      <p class="center race-prize">${U.esc(RC.MODES[R.mi].fr)} · +${R.prize.coins} 🪙 · +${R.prize.xp} XP</p>
+      <div class="row center-row"><button class="btn big" id="c-again">🧠 Encore un quiz ${RC.free() ? '' : '(🎟 ' + r.tickets + ')'}</button><button class="btn big ghost" id="c-done">🏠 Maison</button></div></div>`;
+    if (!R.popped) { R.popped = true; UI.coinPop(R.prize); }
+    U.$('#c-home').onclick = U.$('#c-done').onclick = () => { R = null; UI.go('home'); };
+    U.$('#c-again').onclick = () => { R = null; UI.go('course', { restart: true }); };
   }
 
   // ---------- race ----------
@@ -11648,6 +11729,7 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
     const q = R.q;
     const opts = q.textOpts ? `<div class="agree-pic">${W.pic(q.pic)}</div>` + W.options(q.textOpts, 'text') : W.options(q.opts);
     box.innerHTML = `<div class="readtext-wrap">${W.readText(q.text, 'big')}</div>${opts}`;
+    R.qStart = Date.now();
     U.$$('.opt', box).forEach(bt => bt.addEventListener('click', () => answer(s, q, +bt.dataset.i, bt)));
     const lv = U.$('#c-level'); if (lv) lv.textContent = stars(R.step);
   }
@@ -11659,7 +11741,7 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
     if (!R || R.phase !== 'race' || R.paused) return;
     const ok = i === q.ans;
     if (R.tries === 0) {
-      R.asked++; (q.keys || []).forEach(k => PR.record(s.items, k, ok));
+      R.asked++; if (ok) R.first++; (q.keys || []).forEach(k => PR.record(s.items, k, ok));
       const move = RC.climb(R, ok);
       if (move > 0) banner('Plus difficile ! ' + stars(R.step));
       if (move < 0) banner('On souffle un peu… ' + stars(R.step));
@@ -11667,6 +11749,16 @@ body.is-dragging .basket { outline: 4px solid var(--green); outline-offset: 2px;
     if (!ok) { R.tries++; bt.classList.add('wrong'); setTimeout(() => bt.classList.remove('wrong'), 500); W.toast(false); return; }
     bt.classList.add('right');
     R.right++; R.tries = 0; R.q = null;
+    if (R.quiz) {
+      R.elapsed += Math.min(60, (Date.now() - (R.qStart || Date.now())) / 1000); // time on task, capped per question
+      const sc = U.$('#c-score'); if (sc) sc.textContent = R.right + ' / ' + R.need;
+      const qb = U.$('#quiz-head .quiz-bar i'); if (qb) qb.style.width = Math.round(100 * R.right / R.need) + '%';
+      W.toast(true, ['Bravo !', 'Super !', 'Oui !', 'Très bien !'][R.right % 4]);
+      ST.save();
+      if (R.right >= R.need) { setTimeout(() => { if (R && R.quiz && R.phase === 'race') quizDone(s); }, 500); return; }
+      setTimeout(() => renderQ(s), 350);
+      return;
+    }
     R.pos[0] = R.right / R.need;
     const sc = U.$('#c-score'); if (sc) sc.textContent = R.right + ' / ' + R.need;
     const me = U.$('#racer0'); if (me) { me.classList.remove('boost'); void me.getBBox(); me.classList.add('boost'); }

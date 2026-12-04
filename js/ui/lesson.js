@@ -291,8 +291,8 @@
     const scene = L.outcome && L.outcome.scene ? W.storyScene(L.outcome.scene, c.s, c.cur.ls) : '';
     const cap = L.outcome ? (U.pickBand(L.outcome.cap, ST.band(ST.effective(c.s))) || '') : '';
     stage.innerHTML = `<div class="finish">${scene}<h2>Mission accomplie !</h2>${cap ? W.readText(Array.isArray(cap) ? cap[0] : cap, 'big') : ''}
-      <p class="stars-line">⭐ ${c.s.stars.total} — ${ST.available(c.s)} à dépenser · 🎟 +1 ticket pour la course !</p>
-      <div class="finish-btns"><button class="btn big race-btn" id="f-race">🏁 La course !</button><button class="btn big" id="f-rew">Choisir une récompense</button><button class="btn big ghost" id="f-map">La carte</button><button class="btn big ghost" id="f-books">Ma bibliothèque</button></div></div>`;
+      <p class="stars-line">⭐ ${c.s.stars.total} — ${ST.available(c.s)} à dépenser · 🎟 +1 ticket ${ARA.race ? ARA.race.label(c.s).ticket : 'pour la course'} !</p>
+      <div class="finish-btns"><button class="btn big race-btn" id="f-race">${ARA.race ? ARA.race.label(c.s).icon + ' ' + ARA.race.label(c.s).name : '🏁 La course'} !</button><button class="btn big" id="f-rew">Choisir une récompense</button><button class="btn big ghost" id="f-map">La carte</button><button class="btn big ghost" id="f-books">Ma bibliothèque</button></div></div>`;
     W.bindReadText(stage);
     U.$('#f-rew').onclick = () => UI.go('rewards');
     U.$('#f-race').onclick = () => UI.go('course', { restart: true });

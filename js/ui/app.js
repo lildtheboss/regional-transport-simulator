@@ -63,7 +63,7 @@
           <div class="home-tiles">
             <button class="tile-big" id="h-map"><i>🗺</i><b>Mon quartier</b></button>
             <button class="tile-big" id="h-me"><i>🪞</i><b>Mon personnage</b>${avail ? `<small>⭐ ${avail}</small>` : ''}</button>
-            <button class="tile-big race-btn" id="h-race"><i>🏁</i><b>La course</b><small>${tickets}</small></button>
+            <button class="tile-big race-btn" id="h-race"><i>${ARA.race.label(s).icon}</i><b>${ARA.race.label(s).name}</b><small>${tickets}</small></button>
             <button class="tile-big" id="h-books"><i>📚</i><b>Mes livres</b></button>
             <button class="tile-big rev" id="h-rev"><i>🔁</i><b>Révision</b>${due ? `<small>${due}</small>` : ''}</button>
           </div>
@@ -231,7 +231,7 @@
           ${st.have ? (r.kind === 'outfit' ? '<span class="muted">Dans mon armoire ✓</span>' : `<button class="btn small ${hidden ? 'ghost' : ''}" data-show="${r.id}">${hidden ? 'Rangé' : 'Dans mon coin ✓'}</button>`)
             : lockText(r, st) ? `<span class="muted">${lockText(r, st)}</span>` : `<button class="btn small" ${st.can ? '' : 'disabled'} data-buy="${r.id}">⭐ ${r.cost}</button>`}</div>`;
       };
-      panel = `<div class="race-card"><div class="rc-left">🏁 <b>La course du quartier</b><span class="muted">🎟 ${rc.tickets} · 🏆 ${rc.wins}</span><span class="muted small">Une mission terminée = un ticket.</span></div><button class="btn small" id="r-ticket" ${avail >= 1 ? '' : 'disabled'}>🎟 1 ticket = ⭐ 1</button><button class="btn small alt" id="r-race">On fait la course !</button></div>
+      panel = `<div class="race-card"><div class="rc-left">${ARA.race.label(s).icon} <b>${ARA.race.label(s).full}</b><span class="muted">🎟 ${rc.tickets}${ARA.race.isQuiz(s) ? '' : ' · 🏆 ' + rc.wins}</span><span class="muted small">Une mission terminée = un ticket.</span></div><button class="btn small" id="r-ticket" ${avail >= 1 ? '' : 'disabled'}>🎟 1 ticket = ⭐ 1</button><button class="btn small alt" id="r-race">${ARA.race.label(s).go}</button></div>
         ${['outfit', 'animal', 'improvement', 'sticker'].map(k => `<h3>${{ outfit: '👕 Vêtements', animal: '🐾 Animaux', improvement: '🌈 Décorations', sticker: '🖼 Tableaux' }[k]}</h3><div class="rewards">${R.list.filter(r => r.kind === k).map(card).join('')}</div>`).join('')}`;
     } else {
       panel = `<h2 class="center">${s.home.theme ? 'Change ton coin' : 'Choisis ton coin !'}</h2><div class="theme-pick">${A.homeOrder.map(t => `<button class="theme-card ${s.home.theme === t ? 'on' : ''}" data-theme="${t}">${A.home(t, { owned: UI.ownedShown(s) })}<b>${A.homes[t].icon} ${U.esc(A.homes[t].fr)}</b></button>`).join('')}</div>`;

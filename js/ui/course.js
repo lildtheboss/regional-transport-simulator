@@ -1,5 +1,6 @@
 /* LA COURSE DU QUARTIER (children's side, French only, silent) — see js/engine/race.js.
-   garage (read the colour words, pick a car) → 3, 2, 1, Partez ! → race (each right answer = a boost) → podium. */
+   garage (read the colour words, pick a car) → 3, 2, 1, Partez ! → race (each right answer = a boost) → podium.
+   Quiz style (Tutor › Levels): choose a difficulty → the same questions and ★ ladder with a progress bar → medal. */
 (function (root) {
   'use strict';
   const ARA = root.ARA;
@@ -34,9 +35,9 @@
     RC.ensure(s); PR.ensure(s);
     stopLoop();
     if (!R || p.restart) R = { phase: 'garage' };
-    if (R.phase === 'garage') return garage(app, s);
-    if (R.phase === 'end') return podium(app, s);
-    return race(app, s);
+    if (R.phase === 'garage') return RC.isQuiz(s) ? quizStart(app, s) : garage(app, s);
+    if (R.phase === 'end') return R.quiz ? quizEnd(app, s) : podium(app, s);
+    return R.quiz ? quizPlay(app, s) : race(app, s);
   };
 
   // ---------- garage ----------
@@ -73,8 +74,60 @@
       phase: 'count', b, need, mi, catchUp: M.catchUp, right: 0, asked: 0, recent: [], q: null, tries: 0, set,
       step: RC.startStep(b, mi), startStep: RC.startStep(b, mi), maxStep: RC.startStep(b, mi), streak: 0, missesHere: 0, rng,
       drivers: [{ who: s.profile.avatar, name: s.profile.name, color: s.race.car, me: true }].concat(rivals.map((id, i) => ({ who: ARA.characters[id], name: ARA.characters[id].name, color: colors[i], pace: i ? 1.12 : 1 }))),
-      pos: [0, 0, 0], shown: [0, 0, 0], done: [null, null, null], elapsed: 0, last: null, paused: false, count: 3, total: RC.rivalSeconds(s, b, mi)
+      pos: [0, 0, 0], shown: [0, 0, 0], done: [null, null, null], elapsed: 0, last: null, paused: false, count: 3, total: RC.rivalSeconds(s, b, mi),
+      quiz: RC.isQuiz(s), first: 0
     };
+    if (R.quiz) R.phase = 'race';
+  }
+
+  // ---------- quiz style: no cars, no neighbours ----------
+  function quizStart(app, s) {
+    const r = RC.ensure(s), b = ST.effective(s).read, can = RC.canRace(s);
+    app.innerHTML = `<div class="race-screen quiz-screen"><header class="topbar"><button class="icon-btn" id="c-home">🏠</button><div class="title"><b>Le grand quiz</b><span class="loc">${RC.free() ? 'Quiz libres' : '🎟 ' + r.tickets + ' ticket' + (r.tickets > 1 ? 's' : '')}${r.quizGold ? ' · 🥇 ' + r.quizGold : ''}</span></div><div class="hud">${UI.hudHtml(s)}</div></header>
+      <div class="garage"><h2 class="center">🧠 Le grand quiz</h2>
+        ${can ? `<h3 class="center">Ton quiz</h3><div class="modes">${RC.MODES.map((m, i) => `<button class="mode-pick ${r.mode === i ? 'on' : ''}" data-mode="${i}"><b>${U.esc(m.fr)}</b><span class="small">🪙 ×${String(m.bonus).replace('.', ',')}</span></button>`).join('')}</div>
+          <p class="center muted">Réponds à ${RC.QUESTIONS[b]} questions. Plus tu as juste du premier coup, plus les questions deviennent difficiles ★.${RC.mode(s).harder ? ' On commence avec des phrases plus longues !' : ''}</p>
+          <div class="center"><button class="btn huge" id="c-start">▶ Commencer le quiz</button></div>` :
+          `<div class="center no-ticket"><p>Tu n’as plus de ticket 🎟.</p><p>Termine une mission pour gagner un ticket, ou échange une étoile ⭐ dans tes récompenses.</p><button class="btn big" id="c-rew">⭐ Mes récompenses</button></div>`}
+      </div></div>`;
+    U.$('#c-home').onclick = () => { R = null; UI.go('home'); };
+    const rw = U.$('#c-rew'); if (rw) rw.onclick = () => UI.go('rewards');
+    U.$$('[data-mode]').forEach(bt => bt.onclick = () => { r.mode = +bt.dataset.mode; ST.save(); UI.go('course'); });
+    const go = U.$('#c-start'); if (go) go.onclick = () => {
+      if (!RC.useTicket(s)) { UI.go('course', { restart: true }); return; }
+      start(s);
+      UI.go('course');
+    };
+  }
+  const bar = () => `<div class="quiz-bar"><i style="width:${Math.round(100 * R.right / R.need)}%"></i></div>`;
+  function quizPlay(app, s) {
+    app.innerHTML = `<div class="race-screen quiz-screen"><header class="topbar"><button class="icon-btn" id="c-home">🏠</button><div class="title"><b>Le grand quiz</b><span class="loc"><span id="c-score">${R.right} / ${R.need}</span> · <span id="c-level" class="lvl-stars">${stars(R.step)}</span></span></div><div class="hud">${UI.hudHtml(s)}</div></header>
+      <div class="quiz-head track-wrap" id="quiz-head">${bar()}</div>
+      <div class="race-q" id="race-q"></div></div>`;
+    U.$('#c-home').onclick = () => { R = null; UI.go('home'); };
+    renderQ(s);
+  }
+  function quizDone(s) {
+    R.prize = RC.finishQuiz(s, R.elapsed, R.first, R.asked, R.mi);
+    R.place = R.prize.place;
+    R.phase = 'end';
+    ST.save();
+    UI.go('course');
+  }
+  function quizEnd(app, s) {
+    const r = RC.ensure(s);
+    const medal = ['🥇', '🥈', '🥉'][R.place - 1];
+    const title = R.place === 1 ? 'Bravo ! Médaille d’or !' : R.place === 2 ? 'Bravo ! Médaille d’argent !' : 'Bien joué ! Tu as fini le quiz !';
+    app.innerHTML = `<div class="race-screen quiz-screen"><header class="topbar"><button class="icon-btn" id="c-home">🏠</button><div class="title"><b>Le grand quiz</b><span class="loc">${r.quizzes} quiz${r.quizGold ? ' · 🥇 ' + r.quizGold : ''}</span></div><div class="hud">${UI.hudHtml(s)}</div></header>
+      <h2 class="center">${title}</h2>
+      <div class="quiz-medal center" id="c-medal">${medal}</div>
+      <p class="center">Juste du premier coup : <b>${R.first} / ${R.asked}</b></p>
+      <p class="center">Niveau atteint : <b class="lvl-stars">${stars(R.maxStep)}</b></p>
+      <p class="center race-prize">${U.esc(RC.MODES[R.mi].fr)} · +${R.prize.coins} 🪙 · +${R.prize.xp} XP</p>
+      <div class="row center-row"><button class="btn big" id="c-again">🧠 Encore un quiz ${RC.free() ? '' : '(🎟 ' + r.tickets + ')'}</button><button class="btn big ghost" id="c-done">🏠 Maison</button></div></div>`;
+    if (!R.popped) { R.popped = true; UI.coinPop(R.prize); }
+    U.$('#c-home').onclick = U.$('#c-done').onclick = () => { R = null; UI.go('home'); };
+    U.$('#c-again').onclick = () => { R = null; UI.go('course', { restart: true }); };
   }
 
   // ---------- race ----------
@@ -105,6 +158,7 @@
     const q = R.q;
     const opts = q.textOpts ? `<div class="agree-pic">${W.pic(q.pic)}</div>` + W.options(q.textOpts, 'text') : W.options(q.opts);
     box.innerHTML = `<div class="readtext-wrap">${W.readText(q.text, 'big')}</div>${opts}`;
+    R.qStart = Date.now();
     U.$$('.opt', box).forEach(bt => bt.addEventListener('click', () => answer(s, q, +bt.dataset.i, bt)));
     const lv = U.$('#c-level'); if (lv) lv.textContent = stars(R.step);
   }
@@ -116,7 +170,7 @@
     if (!R || R.phase !== 'race' || R.paused) return;
     const ok = i === q.ans;
     if (R.tries === 0) {
-      R.asked++; (q.keys || []).forEach(k => PR.record(s.items, k, ok));
+      R.asked++; if (ok) R.first++; (q.keys || []).forEach(k => PR.record(s.items, k, ok));
       const move = RC.climb(R, ok);
       if (move > 0) banner('Plus difficile ! ' + stars(R.step));
       if (move < 0) banner('On souffle un peu… ' + stars(R.step));
@@ -124,6 +178,16 @@
     if (!ok) { R.tries++; bt.classList.add('wrong'); setTimeout(() => bt.classList.remove('wrong'), 500); W.toast(false); return; }
     bt.classList.add('right');
     R.right++; R.tries = 0; R.q = null;
+    if (R.quiz) {
+      R.elapsed += Math.min(60, (Date.now() - (R.qStart || Date.now())) / 1000); // time on task, capped per question
+      const sc = U.$('#c-score'); if (sc) sc.textContent = R.right + ' / ' + R.need;
+      const qb = U.$('#quiz-head .quiz-bar i'); if (qb) qb.style.width = Math.round(100 * R.right / R.need) + '%';
+      W.toast(true, ['Bravo !', 'Super !', 'Oui !', 'Très bien !'][R.right % 4]);
+      ST.save();
+      if (R.right >= R.need) { setTimeout(() => { if (R && R.quiz && R.phase === 'race') quizDone(s); }, 500); return; }
+      setTimeout(() => renderQ(s), 350);
+      return;
+    }
     R.pos[0] = R.right / R.need;
     const sc = U.$('#c-score'); if (sc) sc.textContent = R.right + ' / ' + R.need;
     const me = U.$('#racer0'); if (me) { me.classList.remove('boost'); void me.getBBox(); me.classList.add('boost'); }
