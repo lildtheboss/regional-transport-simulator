@@ -320,35 +320,56 @@
   // ---------- focus reader (tutor-controlled visual phonics) ----------
   UI.openFocus = function (sentence) {
     const f = U.$('#focus');
-    const toks = ARA.phonics.tokens(sentence);
+    const PH = ARA.phonics, F = ARA.soundFamilies || {}, C = ARA.soundChart || {};
+    const toks = PH.tokens(FR.typo(sentence));
     const words = toks.filter(t => t.word);
-    let hi = -1, syl = false, sil = false;
+    const nextOf = (k) => words[k + 1] ? words[k + 1].word : null;
+    const s0 = ST.active(), set0 = s0 ? ST.effective(s0) : {};
+    let hi = -1, syl = false, colours = W.soundMode() !== 'off', fam = null;
+    const voice = !!(set0.voice && ARA.audio && ARA.audio.available());
+    // the coloured sounds of this sentence (for the key)
+    const present = {}; let hasMute = false;
+    words.forEach((t, k) => PH.sounds(t.word, nextOf(k)).forEach(([L, id]) => { if (id === '_') hasMute = true; else if (PH.isColoured(L, id)) (present[id] = present[id] || new Set()).add(L.toLowerCase()); }));
     const draw = () => {
       let wi = -1;
       const line = toks.map(t => {
         if (t.space) return ' ';
         if (t.punct) return `<span class="punct">${U.esc(t.punct)}</span>`;
         wi++;
-        return `<button class="fw ${wi === hi ? 'hi' : ''}" data-w="${wi}">${U.esc(t.word)}</button>`;
+        return `<button class="fw ${wi === hi ? 'hi' : ''}" data-w="${wi}">${PH.soundHtml(t.word, nextOf(wi))}</button>`;
       }).join('');
+      const key = Object.keys(present).map(id => `<button class="key-chip ${fam === id ? 'on' : ''}" data-fam="${id}" style="--ink:${F[id][2]}"><b>${U.esc(Array.from(present[id]).join(' / '))}</b> <span>comme dans <i>${U.esc((C[id] || F[id])[1])}</i></span></button>`).join('') +
+        (hasMute ? `<span class="key-chip mute-chip"><b class="ph-mute">e</b> lettre muette</span>` : '');
       let sup = '';
       if (hi >= 0) {
-        const w = words[hi].word, next = words[hi + 1] ? words[hi + 1].word : null;
-        sup += `<div class="fw-normal">${U.esc(w)}</div>`;
-        if (syl) { const ch = ARA.phonics.syllables(w); sup += `<div class="fw-syl">${ch.map((c2, i) => `<span class="syl s${i % 2}">${U.esc(c2)}</span>`).join('<span class="sdot">·</span>')}</div>`; }
-        if (sil) { const idx = ARA.phonics.silent(w, next); sup += `<div class="fw-sil">${w.split('').map((ch, i) => idx.indexOf(i) >= 0 ? `<span class="mute">${U.esc(ch)}</span>` : U.esc(ch)).join('')}</div>${idx.length ? '' : '<div class="hint">No silent letter marked in this word here.</div>'}`; }
+        const w = words[hi].word, nx = nextOf(hi);
+        const sounds = PH.soundList(w, nx).filter(x => PH.isColoured(x.letters, x.id));
+        const mutes = PH.sounds(w, nx).filter(x => x[1] === '_').map(x => x[0]);
+        sup += `<div class="wk"><div class="wk-word rt-${colours ? 'sons' : 'muettes'}">${PH.soundHtml(w, nx)}</div>`;
+        if (syl) { const ch = PH.syllables(w); sup += `<div class="fw-syl">${ch.map((c2, i) => `<span class="syl s${i % 2}">${U.esc(c2)}</span>`).join('<span class="sdot">·</span>')}</div>`; }
+        if (sounds.length) sup += `<div class="wk-sounds">${sounds.map(x => `<span class="sound-chip" style="--ink:${x.ink}"><b>${U.esc(x.letters)}</b> comme dans <i>${U.esc(x.ex)}</i></span>`).join('')}</div>`;
+        if (mutes.length) sup += `<div class="wk-mute">Lettre${mutes.join('').length > 1 ? 's' : ''} muette${mutes.join('').length > 1 ? 's' : ''} : <b class="ph-mute">${U.esc(mutes.join(' '))}</b></div>`;
+        if (voice) sup += `<button class="btn small" id="t-sayw">🔊 Le mot</button>`;
+        sup += '</div>';
       }
-      f.innerHTML = `<div class="focus-card"><div class="focus-tools"><span class="tool-lab">Tutor tools:</span><button class="chip ${syl ? 'on' : ''}" id="t-syl">Syllabes</button><button class="chip ${sil ? 'on' : ''}" id="t-sil">Lettres muettes</button><button class="chip" id="t-clear">Effacer</button><button class="icon-btn" id="t-close" aria-label="Fermer">✕</button></div>
-        <div class="focus-line">${line}</div><div class="focus-support">${sup || '<span class="hint">Tap the word you are reading to highlight it.</span>'}</div></div>`;
+      f.innerHTML = `<div class="focus-card"><div class="focus-tools"><button class="chip ${colours ? 'on' : ''}" id="t-col">🎨 Couleurs des sons</button><button class="chip ${syl ? 'on' : ''}" id="t-syl">Syllabes</button>${voice ? '<button class="chip" id="t-say">🔊 Écouter</button>' : ''}<button class="chip" id="t-clear">Effacer</button><button class="icon-btn" id="t-close" aria-label="Fermer">✕</button></div>
+        <div class="focus-line rt-${colours ? 'sons' : 'muettes'} ${fam ? 'pick' : ''}" ${fam ? `data-pick="${fam}"` : ''}>${line}</div>
+        ${colours && key ? `<div class="sound-key">${key}</div>` : ''}
+        <div class="focus-support">${sup || '<span class="hint">Touche un mot pour l’atelier du mot.</span>'}</div></div>`;
+      if (fam) U.$$(`.focus-line .ph-c[data-fam="${fam}"]`, f).forEach(sp => sp.classList.add('chosen'));
       U.$$('.fw', f).forEach(b => b.onclick = () => { hi = +b.dataset.w; draw(); });
+      U.$$('.key-chip[data-fam]', f).forEach(b => b.onclick = () => { fam = fam === b.dataset.fam ? null : b.dataset.fam; draw(); });
+      U.$('#t-col').onclick = () => { colours = !colours; fam = null; draw(); };
       U.$('#t-syl').onclick = () => { syl = !syl; draw(); };
-      U.$('#t-sil').onclick = () => { sil = !sil; draw(); };
-      U.$('#t-clear').onclick = () => { hi = -1; syl = false; sil = false; draw(); };
+      const sy = U.$('#t-say', f); if (sy) sy.onclick = () => ARA.audio.say(FR.typo(sentence));
+      const sw = U.$('#t-sayw', f); if (sw) sw.onclick = () => ARA.audio.say(words[hi].word);
+      U.$('#t-clear').onclick = () => { hi = -1; syl = false; fam = null; draw(); };
       U.$('#t-close').onclick = () => f.classList.add('hidden');
     };
     f.classList.remove('hidden');
     draw();
   };
+
 
   // ---------- tutor drawer ----------
   let drawerFlag = false;

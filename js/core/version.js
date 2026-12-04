@@ -4,9 +4,12 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '1.5.2';
+  ARA.VERSION = '1.6.0';
   ARA.RELEASED = '2026-12-04';
   ARA.CHANGELOG = [
+    { v: '1.6.0', date: '2026-12-04',
+      fr: ['Nouvelle histoire : La lune en papier 🌙', 'Les lettres ont des couleurs : chaque son a sa couleur, les lettres muettes sont barrées.'],
+      en: ['« La lune en papier »: a two-part read-together story mission (unit 8, open from the start in the story cabin). The child is the girl who runs the stage lamp. Eight chapters: read the whole paragraph, then each sentence with a task (find the missing letter group, what a phrase means, who / what it refers to, read with expression, act it out), then a partner replay. Two « find the sentence that shows it » steps and a story quiz per mission, an off-screen craft, and extensions.', 'Reading in colours everywhere children read: each sound has its colour (eau, ou, on, an, ch…), silent letters are red and crossed out, liaisons included. Tutor settings › Levels › « Lecture en couleurs »: colours + silent letters, silent letters only, or plain text, per child.', 'Focus reader: tap a sentence for the sound key (« eau comme dans bateau »; tap a sound to pick out its letters) and tap a word for the word workshop (syllables, sounds, silent letters).', 'Read-aloud (🔊 in stories) stays off on the children’s side unless you turn it on for that child in Levels.'] },
     { v: '1.5.2', date: '2026-12-04',
       fr: ['La course : plus tu as juste, plus les questions deviennent difficiles ★★★★★'],
       en: ['La course: the questions climb a five-step ladder as the child answers right (two first-try right answers = one step up, two misses = one step down). Each step uses longer French, bigger numbers and new kinds of questions: words, colours, counting and number words up to 100, positions, weather, where animals live, agreement, clair / foncé, and long « J’ai perdu… » clues. Never the same kind twice in a row. Their own spaced-review items still come back regularly at the current step. The ★ level shows during the race and on the podium.', 'Fixed « Combien de œufs ? » → « Combien d’œufs ? ».'] },

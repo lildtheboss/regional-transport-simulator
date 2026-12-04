@@ -1,5 +1,5 @@
 /* Offline cache: after the first visit over http(s), the whole app works without internet. */
-const CACHE = 'petit-quartier-v6';
+const CACHE = 'petit-quartier-v7';
 const FILES = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icon.svg',
   'fonts/andika-latin-400-normal.woff2', 'fonts/andika-latin-700-normal.woff2',
@@ -8,7 +8,7 @@ const FILES = [
   'js/engine/generators.js', 'js/engine/curriculum.js',
   'js/activities/core.js', 'js/activities/basic.js', 'js/activities/manip.js', 'js/activities/create.js',
   'js/ui/lesson.js', 'js/ui/app.js', 'js/ui/tutor.js', 'js/ui/atelier.js',
-  'content/lexicon.js', 'content/tycoon.js', 'js/engine/progress.js', 'js/engine/review.js', 'js/ui/progress.js', 'content/phonics-overrides.js', 'content/characters.js', 'content/extras.js', 'content/grammar-atelier.js', 'js/core/gloss.js', 'js/engine/adult.js', 'js/activities/adult.js', 'js/ui/parcours.js', 'content/adult/glossary.js', 'content/adult/a-levels.js', 'content/adult/b-levels.js', 'content/adult/c-levels.js', 'content/lessons/u7-on-parle.js', 'content/dire.js', 'js/engine/dire.js', 'js/ui/dire.js', 'js/engine/race.js', 'js/ui/course.js', 'js/core/version.js',
+  'content/lexicon.js', 'content/tycoon.js', 'js/engine/progress.js', 'js/engine/review.js', 'js/ui/progress.js', 'content/phonics-overrides.js', 'content/characters.js', 'content/extras.js', 'content/grammar-atelier.js', 'js/core/gloss.js', 'js/engine/adult.js', 'js/activities/adult.js', 'js/ui/parcours.js', 'content/adult/glossary.js', 'content/adult/a-levels.js', 'content/adult/b-levels.js', 'content/adult/c-levels.js', 'content/lessons/u7-on-parle.js', 'content/dire.js', 'js/engine/dire.js', 'js/ui/dire.js', 'js/engine/race.js', 'js/ui/course.js', 'js/core/version.js', 'js/core/sounds.js', 'content/phonics-sounds.js', 'js/activities/story.js', 'content/lessons/u8-lune.js',
   'content/lessons/u1-boutique.js', 'content/lessons/u2-refuge.js', 'content/lessons/u3-marche.js',
   'content/lessons/u4-sortir.js', 'content/lessons/u5-parc.js', 'content/lessons/u6-fete.js'
 ];

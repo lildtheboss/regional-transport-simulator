@@ -75,6 +75,23 @@
     `<rect x="340" y="250" width="380" height="20" ${S('#5d4037')}/><path d="M370,270 L370,420 M690,270 L690,420" stroke="${A.OL}" stroke-width="8"/>` +
     [0, 1, 2].map(i => `<rect x="${400 + i * 90}" y="${200 - i * 6}" width="70" height="50" fill="#fff" stroke="${A.OL}" stroke-width="2" transform="rotate(${-6 + i * 6} ${435 + i * 90} 225)"/>`).join('') +
     `<rect x="780" y="110" width="170" height="220" rx="8" ${S('#bfe6ff')}/><path d="M865,110 L865,330 M780,220 L950,220" stroke="${A.OL}" stroke-width="5"/>` + floor('#bcaaa4');
+  // ----- « La lune en papier »: a school stage seen from the wings -----
+  BG.spectacle = () => `<rect width="1000" height="560" fill="#1f2c45"/>` +
+    `<rect x="0" y="0" width="1000" height="70" fill="#162036"/>` + Array.from({ length: 6 }, (_, i) => `<circle cx="${120 + i * 150}" cy="32" r="10" fill="#3a4a6b"/>`).join('') +
+    `<path d="M0,0 L170,0 Q140,200 165,420 L0,420 Z" fill="#b03a3a" stroke="${A.OL}" stroke-width="3"/><path d="M40,0 L40,420 M90,0 Q80,210 95,420 M130,0 Q115,210 132,420" stroke="#8e2c2c" stroke-width="5" fill="none"/>` +
+    `<path d="M1000,0 L830,0 Q860,200 835,420 L1000,420 Z" fill="#b03a3a" stroke="${A.OL}" stroke-width="3"/><path d="M960,0 L960,420 M910,0 Q920,210 905,420 M870,0 Q885,210 868,420" stroke="#8e2c2c" stroke-width="5" fill="none"/>` +
+    `<path d="M0,60 Q500,120 1000,60 L1000,90 Q500,150 0,90 Z" fill="#9b2f2f" stroke="${A.OL}" stroke-width="3"/>` +
+    `<rect x="0" y="420" width="1000" height="40" fill="#a0693b"/><path d="M0,420 L1000,420" stroke="${A.OL}" stroke-width="3"/>` + Array.from({ length: 10 }, (_, i) => `<path d="M${i * 100},420 L${i * 100},460" stroke="#7d4f2b" stroke-width="3"/>`).join('') +
+    `<rect x="0" y="460" width="1000" height="100" fill="#141b2c"/>` + Array.from({ length: 9 }, (_, i) => `<path d="M${40 + i * 110},560 L${40 + i * 110},500 Q${90 + i * 110},478 ${140 + i * 110},500 L${140 + i * 110},560 Z" fill="#2a3552" stroke="#0e1320" stroke-width="3"/>`).join('');
+  // story props (raw SVG, placed by scene.svg)
+  A.story = {
+    boat: (x, y, lit, s) => { s = s || 1; return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-70,0 L70,0 L45,36 L-45,36 Z" fill="#f4e3bd" stroke="${A.OL}" stroke-width="3"/><path d="M-70,0 L-40,-6 L40,-6 L70,0" fill="#e9d3a2" stroke="${A.OL}" stroke-width="2"/><path d="M0,-6 L0,-120" stroke="${A.OL}" stroke-width="4"/><path d="M4,-118 L4,-12 L70,-12 Z" fill="${lit ? '#fff7c2' : '#7d8597'}" stroke="${A.OL}" stroke-width="3"/>${lit ? '<circle cx="32" cy="-44" r="30" fill="#ffe680" opacity=".75"/>' : ''}<path d="M-4,-110 L-4,-20 L-48,-20 Z" fill="${lit ? '#fdf5da' : '#6b7385'}" stroke="${A.OL}" stroke-width="3"/></g>`; },
+    box: (x, y, crushed, tilt) => `<g transform="translate(${x} ${y}) rotate(${tilt || 0})"><path d="M-46,0 L46,0 L46,-56 ${crushed ? 'L30,-70 L-46,-62' : 'L-46,-56'} Z" fill="#c99a5b" stroke="${A.OL}" stroke-width="3"/><path d="M-46,-28 L46,-28" stroke="#a67c43" stroke-width="3"/>${crushed ? '<path d="M30,-70 L46,-56 L36,-50 Z" fill="#a67c43" stroke="' + A.OL + '" stroke-width="2"/>' : ''}</g>`,
+    lamp: (x, y, ang) => `<g transform="translate(${x} ${y}) rotate(${ang || 0})"><rect x="-18" y="-30" width="50" height="30" rx="8" fill="#3f4a5c" stroke="${A.OL}" stroke-width="3"/><path d="M32,-34 L50,-40 L50,4 L32,-2 Z" fill="#5a677d" stroke="${A.OL}" stroke-width="3"/><circle cx="-4" cy="-15" r="5" fill="#e53935"/></g>`,
+    beam: (x1, y1, x2, y2, w) => `<path d="M${x1},${y1 - 10} L${x2},${y2 - (w || 50)} L${x2},${y2 + (w || 50)} L${x1},${y1 + 10} Z" fill="#ffe680" opacity=".38"/>`,
+    moon: (x, y) => `<g><circle cx="${x}" cy="${y}" r="46" fill="#ffe680" opacity=".35"/><circle cx="${x}" cy="${y}" r="30" fill="#fff1a8" opacity=".9"/></g>`,
+    stool: (x, y) => `<g transform="translate(${x} ${y})"><rect x="-40" y="-62" width="80" height="14" rx="4" fill="#a0622d" stroke="${A.OL}" stroke-width="3"/><path d="M-30,-48 L-38,0 M30,-48 L38,0 M-10,-48 L-12,0 M10,-48 L12,0" stroke="${A.OL}" stroke-width="7"/><path d="M-34,-24 L34,-24" stroke="${A.OL}" stroke-width="4"/></g>`
+  };
   A.background = (loc) => (BG[loc] || BG.place)();
 
   // Weather overlay for unit 4

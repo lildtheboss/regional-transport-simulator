@@ -144,7 +144,7 @@
     render(el, step, st, api) {
       const d = st.d;
       if (st.mode === 'list') {
-        const listHtml = `<div class="shoplist note-card"><h3>${U.esc(api.byBand(step.listTitle) || 'Ma liste')}</h3>${d.list.map(l => `<div class="line-item">${d.pictureList || api.support ? `<span class="li-pic">${W.pic(l.k || { t: l.t })}</span>` : ''}<span class="sent" data-sent="${U.esc(l.words)}">${U.esc(l.text)}</span></div>`).join('')}</div>`;
+        const listHtml = `<div class="shoplist note-card"><h3>${U.esc(api.byBand(step.listTitle) || 'Ma liste')}</h3>${d.list.map(l => `<div class="line-item">${d.pictureList || api.support ? `<span class="li-pic">${W.pic(l.k || { t: l.t })}</span>` : ''}<span class="sent rt-${W.soundMode()}" data-sent="${U.esc(l.words)}">${W.soundLine(l.text)}</span></div>`).join('')}</div>`;
         const items = Object.keys(st.basket).map(k => ({ k, n: st.basket[k] }));
         el.innerHTML = `<div class="pack">${listHtml}<div class="shelf">${d.shelf.map(t => `<div class="src"><button class="card add" data-t="${t}" aria-label="ajouter">${W.pic(t)}<span class="plus">+1</span></button>${d.bundles ? `<button class="btn small add10" data-t="${t}">+10</button>` : ''}</div>`).join('')}</div>` +
           `<div class="basket" data-drop="basket">${ACT.pack.basketSvg(items)}<div class="basket-ctrl">${items.filter(i => i.n > 0).map(i => `<button class="btn small rem" data-t="${i.k}">− ${U.esc(L.nouns[A.parse(i.k).t].sg)}</button>${i.n >= 10 && d.bundles ? `<button class="btn small rem10" data-t="${i.k}">−10</button>` : ''}`).join('')}</div></div>` +
@@ -182,7 +182,7 @@
         return;
       }
       if (st.mode === 'missing') {
-        el.innerHTML = `<div class="missing"><div class="shoplist note-card"><h3>${U.esc(api.byBand(step.listTitle) || 'La liste')}</h3>${d.list.map(l => `<div class="line-item">${api.b === 0 || api.support ? `<span class="li-pic">${W.pic({ t: l.t })}</span>` : ''}<span class="sent" data-sent="${U.esc(l.words)}">${U.esc(l.text)}</span></div>`).join('')}</div>` +
+        el.innerHTML = `<div class="missing"><div class="shoplist note-card"><h3>${U.esc(api.byBand(step.listTitle) || 'La liste')}</h3>${d.list.map(l => `<div class="line-item">${api.b === 0 || api.support ? `<span class="li-pic">${W.pic({ t: l.t })}</span>` : ''}<span class="sent rt-${W.soundMode()}" data-sent="${U.esc(l.words)}">${W.soundLine(l.text)}</span></div>`).join('')}</div>` +
           `<div class="basket">${ACT.pack.basketSvg(d.basket)}</div>` +
           `<p class="prompt">${st.pickT ? 'Combien ?' : U.esc(FR.typo(api.byBand(step.prompt) || 'Qu’est-ce qui manque ?'))}</p>` +
           (st.pickT ? W.options(d.nOpts.map(n => G2(api, n, st.pickT)), 'text') : W.options(d.itemOpts.map(t => ({ t })))) + `</div>`;
@@ -198,7 +198,7 @@
       }
       if (st.mode === 'compare') {
         const who = d.who.map(w => ARA.characters[w]);
-        el.innerHTML = `<div class="compare"><div class="readtext big"><span class="sent" data-sent="${U.esc(d.q)}">${U.esc(FR.typo(d.q))}</span></div><div class="opts n2">` +
+        el.innerHTML = `<div class="compare"><div class="readtext big rt-${W.soundMode()}"><span class="sent" data-sent="${U.esc(d.q)}">${W.soundLine(d.q)}</span></div><div class="opts n2">` +
           [0, 1].map(k => `<button class="opt cmp" data-i="${k}"><div class="cmp-who">${A.person(Object.assign({}, who[k]), { vb: '20 0 160 130' })}<b>${U.esc(who[k].name)}</b></div>${ACT.pack.basketSvg([{ t: d.t, n: k ? d.b : d.a }])}</button>`).join('') + `</div></div>`;
         W.bindReadText(el);
         U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {

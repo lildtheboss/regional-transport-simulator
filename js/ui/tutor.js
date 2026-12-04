@@ -88,11 +88,15 @@
       <label>Speaking</label>${seg('speak', [0, 1, 2, 3], set.speak, ST.speakLabels)}
       <label>Vocabulary familiarity</label>${seg('vocab', [0, 1, 2], set.vocab, ST.vocabLabels)}
       <label>Number range: up to</label>${seg('numMax', ST.numRanges, set.numMax)}
+      <label>Lecture en couleurs (reading texts and the focus reader)</label><div class="seg wide" data-sounds>${[['sons', 'Couleurs des sons + lettres muettes'], ['muettes', 'Lettres muettes seulement'], ['off', 'Sans couleurs']].map(([v, l]) => `<button class="${(set.sounds || 'sons') === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('')}</div>
+      <label class="inline"><input type="checkbox" id="lv-voice" ${set.voice ? 'checked' : ''}> 🔊 Read-aloud in stories (« La lune en papier »): lets the child hear a sentence with the device’s French voice. Off = silent.</label>
       <div class="row"><label class="inline"><input type="radio" name="scope" value="today"> Just for today</label><label class="inline"><input type="radio" name="scope" value="profile" checked> Save to profile</label></div>
       <hr><label class="inline big"><input type="checkbox" id="lv-teach" ${db.tutor.teachAll ? 'checked' : ''}> Teaching override: open every location and activity</label>
       <label class="inline big"><input type="checkbox" id="lv-ws" ${db.tutor.showWorkshop ? 'checked' : ''}> Show the Atelier du tuteur (my own grammar practice)</label></div>`;
     const scope = () => (U.$('input[name=scope]:checked', el) || {}).value || 'profile';
     U.$$('.seg[data-set] button', el).forEach(b => b.onclick = () => { ST.applySettings(s, { [b.parentElement.dataset.set]: +b.dataset.v }, scope()); UI.go('tutor', { tab: 'levels' }); });
+    U.$$('[data-sounds] button', el).forEach(b => b.onclick = () => { ST.applySettings(s, { sounds: b.dataset.v }, scope()); UI.go('tutor', { tab: 'levels' }); });
+    U.$('#lv-voice', el).onchange = (e) => { ST.applySettings(s, { voice: e.target.checked }, 'profile'); };
     U.$$('[data-preset]', el).forEach(b => b.onclick = () => { const p = ST.presets[b.dataset.preset]; ST.applySettings(s, { read: p.read, speak: p.speak, vocab: p.vocab, numMax: p.numMax }, scope()); UI.go('tutor', { tab: 'levels' }); });
     const c = U.$('#lv-clear', el); if (c) c.onclick = () => { s.progress.current.today = null; ST.save(); UI.go('tutor', { tab: 'levels' }); };
     U.$('#lv-teach', el).onchange = (e) => { db.tutor.teachAll = e.target.checked; ST.save(); };

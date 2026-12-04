@@ -26,7 +26,7 @@ const SCREENS = [
   ['create-book', `ARA.ui.startLesson('u6l4', { single: 'livre' })`],
   ['route', `ARA.ui.startLesson('u5l3', { single: 'chemin' })`],
   ['drawer', `ARA.ui.startLesson('u2l3', { single: 'lettre' }); ARA.ui.toggleDrawer()`],
-  ['focus', `ARA.ui.startLesson('u2l3', { single: 'lettre' }); ARA.ui.openFocus('Mon lapin porte un ruban bleu.'); document.querySelector('.fw[data-w="1"]').click(); document.getElementById('t-syl').click(); document.getElementById('t-sil').click()`],
+  ['focus', `ARA.ui.startLesson('u2l3', { single: 'lettre' }); ARA.ui.openFocus('Mon lapin porte un ruban bleu.'); document.querySelector('.fw[data-w="1"]').click(); document.getElementById('t-syl').click(); document.querySelector('.key-chip[data-fam]').click()`],
   ['tutor', `ARA.ui.go('tutor', { tab: 'curriculum' })`],
   ['placement', `ARA.ui.go('placement')`],
   ['rewards', `ARA.ui.go('rewards')`],

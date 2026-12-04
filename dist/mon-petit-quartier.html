@@ -216,7 +216,7 @@ input.bad { border-color: var(--no); }
 .graph-pic .scene { border: none; max-height: 30vh; }
 .bars { display: flex; gap: 8px; justify-content: center; align-items: flex-start; background: #fff; border: 3px solid var(--ink); border-radius: var(--radius); padding: 10px; }
 .bar-col { display: flex; flex-direction: column; gap: 3px; align-items: center; }
-.cell { width: 56px; height: 34px; border: 2px solid var(--ink); background: #fff; border-radius: 4px; }
+.cell { width: 56px; height: 40px; border: 2px solid var(--ink); background: #fff; border-radius: 4px; }
 .cell.on { background: var(--blue); }
 .bar-lab { height: 48px; }
 .bar-lab svg { width: 48px; height: 48px; }
@@ -439,7 +439,7 @@ ul.texts li { margin: 4px 0; }
   .tile { font-size: 1.15em; min-height: 52px; padding: 6px 10px; }
   .focus-line { font-size: 1.6em; }
   .focus-support { font-size: 1.9em; }
-  .cell { width: 44px; height: 30px; }
+  .cell { width: 44px; height: 40px; }
   .bar-axis span { height: 30px; line-height: 30px; }
   .ward { height: 84px; }
   .wardrobe { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); }
@@ -769,6 +769,52 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
 .level-banner { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); background: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 8px 18px; font-size: 1.5em; font-weight: 700; box-shadow: var(--shadow); animation: lvlpop 1.4s ease-out forwards; pointer-events: none; white-space: nowrap; }
 @keyframes lvlpop { 0% { transform: translate(-50%, -50%) scale(.6); opacity: 0; } 15% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
 
+/* ===== sound colours + silent letters (like « La lune en papier ») ===== */
+.ph-c { color: var(--ink); }
+.ph-mute { color: #b12532; text-decoration: line-through solid #b12532; text-decoration-thickness: .08em; }
+.rt-muettes .ph-c, .rt-off .ph-c { color: inherit; }
+.rt-off .ph-mute { color: inherit; text-decoration: none; }
+.sound-key { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; padding: 6px 0 10px; border-bottom: 2px solid var(--line); }
+.key-chip { border: 2px solid var(--ink); border-left: 8px solid var(--ink); border-radius: 10px; background: #fff; padding: 4px 10px; font-size: 15px; min-height: 40px; }
+.key-chip b { color: var(--ink); font-size: 1.25em; }
+.key-chip.on { background: #fff1c2; outline: 3px solid var(--ink); }
+.mute-chip { --ink: #b12532; }
+.focus-line.pick .ph-c { color: inherit; opacity: .55; }
+.focus-line.pick .ph-mute { opacity: .45; }
+.focus-line.pick .ph-c.chosen { color: var(--ink); opacity: 1; text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .14em; }
+.wk { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.wk-word { font-size: 1.4em; font-weight: 700; }
+.wk-sounds { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; font-size: .4em; }
+.sound-chip { border: 2px solid var(--ink); border-radius: 10px; padding: 4px 10px; background: #fff; }
+.sound-chip b { color: var(--ink); font-size: 1.3em; }
+.wk-mute { font-size: .4em; }
+
+/* ===== story chapters (« La lune en papier ») ===== */
+.chapitre { max-width: 1100px; margin: 0 auto; }
+.ch-head { display: flex; align-items: center; gap: 10px; font-size: 1.3em; margin: 4px 0 10px; }
+.ch-icon { font-size: 1.4em; }
+.ch-dots { margin-left: auto; display: flex; gap: 6px; }
+.ch-dots i { width: 14px; height: 14px; border-radius: 50%; background: #e6dccb; display: inline-block; }
+.ch-dots i.on { background: var(--green); }
+.ch-dots i.cur { background: var(--pink); }
+.ch-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 34%); gap: 16px; align-items: start; }
+.ch-scene svg { width: 100%; height: auto; border-radius: 16px; border: 3px solid var(--ink); }
+.ch-para, .ch-line { background: #fff; border: 3px solid var(--ink); border-radius: var(--radius); padding: 12px 16px; box-shadow: var(--shadow); }
+.ch-para .readtext.big { font-size: 1.45em; line-height: 1.9; }
+.ch-line .readtext.big { font-size: 1.9em; line-height: 1.7; }
+.ch-hint { color: var(--muted); text-align: center; }
+.task-card { margin: 12px 0; background: #fffdf4; border: 3px dashed var(--ink); border-radius: var(--radius); padding: 10px 14px; text-align: center; }
+.task-kind { font-weight: 700; color: var(--violet); }
+.task-q { font-size: 1.2em; font-weight: 700; }
+.task-word { font-size: 2.4em; font-weight: 700; letter-spacing: .02em; margin: 6px 0; }
+.gap-box { display: inline-block; min-width: 1.4em; border-bottom: 4px solid var(--ink); color: var(--pink); }
+.ch-opts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 8px 0; }
+.ch-opt { font-size: 1.15em; min-width: 90px; }
+.task-hint { background: #eaffe0; border-radius: 10px; padding: 6px 10px; }
+.ch-replay { text-align: center; background: #fff; border: 3px solid var(--ink); border-radius: var(--radius); padding: 14px; font-size: 1.2em; }
+.ch-replay .off-icon { font-size: 2.6em; }
+@media (max-width: 760px) { .ch-main { grid-template-columns: 1fr; } .ch-scene { order: -1; max-width: 420px; margin: 0 auto; } .ch-line .readtext.big { font-size: 1.5em; } .ch-para .readtext.big { font-size: 1.2em; } .task-word { font-size: 1.9em; } }
+
 </style>
 </head>
 <body>
@@ -846,9 +892,12 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '1.5.2';
+  ARA.VERSION = '1.6.0';
   ARA.RELEASED = '2026-12-04';
   ARA.CHANGELOG = [
+    { v: '1.6.0', date: '2026-12-04',
+      fr: ['Nouvelle histoire : La lune en papier 🌙', 'Les lettres ont des couleurs : chaque son a sa couleur, les lettres muettes sont barrées.'],
+      en: ['« La lune en papier »: a two-part read-together story mission (unit 8, open from the start in the story cabin). The child is the girl who runs the stage lamp. Eight chapters: read the whole paragraph, then each sentence with a task (find the missing letter group, what a phrase means, who / what it refers to, read with expression, act it out), then a partner replay. Two « find the sentence that shows it » steps and a story quiz per mission, an off-screen craft, and extensions.', 'Reading in colours everywhere children read: each sound has its colour (eau, ou, on, an, ch…), silent letters are red and crossed out, liaisons included. Tutor settings › Levels › « Lecture en couleurs »: colours + silent letters, silent letters only, or plain text, per child.', 'Focus reader: tap a sentence for the sound key (« eau comme dans bateau »; tap a sound to pick out its letters) and tap a word for the word workshop (syllables, sounds, silent letters).', 'Read-aloud (🔊 in stories) stays off on the children’s side unless you turn it on for that child in Levels.'] },
     { v: '1.5.2', date: '2026-12-04',
       fr: ['La course : plus tu as juste, plus les questions deviennent difficiles ★★★★★'],
       en: ['La course: the questions climb a five-step ladder as the child answers right (two first-try right answers = one step up, two misses = one step down). Each step uses longer French, bigger numbers and new kinds of questions: words, colours, counting and number words up to 100, positions, weather, where animals live, agreement, clair / foncé, and long « J’ai perdu… » clues. Never the same kind twice in a row. Their own spaced-review items still come back regularly at the current step. The ★ level shows during the race and on the podium.', 'Fixed « Combien de œufs ? » → « Combien d’œufs ? ».'] },
@@ -1122,6 +1171,35 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
       'pleurent', 'attrapent', 'tombent', 'restent', 'passent', 'entrent', 'sortent', 'brillent', 'tirent', 'coûtent',
       'découvrent', 'ressemblent', 'descendent', 'répondent', 'vendent', 'demandent', 'soufflent', 'flottent', 'repartent', 'accrochent', 'aboient', 'applaudissent']
   };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* content/phonics-sounds.js */
+/* SOUND CODING (colours + silent letters), shared by every reading text in Mon petit quartier.
+   families: id → [letters, key word, colour]. chart: the letter groups that are coloured, with a key word
+   (« eau » comme dans bateau). Simple letters (a, i, o, s, c, k, ss) stay plain; silent letters are red and crossed out.
+   words: hand-checked spellings for the story « La lune en papier » (syllables of [letters, sound]); every other word
+   is coded by the rules in js/core/sounds.js. Add a word here to fix how it is coloured. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA = root.ARA || {};
+  ARA.soundFamilies = {"a": ["a", "la", "#905454"], "an": ["an", "enfant", "#006c3c"], "ay": ["é", "été", "#6c0c0c"], "eh": ["è", "scène", "#003c60"], "eu": ["eu", "peu", "#155e65"], "euOpen": ["eu", "peur", "#734c14"], "i": ["i", "lit", "#003c24"], "in": ["in", "main", "#783090"], "j": ["y", "yeux", "#d8003c"], "oh": ["o", "bateau", "#006c78"], "oi": ["oi", "voile", "#9c1860"], "oin": ["oin", "coin", "#65549a"], "on": ["on", "rond", "#9c4800"], "open": ["o", "port", "#664726"], "ou": ["ou", "roue", "#0060b4"], "schwa": ["e", "le", "#64602a"], "sh": ["ch", "chat", "#3c3c00"], "u": ["u", "lune", "#6c6c00"], "un": ["un", "un", "#7c5062"], "wi": ["ui", "nuit", "#6148b0"], "zh": ["j", "joue", "#a80cfc"], "gn": ["gn", "montagne", "#0000b4"], "b": ["b", "bateau", "#814925"], "d": ["d", "dos", "#305b63"], "f": ["f", "fille", "#21674f"], "g": ["g", "gare", "#505589"], "k": ["k", "car", "#542448"], "l": ["l", "lune", "#246559"], "m": ["m", "main", "#755520"], "n": ["n", "nid", "#6a4e75"], "p": ["p", "papa", "#4c5388"], "r": ["r", "rue", "#79503c"], "s": ["s", "sac", "#846084"], "t": ["t", "tête", "#735227"], "v": ["v", "voile", "#565384"], "z": ["z", "zèbre", "#8b4760"], "_": ["muet", "lettre muette", "#b12532"]};
+  ARA.soundChart = {"a": ["a", "chat"], "ay": ["é / er / ez / e / ai / et", "été"], "eh": ["è / ê / ai / ei / e", "tête"], "i": ["i / y / î", "livre"], "oh": ["o / au / eau / ô", "bateau"], "u": ["u / û", "lune"], "ou": ["ou / où", "souris"], "on": ["on / om", "bonbon"], "an": ["an / en / am / em", "enfant"], "in": ["in / ain / ein / im / aim / en", "lapin"], "oi": ["oi", "poisson"], "oin": ["oin", "coin"], "eu": ["eu / œu", "feu"], "euOpen": ["eu / œu", "fleur"], "wi": ["ui", "nuit"], "sh": ["ch", "chat"], "gn": ["gn", "montagne"], "j": ["ill / il / y", "fille"], "zh": ["j / ge / g", "jaune"], "k": ["c / qu / k", "quatre"], "s": ["s / ss / ç / c", "garçon"], "z": ["s / z", "maison"], "f": ["ph", "photo"]};
+  ARA.soundPlain = ['a', 'i', 'o', 's', 'c', 'k', 'ss', 'z'];
+  ARA.soundWords = {"allume": [[["a", "a"], ["ll", "l"], ["u", "u"]], [["m", "m"], ["e", "_"]]], "alors": [[["a", "a"]], [["l", "l"], ["o", "oh"], ["r", "r"], ["s", "_"]]], "apparaît": [[["a", "a"]], [["pp", "p"], ["a", "a"]], [["r", "r"], ["aî", "eh"], ["t", "_"]]], "applaudit": [[["a", "a"]], [["pp", "p"], ["l", "l"], ["au", "oh"], ["d", "d"], ["i", "i"], ["t", "_"]]], "appuie": [[["a", "a"]], [["pp", "p"], ["ui", "wi"], ["e", "_"]]], "arrive": [[["a", "a"]], [["rr", "r"], ["i", "i"], ["v", "v"], ["e", "_"]]], "attend": [[["a", "a"]], [["tt", "t"], ["en", "an"], ["d", "_"]]], "au": [[["au", "oh"]]], "avance": [[["a", "a"]], [["v", "v"], ["an", "an"], ["c", "s"], ["e", "_"]]], "avant": [[["a", "a"]], [["v", "v"], ["an", "an"], ["t", "_"]]], "avec": [[["a", "a"]], [["v", "v"], ["e", "eh"], ["c", "k"]]], "baisse": [[["b", "b"], ["ai", "eh"], ["ss", "s"], ["e", "_"]]], "bateau": [[["b", "b"], ["a", "a"]], [["t", "t"], ["eau", "oh"]]], "bien": [[["b", "b"], ["i", "j"], ["en", "in"]]], "blanche": [[["b", "b"], ["l", "l"], ["an", "an"], ["ch", "sh"], ["e", "_"]]], "bois": [[["b", "b"], ["oi", "oi"], ["s", "_"]]], "bon": [[["b", "b"], ["on", "on"]]], "bouton": [[["b", "b"], ["ou", "ou"]], [["t", "t"], ["on", "on"]]], "boîte": [[["b", "b"], ["oî", "oi"], ["t", "t"], ["e", "_"]]], "brille": [[["b", "b"], ["r", "r"], ["i", "i"], ["ll", "j"], ["e", "_"]]], "cache": [[["c", "k"], ["a", "a"], ["ch", "sh"], ["e", "_"]]], "carton": [[["c", "k"], ["a", "a"], ["r", "r"]], [["t", "t"], ["on", "on"]]], "ce": [[["c", "s"], ["e", "schwa"]]], "cette": [[["c", "s"], ["e", "eh"], ["tt", "t"], ["e", "_"]]], "chemin": [[["ch", "sh"], ["e", "schwa"]], [["m", "m"], ["in", "in"]]], "cherche": [[["ch", "sh"], ["e", "eh"], ["r", "r"], ["ch", "sh"], ["e", "_"]]], "coin": [[["c", "k"], ["oin", "oin"]]], "continue": [[["c", "k"], ["on", "on"]], [["t", "t"], ["i", "i"]], [["n", "n"], ["u", "u"], ["e", "_"]]], "coulisses": [[["c", "k"], ["ou", "ou"]], [["l", "l"], ["i", "i"], ["ss", "s"], ["e", "_"], ["s", "_"]]], "dans": [[["d", "d"], ["an", "an"], ["s", "_"]]], "de": [[["d", "d"], ["e", "schwa"]]], "dernière": [[["d", "d"], ["e", "eh"], ["r", "r"]], [["n", "n"], ["i", "j"], ["è", "eh"], ["r", "r"], ["e", "_"]]], "derrière": [[["d", "d"], ["e", "eh"]], [["rr", "r"], ["i", "j"], ["è", "eh"], ["r", "r"], ["e", "_"]]], "devant": [[["d", "d"], ["e", "schwa"]], [["v", "v"], ["an", "an"], ["t", "_"]]], "dirige": [[["d", "d"], ["i", "i"]], [["r", "r"], ["i", "i"], ["g", "zh"], ["e", "_"]]], "disparaît": [[["d", "d"], ["i", "i"], ["s", "s"]], [["p", "p"], ["a", "a"]], [["r", "r"], ["aî", "eh"], ["t", "_"]]], "doit": [[["d", "d"], ["oi", "oi"], ["t", "_"]]], "du": [[["d", "d"], ["u", "u"]]], "découvre": [[["d", "d"], ["é", "ay"]], [["c", "k"], ["ou", "ou"], ["v", "v"], ["r", "r"], ["e", "_"]]], "départ": [[["d", "d"], ["é", "ay"]], [["p", "p"], ["a", "a"], ["r", "r"], ["t", "_"]]], "elle": [[["e", "eh"], ["ll", "l"], ["e", "_"]]], "en": [[["en", "an"]]], "encore": [[["en", "an"]], [["c", "k"], ["o", "open"], ["r", "r"], ["e", "_"]]], "enfant": [[["en", "an"]], [["f", "f"], ["an", "an"], ["t", "_"]]], "enfants": [[["en", "an"]], [["f", "f"], ["an", "an"], ["ts", "_"]]], "essai": [[["e", "eh"]], [["ss", "s"], ["ai", "eh"]]], "est": [[["est", "eh"]]], "et": [[["et", "ay"]]], "fait": [[["f", "f"], ["ai", "eh"], ["t", "_"]]], "fermer": [[["f", "f"], ["e", "eh"], ["r", "r"]], [["m", "m"], ["er", "ay"]]], "fille": [[["f", "f"], ["i", "i"], ["ll", "j"], ["e", "_"]]], "fois": [[["f", "f"], ["oi", "oi"], ["s", "_"]]], "forces": [[["f", "f"], ["o", "open"], ["r", "r"], ["c", "s"], ["e", "_"], ["s", "_"]]], "garçon": [[["g", "g"], ["a", "a"], ["r", "r"]], [["ç", "s"], ["on", "on"]]], "glisse": [[["g", "g"], ["l", "l"], ["i", "i"], ["ss", "s"], ["e", "_"]]], "grand": [[["g", "g"], ["r", "r"], ["an", "an"], ["d", "_"]]], "il": [[["i", "i"], ["l", "l"]]], "jouent": [[["j", "zh"], ["ou", "ou"], ["ent", "_"]]], "la": [[["l", "l"], ["a", "a"]]], "lampe": [[["l", "l"], ["am", "an"], ["p", "p"], ["e", "_"]]], "le": [[["l", "l"], ["e", "schwa"]]], "les": [[["l", "l"], ["es", "ay"]]], "lumineux": [[["l", "l"], ["u", "u"]], [["m", "m"], ["i", "i"]], [["n", "n"], ["eu", "eu"], ["x", "_"]]], "lumière": [[["l", "l"], ["u", "u"]], [["m", "m"], ["i", "j"], ["è", "eh"], ["r", "r"], ["e", "_"]]], "lune": [[["l", "l"], ["u", "u"], ["n", "n"], ["e", "_"]]], "lève": [[["l", "l"], ["è", "eh"], ["v", "v"], ["e", "_"]]], "l’enfant": [[["l’", "l"], ["en", "an"]], [["f", "f"], ["an", "an"], ["t", "_"]]], "l’école": [[["l’", "l"], ["é", "ay"]], [["c", "k"], ["o", "open"], ["l", "l"], ["e", "_"]]], "main": [[["m", "m"], ["ain", "in"]]], "mais": [[["m", "m"], ["ai", "eh"], ["s", "_"]]], "moment": [[["m", "m"], ["o", "oh"]], [["m", "m"], ["en", "an"], ["t", "_"]]], "murmure": [[["m", "m"], ["u", "u"], ["r", "r"]], [["m", "m"], ["u", "u"], ["r", "r"], ["e", "_"]]], "ne": [[["n", "n"], ["e", "schwa"]]], "noir": [[["n", "n"], ["oi", "oi"], ["r", "r"]]], "occupée": [[["o", "open"]], [["cc", "k"], ["u", "u"]], [["p", "p"], ["é", "ay"], ["e", "_"]]], "panier": [[["p", "p"], ["a", "a"]], [["n", "n"], ["i", "j"], ["er", "ay"]]], "papier": [[["p", "p"], ["a", "a"]], [["p", "p"], ["i", "j"], ["er", "ay"]]], "passant": [[["p", "p"], ["a", "a"]], [["ss", "s"], ["an", "an"], ["t", "_"]]], "penche": [[["p", "p"], ["en", "an"], ["ch", "sh"], ["e", "_"]]], "petit": [[["p", "p"], ["e", "schwa"]], [["t", "t"], ["i", "i"], ["t", "_"]]], "peu": [[["p", "p"], ["eu", "eu"]]], "plafond": [[["p", "p"], ["l", "l"], ["a", "a"]], [["f", "f"], ["on", "on"], ["d", "_"]]], "plat": [[["p", "p"], ["l", "l"], ["a", "a"], ["t", "_"]]], "port": [[["p", "p"], ["o", "open"], ["r", "r"], ["t", "_"]]], "pose": [[["p", "p"], ["o", "oh"], ["s", "z"], ["e", "_"]]], "pour": [[["p", "p"], ["ou", "ou"], ["r", "r"]]], "premier": [[["p", "p"], ["r", "r"], ["e", "schwa"]], [["m", "m"], ["i", "j"], ["er", "ay"]]], "près": [[["p", "p"], ["r", "r"], ["è", "eh"], ["s", "_"]]], "prêt": [[["p", "p"], ["r", "r"], ["ê", "eh"], ["t", "_"]]], "public": [[["p", "p"], ["u", "u"]], [["b", "b"], ["l", "l"], ["i", "i"], ["c", "k"]]], "puis": [[["p", "p"], ["ui", "wi"], ["s", "_"]]], "quand": [[["qu", "k"], ["an", "an"], ["d", "_"]]], "que": [[["qu", "k"], ["e", "schwa"]]], "rang": [[["r", "r"], ["an", "an"], ["g", "_"]]], "regard": [[["r", "r"], ["e", "schwa"]], [["g", "g"], ["a", "a"], ["r", "r"], ["d", "_"]]], "reste": [[["r", "r"], ["e", "eh"], ["s", "s"], ["t", "t"], ["e", "_"]]], "revient": [[["r", "r"], ["e", "schwa"]], [["v", "v"], ["i", "j"], ["en", "in"], ["t", "_"]]], "rideau": [[["r", "r"], ["i", "i"]], [["d", "d"], ["eau", "oh"]]], "rien": [[["r", "r"], ["i", "j"], ["en", "in"]]], "rond": [[["r", "r"], ["on", "on"], ["d", "_"]]], "ronde": [[["r", "r"], ["o", "open"], ["n", "n"], ["d", "d"], ["e", "_"]]], "sa": [[["s", "s"], ["a", "a"]]], "salle": [[["s", "s"], ["a", "a"], ["ll", "l"], ["e", "_"]]], "saluent": [[["s", "s"], ["a", "a"]], [["l", "l"], ["u", "u"], ["ent", "_"]]], "scène": [[["sc", "s"], ["è", "eh"], ["n", "n"], ["e", "_"]]], "ses": [[["s", "s"], ["es", "ay"]]], "siège": [[["s", "s"], ["i", "j"], ["è", "eh"], ["g", "zh"], ["e", "_"]]], "soir": [[["s", "s"], ["oi", "oi"], ["r", "r"]]], "sombre": [[["s", "s"], ["om", "on"], ["b", "b"], ["r", "r"], ["e", "_"]]], "son": [[["s", "s"], ["on", "on"]]], "spectacle": [[["s", "s"], ["p", "p"], ["e", "eh"], ["c", "k"]], [["t", "t"], ["a", "a"], ["c", "k"], ["l", "l"], ["e", "_"]]], "spectateur": [[["s", "s"], ["p", "p"], ["e", "eh"], ["c", "k"]], [["t", "t"], ["a", "a"]], [["t", "t"], ["eu", "euOpen"], ["r", "r"]]], "suit": [[["s", "s"], ["ui", "wi"], ["t", "_"]]], "support": [[["s", "s"], ["u", "u"]], [["pp", "p"], ["o", "open"], ["r", "r"], ["t", "_"]]], "sur": [[["s", "s"], ["u", "u"], ["r", "r"]]], "s’occupe": [[["s’", "s"], ["o", "open"]], [["cc", "k"], ["u", "u"], ["p", "p"], ["e", "_"]]], "s’ouvre": [[["s’", "s"], ["ou", "ou"], ["v", "v"], ["r", "r"], ["e", "_"]]], "tabouret": [[["t", "t"], ["a", "a"]], [["b", "b"], ["ou", "ou"]], [["r", "r"], ["et", "eh"]]], "tache": [[["t", "t"], ["a", "a"], ["ch", "sh"], ["e", "_"]]], "touche": [[["t", "t"], ["ou", "ou"], ["ch", "sh"], ["e", "_"]]], "toujours": [[["t", "t"], ["ou", "ou"]], [["j", "zh"], ["ou", "ou"], ["r", "r"], ["s", "_"]]], "tourne": [[["t", "t"], ["ou", "ou"], ["r", "r"], ["n", "n"], ["e", "_"]]], "tout": [[["t", "t"], ["ou", "ou"], ["t", "_"]]], "toutes": [[["t", "t"], ["ou", "ou"], ["t", "t"], ["e", "_"], ["s", "_"]]], "transporte": [[["t", "t"], ["r", "r"], ["an", "an"], ["s", "s"]], [["p", "p"], ["o", "open"], ["r", "r"], ["t", "t"], ["e", "_"]]], "trouve": [[["t", "t"], ["r", "r"], ["ou", "ou"], ["v", "v"], ["e", "_"]]], "tête": [[["t", "t"], ["ê", "eh"], ["t", "t"], ["e", "_"]]], "un": [[["un", "un"]]], "une": [[["u", "u"], ["n", "n"], ["e", "_"]]], "vers": [[["v", "v"], ["e", "eh"], ["r", "r"], ["s", "_"]]], "voile": [[["v", "v"], ["oi", "oi"], ["l", "l"], ["e", "_"]]], "voit": [[["v", "v"], ["oi", "oi"], ["t", "_"]]], "yeux": [[["y", "j"], ["eu", "eu"], ["x", "_"]]], "à": [[["à", "a"]]], "éclaire": [[["é", "ay"]], [["c", "k"], ["l", "l"], ["ai", "eh"], ["r", "r"], ["e", "_"]]], "éclairer": [[["é", "ay"]], [["c", "k"], ["l", "l"], ["ai", "eh"]], [["r", "r"], ["er", "ay"]]], "écrasé": [[["é", "ay"]], [["c", "k"], ["r", "r"], ["a", "a"]], [["s", "z"], ["é", "ay"]]]};
+  // irregular everyday words (hand-checked), same format
+  Object.assign(ARA.soundWords, {
+    monsieur: [[['m', 'm'], ['on', 'schwa']], [['s', 's'], ['i', 'j'], ['eu', 'eu'], ['r', '_']]],
+    femme: [[['f', 'f'], ['e', 'a'], ['mm', 'm'], ['e', '_']]],
+    oignon: [[['o', 'open'], ['i', '_'], ['gn', 'gn'], ['on', 'on']]],
+    second: [[['s', 's'], ['e', 'schwa']], [['c', 'g'], ['on', 'on'], ['d', '_']]],
+    seconde: [[['s', 's'], ['e', 'schwa']], [['c', 'g'], ['on', 'on'], ['d', 'd'], ['e', '_']]],
+    août: [[['a', '_'], ['oû', 'ou'], ['t', 't']]],
+    faisons: [[['f', 'f'], ['ai', 'schwa']], [['s', 'z'], ['on', 'on'], ['s', '_']]],
+    client: [[['c', 'k'], ['l', 'l'], ['i', 'i']], [['en', 'an'], ['t', '_']]],
+    patient: [[['p', 'p'], ['a', 'a']], [['t', 's'], ['i', 'j'], ['en', 'an'], ['t', '_']]]
+  });
+  ARA.soundGloss = {"allume": "turns on", "alors": "so, then", "apparaît": "appears", "applaudit": "claps", "appuie": "presses", "arrive": "arrives", "attend": "waits", "au": "at the, to the", "avance": "moves forward", "avant": "before", "avec": "with", "baisse": "lowers", "bateau": "boat", "bien": "well", "blanche": "white", "bois": "wood", "bon": "right, good", "bouton": "button", "boîte": "box", "brille": "shines", "cache": "covers", "carton": "cardboard", "ce": "this", "cette": "this", "chemin": "path", "cherche": "looks for", "coin": "corner", "continue": "continues", "coulisses": "backstage", "dans": "in", "de": "of, from", "dernière": "last", "derrière": "behind", "devant": "in front of", "dirige": "aims", "disparaît": "disappears", "doit": "must", "du": "of the", "découvre": "discovers", "départ": "departure", "elle": "she, it", "en": "while, in", "encore": "again, still", "enfant": "child", "enfants": "children", "essai": "test, trial", "est": "is", "et": "and", "fait": "does, makes", "fermer": "to close", "fille": "girl", "fois": "time, occasion", "forces": "strength", "garçon": "boy", "glisse": "slides", "grand": "big", "il": "he, it", "jouent": "perform, play", "la": "the, it", "lampe": "lamp", "le": "the", "les": "the (plural)", "lumineux": "bright, glowing", "lumière": "light", "lune": "moon", "lève": "raises", "l’enfant": "the child", "l’école": "the school", "main": "hand", "mais": "but", "moment": "moment", "murmure": "whispers", "ne": "part of ne… rien (nothing)", "noir": "dark", "occupée": "busy", "panier": "basket", "papier": "paper", "passant": "passing by", "penche": "tilts", "petit": "little", "peu": "a little", "plafond": "ceiling", "plat": "flat", "port": "harbor", "pose": "puts down", "pour": "for, to", "premier": "first", "près": "near", "prêt": "ready", "public": "audience", "puis": "then", "quand": "when", "que": "that", "rang": "row", "regard": "gaze", "reste": "stays", "revient": "returns", "rideau": "curtain", "rien": "nothing", "rond": "circle, round", "ronde": "round", "sa": "her, his", "salle": "hall", "saluent": "greet, bow to", "scène": "stage", "ses": "her, his (plural)", "siège": "seat", "soir": "evening", "sombre": "dark", "son": "her, his", "spectacle": "show", "spectateur": "spectator", "suit": "follows", "support": "support, base", "sur": "on", "s’occupe": "takes care", "s’ouvre": "opens", "tabouret": "stool", "tache": "spot", "touche": "touches", "toujours": "still, always", "tourne": "turns", "tout": "everything", "toutes": "all", "transporte": "carries", "trouve": "finds", "tête": "head", "un": "a, one", "une": "a, one", "vers": "toward", "voile": "sail", "voit": "sees", "yeux": "eyes", "à": "at, to", "éclaire": "lights up", "éclairer": "to light up", "écrasé": "crushed"};
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1679,6 +1757,169 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
     let m;
     while ((m = re.exec(text))) { const s = m[0].trim(); if (s) out.push(s); }
     return out;
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* js/core/sounds.js */
+/* SOUND CODING — split a French word into letter groups and the sound each makes, to colour reading texts
+   like « La lune en papier »: interesting letter groups (eau, ou, on, an, in, oi, ch, é…) take their sound's colour,
+   silent letters are red and crossed out, simple letters stay plain.
+   PH.sounds(word, next)  → [[letters, soundId]]  ('_' = silent), letters in the word's own spelling and case
+   PH.soundHtml(word, next) → HTML; the colouring mode is chosen by a class on the container (see css: .rt-*)
+   Hand-checked words in content/phonics-sounds.js win over the rules. Silent final letters come from PH.silent. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA = root.ARA || {};
+  const PH = ARA.phonics;
+  const V = 'aeiouyàâäéèêëîïôöûùüœ';
+  const isV = (c) => !!c && V.indexOf(c) >= 0;
+  const FRONT = 'eiyéèêëîï';
+  const front = (ch) => !!ch && FRONT.indexOf(ch) >= 0;
+  const SCHWA_MONO = new Set(['le', 'de', 'je', 'me', 'ce', 'ne', 'se', 'te', 'que']);
+  const AY_MONO = new Set(['les', 'des', 'mes', 'tes', 'ses', 'ces', 'et']);
+  const LL_L = new Set(['ville', 'villes', 'mille', 'village', 'villages', 'tranquille', 'tranquilles', 'million', 'millions', 'lilas']);
+  const ONSET = new Set(['br', 'cr', 'dr', 'fr', 'gr', 'pr', 'tr', 'vr', 'bl', 'cl', 'fl', 'gl', 'pl']);
+  const CONS_FAM = { b: 'b', d: 'd', f: 'f', k: 'k', l: 'l', m: 'm', n: 'n', p: 'p', r: 'r', t: 't', v: 'v', z: 'z', w: 'v', j: 'zh', q: 'k', x: 's' };
+
+  // nasal vowel? (an/en/in/on/un… followed by a consonant other than n/m, or by the end of the word)
+  const nasalNext = (w, k) => { const c = w[k]; return k >= w.length || (!isV(c) && c !== 'n' && c !== 'm' && c !== 'h'); };
+
+  function rules(w) {
+    const out = []; let i = 0; const n = w.length;
+    const push = (len, id) => { out.push([w.substr(i, len), id]); i += len; };
+    while (i < n) {
+      const c = w[i], r = w.slice(i), prev = w[i - 1] || '', nx = w[i + 1] || '';
+      // ----- letter groups (longest first) -----
+      if (r.startsWith('eau')) { push(3, 'oh'); continue; }
+      if (/^(ail|eil|euil|ouil)(le|les|l|$)/.test(r) || /^(ail|eil|ouil)l/.test(r)) {
+        const v = r.startsWith('ouil') ? 'ou' : r.startsWith('euil') ? 'eu' : r[0]; // a / e / ou + ill
+        const vid = v === 'ou' ? 'ou' : v === 'eu' ? 'euOpen' : v === 'a' ? 'a' : 'eh';
+        push(v.length, vid);
+        const ill = w.slice(i).match(/^(ill|il)/)[0]; push(ill.length, 'j'); continue;
+      }
+      if (r.startsWith('oin') && nasalNext(w, i + 3)) { push(3, 'oin'); continue; }
+      if (r.startsWith('oi') || r.startsWith('oî')) { push(2, 'oi'); continue; }
+      if (r.startsWith('oy')) { push(2, 'oi'); continue; }
+      if (/^o[uùû]/.test(r)) { push(2, 'ou'); continue; }
+      if (r.startsWith('au')) { push(2, 'oh'); continue; }
+      if (/^(ain|aim|ein)/.test(r) && nasalNext(w, i + 3)) { push(3, 'in'); continue; }
+      if (/^a[iî]/.test(r)) { push(2, i + 2 >= n ? 'ay' : 'eh'); continue; }
+      if (r.startsWith('ei')) { push(2, 'eh'); continue; }
+      if (/^(eu|œu)/.test(r)) { const after = w.slice(i + 2); push(2, /^(r|f|l|ne|ble|ple|ve)/.test(after) ? 'euOpen' : 'eu'); continue; }
+      if (c === 'œ') { push(1, 'euOpen'); continue; }
+      if (r.startsWith('ui') && prev !== 'q' && prev !== 'g') { push(2, 'wi'); continue; }
+      if (/^(en|em)/.test(r) && (prev === 'i' || prev === 'é' || prev === 'y') && /^(ens?|ent?)$/.test(r) && !/^ent$/.test(r)) { push(2, 'in'); continue; }   // chien, bien, européen
+      if (/^(an|am|en|em)/.test(r) && nasalNext(w, i + 2)) { push(2, 'an'); continue; }
+      if (/^(in|im|yn|ym)/.test(r) && nasalNext(w, i + 2)) { push(2, 'in'); continue; }
+      if (/^(un|um)/.test(r) && nasalNext(w, i + 2) && i + 2 >= n - 1) { push(2, 'un'); continue; }
+      if (/^(on|om)/.test(r) && nasalNext(w, i + 2)) { push(2, 'on'); continue; }
+      if (r.startsWith('ill') && i > 0 && !isV(prev) && !LL_L.has(w)) { push(1, 'i'); push(2, 'j'); continue; }
+      if (r.startsWith('ch')) { push(2, 'sh'); continue; }
+      if (r.startsWith('ph')) { push(2, 'f'); continue; }
+      if (r.startsWith('gn')) { push(2, 'gn'); continue; }
+      if (r.startsWith('th')) { push(2, 't'); continue; }
+      if (r.startsWith('qu')) { push(2, 'k'); continue; }
+      if (r.startsWith('gu') && front(w[i + 2])) { push(2, 'g'); continue; }
+      if (r.startsWith('ss')) { push(2, 's'); continue; }
+      if (r.startsWith('sc') && front(w[i + 2])) { push(2, 's'); continue; }
+      if (/^(ll|tt|pp|mm|nn|rr|ff|bb|dd)/.test(r)) { push(2, CONS_FAM[c]); continue; }
+      if (r.startsWith('cc')) { push(2, 'k'); continue; }
+      // ----- single letters -----
+      if (c === 'é') { push(1, 'ay'); continue; }
+      if (c === 'è' || c === 'ê' || c === 'ë') { push(1, 'eh'); continue; }
+      if (c === 'a' || c === 'à' || c === 'â') { push(1, 'a'); continue; }
+      if (c === 'i' && i > 0 && isV(nx) && !/^i(n|m)/.test(r)) { push(1, 'j'); continue; }               // papier, lumière, bien: i + vowel = y sound
+      if (c === 'i' || c === 'î' || c === 'ï') { push(1, 'i'); continue; }
+      if (c === 'u' || c === 'û' || c === 'ù') { push(1, 'u'); continue; }
+      if (c === 'ô') { push(1, 'oh'); continue; }
+      if (c === 'o') {
+        const after = w.slice(i + 1);
+        push(1, (!after || /^(s|t|ts|x|z|d|p)$/.test(after) || /^s[e]s?$/.test(after)) ? 'oh' : 'open'); continue;
+      }
+      if (c === 'y') { push(1, (isV(prev) || i === 0) && isV(nx) ? 'j' : 'i'); continue; }
+      if (c === 'e') {
+        const after = w.slice(i + 1);
+        if (!after) { push(1, n <= 2 || SCHWA_MONO.has(w) ? 'schwa' : '_'); continue; }               // la lune: final e is silent
+        if (AY_MONO.has(w)) { push(1, 'ay'); continue; }
+        if (/^s$/.test(after) && n > 3) { push(1, '_'); continue; }                                   // les lunes: -es
+        if (/^nt$/.test(after) && n > 4) { push(1, 'an'); continue; }                                 // (silent if a verb: see PH.silent)
+        if (/^(r|z)$/.test(after) && n > 2) { push(1, 'ay'); continue; }                              // chanter, nez
+        if (/^(t|ts)$/.test(after) && n > 2) { push(1, 'eh'); continue; }                             // billet
+        if (after.length >= 2 && !isV(after[0]) && !isV(after[1]) && !ONSET.has(after.slice(0, 2)) && !/^(ch|ph|gn|th)/.test(after)) { push(1, 'eh'); continue; } // merci, elle, reste
+        if (after.length === 1 && !isV(after) && /[lcfr]/.test(after)) { push(1, 'eh'); continue; }   // sel, avec, chef, mer
+        push(1, 'schwa'); continue;                                                                    // petit, demain
+      }
+      // consonants
+      if (c === 'c') { push(1, front(nx) ? 's' : 'k'); continue; }
+      if (c === 'ç') { push(1, 's'); continue; }
+      if (c === 'g') { push(1, front(nx) ? 'zh' : 'g'); continue; }
+      if (c === 's') { push(1, isV(prev) && isV(nx) ? 'z' : 's'); continue; }
+      if (c === 'h') { push(1, '_'); continue; }
+      push(1, CONS_FAM[c] || (isV(c) ? 'a' : c));
+    }
+    return out;
+  }
+
+  // apply PH.silent (final letters, plural -s, -ent of verbs, h) and liaison sounds
+  function applySilent(groups, low, next) {
+    const sil = PH.silent ? PH.silent(low, next) : [];
+    let p = 0;
+    const res = groups.map(([L, id]) => { const a = p, b = p + L.length; p = b; const isSil = sil.some(k => k >= a && k < b); return [L, isSil ? '_' : id]; });
+    // final consonant kept for liaison: s / x → z, d → t (les enfants, un grand ami)
+    if (next && res.length) { const last = res[res.length - 1]; if (last[1] !== '_' && /^[sx]$/.test(last[0]) && res.length > 1) last[1] = 'z'; if (last[1] !== '_' && last[0] === 'd' && res.length > 1) last[1] = 't'; }
+    return res;
+  }
+
+  function codeLower(low, next) {
+    const W = ARA.soundWords || {};
+    if (low === 'et') return [['e', 'ay'], ['t', '_']];
+    if (low !== 'est' && !/^(les|des|mes|tes|ses|ces)$/.test(low) && W[low]) return W[low].reduce((a, syl) => a.concat(syl), []).map(x => x.slice());
+    if (low === 'est') return [['e', 'eh'], ['s', '_'], ['t', next && /^[aeiouéèh]/i.test(next) ? 't' : '_']];
+    if (/^(les|des|mes|tes|ses|ces)$/.test(low)) return [[low[0], low[0] === 'c' ? 's' : CONS_FAM[low[0]] || low[0]], ['e', 'ay'], ['s', next && /^[aeiouyéèêh]/i.test(next) && !/^(h[ée]risson|hibou|haricot)/i.test(next) ? 'z' : '_']];
+    return applySilent(rules(low), low, next);
+  }
+
+  PH.sounds = function (word, next) {
+    const clean = String(word).replace(/[.,!?;:«»"()…]/g, '');
+    if (!clean) return [];
+    const low = clean.toLowerCase().replace(/’/g, '\'');
+    let groups = [];
+    // elided prefix: l’, d’, j’, qu’, jusqu’, lorsqu’…
+    const ap = low.indexOf('\'');
+    if (ap > 0 && ap < low.length - 1) {
+      const pre = low.slice(0, ap);
+      groups = (pre === 'qu' ? [['qu', 'k']] : rules(pre)).concat([['\'', null]]);
+      groups = groups.concat(codeLower(low.slice(ap + 1), next));
+    } else if (low.indexOf('-') > 0) {
+      low.split('-').forEach((part, k, all) => { if (k) groups.push(['-', null]); groups = groups.concat(codeLower(part, k < all.length - 1 ? all[k + 1] : next)); });
+    } else groups = codeLower(low, next);
+    // back to the word's own spelling (case, ’)
+    let p = 0;
+    return groups.map(([L, id]) => { const g = clean.substr(p, L.length); p += L.length; return [g, id]; });
+  };
+
+  // HTML for one word. Coloured only when the letters are a chart pair for that sound (not plain a, i, o, s…).
+  PH.soundHtml = function (word, next) {
+    const esc = ARA.util.esc, F = ARA.soundFamilies || {}, C = ARA.soundChart || {}, plain = ARA.soundPlain || [];
+    const parts = PH.sounds(word, next);
+    if (!parts.length) return esc(word);
+    const html = parts.map(([L, id]) => {
+      if (id === '_') return `<span class="ph-mute">${esc(L)}</span>`;
+      const low = L.toLowerCase();
+      const row = C[id];
+      if (id && row && row[0].split(' / ').indexOf(low) >= 0 && plain.indexOf(low) < 0 && F[id]) return `<span class="ph-c" data-fam="${id}" style="--ink:${F[id][2]}">${esc(L)}</span>`;
+      return esc(L);
+    }).join('');
+    // keep anything the coder did not cover (punctuation glued to the word)
+    const covered = parts.map(x => x[0]).join('');
+    return covered.length < word.length ? html + esc(word.slice(word.indexOf(covered) + covered.length)) : html;
+  };
+  PH.isColoured = function (L, id) { const C = ARA.soundChart || {}, plain = ARA.soundPlain || [], low = String(L).toLowerCase(); return !!(id && id !== '_' && C[id] && C[id][0].split(' / ').indexOf(low) >= 0 && plain.indexOf(low) < 0); };
+  // Sounds of a word for the word workshop: [{letters, id, key word}]
+  PH.soundList = function (word, next) {
+    const F = ARA.soundFamilies || {}, C = ARA.soundChart || {};
+    return PH.sounds(word, next).filter(([L, id]) => id && id !== '_').map(([L, id]) => ({ letters: L, id, ex: (C[id] && C[id][1]) || (F[id] && F[id][1]) || '', ink: F[id] ? F[id][2] : '#333' }));
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -2987,6 +3228,23 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
     `<rect x="340" y="250" width="380" height="20" ${S('#5d4037')}/><path d="M370,270 L370,420 M690,270 L690,420" stroke="${A.OL}" stroke-width="8"/>` +
     [0, 1, 2].map(i => `<rect x="${400 + i * 90}" y="${200 - i * 6}" width="70" height="50" fill="#fff" stroke="${A.OL}" stroke-width="2" transform="rotate(${-6 + i * 6} ${435 + i * 90} 225)"/>`).join('') +
     `<rect x="780" y="110" width="170" height="220" rx="8" ${S('#bfe6ff')}/><path d="M865,110 L865,330 M780,220 L950,220" stroke="${A.OL}" stroke-width="5"/>` + floor('#bcaaa4');
+  // ----- « La lune en papier »: a school stage seen from the wings -----
+  BG.spectacle = () => `<rect width="1000" height="560" fill="#1f2c45"/>` +
+    `<rect x="0" y="0" width="1000" height="70" fill="#162036"/>` + Array.from({ length: 6 }, (_, i) => `<circle cx="${120 + i * 150}" cy="32" r="10" fill="#3a4a6b"/>`).join('') +
+    `<path d="M0,0 L170,0 Q140,200 165,420 L0,420 Z" fill="#b03a3a" stroke="${A.OL}" stroke-width="3"/><path d="M40,0 L40,420 M90,0 Q80,210 95,420 M130,0 Q115,210 132,420" stroke="#8e2c2c" stroke-width="5" fill="none"/>` +
+    `<path d="M1000,0 L830,0 Q860,200 835,420 L1000,420 Z" fill="#b03a3a" stroke="${A.OL}" stroke-width="3"/><path d="M960,0 L960,420 M910,0 Q920,210 905,420 M870,0 Q885,210 868,420" stroke="#8e2c2c" stroke-width="5" fill="none"/>` +
+    `<path d="M0,60 Q500,120 1000,60 L1000,90 Q500,150 0,90 Z" fill="#9b2f2f" stroke="${A.OL}" stroke-width="3"/>` +
+    `<rect x="0" y="420" width="1000" height="40" fill="#a0693b"/><path d="M0,420 L1000,420" stroke="${A.OL}" stroke-width="3"/>` + Array.from({ length: 10 }, (_, i) => `<path d="M${i * 100},420 L${i * 100},460" stroke="#7d4f2b" stroke-width="3"/>`).join('') +
+    `<rect x="0" y="460" width="1000" height="100" fill="#141b2c"/>` + Array.from({ length: 9 }, (_, i) => `<path d="M${40 + i * 110},560 L${40 + i * 110},500 Q${90 + i * 110},478 ${140 + i * 110},500 L${140 + i * 110},560 Z" fill="#2a3552" stroke="#0e1320" stroke-width="3"/>`).join('');
+  // story props (raw SVG, placed by scene.svg)
+  A.story = {
+    boat: (x, y, lit, s) => { s = s || 1; return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-70,0 L70,0 L45,36 L-45,36 Z" fill="#f4e3bd" stroke="${A.OL}" stroke-width="3"/><path d="M-70,0 L-40,-6 L40,-6 L70,0" fill="#e9d3a2" stroke="${A.OL}" stroke-width="2"/><path d="M0,-6 L0,-120" stroke="${A.OL}" stroke-width="4"/><path d="M4,-118 L4,-12 L70,-12 Z" fill="${lit ? '#fff7c2' : '#7d8597'}" stroke="${A.OL}" stroke-width="3"/>${lit ? '<circle cx="32" cy="-44" r="30" fill="#ffe680" opacity=".75"/>' : ''}<path d="M-4,-110 L-4,-20 L-48,-20 Z" fill="${lit ? '#fdf5da' : '#6b7385'}" stroke="${A.OL}" stroke-width="3"/></g>`; },
+    box: (x, y, crushed, tilt) => `<g transform="translate(${x} ${y}) rotate(${tilt || 0})"><path d="M-46,0 L46,0 L46,-56 ${crushed ? 'L30,-70 L-46,-62' : 'L-46,-56'} Z" fill="#c99a5b" stroke="${A.OL}" stroke-width="3"/><path d="M-46,-28 L46,-28" stroke="#a67c43" stroke-width="3"/>${crushed ? '<path d="M30,-70 L46,-56 L36,-50 Z" fill="#a67c43" stroke="' + A.OL + '" stroke-width="2"/>' : ''}</g>`,
+    lamp: (x, y, ang) => `<g transform="translate(${x} ${y}) rotate(${ang || 0})"><rect x="-18" y="-30" width="50" height="30" rx="8" fill="#3f4a5c" stroke="${A.OL}" stroke-width="3"/><path d="M32,-34 L50,-40 L50,4 L32,-2 Z" fill="#5a677d" stroke="${A.OL}" stroke-width="3"/><circle cx="-4" cy="-15" r="5" fill="#e53935"/></g>`,
+    beam: (x1, y1, x2, y2, w) => `<path d="M${x1},${y1 - 10} L${x2},${y2 - (w || 50)} L${x2},${y2 + (w || 50)} L${x1},${y1 + 10} Z" fill="#ffe680" opacity=".38"/>`,
+    moon: (x, y) => `<g><circle cx="${x}" cy="${y}" r="46" fill="#ffe680" opacity=".35"/><circle cx="${x}" cy="${y}" r="30" fill="#fff1a8" opacity=".9"/></g>`,
+    stool: (x, y) => `<g transform="translate(${x} ${y})"><rect x="-40" y="-62" width="80" height="14" rx="4" fill="#a0622d" stroke="${A.OL}" stroke-width="3"/><path d="M-30,-48 L-38,0 M30,-48 L38,0 M-10,-48 L-12,0 M10,-48 L12,0" stroke="${A.OL}" stroke-width="7"/><path d="M-34,-24 L34,-24" stroke="${A.OL}" stroke-width="4"/></g>`
+  };
   A.background = (loc) => (BG[loc] || BG.place)();
 
   // Weather overlay for unit 4
@@ -4284,9 +4542,19 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
 
   /* Reading text: each sentence is tappable to open the focus reader (tutor phonics tools).
      Returns HTML. */
+  /* Reading text: every word is sound-coded (coloured letter groups, silent letters red and crossed out) like
+     « La lune en papier ». The child's setting (Tutor › Levels › Lecture en couleurs) picks the layer:
+     rt-sons (colours + silent letters), rt-muettes (silent letters only), rt-off (plain). */
+  W.soundMode = function () { const s = ARA.store && ARA.store.active(); const v = s && ARA.store.effective(s).sounds; return v || 'sons'; };
+  W.soundLine = function (sentence) {
+    const toks = ARA.phonics.tokens(FR.typo(sentence));
+    const words = toks.filter(t => t.word);
+    let k = -1;
+    return toks.map(t => { if (t.space) return t.space; if (t.punct) return U.esc(t.punct); k++; const nx = words[k + 1] ? words[k + 1].word : null; return ARA.phonics.soundHtml(t.word, nx); }).join('');
+  };
   W.readText = function (text, cls) {
     const sents = ARA.phonics.sentences(text);
-    return `<div class="readtext ${cls || ''}">` + sents.map((s, i) => `<span class="sent" data-sent="${U.esc(s)}" role="button" tabindex="0">${U.esc(FR.typo(s))}</span>`).join(' ') + `</div>`;
+    return `<div class="readtext rt-${W.soundMode()} ${cls || ''}">` + sents.map((s, i) => `<span class="sent" data-sent="${U.esc(s)}" role="button" tabindex="0">${W.soundLine(s)}</span>`).join(' ') + `</div>`;
   };
   W.bindReadText = function (rootEl) {
     U.$$('.sent', rootEl).forEach(s => s.addEventListener('click', (e) => { e.stopPropagation(); ARA.ui.openFocus(s.dataset.sent); }));
@@ -4359,6 +4627,7 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
     sc = sc || {};
     let s = A.background(sc.bg || 'place');
     if (sc.weather) s += A.weather(sc.weather);
+    if (sc.svg) s += sc.svg; // raw props drawn behind the people (e.g. the story stage props)
     const ppl = sc.people || [];
     const n = ppl.length;
     ppl.forEach((p, i) => {
@@ -4524,7 +4793,7 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
         else qhtml = `<p class="q">${U.esc(FR.typo(q.q))}</p>` + W.options(q.kind === 'vf' ? ['Vrai', 'Faux'] : q.opts, 'text');
       } else qhtml = `<p class="q">Bravo ! Tu as répondu à toutes les questions.</p>`;
       const sents = ARA.phonics.sentences(t.text);
-      const passage = `<div class="passage ${st.showText ? '' : 'collapsed'}">${t.title ? `<h3>${U.esc(t.title)}</h3>` : ''}<div class="readtext">${sents.map((s, i) => `<span class="sent ${q && q.kind === 'evidence' ? 'ev' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${U.esc(FR.typo(s))}</span>`).join(' ')}</div></div>`;
+      const passage = `<div class="passage ${st.showText ? '' : 'collapsed'}">${t.title ? `<h3>${U.esc(t.title)}</h3>` : ''}<div class="readtext rt-${W.soundMode()}">${sents.map((s, i) => `<span class="sent ${q && q.kind === 'evidence' ? 'ev' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${W.soundLine(s)}</span>`).join(' ')}</div></div>`;
       el.innerHTML = `<div class="questions">${t.pic ? `<div class="q-pic">${W.storyScene(api.resolveScene(t.pic), api.student, api.ls)}</div>` : ''}` +
         `<button class="toggle-text small">${st.showText ? 'Cacher le texte' : 'Relire le texte'}</button>${passage}` +
         `<div class="qbox"><div class="round-dots">${t.qs.map((_, i) => `<span class="${i < st.i ? 'on' : i === st.i ? 'cur' : ''}"></span>`).join('')}</div>${qhtml}</div></div>`;
@@ -4560,7 +4829,7 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
       return { ev: ev, order: order, slots: ev.map(() => null) };
     },
     render(el, step, st, api) {
-      const card = (i) => { const e = st.ev[i]; return `<div class="seq-pic">${e.scene ? W.storyScene(api.resolveScene(e.scene), api.student, api.ls) : W.pic(e.pic)}</div>${api.b > 0 || !e.scene ? `<div class="seq-cap">${U.esc(FR.typo(e.cap))}</div>` : ''}`; };
+      const card = (i) => { const e = st.ev[i]; return `<div class="seq-pic">${e.scene ? W.storyScene(api.resolveScene(e.scene), api.student, api.ls) : W.pic(e.pic)}</div>${api.b > 0 || !e.scene ? `<div class="seq-cap rt-${W.soundMode()}">${W.soundLine(e.cap)}</div>` : ''}`; };
       el.innerHTML = `<div class="sequence"><div class="slots">${st.slots.map((s, k) => `<div class="slot" data-k="${k}"><span class="num">${k + 1}</span>${s != null ? `<div class="seq-card placed" data-i="${s}">${card(s)}</div>` : ''}</div>`).join('')}</div>` +
         `<div class="seq-bank">${st.order.filter(i => st.slots.indexOf(i) < 0).map(i => `<div class="seq-card" data-i="${i}">${card(i)}</div>`).join('')}</div>` +
         `<button class="btn check">Vérifie</button></div>`;
@@ -4777,7 +5046,7 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
     render(el, step, st, api) {
       const d = st.d;
       if (st.mode === 'list') {
-        const listHtml = `<div class="shoplist note-card"><h3>${U.esc(api.byBand(step.listTitle) || 'Ma liste')}</h3>${d.list.map(l => `<div class="line-item">${d.pictureList || api.support ? `<span class="li-pic">${W.pic(l.k || { t: l.t })}</span>` : ''}<span class="sent" data-sent="${U.esc(l.words)}">${U.esc(l.text)}</span></div>`).join('')}</div>`;
+        const listHtml = `<div class="shoplist note-card"><h3>${U.esc(api.byBand(step.listTitle) || 'Ma liste')}</h3>${d.list.map(l => `<div class="line-item">${d.pictureList || api.support ? `<span class="li-pic">${W.pic(l.k || { t: l.t })}</span>` : ''}<span class="sent rt-${W.soundMode()}" data-sent="${U.esc(l.words)}">${W.soundLine(l.text)}</span></div>`).join('')}</div>`;
         const items = Object.keys(st.basket).map(k => ({ k, n: st.basket[k] }));
         el.innerHTML = `<div class="pack">${listHtml}<div class="shelf">${d.shelf.map(t => `<div class="src"><button class="card add" data-t="${t}" aria-label="ajouter">${W.pic(t)}<span class="plus">+1</span></button>${d.bundles ? `<button class="btn small add10" data-t="${t}">+10</button>` : ''}</div>`).join('')}</div>` +
           `<div class="basket" data-drop="basket">${ACT.pack.basketSvg(items)}<div class="basket-ctrl">${items.filter(i => i.n > 0).map(i => `<button class="btn small rem" data-t="${i.k}">− ${U.esc(L.nouns[A.parse(i.k).t].sg)}</button>${i.n >= 10 && d.bundles ? `<button class="btn small rem10" data-t="${i.k}">−10</button>` : ''}`).join('')}</div></div>` +
@@ -4815,7 +5084,7 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
         return;
       }
       if (st.mode === 'missing') {
-        el.innerHTML = `<div class="missing"><div class="shoplist note-card"><h3>${U.esc(api.byBand(step.listTitle) || 'La liste')}</h3>${d.list.map(l => `<div class="line-item">${api.b === 0 || api.support ? `<span class="li-pic">${W.pic({ t: l.t })}</span>` : ''}<span class="sent" data-sent="${U.esc(l.words)}">${U.esc(l.text)}</span></div>`).join('')}</div>` +
+        el.innerHTML = `<div class="missing"><div class="shoplist note-card"><h3>${U.esc(api.byBand(step.listTitle) || 'La liste')}</h3>${d.list.map(l => `<div class="line-item">${api.b === 0 || api.support ? `<span class="li-pic">${W.pic({ t: l.t })}</span>` : ''}<span class="sent rt-${W.soundMode()}" data-sent="${U.esc(l.words)}">${W.soundLine(l.text)}</span></div>`).join('')}</div>` +
           `<div class="basket">${ACT.pack.basketSvg(d.basket)}</div>` +
           `<p class="prompt">${st.pickT ? 'Combien ?' : U.esc(FR.typo(api.byBand(step.prompt) || 'Qu’est-ce qui manque ?'))}</p>` +
           (st.pickT ? W.options(d.nOpts.map(n => G2(api, n, st.pickT)), 'text') : W.options(d.itemOpts.map(t => ({ t })))) + `</div>`;
@@ -4831,7 +5100,7 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
       }
       if (st.mode === 'compare') {
         const who = d.who.map(w => ARA.characters[w]);
-        el.innerHTML = `<div class="compare"><div class="readtext big"><span class="sent" data-sent="${U.esc(d.q)}">${U.esc(FR.typo(d.q))}</span></div><div class="opts n2">` +
+        el.innerHTML = `<div class="compare"><div class="readtext big rt-${W.soundMode()}"><span class="sent" data-sent="${U.esc(d.q)}">${W.soundLine(d.q)}</span></div><div class="opts n2">` +
           [0, 1].map(k => `<button class="opt cmp" data-i="${k}"><div class="cmp-who">${A.person(Object.assign({}, who[k]), { vb: '20 0 160 130' })}<b>${U.esc(who[k].name)}</b></div>${ACT.pack.basketSvg([{ t: d.t, n: k ? d.b : d.a }])}</button>`).join('') + `</div></div>`;
         W.bindReadText(el);
         U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
@@ -5211,6 +5480,94 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
     },
     answers: (step, st, api) => { const t = C[step.kind].text(st.f, api, step); return t ? [t] : []; }
   };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* js/activities/story.js */
+/* STORY CHAPTER (« La lune en papier » and future read-together stories).
+   step.chapter = { title, icon, lines[4], tasks[4], replay }
+   tasks: ['sound', word, pattern with __, 'right|wrong|wrong', hint]   find the missing letter group
+          ['word',  phrase, 'meaning|wrong|wrong', hint]                what does it mean?
+          ['link',  prompt, 'right|wrong|wrong', hint]                   who / what does it refer to?
+          ['voice', prompt, instruction]                                 read with expression (tutor listens)
+          ['act',   prompt, instruction]                                 mime / act it out
+   Flow: read the paragraph (sound colours, tap a sentence for the word workshop) → sentence 1…4, each with
+   its task → partner replay → done. Silent unless the tutor turns on read-aloud for this child. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA;
+  const U = ARA.util, FR = ARA.fr, W = ARA.widgets, ACT = ARA.acts, PH = ARA.phonics;
+  const voiceOn = (api) => !!(api.set && api.set.voice && ARA.audio && ARA.audio.available());
+  const sayBtn = (api, text, label) => voiceOn(api) ? `<button class="btn small say-fr" data-say-fr="${U.esc(text)}">🔊 ${label || 'Écouter'}</button>` : '';
+
+  ACT.chapitre = {
+    init(step, api) {
+      const order = step.chapter.tasks.map(t => { const n = (t[0] === 'sound' ? t[3] : t[0] === 'word' || t[0] === 'link' ? t[2] : '').split('|').filter(Boolean).length; return api.rng.shuffle(Array.from({ length: n }, (_, i) => i)); });
+      return { phase: 'read', s: 0, solved: {}, tries: {}, order };
+    },
+    render(el, step, st, api) {
+      const C = step.chapter;
+      const scene = step.scene ? W.storyScene(api.resolveScene(step.scene), api.student, api.ls) : '';
+      const head = `<div class="ch-head"><span class="ch-icon">${C.icon}</span><b>${U.esc(FR.typo(C.title))}</b><span class="ch-dots">${C.lines.map((_, i) => `<i class="${st.phase === 'read' ? '' : i < st.s || st.phase === 'replay' ? 'on' : i === st.s ? 'cur' : ''}"></i>`).join('')}</span></div>`;
+      let body = '';
+      if (st.phase === 'read') {
+        body = `<div class="ch-para">${W.readText(C.lines.join(' '), 'big')}</div>
+          <p class="ch-hint">Lis tout le paragraphe. Touche une phrase pour voir les sons.</p>
+          <div class="row center-row">${sayBtn(api, C.lines.join(' '), 'Écouter le paragraphe')}<button class="btn big" id="ch-go">J’ai lu ! ▶</button></div>`;
+      } else if (st.phase === 'sent') {
+        const line = C.lines[st.s], t = C.tasks[st.s], solved = !!st.solved[st.s];
+        body = `<div class="ch-line">${W.readText(line, 'big')}</div><div class="row center-row">${sayBtn(api, line)}</div>` + taskHtml(t, st, st.s, solved) +
+          (solved ? `<div class="row center-row"><button class="btn big" id="ch-next">${st.s < C.lines.length - 1 ? 'Phrase suivante ▶' : 'À deux ! ▶'}</button></div>` : '');
+      } else {
+        body = `<div class="ch-replay"><div class="off-icon">🎭</div><h3>À deux !</h3><p class="rt-off">${U.esc(FR.typo(C.replay))}</p></div>
+          <div class="row center-row">${st._done ? '<span class="saved-badge">Bravo ✓</span>' : '<button class="btn big" id="ch-done">C’est fait ! ✓</button>'}<button class="btn ghost" id="ch-reread">Relire le paragraphe</button></div>`;
+      }
+      el.innerHTML = `<div class="chapitre">${head}<div class="ch-main"><div class="ch-text">${body}</div>${scene ? `<div class="ch-scene">${scene}</div>` : ''}</div></div>`;
+      W.bindReadText(el);
+      U.$$('[data-say-fr]', el).forEach(b => b.onclick = (e) => { e.stopPropagation(); ARA.audio.say(b.dataset.sayFr); });
+      const go = U.$('#ch-go', el); if (go) go.onclick = () => { st.phase = 'sent'; st.s = 0; api.save(); api.rerender(); };
+      const nx = U.$('#ch-next', el); if (nx) nx.onclick = () => { if (st.s < C.lines.length - 1) st.s++; else st.phase = 'replay'; api.save(); api.rerender(); };
+      const dn = U.$('#ch-done', el); if (dn) dn.onclick = () => { W.toast(true, 'Bravo !'); api.complete(); api.rerender(); };
+      const rr = U.$('#ch-reread', el); if (rr) rr.onclick = () => { st.phase = 'read'; api.save(); api.rerender(); };
+      // task answers
+      U.$$('[data-opt]', el).forEach(b => b.onclick = () => {
+        const i = +b.dataset.opt, k = st.s, ok = i === 0;
+        W.track(api, st, 't' + k, [C.tasks[k][0] === 'sound' ? 'phon:' + C.tasks[k][3].split('|')[0] : 'q:lit'], ok);
+        if (ok) { st.solved[k] = true; W.toast(true); api.save(); api.rerender(); }
+        else { st.tries[k] = (st.tries[k] || 0) + 1; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong(st.tries[k] >= 2 ? FR.typo(C.tasks[k][C.tasks[k][0] === 'sound' ? 4 : 3]) : 'Relis la phrase.'); }
+      });
+      const did = U.$('#ch-did', el); if (did) did.onclick = () => { st.solved[st.s] = true; W.toast(true); api.save(); api.rerender(); };
+    },
+    tutorInfo(step, st) {
+      const C = step.chapter;
+      if (st.phase === 'read') return `<p><b>First read (1 min):</b> let the child read the whole paragraph. Tap a sentence to open the focus reader (sound colours, word workshop). Model a sentence only if needed.</p>`;
+      if (st.phase === 'replay') return `<p><b>Partner replay:</b> ${U.esc(FR.typo(C.replay))}</p><p>Then ask what the paragraph means, in their own words (English first is fine), and help them say a short French sentence.</p>`;
+      const t = C.tasks[st.s];
+      const right = t[0] === 'sound' ? t[3].split('|')[0] : t[0] === 'word' || t[0] === 'link' ? t[2].split('|')[0] : '';
+      return `<p><b>Sentence ${st.s + 1}/4 · ${U.esc(t[0])}</b>${right ? ` — answer: <b>${U.esc(FR.typo(right))}</b>` : ''}</p><p>${U.esc(FR.typo(t[t[0] === 'sound' ? 4 : t[0] === 'word' || t[0] === 'link' ? 3 : 2]))}</p><p class="muted">The child reads, you model if needed, then they do the activity and read the sentence again.</p>`;
+    },
+    answers(step, st) { return [step.chapter.lines[Math.min(st.s, 3)]]; },
+    text: (step, st) => st.phase === 'sent' ? step.chapter.lines[st.s] : step.chapter.lines.join(' ')
+  };
+
+  function taskHtml(t, st, k, solved) {
+    const kind = t[0], order = st.order[k] || [];
+    const opts = (list) => `<div class="ch-opts">${order.map(i => `<button class="btn ch-opt ${solved && i === 0 ? 'okb' : ''}" data-opt="${i}" ${solved ? 'disabled' : ''}>${U.esc(FR.typo(list[i]))}</button>`).join('')}</div>`;
+    if (kind === 'sound') {
+      const [, word, pattern, choices, hint] = t;
+      const list = choices.split('|');
+      const shown = solved ? `<span class="rt-sons">${PH.soundHtml(word, '')}</span>` : U.esc(pattern).replace(/_+/, '<span class="gap-box">?</span>');
+      return `<div class="task-card"><div class="task-kind">🔤 Les sons</div><p>Quel groupe de lettres manque ?</p><div class="task-word">${shown}</div>${opts(list)}${solved || (st.tries[k] || 0) >= 2 ? `<p class="task-hint">${U.esc(FR.typo(hint))}</p>` : ''}</div>`;
+    }
+    if (kind === 'word' || kind === 'link') {
+      const [, prompt, choices, hint] = t;
+      const list = choices.split('|');
+      const q = kind === 'word' ? `Que veut dire « ${U.esc(FR.typo(prompt))} » ?` : U.esc(FR.typo(prompt));
+      return `<div class="task-card"><div class="task-kind">${kind === 'word' ? '💬 Le sens' : '🔗 Qui ? Quoi ?'}</div><p class="task-q">${q}</p>${opts(list)}${solved || (st.tries[k] || 0) >= 2 ? `<p class="task-hint">${U.esc(FR.typo(hint))}</p>` : ''}</div>`;
+    }
+    const [, prompt, how] = t;
+    return `<div class="task-card"><div class="task-kind">${kind === 'voice' ? '🎙 Lis avec ta voix' : '🤸 Joue la scène'}</div><p class="task-q">${U.esc(FR.typo(prompt))}</p><p>${U.esc(FR.typo(how))}</p>${solved ? '<span class="saved-badge">✓</span>' : '<button class="btn" id="ch-did">C’est fait ! ✓</button>'}</div>`;
+  }
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -7248,6 +7605,106 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
+<script>/* content/lessons/u8-lune.js */
+/* UNIT 8 — Lire à deux : « La lune en papier ». A read-together story in eight paragraphs (two missions),
+   brought into Mon petit quartier from the tutor's reading game: every word is sound-coded (colours + silent letters,
+   content/phonics-sounds.js), each sentence has an activity (sound, meaning, who/what, voice, acting), each paragraph
+   ends with a partner replay, then evidence questions and a quiz. The girl in charge of the light is drawn as the
+   child's own character. Story text, activities and questions are kept exactly as written. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA;
+  const A = ARA.art, X = ARA.art.story;
+  const S = (id, type, title, min, o) => Object.assign({ id, type, title, min }, o || {});
+  const ch = [{"title": "Avant le spectacle", "icon": "🎭", "lines": ["Ce soir, les enfants jouent un spectacle à l’école.", "Une fille s’occupe de la lumière derrière le rideau.", "Sur la scène, un petit bateau en papier attend.", "La fille doit éclairer le bateau au bon moment."], "tasks": [["voice", "Lis comme si tu annonçais le spectacle.", "Fais une petite pause après « Ce soir ». Puis annonce le spectacle à ton tour."], ["sound", "rideau", "rid__", "eau|on|in", "Les lettres eau font le son de la fin du mot rideau. Redis ri, puis deau, puis le mot entier."], ["word", "Sur la scène", "à l’endroit où les enfants jouent|dans les sièges du public|à la sortie de l’école", "Imagine la scène devant toi. Pose un bateau imaginaire dessus."], ["act", "Mime le travail de la fille.", "Fais un cercle de lumière avec tes mains. Vise le bateau. Redis « J’éclaire le bateau »."]], "replay": "À tour de rôle, jouez la fille et le bateau. Relisez le paragraphe pour placer chacun au bon endroit."}, {"title": "La ronde de lumière", "icon": "🔦", "lines": ["Avant le spectacle, la fille fait un essai avec sa lampe.", "Elle la pose sur une boîte et appuie sur le bouton.", "Un rond de lumière apparaît sur la voile blanche.", "Tout est prêt pour le départ du bateau."], "tasks": [["word", "Faire un essai", "vérifier si quelque chose marche|montrer le spectacle au public|ranger le matériel", "Dis « Je fais un essai » et fais semblant de tester une lampe."], ["link", "Elle la pose. Remplace « la ».", "Elle pose sa lampe.|Elle pose sa boîte.|Elle pose la voile.", "Repars de « avec sa lampe » dans la phrase précédente. Redis la phrase avec le nom."], ["sound", "voile", "v__le", "oi|ou|on", "Fais glisser ton doigt de v à oi puis à le. Relis « la voile blanche »."], ["voice", "Relis avec une voix satisfaite.", "Prends la voix de quelqu’un qui vient de réussir son essai. Puis redis la phrase avec tes mots."]], "replay": "Avec une main pour la lampe et l’autre pour la voile, refaites l’essai ensemble. Décrivez où tombe la lumière."}, {"title": "Un petit choc", "icon": "📦", "lines": ["Dans les coulisses, un garçon transporte un grand panier.", "Le panier touche la boîte en passant.", "La boîte penche un peu, puis le garçon continue son chemin.", "La fille, occupée à fermer le rideau, ne voit rien."], "tasks": [["word", "Les coulisses", "l’endroit caché à côté de la scène|le milieu de la salle|les premières places du public", "Cache-toi derrière un rideau imaginaire et dis « Je suis dans les coulisses ». "], ["act", "Joue le passage du panier.", "Une main représente la boîte, l’autre le panier. Fais-les se toucher doucement."], ["sound", "penche", "p__che", "en|ou|oi", "Prononce lentement « penche ». Fais pencher ta main pendant que tu redis le mot."], ["voice", "Lis la phrase en trois groupes.", "La fille / occupée à fermer le rideau / ne voit rien. Refais la lecture sans les pauses exagérées."]], "replay": "Vous êtes deux témoins. L’un mime le panier, l’autre ferme le rideau. Changez de rôle et racontez ce que chacun pouvait voir."}, {"title": "Le bateau dans le noir", "icon": "⛵", "lines": ["Le rideau s’ouvre et le bateau glisse sur la scène.", "La fille allume la lampe, mais la voile reste sombre.", "Elle appuie encore une fois sur le bouton.", "Le bateau avance toujours dans le noir."], "tasks": [["sound", "bateau", "bat__", "eau|ou|on", "Écoute la fin de bateau. Lis ensuite « le bateau » puis la phrase entière."], ["word", "La voile reste sombre", "la voile reçoit peu de lumière|la voile change de taille|la voile tombe à l’eau", "Oppose « une voile éclairée » à « une voile sombre ». Montre le changement avec tes mains."], ["link", "Remplace « Elle » par le bon groupe.", "La fille|La voile|La lampe", "Trouve la personne qui peut appuyer sur le bouton, puis relis la phrase avec son nom."], ["voice", "Fais entendre que le problème continue.", "Appuie un peu sur « toujours ». Redis la scène avec « encore dans le noir »."]], "replay": "Rejouez la scène au ralenti. Le premier lecteur dit ce que fait la fille. Le deuxième montre ce qui arrive au bateau."}, {"title": "Une lune de travers", "icon": "🌙", "lines": ["Au premier rang, un enfant lève la tête.", "Il murmure que la lune est dans la salle.", "La fille suit son regard et découvre une tache ronde au plafond.", "Quand elle cache la lampe avec sa main, la tache disparaît."], "tasks": [["word", "Le premier rang", "la première ligne de sièges|le fond de la scène|la porte de la salle", "Aligne trois objets comme des sièges. Indique le premier rang."], ["voice", "Murmure la nouvelle à ton partenaire.", "Dis doucement « La lune est dans la salle ! » Puis relis la phrase avec la voix du narrateur."], ["sound", "plafond", "plaf__d", "on|ou|oi", "La dernière lettre d reste muette. Écoute la fin de plafond, puis montre le plafond."], ["act", "Fais l’expérience de la tache.", "Ton partenaire dessine un rond en l’air. Cache la lampe imaginaire avec ta main : le rond disparaît. Relisez la phrase en jouant."]], "replay": "Dessinez le trajet de la lumière dans l’air, de la lampe au plafond. Relisez la dernière phrase pendant que votre partenaire refait le geste."}, {"title": "Le coin écrasé", "icon": "🔎", "lines": ["La fille baisse les yeux vers la boîte.", "Un coin du carton est écrasé.", "La lampe penche avec la boîte et éclaire le plafond.", "La fille cherche un support bien plat."], "tasks": [["act", "Suis le regard de la fille.", "Regarde en haut, puis baisse les yeux. Montre la boîte imaginaire en relisant la phrase."], ["sound", "coin", "c__", "oin|ou|on", "Dans coin, les trois lettres o-i-n forment un seul groupe à entendre. Redis « un coin »."], ["voice", "Découpe la phrase pour la lire.", "La lampe penche avec la boîte / et éclaire le plafond. Mime chaque partie et réunis-les."], ["word", "Un support bien plat", "une surface droite où poser la lampe|une lampe plus forte|un rideau plus grand", "Pose une main bien à plat sous ton autre main. Dis « Ma main sert de support »."]], "replay": "Comparez une main inclinée et une main à plat. À tour de rôle, décrivez la boîte puis la surface que cherche la fille."}, {"title": "Juste à temps", "icon": "🪑", "lines": ["Près du rideau, la fille trouve un tabouret en bois.", "Elle pose la lampe sur le siège bien plat.", "Puis elle tourne la lampe vers le petit bateau.", "Cette fois, la voile brille devant le public."], "tasks": [["word", "Un tabouret", "un siège sans dossier|une petite voile|un panier en bois", "Mime la façon de t’asseoir sur un tabouret. Puis utilise le mot dans une nouvelle phrase."], ["voice", "Lis et ajoute un geste précis.", "Sur « pose », dépose doucement la lampe imaginaire. Sur « bien plat », montre la surface."], ["sound", "tourne", "t__rne", "ou|on|oi", "Fais durer le son ou. Redis « tourne » puis « elle tourne la lampe »."], ["link", "Remplace « Cette fois » par les mots qui conviennent.", "Après avoir déplacé la lampe|Avant le spectacle|Pendant le passage du panier", "Relis les deux phrases ensemble pour entendre à quel moment la voile brille."]], "replay": "Reconstituez la réparation en trois gestes. Dites « D’abord… », « Puis… », « Enfin… ». Recommencez en échangeant les rôles."}, {"title": "Une lune pour la fin", "icon": "🌕", "lines": ["Le bateau arrive au port et les enfants saluent le public.", "Au premier rang, le petit spectateur cherche encore sa lune.", "Alors la fille dirige la lampe vers le plafond une dernière fois.", "Le rond lumineux revient et l’enfant applaudit de toutes ses forces."], "tasks": [["act", "Joue les deux actions de la phrase.", "Fais arriver ton bateau, puis salue le public. Relis en marquant une petite pause avant « et »."], ["word", "Un spectateur", "quelqu’un qui regarde le spectacle|quelqu’un qui répare une lampe|quelqu’un qui transporte le décor", "Passe du rôle de l’actrice au rôle du spectateur. Dis « Je regarde le spectacle ». "], ["voice", "Lis le dernier geste de la fille.", "Fais entendre « une dernière fois ». Mime ce geste doucement pendant que ton partenaire relit."], ["sound", "lumineux", "lumin__x", "eu|ou|oi", "La lettre x reste muette. Relis « le rond lumineux » puis « le rond lumineux revient »."]], "replay": "Racontez la fin de deux façons : avec la voix de la fille, puis avec celle de l’enfant du premier rang."}];
+  // eight stage scenes in the game's style (the girl = the child's own character)
+  const sc = [
+    { bg: 'spectacle', svg: X.boat(520, 412, false) + X.box(270, 420) + X.lamp(262, 364, 0), people: [{ who: 'self', x: 150, h: 250, expr: 'sourire' }] },
+    { bg: 'spectacle', svg: X.boat(520, 412, true) + X.box(270, 420) + X.beam(310, 344, 560, 340, 40) + X.lamp(262, 364, 0), people: [{ who: 'self', x: 150, h: 250, expr: 'joie' }] },
+    { bg: 'spectacle', svg: X.boat(560, 412, false) + X.box(270, 420, false, -7) + X.lamp(262, 362, -14), people: [{ who: 'self', x: 110, h: 240, expr: 'sourire' }, { who: 'sami', x: 360, h: 250, expr: 'sourire' }], items: [{ spec: 'panier', x: 330, y: 340, w: 90 }] },
+    { bg: 'spectacle', svg: X.beam(300, 340, 470, 120, 50) + X.boat(600, 412, false) + X.box(270, 420, true, -7) + X.lamp(262, 362, -28), people: [{ who: 'self', x: 150, h: 250, expr: 'inquiet' }] },
+    { bg: 'spectacle', svg: X.beam(300, 340, 520, 110, 46) + X.moon(540, 110) + X.boat(640, 412, false) + X.box(270, 420, true, -7) + X.lamp(262, 362, -28), people: [{ who: 'self', x: 150, h: 250, expr: 'surpris' }, { who: 'leo', x: 760, y: 572, h: 150, expr: 'surpris' }] },
+    { bg: 'spectacle', svg: X.moon(540, 110) + X.boat(640, 412, false) + X.box(300, 420, true, -7) + X.lamp(292, 362, -28), people: [{ who: 'self', x: 180, h: 240, expr: 'inquiet' }] },
+    { bg: 'spectacle', svg: X.stool(270, 420) + X.beam(312, 344, 600, 338, 40) + X.lamp(262, 358, 0) + X.boat(580, 412, true), people: [{ who: 'self', x: 150, h: 250, expr: 'joie' }] },
+    { bg: 'spectacle', svg: X.stool(270, 420) + X.beam(300, 340, 520, 110, 46) + X.moon(540, 110) + X.lamp(262, 358, -28) + X.boat(760, 412, true), people: [{ who: 'self', x: 150, h: 250, expr: 'joie' }, { who: 'leo', x: 560, y: 572, h: 150, expr: 'joie' }] }
+  ];
+  const CH = (n, min) => S('ch' + (n + 1), 'chapitre', ch[n].title, min, { core: true, chapter: ch[n], scene: sc[n], skill: 'lecture',
+    goal: 'Paragraph ' + (n + 1) + ': first read, then one activity per sentence, then a partner replay.',
+    tutor: { fr: 'Lis le paragraphe. Puis, phrase par phrase.', en: 'About 9 minutes: 1 minute for a first read, about 6 minutes on the four sentence cards (she reads, you model if needed, she does the activity and reads again), then the partner replay and 2 minutes on what the paragraph means. Let her explain in English first when she needs to, then help her say a short sentence in French.', follow: 'Qu’est-ce qui se passe dans ce paragraphe ?',
+      easier: 'Read the sentence to her first, then she reads it back. For sound cards, say the word and let her find the letters.', harder: 'She reads the paragraph without help, then retells it in French with « D’abord… Puis… ».', why: 'Tap a sentence: the focus reader shows the sound colours, a key of the sounds in it, and the word workshop (tap a word).' } });
+  const EV = (id, data, min) => S(id, 'questions', 'Les indices', min, { core: true, texts: { all: [data] }, goal: 'Meaning check + find the sentence that proves it.',
+    tutor: { fr: 'Comment est-ce que tu le sais ? Montre la phrase.', en: 'Let her answer on her own first. For the evidence question she taps the sentence that proves it; ask her to read it aloud.' } });
+  const QZ = (id, title, qs, text, min) => S(id, 'questions', title, min, { core: true, texts: { all: [{ title: 'La lune en papier', text: text, qs: qs }] }, goal: 'Story questions (first attempts are recorded).',
+    tutor: { fr: 'Lis la question. Tu peux relire l’histoire.', en: 'Let her answer alone first. « Relire le texte » shows the story again for a targeted reread. For two answers, ask her to point to the words that helped.' } });
+  const text14 = ch.slice(0, 4).map(c => c.lines.join(' ')).join(' '), text58 = ch.slice(4).map(c => c.lines.join(' ')).join(' ');
+  const quiz = [{"q": "De quoi la fille s’occupe-t-elle pendant le spectacle ?", "opts": ["De la lumière.", "De la musique.", "Des places du public."], "ans": 0, "kind": "lit", "say": "Elle doit éclairer le bateau au bon moment."}, {"q": "Au premier essai, où apparaît le rond de lumière ?", "opts": ["Sur le panier.", "Sur la voile.", "Sur le plafond."], "ans": 1, "kind": "lit", "say": "La voile blanche reçoit la lumière pendant l’essai."}, {"q": "Quel objet touche la boîte ?", "opts": ["Le tabouret.", "Le bateau.", "Le panier."], "ans": 2, "kind": "lit", "say": "Le garçon passe avec son panier et celui-ci touche la boîte."}, {"q": "Pourquoi la fille ne voit-elle pas le petit choc ?", "opts": ["Elle ferme le rideau.", "Elle regarde la lune.", "Elle cherche son siège."], "ans": 0, "kind": "inference", "say": "Elle est occupée à fermer le rideau quand le garçon passe."}, {"q": "Quand le spectacle commence, comment est la voile ?", "opts": ["Elle brille.", "Elle est sombre.", "Elle est déchirée."], "ans": 1, "kind": "lit", "say": "La fille allume la lampe, mais la voile reste sombre."}, {"q": "Quand l’enfant dit « la lune », de quoi parle-t-il ?", "opts": ["Du bouton de la lampe.", "D’un dessin sur la voile.", "Du rond de lumière au plafond."], "ans": 2, "kind": "lit", "say": "Il regarde en haut et la fille découvre une tache ronde au plafond."}, {"q": "Quel geste montre que la tache vient de la lampe ?", "opts": ["La fille cache la lampe et la tache disparaît.", "Le garçon prend son panier.", "Les enfants ouvrent le rideau."], "ans": 0, "kind": "lit", "say": "La main bloque la lumière. Au même moment, le rond disparaît."}, {"q": "Pourquoi la lumière part-elle vers le plafond ?", "opts": ["Le bateau est trop petit.", "La boîte est abîmée et la lampe penche.", "Le spectacle est terminé."], "ans": 1, "kind": "inference", "say": "Un coin du carton est écrasé. La lampe penche avec la boîte."}, {"q": "Que veut dire « un support » dans cette histoire ?", "opts": ["Un enfant qui applaudit.", "Un morceau du rideau.", "Un objet sur lequel on pose la lampe."], "ans": 2, "kind": "inference", "say": "La fille cherche une surface bien plate pour sa lampe."}, {"q": "Dans quel ordre la fille répare-t-elle le problème ?", "opts": ["Elle trouve un tabouret, pose la lampe et la tourne.", "Elle tourne la lampe, salue et ferme le rideau.", "Elle pose la lampe, écrase la boîte et cherche un siège."], "ans": 0, "kind": "lit", "say": "Elle trouve d’abord une surface plate, puis dirige la lumière vers le bateau."}, {"q": "Pourquoi la fille renvoie-t-elle la lumière au plafond à la fin ?", "opts": ["Parce que la boîte penche encore.", "Pour faire plaisir au petit spectateur.", "Pour retrouver le panier."], "ans": 1, "kind": "inference", "say": "L’enfant cherche sa lune. La fille la fait revenir, puis il applaudit."}, {"q": "Quel résumé raconte toute l’histoire ?", "opts": ["Un garçon transporte un panier derrière un rideau.", "Un bateau en papier attend sur une scène.", "Une fille découvre pourquoi sa lampe éclaire le plafond, puis s’en sert pour offrir une surprise."], "ans": 2, "kind": "inference", "say": "Un résumé relie le problème, la découverte et la fin de l’histoire."}];
+  const paras = [0, 1, 2, 2, 3, 4, 4, 5, 5, 6, 7, 7];
+  const common = {
+    story: { start: 'Tonight the children put on a show at school; a girl is in charge of the light.', problem: 'Her lamp lights the ceiling instead of the paper boat: a box was knocked and now it tilts.', outcome: 'She finds a flat stool, lights the boat just in time, then gives the little spectator his moon.' },
+    reading: 'A real story, read together: sound colours and silent letters on every word; one activity per sentence; evidence questions.',
+    featured: { fr: 'Les sons : eau, oi, on, ou, an, in… et les lettres muettes', en: 'Letter groups and silent letters' },
+    review: ['reading in sentences', 'sound families', 'positions (sur, derrière…)'],
+    hands: 'A torch or a phone light, a small box, a paper boat (fold one together!), a stool or a book to make a flat support.'
+  };
+  ARA.curriculum.addUnit({
+    n: 8, loc: 'cabane', host: 'mamiejo', open: true, story: true, title: 'Lire à deux', place: 'La cabane à histoires', en: 'Read together',
+    goal: 'Read a real story together, sentence by sentence, with the sounds in colour and the silent letters crossed out. Activities on sounds, meaning and acting, then questions with evidence.',
+    school: 'Grade 2–3 reading in French immersion: decoding letter groups (eau, oi, on, ou, an, in), silent letters, fluency and expression, literal and inferential comprehension with evidence, retelling in order.'
+  }, [
+    Object.assign({
+      id: 'u8l1', story: true, purpose: 'read', title: 'La lune en papier (1)', mission: { fr: 'Le spectacle commence ! Lis l’histoire de la fille qui s’occupe de la lumière.', en: 'Paragraphs 1–4: the show, the light test, a small bump backstage, and a boat left in the dark.' },
+      speaking: { en: 'Say what happens, then read with expression.', frames: ['La lumière !', 'La fille éclaire le bateau.', 'La fille éclaire le bateau, mais la voile reste sombre.', 'D’abord, la fille fait un essai. Puis, le panier touche la boîte…'] },
+      newWords: ['le rideau', 'les coulisses', 'éclairer', 'la voile', 'faire un essai'],
+      endCheck: 'Answers the story questions for paragraphs 1–4 and shows the sentence that proves an answer.',
+      outcome: { scene: sc[1], cap: { all: ['La voile brille… pour le moment !'] } },
+      steps: [
+        S('warm', 'speak', 'Le spectacle', 5, { core: true, scene: { bg: 'spectacle', svg: X.boat(520, 412, true) + X.box(270, 420) + X.lamp(262, 364, 0), people: [{ who: 'self', x: 150, h: 250 }] },
+          frames: { 0: 'Un bateau !', 1: 'Je vois un bateau.', 2: 'Je vois un bateau en papier sur la scène.', 3: 'Sur la scène, il y a un bateau en papier et une lampe.' },
+          tutor: { fr: 'Tu es déjà allé·e au spectacle ? Qu’est-ce que tu vois sur la scène ?', en: 'Warm-up: talk about shows at school. Teach « la scène », « le rideau », « la lumière » with gestures. Fold a paper boat together if you have time.', answers: ['Je vois un bateau.', 'Il y a une lampe.'], easier: 'Point and name: « Un bateau ! »', harder: 'Describe the whole picture with sur / derrière.' } }),
+        CH(0, 9), CH(1, 9),
+        EV('ind1', {"title": "Avant le spectacle · La ronde de lumière", "text": "Ce soir, les enfants jouent un spectacle à l’école. Une fille s’occupe de la lumière derrière le rideau. Sur la scène, un petit bateau en papier attend. La fille doit éclairer le bateau au bon moment. Avant le spectacle, la fille fait un essai avec sa lampe. Elle la pose sur une boîte et appuie sur le bouton. Un rond de lumière apparaît sur la voile blanche. Tout est prêt pour le départ du bateau.", "qs": [{"q": "Que doit réussir la fille pendant le spectacle ?", "opts": ["Porter le bateau jusqu’à la salle.", "Mettre le bateau en lumière au bon moment.", "Dessiner un rideau rouge."], "ans": 1, "kind": "inference", "say": "Elle a un travail précis à faire au bon moment."}, {"q": "Touche la phrase qui le montre.", "kind": "evidence", "ev": 3}, {"q": "Comment la fille sait-elle que son premier essai a réussi ?", "opts": ["Le bouton tombe dans la boîte.", "Les spectateurs applaudissent.", "Un rond apparaît sur la voile."], "ans": 2, "kind": "inference", "say": "Cherche ce qui change sur la voile."}, {"q": "Touche la phrase qui le montre.", "kind": "evidence", "ev": 6}]}, 6),
+        CH(2, 9), CH(3, 9),
+        EV('ind2', {"title": "Un petit choc · Le bateau dans le noir", "text": "Dans les coulisses, un garçon transporte un grand panier. Le panier touche la boîte en passant. La boîte penche un peu, puis le garçon continue son chemin. La fille, occupée à fermer le rideau, ne voit rien. Le rideau s’ouvre et le bateau glisse sur la scène. La fille allume la lampe, mais la voile reste sombre. Elle appuie encore une fois sur le bouton. Le bateau avance toujours dans le noir.", "qs": [{"q": "Pourquoi la fille ignore-t-elle que la boîte a bougé ?", "opts": ["Elle est occupée avec le rideau.", "Elle est assise dans le public.", "Elle porte le panier."], "ans": 0, "kind": "inference", "say": "Regarde ce que la fille fait pendant le passage du garçon."}, {"q": "Touche la phrase qui le montre.", "kind": "evidence", "ev": 3}, {"q": "Quel problème continue après le deuxième essai ?", "opts": ["Le bateau refuse d’avancer.", "La lumière n’arrive pas sur le bateau.", "Le rideau reste fermé."], "ans": 1, "kind": "inference", "say": "Lis la toute dernière phrase. Le bateau avance, mais…"}, {"q": "Touche la phrase qui le montre.", "kind": "evidence", "ev": 7}]}, 6),
+        S('lampe', 'offscreen', 'La lampe magique', 5, { icon: 'objets', title: 'La lampe magique', student: 'Prends une lampe et une boîte. Éclaire un bateau… puis le plafond !',
+          tutor: { fr: 'Éclaire le bateau ! … Penche la boîte. Où va la lumière ?', en: 'With a torch on a small box, light a paper boat. Tilt the box: the light climbs to the ceiling. She narrates: « La lumière va sur le plafond ! »', answers: ['La lumière est sur la voile.', 'La lumière va au plafond.'] } }),
+        QZ('quiz1', 'Les questions (1)', quiz.filter((q, k) => paras[k] <= 3), text14, 8)
+      ],
+      short: ['warm', 'ch1', 'ch2', 'ch3', 'ch4', 'quiz1'],
+      extensions: [
+        S('x-relire', 'story', 'Relire les paragraphes 1 à 4', 5, { cap: { all: [text14] }, scene: sc[3], tutor: { en: 'Reread for fluency: she reads, you echo; then swap.' } }),
+        S('x-ombres', 'offscreen', 'Théâtre d’ombres', 8, { icon: 'objets', title: 'Théâtre d’ombres', student: 'Avec une lampe, fais une ombre de bateau sur le mur !', tutor: { en: 'Shadow theatre with a torch: she tells you where to aim the light (sur, au-dessus de, à côté de).', answers: ['Éclaire le mur !', 'La lumière est au-dessus du bateau.'] } })
+      ]
+    }, common),
+    Object.assign({
+      id: 'u8l2', story: true, purpose: 'read', title: 'La lune en papier (2)', mission: { fr: 'Une lune apparaît dans la salle ! Aide la fille à comprendre et à réparer.', en: 'Paragraphs 5–8: a moon on the ceiling, the crushed corner, the stool just in time, and a moon for the end.' },
+      speaking: { en: 'Retell the story in three parts.', frames: ['La lune !', 'La lumière est au plafond.', 'La boîte penche, alors la lampe éclaire le plafond.', 'Au début…, puis il y a un problème…, à la fin…'] },
+      newWords: ['le premier rang', 'le plafond', 'un support', 'un tabouret', 'un spectateur'],
+      endCheck: 'Answers the story questions for paragraphs 5–8 and retells the problem, the discovery and the surprise.',
+      outcome: { scene: sc[7], cap: { all: ['Bravo ! La voile brille et la lune revient pour le petit spectateur.'] } },
+      steps: [
+        S('warm', 'speak', 'Qu’est-ce qui s’est passé ?', 4, { core: true, scene: sc[3],
+          frames: { 0: 'Le noir !', 1: 'Le bateau est dans le noir.', 2: 'La lampe est allumée, mais la voile reste sombre.', 3: 'Le panier a touché la boîte, alors la lampe penche.' },
+          tutor: { fr: 'Tu te souviens ? Qu’est-ce qui s’est passé ?', en: 'Recall paragraphs 1–4 before reading on. Accept English first, then help her say it in French.', answers: ['Le bateau avance dans le noir.', 'Le panier touche la boîte.'] } }),
+        CH(4, 9), CH(5, 9),
+        EV('ind3', {"title": "Une lune de travers · Le coin écrasé", "text": "Au premier rang, un enfant lève la tête. Il murmure que la lune est dans la salle. La fille suit son regard et découvre une tache ronde au plafond. Quand elle cache la lampe avec sa main, la tache disparaît. La fille baisse les yeux vers la boîte. Un coin du carton est écrasé. La lampe penche avec la boîte et éclaire le plafond. La fille cherche un support bien plat.", "qs": [{"q": "Quelle expérience montre que le rond vient de la lampe ?", "opts": ["Le petit spectateur lève la tête.", "La fille écoute le garçon.", "La fille cache la lampe avec sa main."], "ans": 2, "kind": "inference", "say": "Qu’arrive-t-il au rond quand elle met sa main devant la lampe ?"}, {"q": "Touche la phrase qui le montre.", "kind": "evidence", "ev": 3}, {"q": "Pourquoi la lampe éclaire-t-elle vers le haut ?", "opts": ["Elle penche avec la boîte.", "La fille tient la lampe en l’air.", "Le bateau est accroché au plafond."], "ans": 0, "kind": "inference", "say": "Observe les deux objets qui penchent ensemble."}, {"q": "Touche la phrase qui le montre.", "kind": "evidence", "ev": 6}]}, 6),
+        CH(6, 9), CH(7, 9),
+        EV('ind4', {"title": "Juste à temps · Une lune pour la fin", "text": "Près du rideau, la fille trouve un tabouret en bois. Elle pose la lampe sur le siège bien plat. Puis elle tourne la lampe vers le petit bateau. Cette fois, la voile brille devant le public. Le bateau arrive au port et les enfants saluent le public. Au premier rang, le petit spectateur cherche encore sa lune. Alors la fille dirige la lampe vers le plafond une dernière fois. Le rond lumineux revient et l’enfant applaudit de toutes ses forces.", "qs": [{"q": "Quel changement montre que la réparation a marché ?", "opts": ["Le rideau est près du tabouret.", "La voile brille enfin.", "Le public quitte la salle."], "ans": 1, "kind": "inference", "say": "Cherche ce qui arrive à la voile cette fois."}, {"q": "Touche la phrase qui le montre.", "kind": "evidence", "ev": 3}, {"q": "Quel indice donne à la fille l’idée de refaire la lune ?", "opts": ["Les enfants saluent le public.", "Le bateau arrive au port.", "L’enfant cherche encore sa lune."], "ans": 2, "kind": "inference", "say": "Cherche ce que fait le petit spectateur juste avant le dernier geste de la fille."}, {"q": "Touche la phrase qui le montre.", "kind": "evidence", "ev": 5}]}, 6),
+        QZ('quiz2', 'Les questions (2)', quiz.filter((q, k) => paras[k] >= 4), text58, 10),
+        S('raconte', 'speak', 'À toi de raconter !', 5, { core: true, scene: sc[7],
+          frames: { 0: 'La lune !', 1: 'La fille répare la lampe.', 2: 'Au début, la voile reste sombre. À la fin, la voile brille.', 3: 'Au début…, puis il y a un problème…, à la fin…' },
+          tutor: { fr: 'Raconte : au début… puis il y a un problème… à la fin…', en: 'Retell in three parts: the problem, the discovery, the surprise. Then swap roles and let her correct your retelling (make a mistake on purpose!).', answers: ['Au début, la voile reste sombre.', 'Puis la fille découvre que la boîte penche.', 'À la fin, la lune revient et l’enfant applaudit.'] } }),
+        S('billet', 'offscreen', 'Mon billet de spectacle', 4, { icon: 'dessin', title: 'Mon billet de spectacle', student: 'Dessine ton billet : clair de lune 🌙, voyage en bateau ⛵ ou rideau rouge 🎭.', tutor: { fr: 'Quel décor est-ce que tu choisis ?', en: 'Her reward from the story: draw a show ticket with one of three designs. Add it to her bookshelf photo or keep it on paper.', answers: ['Je choisis le clair de lune.'] } })
+      ],
+      short: ['warm', 'ch5', 'ch6', 'ch7', 'ch8', 'quiz2', 'raconte'],
+      extensions: [
+        S('x-relire', 'story', 'Relire les paragraphes 5 à 8', 5, { cap: { all: [text58] }, scene: sc[7], tutor: { en: 'Reread for fluency, then compare the two moons (paragraphs 5 and 8): why is the first one a problem and the second one a gift?' } }),
+        S('x-reparer', 'offscreen', 'Apprends-moi la réparation', 8, { icon: 'objets', title: 'Apprends-moi la réparation', student: 'Avec trois objets, montre comment la fille répare la lampe.', tutor: { en: 'Give her three objects (box, torch, book as a stool). She teaches you the repair in French: « D’abord…, puis…, enfin… ».', answers: ['D’abord, je trouve un tabouret. Puis, je pose la lampe. Enfin, je tourne la lampe vers le bateau.'] } })
+      ]
+    }, common)
+  ]);
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
 <script>/* content/grammar-atelier.js */
 /* ATELIER DU TUTEUR — the tutor's own grammar practice (hidden behind Tutor settings → Levels).
    Explanations are short and written for an adult learner. Practice questions are generated
@@ -9129,35 +9586,56 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
   // ---------- focus reader (tutor-controlled visual phonics) ----------
   UI.openFocus = function (sentence) {
     const f = U.$('#focus');
-    const toks = ARA.phonics.tokens(sentence);
+    const PH = ARA.phonics, F = ARA.soundFamilies || {}, C = ARA.soundChart || {};
+    const toks = PH.tokens(FR.typo(sentence));
     const words = toks.filter(t => t.word);
-    let hi = -1, syl = false, sil = false;
+    const nextOf = (k) => words[k + 1] ? words[k + 1].word : null;
+    const s0 = ST.active(), set0 = s0 ? ST.effective(s0) : {};
+    let hi = -1, syl = false, colours = W.soundMode() !== 'off', fam = null;
+    const voice = !!(set0.voice && ARA.audio && ARA.audio.available());
+    // the coloured sounds of this sentence (for the key)
+    const present = {}; let hasMute = false;
+    words.forEach((t, k) => PH.sounds(t.word, nextOf(k)).forEach(([L, id]) => { if (id === '_') hasMute = true; else if (PH.isColoured(L, id)) (present[id] = present[id] || new Set()).add(L.toLowerCase()); }));
     const draw = () => {
       let wi = -1;
       const line = toks.map(t => {
         if (t.space) return ' ';
         if (t.punct) return `<span class="punct">${U.esc(t.punct)}</span>`;
         wi++;
-        return `<button class="fw ${wi === hi ? 'hi' : ''}" data-w="${wi}">${U.esc(t.word)}</button>`;
+        return `<button class="fw ${wi === hi ? 'hi' : ''}" data-w="${wi}">${PH.soundHtml(t.word, nextOf(wi))}</button>`;
       }).join('');
+      const key = Object.keys(present).map(id => `<button class="key-chip ${fam === id ? 'on' : ''}" data-fam="${id}" style="--ink:${F[id][2]}"><b>${U.esc(Array.from(present[id]).join(' / '))}</b> <span>comme dans <i>${U.esc((C[id] || F[id])[1])}</i></span></button>`).join('') +
+        (hasMute ? `<span class="key-chip mute-chip"><b class="ph-mute">e</b> lettre muette</span>` : '');
       let sup = '';
       if (hi >= 0) {
-        const w = words[hi].word, next = words[hi + 1] ? words[hi + 1].word : null;
-        sup += `<div class="fw-normal">${U.esc(w)}</div>`;
-        if (syl) { const ch = ARA.phonics.syllables(w); sup += `<div class="fw-syl">${ch.map((c2, i) => `<span class="syl s${i % 2}">${U.esc(c2)}</span>`).join('<span class="sdot">·</span>')}</div>`; }
-        if (sil) { const idx = ARA.phonics.silent(w, next); sup += `<div class="fw-sil">${w.split('').map((ch, i) => idx.indexOf(i) >= 0 ? `<span class="mute">${U.esc(ch)}</span>` : U.esc(ch)).join('')}</div>${idx.length ? '' : '<div class="hint">No silent letter marked in this word here.</div>'}`; }
+        const w = words[hi].word, nx = nextOf(hi);
+        const sounds = PH.soundList(w, nx).filter(x => PH.isColoured(x.letters, x.id));
+        const mutes = PH.sounds(w, nx).filter(x => x[1] === '_').map(x => x[0]);
+        sup += `<div class="wk"><div class="wk-word rt-${colours ? 'sons' : 'muettes'}">${PH.soundHtml(w, nx)}</div>`;
+        if (syl) { const ch = PH.syllables(w); sup += `<div class="fw-syl">${ch.map((c2, i) => `<span class="syl s${i % 2}">${U.esc(c2)}</span>`).join('<span class="sdot">·</span>')}</div>`; }
+        if (sounds.length) sup += `<div class="wk-sounds">${sounds.map(x => `<span class="sound-chip" style="--ink:${x.ink}"><b>${U.esc(x.letters)}</b> comme dans <i>${U.esc(x.ex)}</i></span>`).join('')}</div>`;
+        if (mutes.length) sup += `<div class="wk-mute">Lettre${mutes.join('').length > 1 ? 's' : ''} muette${mutes.join('').length > 1 ? 's' : ''} : <b class="ph-mute">${U.esc(mutes.join(' '))}</b></div>`;
+        if (voice) sup += `<button class="btn small" id="t-sayw">🔊 Le mot</button>`;
+        sup += '</div>';
       }
-      f.innerHTML = `<div class="focus-card"><div class="focus-tools"><span class="tool-lab">Tutor tools:</span><button class="chip ${syl ? 'on' : ''}" id="t-syl">Syllabes</button><button class="chip ${sil ? 'on' : ''}" id="t-sil">Lettres muettes</button><button class="chip" id="t-clear">Effacer</button><button class="icon-btn" id="t-close" aria-label="Fermer">✕</button></div>
-        <div class="focus-line">${line}</div><div class="focus-support">${sup || '<span class="hint">Tap the word you are reading to highlight it.</span>'}</div></div>`;
+      f.innerHTML = `<div class="focus-card"><div class="focus-tools"><button class="chip ${colours ? 'on' : ''}" id="t-col">🎨 Couleurs des sons</button><button class="chip ${syl ? 'on' : ''}" id="t-syl">Syllabes</button>${voice ? '<button class="chip" id="t-say">🔊 Écouter</button>' : ''}<button class="chip" id="t-clear">Effacer</button><button class="icon-btn" id="t-close" aria-label="Fermer">✕</button></div>
+        <div class="focus-line rt-${colours ? 'sons' : 'muettes'} ${fam ? 'pick' : ''}" ${fam ? `data-pick="${fam}"` : ''}>${line}</div>
+        ${colours && key ? `<div class="sound-key">${key}</div>` : ''}
+        <div class="focus-support">${sup || '<span class="hint">Touche un mot pour l’atelier du mot.</span>'}</div></div>`;
+      if (fam) U.$$(`.focus-line .ph-c[data-fam="${fam}"]`, f).forEach(sp => sp.classList.add('chosen'));
       U.$$('.fw', f).forEach(b => b.onclick = () => { hi = +b.dataset.w; draw(); });
+      U.$$('.key-chip[data-fam]', f).forEach(b => b.onclick = () => { fam = fam === b.dataset.fam ? null : b.dataset.fam; draw(); });
+      U.$('#t-col').onclick = () => { colours = !colours; fam = null; draw(); };
       U.$('#t-syl').onclick = () => { syl = !syl; draw(); };
-      U.$('#t-sil').onclick = () => { sil = !sil; draw(); };
-      U.$('#t-clear').onclick = () => { hi = -1; syl = false; sil = false; draw(); };
+      const sy = U.$('#t-say', f); if (sy) sy.onclick = () => ARA.audio.say(FR.typo(sentence));
+      const sw = U.$('#t-sayw', f); if (sw) sw.onclick = () => ARA.audio.say(words[hi].word);
+      U.$('#t-clear').onclick = () => { hi = -1; syl = false; fam = null; draw(); };
       U.$('#t-close').onclick = () => f.classList.add('hidden');
     };
     f.classList.remove('hidden');
     draw();
   };
+
 
   // ---------- tutor drawer ----------
   let drawerFlag = false;
@@ -9675,11 +10153,15 @@ table.grid th.vert span { writing-mode: vertical-rl; transform: rotate(180deg); 
       <label>Speaking</label>${seg('speak', [0, 1, 2, 3], set.speak, ST.speakLabels)}
       <label>Vocabulary familiarity</label>${seg('vocab', [0, 1, 2], set.vocab, ST.vocabLabels)}
       <label>Number range: up to</label>${seg('numMax', ST.numRanges, set.numMax)}
+      <label>Lecture en couleurs (reading texts and the focus reader)</label><div class="seg wide" data-sounds>${[['sons', 'Couleurs des sons + lettres muettes'], ['muettes', 'Lettres muettes seulement'], ['off', 'Sans couleurs']].map(([v, l]) => `<button class="${(set.sounds || 'sons') === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('')}</div>
+      <label class="inline"><input type="checkbox" id="lv-voice" ${set.voice ? 'checked' : ''}> 🔊 Read-aloud in stories (« La lune en papier »): lets the child hear a sentence with the device’s French voice. Off = silent.</label>
       <div class="row"><label class="inline"><input type="radio" name="scope" value="today"> Just for today</label><label class="inline"><input type="radio" name="scope" value="profile" checked> Save to profile</label></div>
       <hr><label class="inline big"><input type="checkbox" id="lv-teach" ${db.tutor.teachAll ? 'checked' : ''}> Teaching override: open every location and activity</label>
       <label class="inline big"><input type="checkbox" id="lv-ws" ${db.tutor.showWorkshop ? 'checked' : ''}> Show the Atelier du tuteur (my own grammar practice)</label></div>`;
     const scope = () => (U.$('input[name=scope]:checked', el) || {}).value || 'profile';
     U.$$('.seg[data-set] button', el).forEach(b => b.onclick = () => { ST.applySettings(s, { [b.parentElement.dataset.set]: +b.dataset.v }, scope()); UI.go('tutor', { tab: 'levels' }); });
+    U.$$('[data-sounds] button', el).forEach(b => b.onclick = () => { ST.applySettings(s, { sounds: b.dataset.v }, scope()); UI.go('tutor', { tab: 'levels' }); });
+    U.$('#lv-voice', el).onchange = (e) => { ST.applySettings(s, { voice: e.target.checked }, 'profile'); };
     U.$$('[data-preset]', el).forEach(b => b.onclick = () => { const p = ST.presets[b.dataset.preset]; ST.applySettings(s, { read: p.read, speak: p.speak, vocab: p.vocab, numMax: p.numMax }, scope()); UI.go('tutor', { tab: 'levels' }); });
     const c = U.$('#lv-clear', el); if (c) c.onclick = () => { s.progress.current.today = null; ST.save(); UI.go('tutor', { tab: 'levels' }); };
     U.$('#lv-teach', el).onchange = (e) => { db.tutor.teachAll = e.target.checked; ST.save(); };

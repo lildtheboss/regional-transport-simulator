@@ -135,7 +135,7 @@
         else qhtml = `<p class="q">${U.esc(FR.typo(q.q))}</p>` + W.options(q.kind === 'vf' ? ['Vrai', 'Faux'] : q.opts, 'text');
       } else qhtml = `<p class="q">Bravo ! Tu as répondu à toutes les questions.</p>`;
       const sents = ARA.phonics.sentences(t.text);
-      const passage = `<div class="passage ${st.showText ? '' : 'collapsed'}">${t.title ? `<h3>${U.esc(t.title)}</h3>` : ''}<div class="readtext">${sents.map((s, i) => `<span class="sent ${q && q.kind === 'evidence' ? 'ev' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${U.esc(FR.typo(s))}</span>`).join(' ')}</div></div>`;
+      const passage = `<div class="passage ${st.showText ? '' : 'collapsed'}">${t.title ? `<h3>${U.esc(t.title)}</h3>` : ''}<div class="readtext rt-${W.soundMode()}">${sents.map((s, i) => `<span class="sent ${q && q.kind === 'evidence' ? 'ev' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${W.soundLine(s)}</span>`).join(' ')}</div></div>`;
       el.innerHTML = `<div class="questions">${t.pic ? `<div class="q-pic">${W.storyScene(api.resolveScene(t.pic), api.student, api.ls)}</div>` : ''}` +
         `<button class="toggle-text small">${st.showText ? 'Cacher le texte' : 'Relire le texte'}</button>${passage}` +
         `<div class="qbox"><div class="round-dots">${t.qs.map((_, i) => `<span class="${i < st.i ? 'on' : i === st.i ? 'cur' : ''}"></span>`).join('')}</div>${qhtml}</div></div>`;
@@ -171,7 +171,7 @@
       return { ev: ev, order: order, slots: ev.map(() => null) };
     },
     render(el, step, st, api) {
-      const card = (i) => { const e = st.ev[i]; return `<div class="seq-pic">${e.scene ? W.storyScene(api.resolveScene(e.scene), api.student, api.ls) : W.pic(e.pic)}</div>${api.b > 0 || !e.scene ? `<div class="seq-cap">${U.esc(FR.typo(e.cap))}</div>` : ''}`; };
+      const card = (i) => { const e = st.ev[i]; return `<div class="seq-pic">${e.scene ? W.storyScene(api.resolveScene(e.scene), api.student, api.ls) : W.pic(e.pic)}</div>${api.b > 0 || !e.scene ? `<div class="seq-cap rt-${W.soundMode()}">${W.soundLine(e.cap)}</div>` : ''}`; };
       el.innerHTML = `<div class="sequence"><div class="slots">${st.slots.map((s, k) => `<div class="slot" data-k="${k}"><span class="num">${k + 1}</span>${s != null ? `<div class="seq-card placed" data-i="${s}">${card(s)}</div>` : ''}</div>`).join('')}</div>` +
         `<div class="seq-bank">${st.order.filter(i => st.slots.indexOf(i) < 0).map(i => `<div class="seq-card" data-i="${i}">${card(i)}</div>`).join('')}</div>` +
         `<button class="btn check">Vérifie</button></div>`;

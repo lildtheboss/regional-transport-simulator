@@ -59,8 +59,8 @@ Object.keys(CJ.verbs).forEach(v => Object.keys(CJ.tenses).forEach(t => [0, 1, 2,
 ARA.atelier.topics.forEach(t => ok(t.intro && t.how, 'atelier topic ' + t.id));
 
 // ---------- 3. Curriculum structure ----------
-eq(CUR.units.length, 7, 'seven units (unit 7: On parle pour de vrai !)');
-eq(CUR.lessons.length, 30, '30 lessons');
+eq(CUR.units.length, 8, 'eight units (7: On parle pour de vrai ! · 8: Lire à deux)');
+eq(CUR.lessons.length, 32, '32 lessons');
 const TYPES = Object.keys(ARA.acts);
 const titles = new Set(), missions = new Set();
 CUR.units.filter(u => u.n <= 6).forEach(u => {
@@ -83,7 +83,7 @@ CUR.lessons.forEach(l => {
   // every band has authored reading in at least one step (texts differ by band)
   const bt = {};
   l.steps.forEach(s => { ['cap', 'texts', 'clues', 'routes', 'rounds', 'sentences', 'events', 'lists'].forEach(k => { if (s[k]) ['k', 'g1', 'g2', 'g3'].forEach(b => { if (s[k][b]) bt[b] = (bt[b] || 0) + 1; }); }); });
-  ['k', 'g1', 'g2', 'g3'].forEach(b => ok(bt[b] >= 2, l.id + ' authored reading for band ' + b + ' (' + (bt[b] || 0) + ')'));
+  if (!l.story) ['k', 'g1', 'g2', 'g3'].forEach(b => ok(bt[b] >= 2, l.id + ' authored reading for band ' + b + ' (' + (bt[b] || 0) + ')'));  // a story is one text for everyone
 });
 
 // ---------- 4. Every spec in the content is drawable and consistent with the lexicon ----------
@@ -369,6 +369,64 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   const ctx = { rng: U.rng(9), set: { read: 1, vocab: 1, numMax: 20 }, band: 'g1', b: 1, tier: 1, numMax: 20, opt: {} };
   const qs = RC.questions(kid, ctx, 8);
   ok(qs.length >= 8 && qs.every(q => (q.opts && q.ans >= 0 && q.ans < q.opts.length) || (q.textOpts && q.textOpts[q.ans] === q.right)), 'race questions: enough of them, each with a valid answer');
+}
+
+// ---- sound colours (lecture en couleurs) ----
+{
+  const PH = ARA.phonics;
+  const flat = (w, n) => PH.sounds(w, n).map(g => g[0] + ':' + g[1]).join(' ');
+  const has = (w, piece, n) => PH.sounds(w, n).some(g => g[0] === piece[0] && g[1] === piece[1]);
+  ok(PH.sounds('bateau').map(g => g[0]).join('') === 'bateau', 'segments put the word back together');
+  ok(has('bateau', ['eau', 'oh']), 'eau is one sound: ' + flat('bateau'));
+  ok(has('enfants', ['ts', '_']) || has('enfants', ['s', '_']), 'final -s is silent: ' + flat('enfants'));
+  ok(has('jouent', ['ent', '_']), 'verb ending -ent is silent: ' + flat('jouent'));
+  ok(has('attend', ['d', '_']), 'final d is silent: ' + flat('attend'));
+  ok(has('avec', ['c', 'k']), 'final c is hard, not silent or soft: ' + flat('avec'));
+  ok(!has('public', ['c', 's']), 'final c in public is not soft');
+  ok(has('fille', ['ll', 'j']) || has('fille', ['ill', 'j']), '-ille sounds like y: ' + flat('fille'));
+  ok(has('et', ['t', '_']), 'et: the t is silent');
+  ok(has('les', ['s', 'z'], 'enfants'), 'liaison: les enfants → z: ' + flat('les', 'enfants'));
+  ok(has('les', ['s', '_'], 'bateaux'), 'no liaison before a consonant');
+  ok(PH.sounds('l’école').map(g => g[0]).join('') === 'l’école', 'elided words keep the apostrophe');
+  const html = PH.soundHtml('lampe', '');
+  ok(/ph-mute/.test(html) && /ph-c/.test(html), 'soundHtml marks coloured sounds and silent letters');
+  ok(Object.keys(ARA.soundChart).every(id => ARA.soundFamilies[id]), 'every chart sound has a colour family');
+  // every word of every story is coded, and the letters always add back up
+  const bad = [];
+  ARA.curriculum.lessons.filter(l => l.story).forEach(l => l.steps.forEach(s => {
+    const text = s.chapter ? s.chapter.lines.join(' ') : '';
+    text.split(/[\s,.;:!?«»—–()]+/).filter(w => /[a-zàâçéèêëîïôûùüœ]/i.test(w)).forEach(w => {
+      const lw = w.toLowerCase(), seg = PH.sounds(lw, '');
+      if (seg.map(g => g[0]).join('') !== lw) bad.push(w);
+    });
+  }));
+  ok(bad.length === 0, 'story words are fully coded: ' + bad.slice(0, 6).join(', '));
+}
+
+// ---- « La lune en papier » story mission ----
+{
+  const lune = ARA.curriculum.lessons.filter(l => /^u8l/.test(l.id));
+  ok(lune.length === 2, 'La lune en papier: two missions');
+  const chs = [].concat(...lune.map(l => l.steps.filter(s => s.type === 'chapitre')));
+  ok(chs.length === 8, 'eight chapters (' + chs.length + ')');
+  chs.forEach(s => {
+    const C = s.chapter;
+    ok(C.lines.length === 4 && C.tasks.length === 4 && C.replay && C.title, s.id + ': four lines, four tasks, a replay');
+    C.tasks.forEach((t, i) => {
+      if (t[0] === 'sound') {
+        const right = t[3].split('|')[0];
+        ok(t[2].replace(/_+/, right) === t[1], s.id + ' task ' + i + ': the right letters complete the word (' + t[2] + ' + ' + right + ' = ' + t[1] + ')');
+        ok(new Set(t[3].split('|')).size === t[3].split('|').length && t[4], s.id + ' task ' + i + ': distinct choices and a hint');
+        ok(C.lines[i].toLowerCase().includes(t[1].toLowerCase()), s.id + ' task ' + i + ': the word is in its sentence');
+      } else if (t[0] === 'word' || t[0] === 'link') {
+        ok(t[2].split('|').length === 3 && t[3], s.id + ' task ' + i + ': three choices and a hint');
+      } else ok((t[0] === 'voice' || t[0] === 'act') && t[1] && t[2], s.id + ' task ' + i + ': prompt and instruction');
+    });
+  });
+  lune.forEach(l => {
+    const qz = l.steps.find(s => /^quiz/.test(s.id));
+    ok(qz && qz.texts.all[0].qs.length >= 5, l.id + ' has a quiz');
+  });
 }
 
 console.log(`\n${checks} checks, ${fails} failures`);

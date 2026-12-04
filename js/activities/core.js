@@ -37,9 +37,19 @@
 
   /* Reading text: each sentence is tappable to open the focus reader (tutor phonics tools).
      Returns HTML. */
+  /* Reading text: every word is sound-coded (coloured letter groups, silent letters red and crossed out) like
+     « La lune en papier ». The child's setting (Tutor › Levels › Lecture en couleurs) picks the layer:
+     rt-sons (colours + silent letters), rt-muettes (silent letters only), rt-off (plain). */
+  W.soundMode = function () { const s = ARA.store && ARA.store.active(); const v = s && ARA.store.effective(s).sounds; return v || 'sons'; };
+  W.soundLine = function (sentence) {
+    const toks = ARA.phonics.tokens(FR.typo(sentence));
+    const words = toks.filter(t => t.word);
+    let k = -1;
+    return toks.map(t => { if (t.space) return t.space; if (t.punct) return U.esc(t.punct); k++; const nx = words[k + 1] ? words[k + 1].word : null; return ARA.phonics.soundHtml(t.word, nx); }).join('');
+  };
   W.readText = function (text, cls) {
     const sents = ARA.phonics.sentences(text);
-    return `<div class="readtext ${cls || ''}">` + sents.map((s, i) => `<span class="sent" data-sent="${U.esc(s)}" role="button" tabindex="0">${U.esc(FR.typo(s))}</span>`).join(' ') + `</div>`;
+    return `<div class="readtext rt-${W.soundMode()} ${cls || ''}">` + sents.map((s, i) => `<span class="sent" data-sent="${U.esc(s)}" role="button" tabindex="0">${W.soundLine(s)}</span>`).join(' ') + `</div>`;
   };
   W.bindReadText = function (rootEl) {
     U.$$('.sent', rootEl).forEach(s => s.addEventListener('click', (e) => { e.stopPropagation(); ARA.ui.openFocus(s.dataset.sent); }));
@@ -112,6 +122,7 @@
     sc = sc || {};
     let s = A.background(sc.bg || 'place');
     if (sc.weather) s += A.weather(sc.weather);
+    if (sc.svg) s += sc.svg; // raw props drawn behind the people (e.g. the story stage props)
     const ppl = sc.people || [];
     const n = ppl.length;
     ppl.forEach((p, i) => {
