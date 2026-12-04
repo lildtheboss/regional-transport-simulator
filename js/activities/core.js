@@ -40,16 +40,22 @@
   /* Reading text: every word is sound-coded (coloured letter groups, silent letters red and crossed out) like
      « La lune en papier ». The child's setting (Tutor › Levels › Lecture en couleurs) picks the layer:
      rt-sons (colours + silent letters), rt-muettes (silent letters only), rt-off (plain). */
-  W.soundMode = function () { const s = ARA.store && ARA.store.active(); const v = s && ARA.store.effective(s).sounds; return v || 'sons'; };
+  /* ctx 'quiz' (La course / Le grand quiz questions): plain text unless the tutor turned on
+     « Sound colours in quizzes » for this child (Tutor › Levels; off by default). */
+  W.soundMode = function (ctx) {
+    const s = ARA.store && ARA.store.active(); const set = s ? ARA.store.effective(s) : {};
+    if (ctx === 'quiz' && !set.quizSounds) return 'off';
+    return set.sounds || 'sons';
+  };
   W.soundLine = function (sentence) {
     const toks = ARA.phonics.tokens(FR.typo(sentence));
     const words = toks.filter(t => t.word);
     let k = -1;
     return toks.map(t => { if (t.space) return t.space; if (t.punct) return U.esc(t.punct); k++; const nx = words[k + 1] ? words[k + 1].word : null; return ARA.phonics.soundHtml(t.word, nx); }).join('');
   };
-  W.readText = function (text, cls) {
+  W.readText = function (text, cls, ctx) {
     const sents = ARA.phonics.sentences(text);
-    return `<div class="readtext rt-${W.soundMode()} ${cls || ''}">` + sents.map((s, i) => `<span class="sent" data-sent="${U.esc(s)}" role="button" tabindex="0">${W.soundLine(s)}</span>`).join(' ') + `</div>`;
+    return `<div class="readtext rt-${W.soundMode(ctx)} ${cls || ''}">` + sents.map((s, i) => `<span class="sent" data-sent="${U.esc(s)}" role="button" tabindex="0">${W.soundLine(s)}</span>`).join(' ') + `</div>`;
   };
   W.bindReadText = function (rootEl) {
     U.$$('.sent', rootEl).forEach(s => s.addEventListener('click', (e) => { e.stopPropagation(); ARA.ui.openFocus(s.dataset.sent); }));

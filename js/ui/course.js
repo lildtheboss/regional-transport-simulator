@@ -157,7 +157,7 @@
     if (!R.q) { R.q = RC.makeQ(s, R.step, R.rng, R.set, R.recent); R.recent.push({ type: R.q.type, text: R.q.text }); }
     const q = R.q;
     const opts = q.textOpts ? `<div class="agree-pic">${W.pic(q.pic)}</div>` + W.options(q.textOpts, 'text') : W.options(q.opts);
-    box.innerHTML = `<div class="readtext-wrap">${W.readText(q.text, 'big')}</div>${opts}`;
+    box.innerHTML = `<div class="readtext-wrap">${W.readText(q.text, 'big', 'quiz')}</div>${opts}`;
     R.qStart = Date.now();
     U.$$('.opt', box).forEach(bt => bt.addEventListener('click', () => answer(s, q, +bt.dataset.i, bt)));
     const lv = U.$('#c-level'); if (lv) lv.textContent = stars(R.step);

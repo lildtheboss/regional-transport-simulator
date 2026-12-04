@@ -113,6 +113,18 @@ const MONITOR = () => {
   await p.click('#c-start'); await p.waitForTimeout(150);
   ok(await p.evaluate(() => ARA.store.active().race.tickets) === 0, 'the quiz uses a ticket like a race');
   ok(await p.locator('.track, #c-count, #c-pause').count() === 0 && await p.locator('.quiz-bar').count() === 1 && await p.locator('#race-q .opt').count() > 1, 'straight to the first question: no track, no countdown, a progress bar');
+  ok(await p.locator('#race-q .readtext.rt-off').count() === 1 && await p.evaluate(() => { const rt = document.querySelector('#race-q .readtext'); const ink = getComputedStyle(rt).color; return [...rt.querySelectorAll('.ph-c, .ph-mute')].every(e => getComputedStyle(e).color === ink && !getComputedStyle(e).textDecorationLine.includes('line-through')); }), 'sound colours are off by default in quiz questions');
+  await p.evaluate(() => { ARA.ui.go('tutor', { tab: 'levels' }); });
+  ok(await p.locator('#lv-quizsounds').count() === 1 && !(await p.locator('#lv-quizsounds').isChecked()), 'tutor Levels: « Sound colours in quizzes » toggle, unchecked by default');
+  await p.check('#lv-quizsounds');
+  ok(await p.evaluate(() => ARA.store.active().settings.quizSounds) === true, 'turning it on is saved for this child');
+  await p.evaluate(() => ARA.ui.go('course')); await p.waitForTimeout(150);
+  ok(await p.locator('#race-q .readtext.rt-sons').count() === 1, 'turned on: the quiz question is in sound colours');
+  await p.evaluate(() => { ARA.ui.go('tutor', { tab: 'levels' }); }); await p.uncheck('#lv-quizsounds');
+  await p.evaluate(() => ARA.ui.go('course')); await p.waitForTimeout(150);
+  ok(await p.locator('#race-q .readtext.rt-off').count() === 1, 'turned off again: plain text');
+  ok(await p.evaluate(() => { const s = ARA.store.active(); ARA.ui.startLesson('u1l1', { fresh: true, noReview: true }); const c = ARA.ui.context(); const i = c.steps.findIndex(x => /story|pick|questions/.test(x.type) && document); ARA.ui.jump(i); const on = !!document.querySelector('.readtext.rt-sons'); return on; }), 'lessons keep their own sound-colour setting');
+  await p.evaluate(() => ARA.ui.go('course')); await p.waitForTimeout(150);
   await answer(false);
   ok((await state()).asked === 1 && (await state()).right === 0, 'a wrong answer: the question stays');
   for (let k = 0; k < 20 && (await state()).phase === 'race' && (await state()).right < (await state()).need; k++) await answer(true);

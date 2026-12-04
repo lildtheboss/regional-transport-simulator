@@ -4,9 +4,12 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '1.7.1';
+  ARA.VERSION = '1.7.2';
   ARA.RELEASED = '2026-12-04';
   ARA.CHANGELOG = [
+    { v: '1.7.2', date: '2026-12-04',
+      fr: ['Dans le quiz et la course, les questions sont écrites en noir.'],
+      en: ['New toggle in Tutor settings › Levels: « 🎨 Sound colours in quizzes », per child (profile or just for today). Off by default, so the La course / Le grand quiz questions are plain black text. Turned on, they use the child’s « Lecture en couleurs » style (sound colours + silent letters, or silent letters only). Lessons and stories are unchanged and keep following « Lecture en couleurs ».'] },
     { v: '1.7.1', date: '2026-12-04',
       fr: ['Pas envie de voitures ? La course peut devenir un quiz 🧠.'],
       en: ['Tutor settings › Levels › « La course »: choose 🏁 Car race or 🧠 Just a quiz, per child (profile or just for today). The quiz has no cars, no neighbours and no countdown: the child picks a difficulty, taps « Commencer le quiz », answers the same questions (same ★ ladder, same spaced-review items) with a progress bar, and gets a medal: 🥇 for 80 %+ right the first time, 🥈 for 50 %+, 🥉 otherwise; prizes are the same as 1st/2nd/3rd place. It uses the same tickets. The home tile, the mission-end button and Mon personnage say « Le quiz » instead of « La course ». A quiz is logged separately and does not change the race neighbours’ speed.'] },
