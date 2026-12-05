@@ -20,7 +20,7 @@
     u3l2: ['Mamie Jo a une liste.', 'Mamie Jo veut faire une soupe. Elle a une liste… mais son panier est vide !'],
     u3l3: ['Il manque quelque chose !', 'Inès regarde son panier, puis sa liste. Oh non ! Il manque quelque chose…'],
     u3l4: ['C’est toi qui vends !', 'Monsieur Karim doit partir. Qui va vendre au marché ? C’est toi !'],
-    u4l1: ['Quel temps fait-il ?', 'Aujourd’hui, il fait beau. Mais demain ? Sami ne sait pas quoi porter !'],
+    u4l1: ['Quel temps fait-il ?', 'Aujourd’hui, il fait beau. Mais demain ? Sami ne sait pas ce qu’il faut porter !'],
     u4l2: ['Sami oublie tout !', 'Les amis partent bientôt. Mais Sami ne trouve pas ses affaires…'],
     u4l3: ['Inès sort aujourd’hui.', 'Inès a un grand programme aujourd’hui. Mais quel temps va-t-il faire ?'],
     u4l4: ['Il y a une place vide.', 'Mamie Jo a un mur de cartes postales. Il y a une place vide… pour ta carte !'],

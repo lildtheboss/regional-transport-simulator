@@ -693,6 +693,15 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   Object.values(ARA.continuity.tease).forEach(t => texts.push(...t));
   texts.push('Où en étions-nous ?', 'La dernière fois', 'Tu te souviens ?', 'Et maintenant…', 'On y va !', 'On continue la mission !', 'Essaie encore !', 'Vrai', 'Faux');
   CUR.lessons.forEach(l => { if (l.quest) texts.push('On continue la mission : ' + l.quest.goal[1]); });
+  // DUMP_TEXTS=file: every child-facing text, one per line (for a LanguageTool pass), plus every « J’écris » sentence
+  if (process.env.DUMP_TEXTS) {
+    const out = texts.filter(Boolean).map(t => FRR.typo(String(t)).replace(/\s+/g, ' ').trim());
+    const banks = Object.values(ARA.expression.banks).concat(CUR.adventures.map(l => (l.steps.find(s => s.bank) || {}).bank).filter(Boolean));
+    const cap1 = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+    banks.forEach(bk => bk.who.forEach(w => bk.does.forEach(d => { out.push(FRR.typo(w + ' ' + d.k + '.'));
+      bk.what.forEach(o => { out.push(FRR.typo(w + ' ' + d.v + ' ' + o + '.')); bk.where.forEach(wh => { out.push(FRR.typo(w + ' ' + d.v + ' ' + o + ' ' + wh + '.')); bk.why.forEach(y => out.push(FRR.typo(cap1(w) + ' ' + d.v + ' ' + o + ' ' + wh + ' ' + y + '.'))); }); }); })));
+    require('fs').writeFileSync(process.env.DUMP_TEXTS, [...new Set(out)].join('\n') + '\n');
+  }
   const noCard = {}; let nw = 0;
   texts.filter(Boolean).forEach(t => PH.sentences(FRR.typo(t)).forEach(sn => { const ws = GL.tokens(sn).filter(x => x.w).map(x => x.w); ws.forEach((w, i) => { nw++; const m = GL.meaning(ws, i); if (!m || !m.en) noCard[w.toLowerCase()] = 1; }); }));
   ok(Object.keys(noCard).length === 0, nw + ' tappable words all have an English card' + (Object.keys(noCard).length ? ' (missing: ' + Object.keys(noCard).slice(0, 400).join(', ') + ')' : ''));

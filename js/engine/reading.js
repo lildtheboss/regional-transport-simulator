@@ -489,7 +489,7 @@
     if (rung === 1) return { q: 'Où faut-il chercher ?', a: P(a[0]), b: P(flip), en: 'A phrase. Hide a flashcard there first; the child reads and looks in that place.' };
     if (rung === 2) return { q: 'Où faut-il chercher ?', a: 'Regarde ' + P(a[0]) + '.', b: 'Regarde ' + P(flip) + '.', en: 'The child reads the note and looks there for real. Then change one word and see whether they change where they look.' };
     if (rung === 3) return { q: 'Que faut-il faire ?', a: 'Prends une carte. Pose-la ' + P(a[0]) + '.', b: 'Prends une carte. Pose-la ' + P(flip) + '.', en: 'Two linked sentences: « la » is the card. The child does both actions.' };
-    return { q: 'Où est la surprise ?', a: 'La surprise n’est pas sur la table. Elle est sous ce qui sert à s’asseoir.', b: 'La surprise n’est pas sous la chaise. Elle est sur l’objet où l’on mange.', en: 'An inference: « where you sit » = the chair (then « where you eat » = the table). Ask which words helped.' };
+    return { q: 'Où est la surprise ?', a: 'La surprise n’est pas sur la table. Elle est sous ce qui sert à s’asseoir.', b: 'La surprise n’est pas sous la chaise. Elle est sur le meuble où l’on mange.', en: 'An inference: « where you sit » = the chair (then « where you eat » = the table). Ask which words helped.' };
   };
 
   // ---------- weave reading into every lesson (called by curriculum.addUnit) ----------

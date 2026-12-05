@@ -1328,9 +1328,12 @@ th.sk-h, td.sk-c { border-left: 2px solid #c9c2d6; }
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.8.0';
+  ARA.VERSION = '2.8.1';
   ARA.RELEASED = '2026-12-05';
   ARA.CHANGELOG = [
+    { v: '2.8.1', date: '2026-12-05',
+      fr: ['Des petites corrections de français.'],
+      en: ['A LanguageTool pass (open-source French grammar checker) over every child-facing text added in 2.3–2.8: the stories and their questions, the cliffhangers, the scenes, the seasonal adventures, the pause, and every sentence « J’écris » can build (about 12,000 lines). Fixed: « savoir quoi porter / quoi mettre » → « savoir ce qu’il faut porter / mettre » (« Sami ne sait pas ce qu’il faut porter ! », « Tu sais ce qu’il faut porter. », « Comment sais-tu ce qu’il faut mettre dans les bols ? »), and « l’objet où l’on mange » → « le meuble où l’on mange ». The other flags were checked by hand and are correct (Moustache is a male cat, « Ouaf ! », numbers written as digits in math, word tiles in lower case).'] },
     { v: '2.8.0', date: '2026-12-05',
       fr: ['Il neige ! Une petite aventure t’attend : Jour de neige.', 'Pause : on peut bouger ou respirer.', 'Des cases plus grandes sur le téléphone.'],
       en: ['Seasonal mini-adventures (about 20 minutes each), outside the mission path: « Jour de neige » (1 Dec – 15 Mar: get dressed for the snow, build the biggest snowman with Sami), « L’Halloween du quartier » (15 Oct – 5 Nov: a costume, the pumpkin, « Des bonbons ou un sort ! », nothing scary) and « Mardi gras » (20 Jan – 10 Mar: Mamie Jo’s crêpes and the masked parade). In season, a tile on the home screen opens it; Tutor › Missions opens any of them at any time. Each one has a story, a speaking moment, story order, a reading at the child’s level (two tries per question) and « J’écris » with its own words. Playing one never changes ▶ Jouer, the map or unlocking. New pictures: pumpkin, snowman, candy, mask, crêpe, snowflake, sled, crown.',
@@ -6519,7 +6522,7 @@ th.sk-h, td.sk-c { border-left: 2px solid #c9c2d6; }
     if (rung === 1) return { q: 'Où faut-il chercher ?', a: P(a[0]), b: P(flip), en: 'A phrase. Hide a flashcard there first; the child reads and looks in that place.' };
     if (rung === 2) return { q: 'Où faut-il chercher ?', a: 'Regarde ' + P(a[0]) + '.', b: 'Regarde ' + P(flip) + '.', en: 'The child reads the note and looks there for real. Then change one word and see whether they change where they look.' };
     if (rung === 3) return { q: 'Que faut-il faire ?', a: 'Prends une carte. Pose-la ' + P(a[0]) + '.', b: 'Prends une carte. Pose-la ' + P(flip) + '.', en: 'Two linked sentences: « la » is the card. The child does both actions.' };
-    return { q: 'Où est la surprise ?', a: 'La surprise n’est pas sur la table. Elle est sous ce qui sert à s’asseoir.', b: 'La surprise n’est pas sous la chaise. Elle est sur l’objet où l’on mange.', en: 'An inference: « where you sit » = the chair (then « where you eat » = the table). Ask which words helped.' };
+    return { q: 'Où est la surprise ?', a: 'La surprise n’est pas sur la table. Elle est sous ce qui sert à s’asseoir.', b: 'La surprise n’est pas sous la chaise. Elle est sur le meuble où l’on mange.', en: 'An inference: « where you sit » = the chair (then « where you eat » = the table). Ask which words helped.' };
   };
 
   // ---------- weave reading into every lesson (called by curriculum.addUnit) ----------
@@ -10215,7 +10218,7 @@ unique=only|unité=unit|uns=ones|utilise=uses|vendredi=Friday|vent=wind|ventes=s
 vérité=truth|yards=yards|âge=age|écrasée=squashed|éliminé=ruled out|étale=spreads out|étiquettes=labels|neuves=new|neuve=new|neufs=new|longues=long|longue=long|oreilles=ears|surprise=surprise|rentrée=back to school
 quels=which|quelles=which|quel=which|quelle=which|sac=bag|frigo=fridge|goûter=snack|biscuit=biscuit|biscuits=biscuits|stylo=pen|manger=to eat|jouer=to play|cahier=notebook|été=summer|très=very|frère=brother|fête=party
 tête=head|fenêtre=window|petit=little|lit=bed|trois=three|noir=black|jaune=yellow|gâteau=cake|enfant=child|jardin=garden|main=hand|maison=house|lait=milk|lune=moon|écrit=written|texte=text|phrase=sentence|mot=word|mots=words
-lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|touche=tap|sens=meaning|choisis=choose|ici=here|aidé=helped|dit=says|manque=is missing|faux=false|vrai=true|indice=clue
+lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|touche=tap|sens=meaning|choisis=choose|ici=here|aidé=helped|dit=says|manque=is missing|faux=false|vrai=true|indice=clue|meuble=piece of furniture
 neigé=snowed|nez=nose|gros=big|énorme=huge|glace=ice cream|fondre=to melt|boule=ball|amusant=fun|lance=throws|costume=costume|tournée=round (going door to door)|visage=face|préparent=get ready|ronds=round|brillé=shone|rient=laugh|santé=health|fâchés=angry|gras=fat (Mardi gras = Shrove Tuesday)|défile=marches in the parade|casse=breaks|poêle=frying pan|sucre=sugar|tambour=drum|tradition=tradition|chanson=song|respire=breathe|deuxième=second|premier=first|dernier=last|fin=end|lis=read|écoute=listen|dis-le=say it|dis=say|oncle=uncle|organise=organises`;
   const K = ARA.glossKids = {};
   T.split(/[|\n]/).forEach(x => { const i = x.indexOf('='); if (i > 0) K[x.slice(0, i).trim().replace(/’/g, '\'')] = x.slice(i + 1).trim(); });
@@ -12743,7 +12746,7 @@ neigé=snowed|nez=nose|gros=big|énorme=huge|glace=ice cream|fondre=to melt|boul
     story: {
       k: { text: 'Les animaux ont faim. Tu as préparé les bols.', qs: [pic('Qui a mal au poignet ?', ['leo', 'sami', 'karim']), pic('Qu’est-ce que le lapin mange ?', ['carotte', 'os', 'poisson:bleu'])] },
       g1: { text: 'C’est l’heure du repas. Léo a mal au poignet. Tu lis le tableau et tu prépares les bols. Le lapin saute de joie !', qs: [lit('Qui a mal ?', ['Léo.', 'Le lapin.', 'Inès.']), vf('Le lapin est triste à la fin.', false)] },
-      g2: { text: 'C’est l’heure du repas au refuge, mais Léo a mal au poignet. Il ne peut pas préparer les bols. Tu lis le tableau des repas et tu remplis chaque bol. Tous les animaux mangent, et le lapin saute de joie.', qs: [lit('Comment sais-tu quoi mettre dans les bols ?', ['Le tableau des repas le dit.', 'Le chien le dit.', 'Personne ne le dit.']), inf('Pourquoi Léo a-t-il besoin de toi ?', ['Il ne peut pas utiliser sa main.', 'Il est au marché.', 'Il dort.'])] },
+      g2: { text: 'C’est l’heure du repas au refuge, mais Léo a mal au poignet. Il ne peut pas préparer les bols. Tu lis le tableau des repas et tu remplis chaque bol. Tous les animaux mangent, et le lapin saute de joie.', qs: [lit('Comment sais-tu ce qu’il faut mettre dans les bols ?', ['Le tableau des repas le dit.', 'Le chien le dit.', 'Personne ne le dit.']), inf('Pourquoi Léo a-t-il besoin de toi ?', ['Il ne peut pas utiliser sa main.', 'Il est au marché.', 'Il dort.'])] },
       g3: { text: 'C’est l’heure du repas au refuge. Léo a mal au poignet, alors il ne peut pas porter les sacs de croquettes. Il te montre le tableau : chaque animal a son repas et sa quantité. Tu lis bien et tu remplis chaque bol. Bientôt, tous les animaux mangent, et le lapin saute de joie.', qs: [lit('Qu’est-ce qu’on lit sur le tableau ?', ['Le repas et la quantité de chaque animal.', 'Le nom des visiteurs.', 'La météo.']), ev('Quelle phrase dit pourquoi Léo ne peut pas porter les sacs ?', 'C’est l’heure'), inf('Qu’est-ce qui arriverait sans le tableau ?', ['Les animaux pourraient avoir le mauvais repas.', 'Le refuge fermerait.', 'Il neigerait.'])] } } };
 
   Q.u2l3 = { goal: ['Trouve Pompon !', 'Lis le petit mot d’Inès et trouve son lapin, Pompon.'],
@@ -12803,12 +12806,12 @@ neigé=snowed|nez=nose|gros=big|énorme=huge|glace=ice cream|fondre=to melt|boul
 
   // ======================================================= UNIT 4 — Sortir avec Sami
   Q.u4l1 = { goal: ['Prépare Sami pour la semaine !', 'Le temps change chaque jour : aide Sami à choisir ses vêtements.'],
-    pieces: { tri: 'Les vêtements sont triés.', lire: 'Tu as lu la météo.', parle: 'Tu sais quoi porter.', maths: 'Le temps et l’heure sont trouvés.', fin: 'Ta phrase météo est prête.' },
+    pieces: { tri: 'Les vêtements sont triés.', lire: 'Tu as lu la météo.', parle: 'Tu sais ce qu’il faut porter.', maths: 'Le temps et l’heure sont trouvés.', fin: 'Ta phrase météo est prête.' },
     end: 'Sami est prêt pour chaque temps !',
     story: {
       k: { text: 'Il pleut. Sami a un parapluie.', qs: [pic('Qui as-tu aidé ?', ['sami', 'lila', 'karim']), pic('Qu’est-ce qu’on prend quand il pleut ?', ['parapluie:bleu', 'sandales:jaune', 'balle:rouge'])] },
       g1: { text: 'Sami veut jouer dehors. Lundi, il pleut. Mardi, il neige. Tu choisis ses vêtements chaque jour.', qs: [lit('Quel temps fait-il mardi ?', ['Il neige.', 'Il fait chaud.', 'Il pleut.']), vf('Sami veut rester à la maison.', false)] },
-      g2: { text: 'Sami veut jouer dehors toute la semaine. Mais le temps change chaque jour, et ses vêtements sont mélangés. Tu lis la météo et tu choisis ce qu’il faut porter. Sami est prêt pour la pluie, la neige et le soleil.', qs: [lit('Quel était le problème ?', ['Le temps change et les vêtements sont mélangés.', 'Sami est malade.', 'Il n’y a pas de parc.']), inf('Pourquoi lis-tu la météo d’abord ?', ['Pour savoir quoi porter.', 'Pour savoir l’heure.', 'Pour trouver un ami.'])] },
+      g2: { text: 'Sami veut jouer dehors toute la semaine. Mais le temps change chaque jour, et ses vêtements sont mélangés. Tu lis la météo et tu choisis ce qu’il faut porter. Sami est prêt pour la pluie, la neige et le soleil.', qs: [lit('Quel était le problème ?', ['Le temps change et les vêtements sont mélangés.', 'Sami est malade.', 'Il n’y a pas de parc.']), inf('Pourquoi lis-tu la météo d’abord ?', ['Pour savoir ce qu’il faut porter.', 'Pour savoir l’heure.', 'Pour trouver un ami.'])] },
       g3: { text: 'Sami regarde le panneau de la météo sur la place. Lundi, il pleut ; mardi, il neige ; vendredi, il fait chaud. Ses vêtements sont tous dans une grosse pile. Tu tries la pile et tu prépares une tenue pour chaque jour. Maintenant, Sami peut jouer dehors, quel que soit le temps.', qs: [lit('Où Sami lit-il la météo ?', ['Sur le panneau de la place.', 'Dans un livre.', 'Sur le frigo.']), ev('Quelle phrase dit le temps de la semaine ?', 'Lundi'), inf('Pourquoi prépare-t-on une tenue pour chaque jour ?', ['Parce que le temps change chaque jour.', 'Parce que Sami aime le rouge.', 'Parce que c’est la fête.'])] } } };
 
   Q.u4l2 = { goal: ['Remplis le sac !', 'Sami oublie toujours quelque chose : remplis son sac avec la liste.'],
@@ -13155,7 +13158,7 @@ neigé=snowed|nez=nose|gros=big|énorme=huge|glace=ice cream|fondre=to melt|boul
     u3l2: ['Mamie Jo a une liste.', 'Mamie Jo veut faire une soupe. Elle a une liste… mais son panier est vide !'],
     u3l3: ['Il manque quelque chose !', 'Inès regarde son panier, puis sa liste. Oh non ! Il manque quelque chose…'],
     u3l4: ['C’est toi qui vends !', 'Monsieur Karim doit partir. Qui va vendre au marché ? C’est toi !'],
-    u4l1: ['Quel temps fait-il ?', 'Aujourd’hui, il fait beau. Mais demain ? Sami ne sait pas quoi porter !'],
+    u4l1: ['Quel temps fait-il ?', 'Aujourd’hui, il fait beau. Mais demain ? Sami ne sait pas ce qu’il faut porter !'],
     u4l2: ['Sami oublie tout !', 'Les amis partent bientôt. Mais Sami ne trouve pas ses affaires…'],
     u4l3: ['Inès sort aujourd’hui.', 'Inès a un grand programme aujourd’hui. Mais quel temps va-t-il faire ?'],
     u4l4: ['Il y a une place vide.', 'Mamie Jo a un mur de cartes postales. Il y a une place vide… pour ta carte !'],

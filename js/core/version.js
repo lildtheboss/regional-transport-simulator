@@ -4,9 +4,12 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.8.0';
+  ARA.VERSION = '2.8.1';
   ARA.RELEASED = '2026-12-05';
   ARA.CHANGELOG = [
+    { v: '2.8.1', date: '2026-12-05',
+      fr: ['Des petites corrections de français.'],
+      en: ['A LanguageTool pass (open-source French grammar checker) over every child-facing text added in 2.3–2.8: the stories and their questions, the cliffhangers, the scenes, the seasonal adventures, the pause, and every sentence « J’écris » can build (about 12,000 lines). Fixed: « savoir quoi porter / quoi mettre » → « savoir ce qu’il faut porter / mettre » (« Sami ne sait pas ce qu’il faut porter ! », « Tu sais ce qu’il faut porter. », « Comment sais-tu ce qu’il faut mettre dans les bols ? »), and « l’objet où l’on mange » → « le meuble où l’on mange ». The other flags were checked by hand and are correct (Moustache is a male cat, « Ouaf ! », numbers written as digits in math, word tiles in lower case).'] },
     { v: '2.8.0', date: '2026-12-05',
       fr: ['Il neige ! Une petite aventure t’attend : Jour de neige.', 'Pause : on peut bouger ou respirer.', 'Des cases plus grandes sur le téléphone.'],
       en: ['Seasonal mini-adventures (about 20 minutes each), outside the mission path: « Jour de neige » (1 Dec – 15 Mar: get dressed for the snow, build the biggest snowman with Sami), « L’Halloween du quartier » (15 Oct – 5 Nov: a costume, the pumpkin, « Des bonbons ou un sort ! », nothing scary) and « Mardi gras » (20 Jan – 10 Mar: Mamie Jo’s crêpes and the masked parade). In season, a tile on the home screen opens it; Tutor › Missions opens any of them at any time. Each one has a story, a speaking moment, story order, a reading at the child’s level (two tries per question) and « J’écris » with its own words. Playing one never changes ▶ Jouer, the map or unlocking. New pictures: pumpkin, snowman, candy, mask, crêpe, snowflake, sled, crown.',
