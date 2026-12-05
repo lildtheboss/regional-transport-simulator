@@ -150,6 +150,7 @@
       const isLast = st.i === st.ps.length - 1, freshNext = !isLast && st.ps[st.i + 1].fresh;
       el.innerHTML = `<div class="math">${dots}<div class="m-stage">${pic}${tools}</div><div class="m-talk">` +
         (p.fresh && st.phase === 'q' ? `<p class="m-again">${W.words('Encore un, pour t’entraîner !')}</p>` : '') +
+        (solved && st.reveal ? `<p class="m-shown">${W.words('La réponse : ' + st.reveal)}</p>` : '') +
         (solved ? `<p class="m-cons">${W.words(p.cons)}</p>` : `<p class="m-intro">${W.words(p.intro)}</p>`) +
         (st.phase === 'next' ? (p.frame && st.lv >= 3 ? `<p class="m-say">${W.words('À l’oral :')}</p>` + W.frame(p.frame) : '') + `<button class="btn big m-next">${isLast ? 'Terminé !' : freshNext ? 'Encore un !' : 'Continuer'}</button>`
           : `<p class="q">${W.words(cur.q)}</p>` + (!ex && p.pics ? '' : `<button class="trad-btn" type="button">🔤 Traduire</button>`) + tiles) +
@@ -180,16 +181,26 @@
         if (!o.ok) {
           b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600);
           if (!ex) p.missed = true;
-          st.hint = o.hint || 'Regarde encore l’image.'; api.save();
-          api.wrong('Lis l’indice.'); api.rerender(); return;
+          st.hint = o.hint || 'Regarde encore l’image.';
+          if (W.spent(st, 'p' + st.i + (ex ? 'x' : ''))) {          // second miss: the answer is shown, then the story goes on
+            lock.done = true; U.$$('.opt', box).forEach(x => { x.disabled = true; });
+            const okI = cur.opts.findIndex(x => x.ok);
+            api.wrong('Lis l’indice.'); W.showAnswer(U.$('.opt[data-i="' + okI + '"]', box));
+            st.shown = (st.shown || 0) + 1; st.reveal = cur.opts[okI].t;
+            if (!ex && !p.fresh) { const f = MA.make(p.spec, api.rng, { numMax: st.numMax }); f.fresh = true; st.ps.splice(st.i + 1, 0, f); }
+            st.phase = (!ex && p.explain) ? 'explain' : 'next'; if (!ex) st.hint = '';
+            if (st.phase === 'next' && st.i === st.ps.length - 1) api.complete();
+            api.save(); api.later(() => api.rerender(), 1900); return;
+          }
+          api.save(); api.wrong('Lis l’indice.'); api.rerender(); return;
         }
-        lock.done = true; b.classList.add('right'); W.toast(true); st.hint = '';
+        lock.done = true; b.classList.add('right'); W.toast(true); st.hint = ''; st.reveal = '';
         if (!ex && p.missed && !p.fresh) { const f = MA.make(p.spec, api.rng, { numMax: st.numMax }); f.fresh = true; st.ps.splice(st.i + 1, 0, f); }
         st.phase = (!ex && p.explain) ? 'explain' : 'next';
         if (st.phase === 'next' && st.i === st.ps.length - 1) api.complete();
         api.save(); api.later(() => api.rerender(), 450);
       }));
-      U.$$('.m-next', box).forEach(b => b.addEventListener('click', () => { st.i++; st.phase = 'q'; st.m = blankState(); st.hint = ''; api.save(); api.rerender(); }));
+      U.$$('.m-next', box).forEach(b => b.addEventListener('click', () => { st.i++; st.phase = 'q'; st.m = blankState(); st.hint = ''; st.reveal = ''; api.save(); api.rerender(); }));
       if (st.phase === 'next' && st.i === st.ps.length - 1) api.complete();     // after a tutor « accept »
     },
     answers: (step, st) => { const p = st.ps[st.i]; return p ? p.say : []; },

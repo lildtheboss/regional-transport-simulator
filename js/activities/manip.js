@@ -41,7 +41,10 @@
             st.placed[it.id] = b.key; api.save();
             if (Object.keys(st.placed).length === st.items.length) { W.toast(true); api.complete(); } else W.toast(true);
             api.rerender();
-          } else { itEl.classList.add('wrong'); setTimeout(() => itEl.classList.remove('wrong'), 600); api.wrong(st.textCards ? 'Regarde le petit mot et la fin du mot.' : 'Regarde encore.'); }
+          } else {
+            itEl.classList.add('wrong'); setTimeout(() => itEl.classList.remove('wrong'), 600); api.wrong(st.textCards ? 'Regarde le petit mot et la fin du mot.' : 'Regarde encore.');
+            if (W.spent(st, 'i' + it.id)) { st.placed[it.id] = home.key; api.save(); W.showAnswer(null, 'Voici sa place : ' + home.label + '.'); if (Object.keys(st.placed).length === st.items.length) api.complete(); api.later(() => api.rerender(), 900); }
+          }
         }
       });
     },
@@ -99,7 +102,15 @@
         const res = ACT.dress.check(st);
         W.track(api, st, 'dress', ['det:outfit'].concat(st.need.map(n => 'n:' + n.t)).concat(st.need.filter(n => n.c).map(n => 'c:' + n.c)), res.ok);
         if (res.ok) { st.ok = true; if (step.save) api.setLs(step.save, st.worn.slice()); W.toast(true, res.msg || 'Bravo !'); api.complete(); api.rerender(); }
-        else api.wrong(res.msg);
+        else {
+          api.wrong(res.msg);
+          if (W.spent(st, 'dress')) {
+            const c = st.clue, worn = st.need.slice();
+            (c.any || []).forEach(grp => { if (!worn.some(w => grp.some(g => A.matches(w, g)))) { const g = A.parse(grp[0]); worn.push(st.wardrobe.find(w => A.matches(w, g)) || g); } });
+            st.worn = worn; st.ok = true; st.shown = true; if (step.save) api.setLs(step.save, st.worn.slice());
+            W.showAnswer(null, 'Voici une bonne tenue. Relis l’indice.'); api.complete(); api.later(() => api.rerender(), 300);
+          }
+        }
       });
     },
     check(st) {
@@ -171,6 +182,7 @@
             const extra = Object.keys(st.basket).find(t => !d.list.some(l => key(l) === t));
             const wrong = d.list.find(l => (st.basket[key(l)] || 0) !== l.n);
             api.wrong(extra ? 'Est-ce que c’est sur la liste ?' : wrong && (st.basket[key(wrong)] || 0) > wrong.n ? 'Il y en a trop. Compte encore.' : 'Il en manque. Compte encore.');
+            if (W.spent(st, 'list')) { st.basket = {}; d.list.forEach(l => { st.basket[key(l)] = l.n; }); st.shown = true; if (step.save) api.setLs(step.save, d.list.map(l => Object.assign({ t: l.t, n: l.n }, l.c ? { c: l.c } : {}))); W.showAnswer(null, 'Voici le bon panier. Compte avec ton tuteur.'); api.complete(); api.later(() => api.rerender(), 300); }
           }
         });
         return;
@@ -185,7 +197,10 @@
           if (lock.done || st.i !== round) return;
           W.track(api, st, 'c' + st.i, ['num:' + ARA.progress.numBucket(r.spec.n), 'n:' + r.spec.t], +b.dataset.i === r.ans);
           if (+b.dataset.i === r.ans) { lock.done = true; b.classList.add('right'); W.toast(true); st.i++; api.save(); if (st.i >= d.rounds.length) api.complete(); api.later(() => api.rerender(), 600); }
-          else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Compte encore. Touche chaque objet avec ton doigt.'); }
+          else {
+            b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Compte encore. Touche chaque objet avec ton doigt.');
+            if (W.spent(st, 'c' + st.i)) { lock.done = true; U.$$('.opt', el).forEach(x => { x.disabled = true; }); W.showAnswer(U.$('.opt[data-i="' + r.ans + '"]', el)); st.i++; api.save(); if (st.i >= d.rounds.length) api.complete(); api.later(() => api.rerender(), 1900); }
+          }
         }));
         return;
       }
@@ -202,8 +217,14 @@
           if (!st.pickT ? d.itemOpts[i] === d.miss : d.nOpts[i] === d.missingN) lockM.done = true;
           if (!st.pickT) W.track(api, st, 'mi', ['n:' + d.miss, 'det:compare'], d.itemOpts[i] === d.miss);
           else W.track(api, st, 'mn', ['num:' + ARA.progress.numBucket(d.missingN)], d.nOpts[i] === d.missingN);
-          if (!st.pickT) { if (d.itemOpts[i] === d.miss) { st.pickT = d.miss; W.toast(true, 'Oui ! Combien ?'); api.save(); api.rerender(); } else api.wrong('Compare la liste et le panier.'); }
-          else { if (d.nOpts[i] === d.missingN) { W.toast(true, FR.cap(d.say)); api.complete(); api.rerender(); } else api.wrong('Compte encore.'); }
+          if (!st.pickT) {
+            if (d.itemOpts[i] === d.miss) { st.pickT = d.miss; W.toast(true, 'Oui ! Combien ?'); api.save(); api.rerender(); }
+            else { api.wrong('Compare la liste et le panier.'); if (W.spent(st, 'mi')) { lockM.done = true; W.showAnswer(U.$('.opt[data-i="' + d.itemOpts.indexOf(d.miss) + '"]', el)); st.pickT = d.miss; api.save(); api.later(() => api.rerender(), 1900); } }
+          }
+          else {
+            if (d.nOpts[i] === d.missingN) { W.toast(true, FR.cap(d.say)); api.complete(); api.rerender(); }
+            else { api.wrong('Compte encore.'); if (W.spent(st, 'mn')) { lockM.done = true; W.showAnswer(U.$('.opt[data-i="' + d.nOpts.indexOf(d.missingN) + '"]', el), FR.cap(d.say)); api.complete(); } }
+          }
         }));
         return;
       }
@@ -217,7 +238,10 @@
           if (lock.done || st._done) return;
           W.track(api, st, 'cmp', ['graph', 'num:' + ARA.progress.numBucket(Math.max(d.a, d.b))], +b.dataset.i === d.ans);
           if (+b.dataset.i === d.ans) { lock.done = true; b.classList.add('right'); W.toast(true); api.complete(); }
-          else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Compte les deux paniers.'); }
+          else {
+            b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Compte les deux paniers.');
+            if (W.spent(st, 'cmp')) { lock.done = true; U.$$('.opt', el).forEach(x => { x.disabled = true; }); W.showAnswer(U.$('.opt[data-i="' + d.ans + '"]', el), FR.cap(d.say)); api.complete(); }
+          }
         }));
       }
     },
@@ -296,6 +320,10 @@
         if (!wrong) { W.toast(true); api.complete(); return; }
         const p = st.pos[wrong.obj];
         if (!p) { api.wrong('Déplace ' + FR.np(d.objects.find(o => o.id === wrong.obj).spec, { det: 'le' }) + '.'); return; }
+        if (W.spent(st, 'place')) {
+          d.tasks.forEach(t => { st.pos[t.obj] = Object.assign({}, st.pos[t.obj] || {}, { pos: t.pos, land: t.land, land2: t.land2 }); });
+          st.shown = true; api.wrong('Relis l’indice !'); W.showAnswer(null, 'Voici la bonne place. Relis l’indice avec ton tuteur.'); api.complete(); api.later(() => api.rerender(), 300); return;
+        }
         const lm = (id) => { const l = d.landmarks.find(x => x.id === id); return { t: l.t, c: l.c }; };
         api.wrong(FR.cap(FR.pron(d.objects.find(o => o.id === wrong.obj).spec.t)) + ' est ' + FR.pos(p.pos, lm(p.land), p.land2 ? lm(p.land2) : null) + '. Relis l’indice !');
       });
@@ -329,7 +357,14 @@
           st.visited.push(next); st.at = next; W.toast(true);
           if (st.visited.length === r.path.length) { st.found = true; if (step.save) api.setLs(step.save, r.find); api.complete(); W.toast(true, r.foundMsg || 'Tu as trouvé !'); }
           api.save(); api.rerender();
-        } else api.wrong('Relis l’indice. Où vas-tu ensuite ?');
+        } else {
+          api.wrong('Relis l’indice. Où vas-tu ensuite ?');
+          if (W.spent(st, 'n' + st.visited.length)) {
+            st.visited.push(next); st.at = next; W.showAnswer(null, 'Voici le bon chemin.');
+            if (st.visited.length === r.path.length) { st.found = true; if (step.save) api.setLs(step.save, r.find); api.complete(); }
+            api.save(); api.later(() => api.rerender(), 300);
+          }
+        }
       }));
     },
     answers: (step, st) => [st.r.say || '']
@@ -353,7 +388,10 @@
         const i = +g.dataset.i; if (st.found.indexOf(i) >= 0) return;
         W.track(api, st, 'f' + st.found.length, ['n:' + d.clue.t, 'c:' + d.clue.c, 'det:search'], !!d.items[i].target);
         if (d.items[i].target) { st.found.push(i); W.toast(true); api.save(); if (st.found.length === d.count) api.complete(); api.rerender(); }
-        else api.wrong('Regarde : l’animal et la couleur.');
+        else {
+          api.wrong('Regarde : l’animal et la couleur.');
+          if (W.spent(st, 'f' + st.found.length)) { const k = d.items.findIndex((x, j) => x.target && st.found.indexOf(j) < 0); if (k >= 0) { st.found.push(k); W.showAnswer(null, 'En voici un.'); api.save(); if (st.found.length === d.count) api.complete(); api.later(() => api.rerender(), 300); } }
+        }
       }));
     },
     answers: (step, st) => ['J’en ai trouvé ' + FR.num(st.d.count, L.nouns[st.d.clue.t].g) + '.']
@@ -379,13 +417,19 @@
       if (chk) chk.addEventListener('click', () => {
         W.track(api, st, 'bars', ['graph'], st.bars.every((b, k) => b === d.counts[k]));
         if (st.bars.every((b, k) => b === d.counts[k])) { st.phase = 'ask'; W.toast(true, 'Bravo ! Maintenant, la question.'); api.save(); api.rerender(); }
-        else api.wrong('Compte encore une colonne.');
+        else {
+          api.wrong('Compte encore une colonne.');
+          if (W.spent(st, 'bars')) { st.bars = d.counts.slice(); st.phase = 'ask'; W.showAnswer(null, 'Voici le bon diagramme. Maintenant, la question.'); api.save(); api.later(() => api.rerender(), 300); }
+        }
       });
       U.$$('.qbox .opt', el).forEach(b => b.addEventListener('click', () => {
         if (st._done) return;
         W.track(api, st, 'gq', ['graph'], +b.dataset.i === d.ans);
         if (+b.dataset.i === d.ans) { b.classList.add('right'); W.toast(true); api.complete(); }
-        else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Compare les bandes.'); }
+        else {
+          b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Compare les bandes.');
+          if (W.spent(st, 'gq')) { U.$$('.qbox .opt', el).forEach(x => { x.disabled = true; }); W.showAnswer(U.$('.qbox .opt[data-i="' + d.ans + '"]', el)); api.complete(); }
+        }
       }));
     },
     answers: (step, st) => [st.d.q + ' → ' + st.d.opts[st.d.ans]]

@@ -1,6 +1,6 @@
 // Sentence blocks (« Blocs de phrases » principles) in a real browser: coloured slots by job, the first block given at 🌱,
-// a wrong extra block bounces back with a French hint and costs a heart, drag a block onto a slot, three misses show the
-// sentence, levels climb after first-try successes, 📖 numbered order with subject and verb split, phone layout.
+// a wrong extra block bounces back with a French hint and costs a heart, drag a block onto a slot, two misses show the
+// sentence (no credit), block size by grade (K one word / one sound, Grade 1 small groups), levels climb after first-try successes, 📖 numbered order with subject and verb split, phone layout.
 // Run: python3 tests/serve.py 8765 &  then  node tests/e2e-blocs.js
 const { chromium } = require('playwright');
 const URL = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
@@ -62,9 +62,9 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
     ok((await state()).out === 'win' && (await p.evaluate(() => ARA.store.active().progress.blocs.tier)) === 1, 'success after a miss: one level down next time');
   }
 
-  // three misses show the sentence
+  // two misses show the sentence
   await open(2); await p.waitForTimeout(200);
-  for (let round = 0; round < 3; round++) {
+  for (let round = 0; round < 4; round++) {
     const can = await p.evaluate(() => {
       const c = ARA.ui.context(); const st = c.holder.stepState[c.steps[c.cur.idx].id];
       const ex = st.bank.find(x => x.extra); if (!ex || st.out) return false;
@@ -75,7 +75,8 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
     await p.click('.check'); await p.waitForTimeout(150);
   }
   st = await state();
-  ok(st.out === 'reveal' && st.missed === 3 && await p.$('.bl-said'), 'three misses: the sentence is shown');
+  ok(st.out === 'reveal' && st.missed === 2 && await p.$('.bl-said'), 'two misses: the sentence is shown');
+  ok(st.bank.every(x => !st.picked.includes(x.i)) && /Voici la phrase/.test(await p.textContent('body')), 'the shown sentence is the right one, no guessing on');
   ok((await p.evaluate(() => ARA.store.active().progress.blocs.cool)) === 2, 'after a shown sentence, 📖 rests for two sentences');
 
   // 📖: numbered slots, subject and verb separate, order matters
@@ -87,6 +88,38 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
   for (const a of rev) await tapText(a);
   await p.click('.check'); await p.waitForTimeout(150);
   ok((await state()).missed === 1 && /Commence par|ordre/.test(await p.textContent('body')), '📖 wrong order: « Commence par … » hint');
+
+  // block size by grade, in Node-free form: the same helper the activity uses
+  const cuts = await p.evaluate(() => {
+    const B = ARA.blocks;
+    return {
+      k1: B.pieces(['J’aime', 'la robe rose.'], 0), k2: B.pieces(['Trois pommes,', 's’il te plaît !'], 0), k3: B.pieces(['Il y a', 'un chat', 'à côté du banc.'], 0),
+      k4: B.pieces(['Madame Lila', 'range', 'le pull.'], 0), k5: B.pieces(['Est-ce que', 'tu viens ?'], 0), k6: B.pieces(['Il fait', 'chaud !'], 0),
+      g1: B.pieces(['La robe violette', 'est', 'sur l’étagère.'], 1), g1b: B.pieces(['Le chat', 'a sauté', 'sur la table.'], 1), g1c: B.pieces(['Inès', 'se lève', 'à sept heures.'], 1),
+      g2: B.pieces(['Madame Lila', 'range', 'le pull gris', 'sur l’étagère.'], 2),
+      r: B.chunk(['Je mange', 'une pomme.'], 0).roles
+    };
+  });
+  const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  ok(eq(cuts.k1, ['J’aime', 'la', 'robe', 'rose.']), 'K: one word per block, « J’aime » stays one block ' + cuts.k1.join('|'));
+  ok(eq(cuts.k2, ['Trois', 'pommes,', 's’il te plaît !']), 'K: « s’il te plaît » is one block ' + cuts.k2.join('|'));
+  ok(eq(cuts.k3, ['Il y a', 'un', 'chat', 'à côté du', 'banc.']), 'K: « il y a » and « à côté du » stay together ' + cuts.k3.join('|'));
+  ok(eq(cuts.k4, ['Madame Lila', 'range', 'le', 'pull.']), 'K: a name like « Madame Lila » is one block ' + cuts.k4.join('|'));
+  ok(eq(cuts.k5, ['Est-ce que', 'tu', 'viens ?']), 'K: « est-ce que » is one block ' + cuts.k5.join('|'));
+  ok(eq(cuts.k6, ['Il', 'fait', 'chaud !']), 'K: the « ! » stays with its word ' + cuts.k6.join('|'));
+  ok(eq(cuts.g1, ['La robe', 'violette', 'est', 'sur', 'l’étagère.']), 'Grade 1: a little word rides with the next one ' + cuts.g1.join('|'));
+  ok(eq(cuts.g1b, ['Le chat', 'a sauté', 'sur', 'la table.']) && eq(cuts.g1c, ['Inès', 'se lève', 'à', 'sept heures.']), 'Grade 1: « a sauté », « se lève », « sept heures » stay together');
+  ok(eq(cuts.g2, ['Madame Lila', 'range', 'le pull gris', 'sur l’étagère.']), 'Grades 2–3: the authored phrases');
+  ok(eq(cuts.r, ['qui', 'action', 'quoi', 'quoi']), 'K: « Je » gets the Qui ? colour, the pieces of « une pomme » keep Quoi ?');
+
+  // a kindergarten child in the lesson: small blocks, nothing over two words except one-sound chunks
+  await p.evaluate(() => { const s = ARA.store.add({ name: 'Petit', grade: 'K', form: 'm' }); ARA.store.setActive(s.id); s.placement.done = true; ARA.store.save(); });
+  await open(1, 'u1l4'); await p.waitForTimeout(200);
+  st = await state();
+  ok(st.answer[0] === 'J’aime' && st.answer.length >= 4 && st.answer.every(a => a.split(' ').length === 1), 'K lesson: « J’aime | la | robe | … » one-word blocks ' + st.answer.join('|'));
+  for (const a of st.answer) await tapText(a);
+  await p.click('.check'); await p.waitForTimeout(200);
+  ok((await state()).out === 'win', 'K lesson: the one-word blocks make the sentence');
 
   // phone
   await p.setViewportSize({ width: 390, height: 844 }); await open(1); await p.waitForTimeout(200);

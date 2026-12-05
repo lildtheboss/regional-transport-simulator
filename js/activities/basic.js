@@ -92,18 +92,23 @@
         if (lock.done || st.i !== round) return;          // double tap: the round was already answered
         const i = +b.dataset.i;
         W.track(api, st, 'r' + st.i, keys, i === r.ans, r.textOpts || step.gen === 'pickReview' ? null : { rung: [1, 2, 3, 3][api.b] || 1, text: r.text, step: step });
-        if (i === r.ans) {
+        const finish = (rb, shown) => {
           lock.done = true;
-          U.$$('.opt', el).forEach(x => { x.disabled = x !== b; });
-          b.classList.add('right');
-          st.chosen.push(r.textOpts ? Object.assign({}, r.pic) : r.opts[i]);
-          if (step.save) api.setLs(step.save, r.opts ? r.opts[i] : r.pic);
+          U.$$('.opt', el).forEach(x => { x.disabled = x !== rb; });
+          if (shown) W.showAnswer(rb); else rb.classList.add('right');
+          st.chosen.push(r.textOpts ? Object.assign({}, r.pic) : r.opts[r.ans]);
+          if (step.save) api.setLs(step.save, r.opts ? r.opts[r.ans] : r.pic);
           st.i++;
-          W.toast(true);
+          if (!shown) W.toast(true);
           api.save();
           if (st.i >= st.rounds.length) api.complete();     // credit at once, even if the child leaves during the animation
-          api.later(() => api.rerender(), 650);
-        } else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong(r.textOpts ? 'Regarde le nom : masculin ou féminin ? un ou plusieurs ?' : 'Relis l’indice.'); }
+          api.later(() => api.rerender(), shown ? 1900 : 650);
+        };
+        if (i === r.ans) finish(b, false);
+        else {
+          b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong(r.textOpts ? 'Regarde le nom : masculin ou féminin ? un ou plusieurs ?' : 'Relis l’indice.');
+          if (W.spent(st, 'r' + st.i)) finish(U.$('.opt[data-i="' + r.ans + '"]', el), true);
+        }
       }));
     },
     keys(step, r) {
@@ -156,16 +161,23 @@
           const good = (Array.isArray(q.ev) ? q.ev : [q.ev]).indexOf(+s.dataset.i) >= 0;
           W.track(api, st, 'q' + st.i, [qkey], good, credit);
           if (good) { s.classList.add('right'); next(); }
-          else { s.classList.add('wrong'); setTimeout(() => s.classList.remove('wrong'), 600); api.wrong(q.hint || 'Relis le texte.'); }
+          else {
+            s.classList.add('wrong'); setTimeout(() => s.classList.remove('wrong'), 600); api.wrong(q.hint || 'Relis le texte.');
+            if (W.spent(st, 'q' + st.i)) { W.showAnswer(U.$('.sent[data-i="' + (Array.isArray(q.ev) ? q.ev[0] : q.ev) + '"]', el)); next(true); }
+          }
         } else if (e.detail === 0) ARA.ui.openFocus(s.dataset.sent);
       }));
-      const next = () => { lock.done = true; W.toast(true); st.i++; api.save(); if (st.i >= t.qs.length) api.complete(); api.later(() => api.rerender(), 600); };
+      const next = (shown) => { lock.done = true; if (!shown) W.toast(true); st.i++; api.save(); if (st.i >= t.qs.length) api.complete(); api.later(() => api.rerender(), shown ? 1900 : 600); };
       U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
         if (lock.done || st.i !== round) return;
         const i = +b.dataset.i;
         const ok = q.kind === 'vf' ? (i === 0) === !!q.ans : (Array.isArray(q.ans) ? q.ans.indexOf(i) >= 0 : i === q.ans);
         W.track(api, st, 'q' + st.i, [qkey], ok, credit);
-        if (ok) { b.classList.add('right'); next(); } else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong(q.hint || 'Relis le texte.'); }
+        if (ok) { b.classList.add('right'); next(); }
+        else {
+          b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong(q.hint || 'Relis le texte.');
+          if (W.spent(st, 'q' + st.i)) { const ri = q.kind === 'vf' ? (q.ans ? 0 : 1) : Array.isArray(q.ans) ? q.ans[0] : q.ans; U.$$('.opt', el).forEach(x => { x.disabled = true; }); W.showAnswer(U.$('.opt[data-i="' + ri + '"]', el)); next(true); }
+        }
       }));
     },
     answers: (step, st) => { const q = st.t.qs[st.i]; return q && q.say ? [q.say] : []; },
@@ -194,13 +206,14 @@
         if (st.slots.some(s => s == null)) { W.toast(false, 'Place toutes les cartes.'); return; }
         W.track(api, st, 'seq', ['seq'], st.slots.every((s, k) => s === k));
         if (st.slots.every((s, k) => s === k)) { W.toast(true); api.complete(); }
+        else if (W.spent(st, 'seq')) { st.slots = st.ev.map((_, k) => k); st.shown = true; api.wrong('Regarde l’ordre de l’histoire.'); W.showAnswer(null, 'Voici le bon ordre. Raconte l’histoire.'); api.complete(); api.rerender(); }
         else { st.slots = st.slots.map((s, k) => s === k ? s : null); api.wrong('Regarde l’ordre de l’histoire.'); api.rerender(); }
       });
     },
     answers: (step, st) => st.ev.map((e, i) => (i === 0 ? 'D’abord, ' : i === st.ev.length - 1 ? 'Enfin, ' : 'Puis, ') + e.cap.charAt(0).toLowerCase() + e.cap.slice(1))
   };
 
-  // ---------- BUILD: sentence blocks (« Blocs de phrases »: coloured jobs, levels that climb, three hearts) ----------
+  // ---------- BUILD: sentence blocks (« Blocs de phrases »: coloured jobs, levels that climb, two tries) ----------
   // Each block's job (Qui ? Action Quoi ? Où ? …) comes from ARA.blocks. The child taps or drags a block; in the coloured
   // levels it lands in the slot of its colour, at 📖 the slots are numbered and the child puts every word in order.
   const BL = ARA.blocks;
@@ -212,12 +225,23 @@
       else { const v = api.byBand(step.sentences); s = Array.isArray(v) ? v[api.ver % v.length] : v; }
       let tier = api.support ? 0 : blocsP(api).tier;
       const expand = (tiles) => [].concat(...tiles.map(BL.split));
-      let answer = s.tiles.slice(), alts = (s.alt || []).map(a => a.slice());
-      if (tier === 3) { answer = expand(answer); alts = alts.map(expand); if (answer.length < 2) tier = 2; }
-      if (tier < 3) { answer = s.tiles.slice(); alts = (s.alt || []).map(a => a.slice()); }
-      const roles = BL.roles(answer);
+      // block size by grade: K one word (or one sound: « J’aime », « il y a »), Grade 1 small groups, then phrases
+      const cut = BL.chunk(s.tiles, api.b);
+      let answer = cut.tiles, alts = (s.alt || []).map(a => BL.pieces(a, api.b)), roles = cut.roles;
+      if (tier === 3) {
+        const ex = expand(answer);
+        if (ex.length < 2) tier = 2;
+        else if (ex.length > answer.length) { answer = ex; alts = alts.map(expand); roles = BL.roles(answer); }
+      }
       const fixed = tier === 0 && answer.length > 1 ? [0] : [];
-      const dlist = tier === 0 ? [] : tier === 1 ? (s.distract || []).slice(0, 1) : (s.distract || []);
+      // an extra block is the size of the others: in K and Grade 1 only its new word(s) are kept (« un manteau bleu » → « bleu »)
+      const inAns = new Set(answer.map(x => U.norm ? U.norm(x) : x.toLowerCase()));
+      const dsrc = [].concat(...(s.distract || []).map(d => {
+        if (BL.size(api.b) === 'groupe') return [d];
+        const ps = BL.pieces([d], api.b).filter(x => !inAns.has(U.norm ? U.norm(x) : x.toLowerCase()));
+        return ps.slice(0, 1);
+      }));
+      const dlist = tier === 0 ? [] : tier === 1 ? dsrc.slice(0, 1) : dsrc;
       const roleOf = (d) => {
         let r = BL.role(d, answer.length, answer);
         if (roles.indexOf(r) < 0) { // a distractor always competes for a slot that exists: the answer block it looks most like
@@ -246,10 +270,10 @@
           : order ? `<b class="bl-num">${k + 1}</b>` : `<i class="bl-ico">${ico}</i><small>${lab}</small>`;
         return `<button class="bl-slot ${order ? 'ord' : 'col'} ${t !== null ? 'filled' : 'empty'} ${fixed ? 'fixed' : ''} ${st.retry === k ? 'retry' : ''}" data-slot="${k}" ${style} ${done || fixed || t === null ? 'tabindex="-1"' : ''}>${inner}</button>`;
       };
-      const hearts = '♥'.repeat(Math.max(0, 3 - st.missed)) + '♡'.repeat(Math.min(3, st.missed));
+      const hearts = '♥'.repeat(Math.max(0, W.TRIES - st.missed)) + '♡'.repeat(Math.min(W.TRIES, st.missed));
       const free = st.bank.filter(x => st.picked.indexOf(x.i) < 0);
       el.innerHTML = `<div class="build blocs">${pic ? `<div class="build-pic">${pic}</div>` : ''}
-        <div class="bl-meta"><span class="bl-tier" title="niveau">${BL.TIERS[st.tier]}</span><span class="bl-hearts" aria-label="${3 - st.missed} essais">${done ? '' : hearts}</span></div>
+        <div class="bl-meta"><span class="bl-tier" title="niveau">${BL.TIERS[st.tier]}</span><span class="bl-hearts" aria-label="${W.TRIES - st.missed} essais">${done ? '' : hearts}</span></div>
         <div class="bl-rail" data-drop="rail">${st.picked.map(slot).join('')}</div>
         ${done ? `<div class="bl-said readtext big rt-${W.soundMode()}">${W.soundLine(st.answer.join(' ').replace(/\s+([.,!?])/g, '$1'))}</div><p class="bl-msg">${st.out === 'win' ? 'Bravo ! Lis ta phrase.' : 'Voici la phrase. Lis-la avec ton tuteur.'}</p>`
           : `<div class="bl-bank">${free.map(x => `<button class="tile bl-tile ${order ? '' : 'col'}" data-i="${x.i}" ${order ? '' : `style="--rc:${(R[x.role] || R.comment)[2]}"`}>${order ? '' : `<i class="bl-ico">${(R[x.role] || R.comment)[0]}</i>`}${U.esc(FR.typo(x.t))}</button>`).join('') || '<span class="ph">✓</span>'}</div>
@@ -299,7 +323,7 @@
         }
         st.missed++;
         const k = words.findIndex((w, j) => w !== st.answer[j]);
-        if (st.missed >= 3) {
+        if (st.missed >= W.TRIES) {
           st.out = 'reveal'; st.picked = st.answer.map((t, i) => -1 - i); BL.next(P, false, true); ARA.store.save();
           api.wrong('Voici la phrase.'); api.complete(); api.rerender(); return;
         }
@@ -313,9 +337,9 @@
     },
     tutorInfo(step, st) {
       const R = BL.ROLES, lv = ['🌱 first block given, coloured slots, no extra block', '🌼 coloured slots, one extra block', '🌟 coloured slots, every extra block', '📖 numbered slots only, subject and verb separate: put the words in order'][st.tier];
-      return `<p><b>Sentence blocks · level ${lv}.</b> ${st.missed}/3 misses.</p>
+      return `<p><b>Sentence blocks · level ${lv}.</b> ${st.missed}/${W.TRIES} misses (the sentence is shown after ${W.TRIES}).</p>
         <p>${st.answer.map((t, i) => `<span class="bl-mini" style="--rc:${(R[st.roles[i]] || R.comment)[2]}">${U.esc(FR.typo(t))} <small>${(R[st.roles[i]] || R.comment)[1]}</small></span>`).join(' ')}</p>
-        <p class="muted">How they build it: tap or drag a block; in the coloured levels it jumps to the slot of its colour (who, action, what, where, when…). A first-try success moves the child up a level next time, a miss moves them down; 📖 comes only after three first-try successes in a row. After three misses the sentence is shown and read together. Ask them to read the finished sentence aloud (sound colours on), then say a new one by changing one block.</p>`;
+        <p class="muted">How they build it: tap or drag a block; in the coloured levels it jumps to the slot of its colour (who, action, what, where, when…). A first-try success moves the child up a level next time, a miss moves them down; 📖 comes only after three first-try successes in a row. After two misses the sentence is shown and read together, with no credit. Block size follows the grade: one word or one sound in K (J’aime, il y a, s’il te plaît), small groups in Grade 1, phrases in Grades 2–3. Ask them to read the finished sentence aloud (sound colours on), then say a new one by changing one block.</p>`;
     },
     answers: (step, st) => [st.answer.join(' ')]
   };

@@ -4,9 +4,13 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.2.0';
+  ARA.VERSION = '2.2.1';
   ARA.RELEASED = '2026-12-05';
   ARA.CHANGELOG = [
+    { v: '2.2.1', date: '2026-12-05',
+      fr: ['Tu as deux essais. Après, on te montre la réponse.', 'Les blocs de phrases sont plus petits pour les plus jeunes.'],
+      en: ['Two tries, then the answer: no more guessing until something works. On every question in the children’s activities (picture choices, reading questions, « show the sentence that says it », story order, sorting, dressing, the basket, counting, positions, routes, search, graphs, math, sentence blocks, story chapters and the race), the first miss gives the hint and a second try. After the second miss the right answer is shown with a dashed green outline, the activity moves on, the item is recorded as missed, and no first-try star is given. In math, « La réponse : … » stays on screen and a fresh problem of the same kind follows.',
+           'Sentence blocks sized by grade: in K each block is one word, and words said as one sound stay together (« J’aime », « C’est », « il y a », « s’il te plaît », « est-ce que », « parce que », « au revoir », « à côté du », names like « Madame Lila » or « Mamie Jo »). In Grade 1 a little word rides with the next one (« la robe », « deux pattes ») and « a sauté », « se lève » stay together. Grades 2 and 3 keep the authored phrases (« le pull gris », « sur l’étagère »), and 📖 still splits subject and verb. Each small block keeps the colour of its phrase; a subject cut off from its verb is coloured 🙂 Qui ?. Sentence blocks now allow two tries too (two hearts).'] },
     { v: '2.2.0', date: '2026-12-05',
       fr: ['Nouveau : « Le spectacle du quartier » ! Aide Lina à tout préparer avec les maths.', 'Une mauvaise réponse te donne un indice.'],
       en: ['New lesson in La cabane à histoires: « Le spectacle du quartier » (unit 8, lesson 3). The neighbourhood puts on a show and the child helps Lina get it ready. Each activity fixes one piece of the problem: seats, decor, ribbon, tarts. The exit ticket is a fresh problem of the same kind, done alone.',

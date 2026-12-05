@@ -120,7 +120,10 @@
         if (ok) lock.done = true;
         W.track(api, st, 't' + k, [t[0] === 'sound' ? 'phon:' + t[3].split('|')[0] : 'q:lit'], ok);
         if (ok) { st.solved[k] = true; W.toast(true); api.save(); api.rerender(); }
-        else { st.tries[k] = (st.tries[k] || 0) + 1; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong(st.tries[k] >= 2 ? FR.typo(t[t[0] === 'sound' ? 4 : 3]) : 'Relis la phrase.'); }
+        else {
+          st.tries[k] = (st.tries[k] || 0) + 1; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong(st.tries[k] >= 2 ? FR.typo(t[t[0] === 'sound' ? 4 : 3]) : 'Relis la phrase.');
+          if (st.tries[k] >= W.TRIES) { lock.done = true; U.$$('[data-opt]', el).forEach(x => { x.disabled = true; }); W.showAnswer(U.$('[data-opt="0"]', el), FR.typo(t[t[0] === 'sound' ? 4 : 3]) || 'Voici la bonne réponse.'); st.solved[k] = true; api.save(); api.later(() => api.rerender(), 2200); }
+        }
       });
       const did = U.$('#ch-did', el); if (did) did.onclick = () => { st.solved[st.s] = true; W.toast(true); api.save(); api.rerender(); };
     },

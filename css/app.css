@@ -1087,3 +1087,6 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 }
 .m-tiles.long .opts { grid-template-columns: 1fr; }
 .m-tiles.long .opt { min-height: 56px; font-size: 1.15em; text-align: left; justify-content: flex-start; padding: 8px 16px; }
+/* two tries: the right answer shown after the second miss (no credit) */
+.opt.shown, .sent.shown, .tray-it.shown, .rd-zone.shown { outline: 4px dashed var(--green); outline-offset: 3px; background: #e8f7e8; }
+.m-shown { margin: 0; font-weight: 700; color: var(--green); font-size: 1.2em; }

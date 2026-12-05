@@ -175,7 +175,16 @@
       if (move > 0) banner('Plus difficile ! ' + stars(R.step));
       if (move < 0) banner('On souffle un peu… ' + stars(R.step));
     }
-    if (!ok) { R.tries++; bt.classList.add('wrong'); setTimeout(() => bt.classList.remove('wrong'), 500); W.toast(false); return; }
+    if (!ok) {
+      R.tries++; bt.classList.add('wrong'); setTimeout(() => bt.classList.remove('wrong'), 500); W.toast(false);
+      if (R.tries >= W.TRIES) {     // two tries: the answer is shown, the next question comes, no point
+        const rb = bt.parentElement && bt.parentElement.querySelector('.opt[data-i="' + q.ans + '"]');
+        if (bt.parentElement) bt.parentElement.querySelectorAll('.opt').forEach(x => { x.disabled = true; });
+        W.showAnswer(rb); R.tries = 0; R.q = null; ST.save();
+        setTimeout(() => { if (R && R.phase === 'race') renderQ(s); }, 1500);
+      }
+      return;
+    }
     bt.classList.add('right');
     R.right++; R.tries = 0; R.q = null;
     if (R.quiz) {

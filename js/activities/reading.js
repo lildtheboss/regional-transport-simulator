@@ -75,12 +75,27 @@
     if (isDone) { U.$$('.opt', box).forEach((b, i) => { b.disabled = true; if (i === ch.ans) b.classList.add('right'); }); return; }
     RD.onLook = (w) => { if (cs.phase !== 'done' && cs.look.indexOf(w) < 0) { cs.look.push(w); api.save(); } };
     const lock = W.roundLock();
-    const miss = (elx, msg, soft) => { if (!soft) cs.tries++; if (elx) { elx.classList.add('wrong'); setTimeout(() => elx.classList.remove('wrong'), 600); } api.save(); if (soft) W.toast(false, msg); else api.wrong(msg); };
-    const advance = (elx) => {
-      lock.done = true; if (elx) elx.classList.add('right');
+    const miss = (elx, msg, soft) => {
+      if (!soft) cs.tries++; if (elx) { elx.classList.add('wrong'); setTimeout(() => elx.classList.remove('wrong'), 600); } api.save(); if (soft) W.toast(false, msg); else api.wrong(msg);
+      // two tries per question: the second miss shows the answer and moves on (no credit)
+      cs.pt = (cs.pt || 0) + 1;
+      if (cs.pt >= W.TRIES && !lock.done) {
+        cs.gave = true;
+        let rx = null;
+        if (cs.phase === 'ev') rx = ch.evp ? U.$('.opt[data-i="' + ch.evOk.indexOf(true) + '"]', box) : U.$('.sent.ev-on[data-i="' + (ch.ev || [])[0] + '"]', o.passage || box);
+        else if (ch.kind !== 'act') rx = U.$('.opt[data-i="' + ch.ans + '"]', box);
+        else if (cs.phase === 'q' && cs.sel !== ch.obj) { cs.sel = ch.obj; api.save(); return void W.showAnswer(U.$('.tray-it[data-i="' + ch.obj + '"]', box), 'Voici le bon objet.'); }
+        else { cs.put = cs.phase === 'change' ? ch.change.goal : ch.goal; rx = U.$('.rd-zone[data-k="' + cs.put + '"]', box); }
+        U.$$('.opt', box).forEach(x => { x.disabled = true; });
+        W.showAnswer(rx);
+        api.later(() => advance(null, true), 1700);
+      }
+    };
+    const advance = (elx, shown) => {
+      lock.done = true; if (elx) elx.classList.add('right'); cs.pt = 0;
       if (cs.phase === 'q' && ch.change) { cs.phase = 'change'; api.save(); W.toast(true); api.later(() => o.rerender && o.rerender(), 650); return; }
       if (cs.phase !== 'ev' && (ch.evp || ch.ev)) { cs.phase = 'ev'; api.save(); W.toast(true); api.later(() => o.rerender && o.rerender(), 650); return; }
-      cs.phase = 'done'; api.save(); W.toast(true);
+      cs.phase = 'done'; api.save(); if (!shown) W.toast(true);
       if (o.onDone) o.onDone(cs.tries === 0);
     };
     RD.current = { ch: ch, cs: cs, api: api, accept: () => { if (cs.phase === 'done') return; cs.byTutor = true; cs.phase = 'done'; api.save(); if (o.onDone) o.onDone(cs.tries === 0); } };
@@ -253,11 +268,16 @@
     el.innerHTML = `<div class="voy" style="--son:${ink(p)}"><div class="voy-strip">${strip}</div><div class="voy-head"><div class="voy-sp">${U.esc(p.sp)}</div><p class="voy-say">${W.words('Écoute ton tuteur ou ta tutrice. Puis dis le son.')}</p></div>${body}</div>`;
     if (done) return;
     const lock = W.roundLock();
-    U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
+    U.$$('.opt', el).forEach(b0 => b0.addEventListener('click', () => {
+      let b = b0;
       if (lock.done) return;
       const ok = +b.dataset.i === q.ans;
       if (hk.track) hk.track('v' + st.i, ok);
-      if (!ok) { st.tries++; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); hk.wrong('Regarde bien les lettres.'); return; }
+      if (!ok) {
+        st.tries++; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); hk.wrong('Regarde bien les lettres.');
+        if (!W.spent(st, 'v' + st.i)) return;
+        b = U.$('.opt[data-i="' + q.ans + '"]', el); U.$$('.opt', el).forEach(x => { x.disabled = true; }); W.showAnswer(b);
+      }
       lock.done = true; b.classList.add('right');
       const t = U.$('.opt-text', b); if (t) { t.classList.add('rt-sons'); t.innerHTML = ARA.phonics.soundHtml(q.opts[q.ans], ''); }
       st.i++; W.toast(true); hk.save();

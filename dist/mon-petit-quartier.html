@@ -1096,6 +1096,9 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 }
 .m-tiles.long .opts { grid-template-columns: 1fr; }
 .m-tiles.long .opt { min-height: 56px; font-size: 1.15em; text-align: left; justify-content: flex-start; padding: 8px 16px; }
+/* two tries: the right answer shown after the second miss (no credit) */
+.opt.shown, .sent.shown, .tray-it.shown, .rd-zone.shown { outline: 4px dashed var(--green); outline-offset: 3px; background: #e8f7e8; }
+.m-shown { margin: 0; font-weight: 700; color: var(--green); font-size: 1.2em; }
 
 </style>
 </head>
@@ -1174,9 +1177,13 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.2.0';
+  ARA.VERSION = '2.2.1';
   ARA.RELEASED = '2026-12-05';
   ARA.CHANGELOG = [
+    { v: '2.2.1', date: '2026-12-05',
+      fr: ['Tu as deux essais. Après, on te montre la réponse.', 'Les blocs de phrases sont plus petits pour les plus jeunes.'],
+      en: ['Two tries, then the answer: no more guessing until something works. On every question in the children’s activities (picture choices, reading questions, « show the sentence that says it », story order, sorting, dressing, the basket, counting, positions, routes, search, graphs, math, sentence blocks, story chapters and the race), the first miss gives the hint and a second try. After the second miss the right answer is shown with a dashed green outline, the activity moves on, the item is recorded as missed, and no first-try star is given. In math, « La réponse : … » stays on screen and a fresh problem of the same kind follows.',
+           'Sentence blocks sized by grade: in K each block is one word, and words said as one sound stay together (« J’aime », « C’est », « il y a », « s’il te plaît », « est-ce que », « parce que », « au revoir », « à côté du », names like « Madame Lila » or « Mamie Jo »). In Grade 1 a little word rides with the next one (« la robe », « deux pattes ») and « a sauté », « se lève » stay together. Grades 2 and 3 keep the authored phrases (« le pull gris », « sur l’étagère »), and 📖 still splits subject and verb. Each small block keeps the colour of its phrase; a subject cut off from its verb is coloured 🙂 Qui ?. Sentence blocks now allow two tries too (two hearts).'] },
     { v: '2.2.0', date: '2026-12-05',
       fr: ['Nouveau : « Le spectacle du quartier » ! Aide Lina à tout préparer avec les maths.', 'Une mauvaise réponse te donne un indice.'],
       en: ['New lesson in La cabane à histoires: « Le spectacle du quartier » (unit 8, lesson 3). The neighbourhood puts on a show and the child helps Lina get it ready. Each activity fixes one piece of the problem: seats, decor, ribbon, tarts. The exit ticket is a fresh problem of the same kind, done alone.',
@@ -2371,7 +2378,8 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
      1 🌼 coloured slots, nothing given, one extra block
      2 🌟 coloured slots, every extra block
      3 📖 numbered slots only (put the blocks in order), subject and verb as separate blocks
-   Three hearts per sentence; after three misses the sentence is shown, and the next one is easier. */
+   Block size follows the grade (BL.chunk): single words / one-sound chunks in K, small groups in Grade 1, phrases after.
+   Two tries per sentence; after the second miss the sentence is shown, and the next one is easier. */
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
@@ -2460,6 +2468,63 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     if (n && verbs().has(norm(n[2])) && !DET.test(norm(n[1]))) return [n[1], n[2] + n[3]];
     return [tile];
   };
+
+  // ---- block size by grade (« J’aime » is one sound, so one block in kindergarten) ----
+  // K: one block per word; words that are said as one sound stay together (J’aime, c’est, il y a, s’il te plaît,
+  // est-ce que, parce que, au revoir, Madame Lila…). Grade 1: the same, but a little word (le, la, un, mon…) rides
+  // with the word after it (« la robe »). Grades 2 and 3: the authored groups (« le pull gris », « sur l’étagère »).
+  // Each piece keeps the colour of the group it came from; a subject cut off its verb becomes 🙂 Qui ?.
+  const CHUNKS = [['il', 'y', 'a'], ['il', 'n’y', 'a'], ['est-ce', 'que'], ['est-ce', 'qu’*'], ['qu’est-ce', 'que'], ['qu’est-ce', 'qu’*'],
+    ['s’il', 'te', 'plaît'], ['s’il', 'vous', 'plaît'], ['parce', 'que'], ['parce', 'qu’*'], ['au', 'revoir'], ['à', 'côté', 'de'], ['à', 'côté', 'du'],
+    ['à', 'côté', 'des'], ['à', 'côté', 'd’*'], ['tout', 'le', 'monde'], ['tout', 'droit'], ['moi', 'aussi'], ['toi', 'aussi'], ['moi', 'non', 'plus'],
+    ['ah', 'bon'], ['j’en', 'ai'], ['depuis', 'quand'], ['aujourd’hui'], ['bonne', 'nuit'], ['joyeux', 'anniversaire'], ['bon', 'appétit']];
+  const TITLE = /^(madame|monsieur|mamie|papi|docteur|tata|tonton|mademoiselle)$/;
+  const SMALL = /^(un|une|des|le|la|les|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|votre|nos|vos|leur|leurs|ce|cet|cette|ces|du|au|aux|de|très|trop|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)$/;
+  const bare = (w) => norm(w).replace(/^[«"]|[»"]$/g, '');
+  function words(tile) {
+    const out = [];
+    String(tile).split(/\s+/).filter(Boolean).forEach(w => { if (/^[!?:;.,»]+$/.test(w) && out.length) out[out.length - 1] += ' ' + w; else out.push(w); });
+    return out;
+  }
+  function soundUnits(tile, glueSmall) {
+    const w = words(tile), out = [];
+    for (let i = 0; i < w.length;) {
+      let n = 1;
+      for (const c of CHUNKS) {
+        if (c.length > 1 && i + c.length <= w.length && c.every((x, k) => x.slice(-1) === '*' ? bare(w[i + k]).indexOf(x.slice(0, -1)) === 0 : bare(w[i + k]) === x)) { n = Math.max(n, c.length); }
+      }
+      if (n === 1 && TITLE.test(bare(w[i])) && w[i + 1] && /^[A-ZÉ]/.test(w[i + 1])) n = 2;
+      // « se lève », « me brosse »: the little pronoun is said with its verb; « a sauté », « est tombé »: one action
+      if (n === 1 && w[i + 1] && /^(se|me|te)$/.test(bare(w[i]))) n = 2;
+      if (n === 1 && w[i + 1] && /^(a|ai|as|est|es|suis|sont|ont|avons|avez)$/.test(bare(w[i])) && /^\S+(é|ée|és|ées|u|ue|us|i|ie|is)$/.test(bare(w[i + 1]))) n = 2;
+      out.push(w.slice(i, i + n).join(' ')); i += n;
+    }
+    if (!glueSmall) return out;
+    const g = [];
+    for (let i = 0; i < out.length; i++) {
+      let s = out[i];
+      while (SMALL.test(bare(s.split(' ').pop())) && i + 1 < out.length && !/[!?:;.,]$/.test(s)) s += ' ' + out[++i];
+      g.push(s);
+    }
+    return g;
+  }
+  BL.size = (b) => ['mot', 'petit', 'groupe', 'groupe'][Math.max(0, Math.min(3, b || 0))];
+  // tiles → { tiles, roles } cut to the child's grade (b = 0 K … 3 Gr 3)
+  BL.chunk = function (tiles, b) {
+    const roles = BL.roles(tiles), size = BL.size(b);
+    if (size === 'groupe') return { tiles: tiles.slice(), roles };
+    const T = [], R = [];
+    tiles.forEach((tile, i) => {
+      const parts = soundUnits(tile, size === 'petit');
+      parts.forEach((p, k) => {
+        T.push(p);
+        const subj = k === 0 && parts.length > 1 && roles[i] === 'action' && (/^(je|j’|tu|il|elle|on|nous|vous|ils|elles)$/.test(bare(p)) || isName(p));
+        R.push(subj ? 'qui' : roles[i]);
+      });
+    });
+    return { tiles: T, roles: R };
+  };
+  BL.pieces = (tiles, b) => BL.chunk(tiles, b).tiles;
 
   // first-try success → up one level; a miss → down one; after a shown answer, two sentences before 📖 comes back
   BL.next = function (P, firstTry, revealed) {
@@ -6662,6 +6727,16 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
      second picture) do nothing until the next round is drawn. A wrong answer leaves it open for the retry.
      Usage: const lock = W.roundLock(); … if (lock.done) return; … if (right) lock.done = true; */
   W.roundLock = () => ({ done: false });
+  /* TWO TRIES. A child may miss a question once (a hint helps); the second miss on the same question shows the right
+     answer and moves on, with no credit (the first attempt is already recorded as a miss). Tapping every choice until
+     one works is not possible. W.spent(st, key) counts a miss and says whether the tries are used up. */
+  W.TRIES = 2;
+  W.spent = function (st, key) { st._mt = st._mt || {}; st._mt[key] = (st._mt[key] || 0) + 1; return st._mt[key] >= W.TRIES; };
+  W.missesOf = (st, key) => (st._mt || {})[key] || 0;
+  W.showAnswer = function (elx, msg) {
+    if (elx) elx.classList.add('right', 'shown');
+    setTimeout(() => W.toast(false, msg || 'Voici la bonne réponse.'), 0);   // after the miss message
+  };
   /* Story pictures for short answers (« la lampe », « le garçon »…): the girl is the child's own character, the boy with
      the basket is Sami, the little spectator is Léo. W.storyKey('Le petit garçon.') → 'enfant'; null when there is no picture. */
   const STORY_KEYS = { 'fille': 'fille', 'garçon': 'garcon', 'petit garçon': 'enfant', 'enfant': 'enfant', 'petit spectateur': 'enfant',
@@ -6939,18 +7014,23 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
         if (lock.done || st.i !== round) return;          // double tap: the round was already answered
         const i = +b.dataset.i;
         W.track(api, st, 'r' + st.i, keys, i === r.ans, r.textOpts || step.gen === 'pickReview' ? null : { rung: [1, 2, 3, 3][api.b] || 1, text: r.text, step: step });
-        if (i === r.ans) {
+        const finish = (rb, shown) => {
           lock.done = true;
-          U.$$('.opt', el).forEach(x => { x.disabled = x !== b; });
-          b.classList.add('right');
-          st.chosen.push(r.textOpts ? Object.assign({}, r.pic) : r.opts[i]);
-          if (step.save) api.setLs(step.save, r.opts ? r.opts[i] : r.pic);
+          U.$$('.opt', el).forEach(x => { x.disabled = x !== rb; });
+          if (shown) W.showAnswer(rb); else rb.classList.add('right');
+          st.chosen.push(r.textOpts ? Object.assign({}, r.pic) : r.opts[r.ans]);
+          if (step.save) api.setLs(step.save, r.opts ? r.opts[r.ans] : r.pic);
           st.i++;
-          W.toast(true);
+          if (!shown) W.toast(true);
           api.save();
           if (st.i >= st.rounds.length) api.complete();     // credit at once, even if the child leaves during the animation
-          api.later(() => api.rerender(), 650);
-        } else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong(r.textOpts ? 'Regarde le nom : masculin ou féminin ? un ou plusieurs ?' : 'Relis l’indice.'); }
+          api.later(() => api.rerender(), shown ? 1900 : 650);
+        };
+        if (i === r.ans) finish(b, false);
+        else {
+          b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong(r.textOpts ? 'Regarde le nom : masculin ou féminin ? un ou plusieurs ?' : 'Relis l’indice.');
+          if (W.spent(st, 'r' + st.i)) finish(U.$('.opt[data-i="' + r.ans + '"]', el), true);
+        }
       }));
     },
     keys(step, r) {
@@ -7003,16 +7083,23 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
           const good = (Array.isArray(q.ev) ? q.ev : [q.ev]).indexOf(+s.dataset.i) >= 0;
           W.track(api, st, 'q' + st.i, [qkey], good, credit);
           if (good) { s.classList.add('right'); next(); }
-          else { s.classList.add('wrong'); setTimeout(() => s.classList.remove('wrong'), 600); api.wrong(q.hint || 'Relis le texte.'); }
+          else {
+            s.classList.add('wrong'); setTimeout(() => s.classList.remove('wrong'), 600); api.wrong(q.hint || 'Relis le texte.');
+            if (W.spent(st, 'q' + st.i)) { W.showAnswer(U.$('.sent[data-i="' + (Array.isArray(q.ev) ? q.ev[0] : q.ev) + '"]', el)); next(true); }
+          }
         } else if (e.detail === 0) ARA.ui.openFocus(s.dataset.sent);
       }));
-      const next = () => { lock.done = true; W.toast(true); st.i++; api.save(); if (st.i >= t.qs.length) api.complete(); api.later(() => api.rerender(), 600); };
+      const next = (shown) => { lock.done = true; if (!shown) W.toast(true); st.i++; api.save(); if (st.i >= t.qs.length) api.complete(); api.later(() => api.rerender(), shown ? 1900 : 600); };
       U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
         if (lock.done || st.i !== round) return;
         const i = +b.dataset.i;
         const ok = q.kind === 'vf' ? (i === 0) === !!q.ans : (Array.isArray(q.ans) ? q.ans.indexOf(i) >= 0 : i === q.ans);
         W.track(api, st, 'q' + st.i, [qkey], ok, credit);
-        if (ok) { b.classList.add('right'); next(); } else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong(q.hint || 'Relis le texte.'); }
+        if (ok) { b.classList.add('right'); next(); }
+        else {
+          b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong(q.hint || 'Relis le texte.');
+          if (W.spent(st, 'q' + st.i)) { const ri = q.kind === 'vf' ? (q.ans ? 0 : 1) : Array.isArray(q.ans) ? q.ans[0] : q.ans; U.$$('.opt', el).forEach(x => { x.disabled = true; }); W.showAnswer(U.$('.opt[data-i="' + ri + '"]', el)); next(true); }
+        }
       }));
     },
     answers: (step, st) => { const q = st.t.qs[st.i]; return q && q.say ? [q.say] : []; },
@@ -7041,13 +7128,14 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
         if (st.slots.some(s => s == null)) { W.toast(false, 'Place toutes les cartes.'); return; }
         W.track(api, st, 'seq', ['seq'], st.slots.every((s, k) => s === k));
         if (st.slots.every((s, k) => s === k)) { W.toast(true); api.complete(); }
+        else if (W.spent(st, 'seq')) { st.slots = st.ev.map((_, k) => k); st.shown = true; api.wrong('Regarde l’ordre de l’histoire.'); W.showAnswer(null, 'Voici le bon ordre. Raconte l’histoire.'); api.complete(); api.rerender(); }
         else { st.slots = st.slots.map((s, k) => s === k ? s : null); api.wrong('Regarde l’ordre de l’histoire.'); api.rerender(); }
       });
     },
     answers: (step, st) => st.ev.map((e, i) => (i === 0 ? 'D’abord, ' : i === st.ev.length - 1 ? 'Enfin, ' : 'Puis, ') + e.cap.charAt(0).toLowerCase() + e.cap.slice(1))
   };
 
-  // ---------- BUILD: sentence blocks (« Blocs de phrases »: coloured jobs, levels that climb, three hearts) ----------
+  // ---------- BUILD: sentence blocks (« Blocs de phrases »: coloured jobs, levels that climb, two tries) ----------
   // Each block's job (Qui ? Action Quoi ? Où ? …) comes from ARA.blocks. The child taps or drags a block; in the coloured
   // levels it lands in the slot of its colour, at 📖 the slots are numbered and the child puts every word in order.
   const BL = ARA.blocks;
@@ -7059,12 +7147,23 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
       else { const v = api.byBand(step.sentences); s = Array.isArray(v) ? v[api.ver % v.length] : v; }
       let tier = api.support ? 0 : blocsP(api).tier;
       const expand = (tiles) => [].concat(...tiles.map(BL.split));
-      let answer = s.tiles.slice(), alts = (s.alt || []).map(a => a.slice());
-      if (tier === 3) { answer = expand(answer); alts = alts.map(expand); if (answer.length < 2) tier = 2; }
-      if (tier < 3) { answer = s.tiles.slice(); alts = (s.alt || []).map(a => a.slice()); }
-      const roles = BL.roles(answer);
+      // block size by grade: K one word (or one sound: « J’aime », « il y a »), Grade 1 small groups, then phrases
+      const cut = BL.chunk(s.tiles, api.b);
+      let answer = cut.tiles, alts = (s.alt || []).map(a => BL.pieces(a, api.b)), roles = cut.roles;
+      if (tier === 3) {
+        const ex = expand(answer);
+        if (ex.length < 2) tier = 2;
+        else if (ex.length > answer.length) { answer = ex; alts = alts.map(expand); roles = BL.roles(answer); }
+      }
       const fixed = tier === 0 && answer.length > 1 ? [0] : [];
-      const dlist = tier === 0 ? [] : tier === 1 ? (s.distract || []).slice(0, 1) : (s.distract || []);
+      // an extra block is the size of the others: in K and Grade 1 only its new word(s) are kept (« un manteau bleu » → « bleu »)
+      const inAns = new Set(answer.map(x => U.norm ? U.norm(x) : x.toLowerCase()));
+      const dsrc = [].concat(...(s.distract || []).map(d => {
+        if (BL.size(api.b) === 'groupe') return [d];
+        const ps = BL.pieces([d], api.b).filter(x => !inAns.has(U.norm ? U.norm(x) : x.toLowerCase()));
+        return ps.slice(0, 1);
+      }));
+      const dlist = tier === 0 ? [] : tier === 1 ? dsrc.slice(0, 1) : dsrc;
       const roleOf = (d) => {
         let r = BL.role(d, answer.length, answer);
         if (roles.indexOf(r) < 0) { // a distractor always competes for a slot that exists: the answer block it looks most like
@@ -7093,10 +7192,10 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
           : order ? `<b class="bl-num">${k + 1}</b>` : `<i class="bl-ico">${ico}</i><small>${lab}</small>`;
         return `<button class="bl-slot ${order ? 'ord' : 'col'} ${t !== null ? 'filled' : 'empty'} ${fixed ? 'fixed' : ''} ${st.retry === k ? 'retry' : ''}" data-slot="${k}" ${style} ${done || fixed || t === null ? 'tabindex="-1"' : ''}>${inner}</button>`;
       };
-      const hearts = '♥'.repeat(Math.max(0, 3 - st.missed)) + '♡'.repeat(Math.min(3, st.missed));
+      const hearts = '♥'.repeat(Math.max(0, W.TRIES - st.missed)) + '♡'.repeat(Math.min(W.TRIES, st.missed));
       const free = st.bank.filter(x => st.picked.indexOf(x.i) < 0);
       el.innerHTML = `<div class="build blocs">${pic ? `<div class="build-pic">${pic}</div>` : ''}
-        <div class="bl-meta"><span class="bl-tier" title="niveau">${BL.TIERS[st.tier]}</span><span class="bl-hearts" aria-label="${3 - st.missed} essais">${done ? '' : hearts}</span></div>
+        <div class="bl-meta"><span class="bl-tier" title="niveau">${BL.TIERS[st.tier]}</span><span class="bl-hearts" aria-label="${W.TRIES - st.missed} essais">${done ? '' : hearts}</span></div>
         <div class="bl-rail" data-drop="rail">${st.picked.map(slot).join('')}</div>
         ${done ? `<div class="bl-said readtext big rt-${W.soundMode()}">${W.soundLine(st.answer.join(' ').replace(/\s+([.,!?])/g, '$1'))}</div><p class="bl-msg">${st.out === 'win' ? 'Bravo ! Lis ta phrase.' : 'Voici la phrase. Lis-la avec ton tuteur.'}</p>`
           : `<div class="bl-bank">${free.map(x => `<button class="tile bl-tile ${order ? '' : 'col'}" data-i="${x.i}" ${order ? '' : `style="--rc:${(R[x.role] || R.comment)[2]}"`}>${order ? '' : `<i class="bl-ico">${(R[x.role] || R.comment)[0]}</i>`}${U.esc(FR.typo(x.t))}</button>`).join('') || '<span class="ph">✓</span>'}</div>
@@ -7146,7 +7245,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
         }
         st.missed++;
         const k = words.findIndex((w, j) => w !== st.answer[j]);
-        if (st.missed >= 3) {
+        if (st.missed >= W.TRIES) {
           st.out = 'reveal'; st.picked = st.answer.map((t, i) => -1 - i); BL.next(P, false, true); ARA.store.save();
           api.wrong('Voici la phrase.'); api.complete(); api.rerender(); return;
         }
@@ -7160,9 +7259,9 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     },
     tutorInfo(step, st) {
       const R = BL.ROLES, lv = ['🌱 first block given, coloured slots, no extra block', '🌼 coloured slots, one extra block', '🌟 coloured slots, every extra block', '📖 numbered slots only, subject and verb separate: put the words in order'][st.tier];
-      return `<p><b>Sentence blocks · level ${lv}.</b> ${st.missed}/3 misses.</p>
+      return `<p><b>Sentence blocks · level ${lv}.</b> ${st.missed}/${W.TRIES} misses (the sentence is shown after ${W.TRIES}).</p>
         <p>${st.answer.map((t, i) => `<span class="bl-mini" style="--rc:${(R[st.roles[i]] || R.comment)[2]}">${U.esc(FR.typo(t))} <small>${(R[st.roles[i]] || R.comment)[1]}</small></span>`).join(' ')}</p>
-        <p class="muted">How they build it: tap or drag a block; in the coloured levels it jumps to the slot of its colour (who, action, what, where, when…). A first-try success moves the child up a level next time, a miss moves them down; 📖 comes only after three first-try successes in a row. After three misses the sentence is shown and read together. Ask them to read the finished sentence aloud (sound colours on), then say a new one by changing one block.</p>`;
+        <p class="muted">How they build it: tap or drag a block; in the coloured levels it jumps to the slot of its colour (who, action, what, where, when…). A first-try success moves the child up a level next time, a miss moves them down; 📖 comes only after three first-try successes in a row. After two misses the sentence is shown and read together, with no credit. Block size follows the grade: one word or one sound in K (J’aime, il y a, s’il te plaît), small groups in Grade 1, phrases in Grades 2–3. Ask them to read the finished sentence aloud (sound colours on), then say a new one by changing one block.</p>`;
     },
     answers: (step, st) => [st.answer.join(' ')]
   };
@@ -7213,7 +7312,10 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
             st.placed[it.id] = b.key; api.save();
             if (Object.keys(st.placed).length === st.items.length) { W.toast(true); api.complete(); } else W.toast(true);
             api.rerender();
-          } else { itEl.classList.add('wrong'); setTimeout(() => itEl.classList.remove('wrong'), 600); api.wrong(st.textCards ? 'Regarde le petit mot et la fin du mot.' : 'Regarde encore.'); }
+          } else {
+            itEl.classList.add('wrong'); setTimeout(() => itEl.classList.remove('wrong'), 600); api.wrong(st.textCards ? 'Regarde le petit mot et la fin du mot.' : 'Regarde encore.');
+            if (W.spent(st, 'i' + it.id)) { st.placed[it.id] = home.key; api.save(); W.showAnswer(null, 'Voici sa place : ' + home.label + '.'); if (Object.keys(st.placed).length === st.items.length) api.complete(); api.later(() => api.rerender(), 900); }
+          }
         }
       });
     },
@@ -7271,7 +7373,15 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
         const res = ACT.dress.check(st);
         W.track(api, st, 'dress', ['det:outfit'].concat(st.need.map(n => 'n:' + n.t)).concat(st.need.filter(n => n.c).map(n => 'c:' + n.c)), res.ok);
         if (res.ok) { st.ok = true; if (step.save) api.setLs(step.save, st.worn.slice()); W.toast(true, res.msg || 'Bravo !'); api.complete(); api.rerender(); }
-        else api.wrong(res.msg);
+        else {
+          api.wrong(res.msg);
+          if (W.spent(st, 'dress')) {
+            const c = st.clue, worn = st.need.slice();
+            (c.any || []).forEach(grp => { if (!worn.some(w => grp.some(g => A.matches(w, g)))) { const g = A.parse(grp[0]); worn.push(st.wardrobe.find(w => A.matches(w, g)) || g); } });
+            st.worn = worn; st.ok = true; st.shown = true; if (step.save) api.setLs(step.save, st.worn.slice());
+            W.showAnswer(null, 'Voici une bonne tenue. Relis l’indice.'); api.complete(); api.later(() => api.rerender(), 300);
+          }
+        }
       });
     },
     check(st) {
@@ -7343,6 +7453,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
             const extra = Object.keys(st.basket).find(t => !d.list.some(l => key(l) === t));
             const wrong = d.list.find(l => (st.basket[key(l)] || 0) !== l.n);
             api.wrong(extra ? 'Est-ce que c’est sur la liste ?' : wrong && (st.basket[key(wrong)] || 0) > wrong.n ? 'Il y en a trop. Compte encore.' : 'Il en manque. Compte encore.');
+            if (W.spent(st, 'list')) { st.basket = {}; d.list.forEach(l => { st.basket[key(l)] = l.n; }); st.shown = true; if (step.save) api.setLs(step.save, d.list.map(l => Object.assign({ t: l.t, n: l.n }, l.c ? { c: l.c } : {}))); W.showAnswer(null, 'Voici le bon panier. Compte avec ton tuteur.'); api.complete(); api.later(() => api.rerender(), 300); }
           }
         });
         return;
@@ -7357,7 +7468,10 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
           if (lock.done || st.i !== round) return;
           W.track(api, st, 'c' + st.i, ['num:' + ARA.progress.numBucket(r.spec.n), 'n:' + r.spec.t], +b.dataset.i === r.ans);
           if (+b.dataset.i === r.ans) { lock.done = true; b.classList.add('right'); W.toast(true); st.i++; api.save(); if (st.i >= d.rounds.length) api.complete(); api.later(() => api.rerender(), 600); }
-          else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Compte encore. Touche chaque objet avec ton doigt.'); }
+          else {
+            b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Compte encore. Touche chaque objet avec ton doigt.');
+            if (W.spent(st, 'c' + st.i)) { lock.done = true; U.$$('.opt', el).forEach(x => { x.disabled = true; }); W.showAnswer(U.$('.opt[data-i="' + r.ans + '"]', el)); st.i++; api.save(); if (st.i >= d.rounds.length) api.complete(); api.later(() => api.rerender(), 1900); }
+          }
         }));
         return;
       }
@@ -7374,8 +7488,14 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
           if (!st.pickT ? d.itemOpts[i] === d.miss : d.nOpts[i] === d.missingN) lockM.done = true;
           if (!st.pickT) W.track(api, st, 'mi', ['n:' + d.miss, 'det:compare'], d.itemOpts[i] === d.miss);
           else W.track(api, st, 'mn', ['num:' + ARA.progress.numBucket(d.missingN)], d.nOpts[i] === d.missingN);
-          if (!st.pickT) { if (d.itemOpts[i] === d.miss) { st.pickT = d.miss; W.toast(true, 'Oui ! Combien ?'); api.save(); api.rerender(); } else api.wrong('Compare la liste et le panier.'); }
-          else { if (d.nOpts[i] === d.missingN) { W.toast(true, FR.cap(d.say)); api.complete(); api.rerender(); } else api.wrong('Compte encore.'); }
+          if (!st.pickT) {
+            if (d.itemOpts[i] === d.miss) { st.pickT = d.miss; W.toast(true, 'Oui ! Combien ?'); api.save(); api.rerender(); }
+            else { api.wrong('Compare la liste et le panier.'); if (W.spent(st, 'mi')) { lockM.done = true; W.showAnswer(U.$('.opt[data-i="' + d.itemOpts.indexOf(d.miss) + '"]', el)); st.pickT = d.miss; api.save(); api.later(() => api.rerender(), 1900); } }
+          }
+          else {
+            if (d.nOpts[i] === d.missingN) { W.toast(true, FR.cap(d.say)); api.complete(); api.rerender(); }
+            else { api.wrong('Compte encore.'); if (W.spent(st, 'mn')) { lockM.done = true; W.showAnswer(U.$('.opt[data-i="' + d.nOpts.indexOf(d.missingN) + '"]', el), FR.cap(d.say)); api.complete(); } }
+          }
         }));
         return;
       }
@@ -7389,7 +7509,10 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
           if (lock.done || st._done) return;
           W.track(api, st, 'cmp', ['graph', 'num:' + ARA.progress.numBucket(Math.max(d.a, d.b))], +b.dataset.i === d.ans);
           if (+b.dataset.i === d.ans) { lock.done = true; b.classList.add('right'); W.toast(true); api.complete(); }
-          else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Compte les deux paniers.'); }
+          else {
+            b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Compte les deux paniers.');
+            if (W.spent(st, 'cmp')) { lock.done = true; U.$$('.opt', el).forEach(x => { x.disabled = true; }); W.showAnswer(U.$('.opt[data-i="' + d.ans + '"]', el), FR.cap(d.say)); api.complete(); }
+          }
         }));
       }
     },
@@ -7468,6 +7591,10 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
         if (!wrong) { W.toast(true); api.complete(); return; }
         const p = st.pos[wrong.obj];
         if (!p) { api.wrong('Déplace ' + FR.np(d.objects.find(o => o.id === wrong.obj).spec, { det: 'le' }) + '.'); return; }
+        if (W.spent(st, 'place')) {
+          d.tasks.forEach(t => { st.pos[t.obj] = Object.assign({}, st.pos[t.obj] || {}, { pos: t.pos, land: t.land, land2: t.land2 }); });
+          st.shown = true; api.wrong('Relis l’indice !'); W.showAnswer(null, 'Voici la bonne place. Relis l’indice avec ton tuteur.'); api.complete(); api.later(() => api.rerender(), 300); return;
+        }
         const lm = (id) => { const l = d.landmarks.find(x => x.id === id); return { t: l.t, c: l.c }; };
         api.wrong(FR.cap(FR.pron(d.objects.find(o => o.id === wrong.obj).spec.t)) + ' est ' + FR.pos(p.pos, lm(p.land), p.land2 ? lm(p.land2) : null) + '. Relis l’indice !');
       });
@@ -7501,7 +7628,14 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
           st.visited.push(next); st.at = next; W.toast(true);
           if (st.visited.length === r.path.length) { st.found = true; if (step.save) api.setLs(step.save, r.find); api.complete(); W.toast(true, r.foundMsg || 'Tu as trouvé !'); }
           api.save(); api.rerender();
-        } else api.wrong('Relis l’indice. Où vas-tu ensuite ?');
+        } else {
+          api.wrong('Relis l’indice. Où vas-tu ensuite ?');
+          if (W.spent(st, 'n' + st.visited.length)) {
+            st.visited.push(next); st.at = next; W.showAnswer(null, 'Voici le bon chemin.');
+            if (st.visited.length === r.path.length) { st.found = true; if (step.save) api.setLs(step.save, r.find); api.complete(); }
+            api.save(); api.later(() => api.rerender(), 300);
+          }
+        }
       }));
     },
     answers: (step, st) => [st.r.say || '']
@@ -7525,7 +7659,10 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
         const i = +g.dataset.i; if (st.found.indexOf(i) >= 0) return;
         W.track(api, st, 'f' + st.found.length, ['n:' + d.clue.t, 'c:' + d.clue.c, 'det:search'], !!d.items[i].target);
         if (d.items[i].target) { st.found.push(i); W.toast(true); api.save(); if (st.found.length === d.count) api.complete(); api.rerender(); }
-        else api.wrong('Regarde : l’animal et la couleur.');
+        else {
+          api.wrong('Regarde : l’animal et la couleur.');
+          if (W.spent(st, 'f' + st.found.length)) { const k = d.items.findIndex((x, j) => x.target && st.found.indexOf(j) < 0); if (k >= 0) { st.found.push(k); W.showAnswer(null, 'En voici un.'); api.save(); if (st.found.length === d.count) api.complete(); api.later(() => api.rerender(), 300); } }
+        }
       }));
     },
     answers: (step, st) => ['J’en ai trouvé ' + FR.num(st.d.count, L.nouns[st.d.clue.t].g) + '.']
@@ -7551,13 +7688,19 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
       if (chk) chk.addEventListener('click', () => {
         W.track(api, st, 'bars', ['graph'], st.bars.every((b, k) => b === d.counts[k]));
         if (st.bars.every((b, k) => b === d.counts[k])) { st.phase = 'ask'; W.toast(true, 'Bravo ! Maintenant, la question.'); api.save(); api.rerender(); }
-        else api.wrong('Compte encore une colonne.');
+        else {
+          api.wrong('Compte encore une colonne.');
+          if (W.spent(st, 'bars')) { st.bars = d.counts.slice(); st.phase = 'ask'; W.showAnswer(null, 'Voici le bon diagramme. Maintenant, la question.'); api.save(); api.later(() => api.rerender(), 300); }
+        }
       });
       U.$$('.qbox .opt', el).forEach(b => b.addEventListener('click', () => {
         if (st._done) return;
         W.track(api, st, 'gq', ['graph'], +b.dataset.i === d.ans);
         if (+b.dataset.i === d.ans) { b.classList.add('right'); W.toast(true); api.complete(); }
-        else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Compare les bandes.'); }
+        else {
+          b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Compare les bandes.');
+          if (W.spent(st, 'gq')) { U.$$('.qbox .opt', el).forEach(x => { x.disabled = true; }); W.showAnswer(U.$('.qbox .opt[data-i="' + d.ans + '"]', el)); api.complete(); }
+        }
       }));
     },
     answers: (step, st) => [st.d.q + ' → ' + st.d.opts[st.d.ans]]
@@ -7890,7 +8033,10 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
         if (ok) lock.done = true;
         W.track(api, st, 't' + k, [t[0] === 'sound' ? 'phon:' + t[3].split('|')[0] : 'q:lit'], ok);
         if (ok) { st.solved[k] = true; W.toast(true); api.save(); api.rerender(); }
-        else { st.tries[k] = (st.tries[k] || 0) + 1; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong(st.tries[k] >= 2 ? FR.typo(t[t[0] === 'sound' ? 4 : 3]) : 'Relis la phrase.'); }
+        else {
+          st.tries[k] = (st.tries[k] || 0) + 1; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong(st.tries[k] >= 2 ? FR.typo(t[t[0] === 'sound' ? 4 : 3]) : 'Relis la phrase.');
+          if (st.tries[k] >= W.TRIES) { lock.done = true; U.$$('[data-opt]', el).forEach(x => { x.disabled = true; }); W.showAnswer(U.$('[data-opt="0"]', el), FR.typo(t[t[0] === 'sound' ? 4 : 3]) || 'Voici la bonne réponse.'); st.solved[k] = true; api.save(); api.later(() => api.rerender(), 2200); }
+        }
       });
       const did = U.$('#ch-did', el); if (did) did.onclick = () => { st.solved[st.s] = true; W.toast(true); api.save(); api.rerender(); };
     },
@@ -8083,6 +8229,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
       const isLast = st.i === st.ps.length - 1, freshNext = !isLast && st.ps[st.i + 1].fresh;
       el.innerHTML = `<div class="math">${dots}<div class="m-stage">${pic}${tools}</div><div class="m-talk">` +
         (p.fresh && st.phase === 'q' ? `<p class="m-again">${W.words('Encore un, pour t’entraîner !')}</p>` : '') +
+        (solved && st.reveal ? `<p class="m-shown">${W.words('La réponse : ' + st.reveal)}</p>` : '') +
         (solved ? `<p class="m-cons">${W.words(p.cons)}</p>` : `<p class="m-intro">${W.words(p.intro)}</p>`) +
         (st.phase === 'next' ? (p.frame && st.lv >= 3 ? `<p class="m-say">${W.words('À l’oral :')}</p>` + W.frame(p.frame) : '') + `<button class="btn big m-next">${isLast ? 'Terminé !' : freshNext ? 'Encore un !' : 'Continuer'}</button>`
           : `<p class="q">${W.words(cur.q)}</p>` + (!ex && p.pics ? '' : `<button class="trad-btn" type="button">🔤 Traduire</button>`) + tiles) +
@@ -8113,16 +8260,26 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
         if (!o.ok) {
           b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600);
           if (!ex) p.missed = true;
-          st.hint = o.hint || 'Regarde encore l’image.'; api.save();
-          api.wrong('Lis l’indice.'); api.rerender(); return;
+          st.hint = o.hint || 'Regarde encore l’image.';
+          if (W.spent(st, 'p' + st.i + (ex ? 'x' : ''))) {          // second miss: the answer is shown, then the story goes on
+            lock.done = true; U.$$('.opt', box).forEach(x => { x.disabled = true; });
+            const okI = cur.opts.findIndex(x => x.ok);
+            api.wrong('Lis l’indice.'); W.showAnswer(U.$('.opt[data-i="' + okI + '"]', box));
+            st.shown = (st.shown || 0) + 1; st.reveal = cur.opts[okI].t;
+            if (!ex && !p.fresh) { const f = MA.make(p.spec, api.rng, { numMax: st.numMax }); f.fresh = true; st.ps.splice(st.i + 1, 0, f); }
+            st.phase = (!ex && p.explain) ? 'explain' : 'next'; if (!ex) st.hint = '';
+            if (st.phase === 'next' && st.i === st.ps.length - 1) api.complete();
+            api.save(); api.later(() => api.rerender(), 1900); return;
+          }
+          api.save(); api.wrong('Lis l’indice.'); api.rerender(); return;
         }
-        lock.done = true; b.classList.add('right'); W.toast(true); st.hint = '';
+        lock.done = true; b.classList.add('right'); W.toast(true); st.hint = ''; st.reveal = '';
         if (!ex && p.missed && !p.fresh) { const f = MA.make(p.spec, api.rng, { numMax: st.numMax }); f.fresh = true; st.ps.splice(st.i + 1, 0, f); }
         st.phase = (!ex && p.explain) ? 'explain' : 'next';
         if (st.phase === 'next' && st.i === st.ps.length - 1) api.complete();
         api.save(); api.later(() => api.rerender(), 450);
       }));
-      U.$$('.m-next', box).forEach(b => b.addEventListener('click', () => { st.i++; st.phase = 'q'; st.m = blankState(); st.hint = ''; api.save(); api.rerender(); }));
+      U.$$('.m-next', box).forEach(b => b.addEventListener('click', () => { st.i++; st.phase = 'q'; st.m = blankState(); st.hint = ''; st.reveal = ''; api.save(); api.rerender(); }));
       if (st.phase === 'next' && st.i === st.ps.length - 1) api.complete();     // after a tutor « accept »
     },
     answers: (step, st) => { const p = st.ps[st.i]; return p ? p.say : []; },
@@ -8222,12 +8379,27 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     if (isDone) { U.$$('.opt', box).forEach((b, i) => { b.disabled = true; if (i === ch.ans) b.classList.add('right'); }); return; }
     RD.onLook = (w) => { if (cs.phase !== 'done' && cs.look.indexOf(w) < 0) { cs.look.push(w); api.save(); } };
     const lock = W.roundLock();
-    const miss = (elx, msg, soft) => { if (!soft) cs.tries++; if (elx) { elx.classList.add('wrong'); setTimeout(() => elx.classList.remove('wrong'), 600); } api.save(); if (soft) W.toast(false, msg); else api.wrong(msg); };
-    const advance = (elx) => {
-      lock.done = true; if (elx) elx.classList.add('right');
+    const miss = (elx, msg, soft) => {
+      if (!soft) cs.tries++; if (elx) { elx.classList.add('wrong'); setTimeout(() => elx.classList.remove('wrong'), 600); } api.save(); if (soft) W.toast(false, msg); else api.wrong(msg);
+      // two tries per question: the second miss shows the answer and moves on (no credit)
+      cs.pt = (cs.pt || 0) + 1;
+      if (cs.pt >= W.TRIES && !lock.done) {
+        cs.gave = true;
+        let rx = null;
+        if (cs.phase === 'ev') rx = ch.evp ? U.$('.opt[data-i="' + ch.evOk.indexOf(true) + '"]', box) : U.$('.sent.ev-on[data-i="' + (ch.ev || [])[0] + '"]', o.passage || box);
+        else if (ch.kind !== 'act') rx = U.$('.opt[data-i="' + ch.ans + '"]', box);
+        else if (cs.phase === 'q' && cs.sel !== ch.obj) { cs.sel = ch.obj; api.save(); return void W.showAnswer(U.$('.tray-it[data-i="' + ch.obj + '"]', box), 'Voici le bon objet.'); }
+        else { cs.put = cs.phase === 'change' ? ch.change.goal : ch.goal; rx = U.$('.rd-zone[data-k="' + cs.put + '"]', box); }
+        U.$$('.opt', box).forEach(x => { x.disabled = true; });
+        W.showAnswer(rx);
+        api.later(() => advance(null, true), 1700);
+      }
+    };
+    const advance = (elx, shown) => {
+      lock.done = true; if (elx) elx.classList.add('right'); cs.pt = 0;
       if (cs.phase === 'q' && ch.change) { cs.phase = 'change'; api.save(); W.toast(true); api.later(() => o.rerender && o.rerender(), 650); return; }
       if (cs.phase !== 'ev' && (ch.evp || ch.ev)) { cs.phase = 'ev'; api.save(); W.toast(true); api.later(() => o.rerender && o.rerender(), 650); return; }
-      cs.phase = 'done'; api.save(); W.toast(true);
+      cs.phase = 'done'; api.save(); if (!shown) W.toast(true);
       if (o.onDone) o.onDone(cs.tries === 0);
     };
     RD.current = { ch: ch, cs: cs, api: api, accept: () => { if (cs.phase === 'done') return; cs.byTutor = true; cs.phase = 'done'; api.save(); if (o.onDone) o.onDone(cs.tries === 0); } };
@@ -8400,11 +8572,16 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     el.innerHTML = `<div class="voy" style="--son:${ink(p)}"><div class="voy-strip">${strip}</div><div class="voy-head"><div class="voy-sp">${U.esc(p.sp)}</div><p class="voy-say">${W.words('Écoute ton tuteur ou ta tutrice. Puis dis le son.')}</p></div>${body}</div>`;
     if (done) return;
     const lock = W.roundLock();
-    U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
+    U.$$('.opt', el).forEach(b0 => b0.addEventListener('click', () => {
+      let b = b0;
       if (lock.done) return;
       const ok = +b.dataset.i === q.ans;
       if (hk.track) hk.track('v' + st.i, ok);
-      if (!ok) { st.tries++; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); hk.wrong('Regarde bien les lettres.'); return; }
+      if (!ok) {
+        st.tries++; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); hk.wrong('Regarde bien les lettres.');
+        if (!W.spent(st, 'v' + st.i)) return;
+        b = U.$('.opt[data-i="' + q.ans + '"]', el); U.$$('.opt', el).forEach(x => { x.disabled = true; }); W.showAnswer(b);
+      }
       lock.done = true; b.classList.add('right');
       const t = U.$('.opt-text', b); if (t) { t.classList.add('rt-sons'); t.innerHTML = ARA.phonics.soundHtml(q.opts[q.ans], ''); }
       st.i++; W.toast(true); hk.save();
@@ -15037,7 +15214,16 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
       if (move > 0) banner('Plus difficile ! ' + stars(R.step));
       if (move < 0) banner('On souffle un peu… ' + stars(R.step));
     }
-    if (!ok) { R.tries++; bt.classList.add('wrong'); setTimeout(() => bt.classList.remove('wrong'), 500); W.toast(false); return; }
+    if (!ok) {
+      R.tries++; bt.classList.add('wrong'); setTimeout(() => bt.classList.remove('wrong'), 500); W.toast(false);
+      if (R.tries >= W.TRIES) {     // two tries: the answer is shown, the next question comes, no point
+        const rb = bt.parentElement && bt.parentElement.querySelector('.opt[data-i="' + q.ans + '"]');
+        if (bt.parentElement) bt.parentElement.querySelectorAll('.opt').forEach(x => { x.disabled = true; });
+        W.showAnswer(rb); R.tries = 0; R.q = null; ST.save();
+        setTimeout(() => { if (R && R.phase === 'race') renderQ(s); }, 1500);
+      }
+      return;
+    }
     bt.classList.add('right');
     R.right++; R.tries = 0; R.q = null;
     if (R.quiz) {
