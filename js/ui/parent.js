@@ -26,7 +26,7 @@
     if (recent) sess = s.sessions.slice(-2);
     const ids = U.uniq([].concat(...sess.map(x => x.lessons || []))).filter(id => CUR.byId[id]);
     const minutes = Math.round(sess.reduce((a, x) => a + Math.max(0, Math.min(150, (new Date(x.lastAt || x.start) - new Date(x.start)) / 60000)), 0));
-    const lessons = ids.map(id => { const L = CUR.byId[id], lp = s.progress.lessons[id] || {}; return { id, title: L.title, place: (CUR.units.find(u => u.n === L.unit) || {}).place, en: L.mission.en, done: !!lp.completedAt, featured: L.featured, newWords: L.newWords || [], unit: L.unit }; });
+    const lessons = ids.map(id => { const L = CUR.byId[id], lp = s.progress.lessons[id] || {}; return { id, title: L.title, place: (CUR.unit(L.unit) || {}).place, en: L.mission.en, done: !!lp.completedAt, featured: L.featured, newWords: L.newWords || [], unit: L.unit }; });
     const skills = ARA.skills ? ARA.skills.report(s).map(r => {
       const wk = ARA.skills.report(s, { since: sinceDay }).find(x => x.id === r.id);
       return { id: r.id, label: PLAIN[r.id], status: STATUS[r.status] || r.status, cls: r.status, week: wk ? { right: wk.right, n: wk.n } : { right: 0, n: 0 } };

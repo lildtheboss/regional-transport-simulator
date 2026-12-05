@@ -139,6 +139,9 @@
         <p class="muted">Source: PGCPS elementary course guide (math p. 17, French immersion literacy pp. 61–62). These are district expectations, not a school-specific weekly sequence.</p></details>` +
       CUR.units.map(u => `<details class="unit" ${u.n === (CUR.byId[CUR.nextLesson(s)] || {}).unit ? 'open' : ''}><summary><b>Unit ${u.n} · ${U.esc(u.title)}</b> <span class="muted">${U.esc(u.place)} · ${U.esc(u.en)}</span></summary>
         <p class="muted">${U.esc(u.goal)}</p>${u.school ? `<p class="school"><b>School links (PGCPS French immersion):</b> ${U.esc(u.school)}</p>` : ''}
+        ${u.lessons.map(id => lessonCard(CUR.byId[id], s)).join('')}</details>`).join('') +
+      CUR.sideUnits.map(u => `<details class="unit"><summary><b>${U.esc(u.en)}</b> <span class="muted">${U.esc(u.title)} · outside the mission path, any time</span></summary>
+        <p class="muted">Short stories for special days (about 20 minutes). In season, the child also sees them as a tile on the home screen: ${u.lessons.map(id => { const l = CUR.byId[id]; return U.esc(l.title) + ' (' + l.season.from + ' → ' + l.season.to + ')'; }).join(' · ')}. They never change the mission path.</p>
         ${u.lessons.map(id => lessonCard(CUR.byId[id], s)).join('')}</details>`).join('');
     U.$$('[data-teach]', el).forEach(b => b.onclick = () => UI.startLesson(b.dataset.teach));
     U.$$('[data-fresh]', el).forEach(b => b.onclick = () => UI.startLesson(b.dataset.fresh, { fresh: true }));

@@ -333,21 +333,37 @@
     U.$('#f-books').onclick = () => UI.go('books');
   };
 
-  // ---------- pause for off-screen work ----------
-  UI.pause = function (on, note) {
+  // ---------- pause: off-screen work, a movement break or a calm break ----------
+  /* kind: 'cartes' (cards and objects, the default) · 'bouge' (a movement break: one French action at a time, the
+     child does it, « Encore ! » gives the next) · 'souffle' (a calm break: breathe with the circle). The screen keeps
+     where we stopped and how long the pause has lasted. Children's side: French only, silent. */
+  UI.MOVES = (ARA.continuity && ARA.continuity.moves) || ['Saute trois fois !'];
+  UI.pause = function (on, note, kind) {
     const c = context(); if (!c) return;
     const h = c.side || c.cur;
-    h.paused = on ? { at: new Date().toISOString(), note: note || '' } : null;
+    h.paused = on ? { at: new Date().toISOString(), note: note || '', kind: kind || 'cartes', i: Math.floor(Math.random() * UI.MOVES.length) } : null;
     ST.save(); UI.renderPause();
   };
   UI.renderPause = function () {
     const c = context(); const p = U.$('#pause'); if (!p || !c) return;
     const h = c.side || c.cur;
+    clearInterval(UI._pauseClock);
     if (!h.paused) { p.classList.add('hidden'); return; }
-    const step = c.steps[c.idx];
+    const step = c.steps[c.idx], P = h.paused, kind = P.kind || 'cartes';
+    const mins = () => Math.max(0, Math.floor((Date.now() - new Date(P.at).getTime()) / 60000));
+    const body = kind === 'bouge' ? `<div class="off-icon">🤸</div><h2>${W.words('On bouge !')}</h2><p class="move-cmd">${W.words(UI.MOVES[(P.i || 0) % UI.MOVES.length])}</p><button class="btn big" id="p-more">${U.esc(FR.typo('Encore !'))}</button>`
+      : kind === 'souffle' ? `<h2>${W.words('On respire.')}</h2><div class="breathe" aria-hidden="true"><i></i></div><p class="breathe-txt">${W.words('Inspire…')} · ${W.words('Expire…')}</p>`
+      : `<div class="off-icon">🃏</div><h2>${W.words('Pause !')}</h2><p>${W.words('On travaille avec les cartes.')}</p>`;
     p.classList.remove('hidden');
-    p.innerHTML = `<div class="pause-card"><div class="off-icon">🃏</div><h2>Pause !</h2><p>On travaille avec les cartes.</p><p class="return">On revient ici :<br><b>${U.esc(c.lesson.title)} — ${U.esc(step.title || '')}</b></p>${h.paused.note ? `<p class="hint">${U.esc(h.paused.note)}</p>` : ''}<button class="btn big" id="resume">Reprendre ▶</button></div>`;
+    p.innerHTML = `<div class="pause-card pk-${kind}">${body}
+      <div class="pause-modes" role="group">${[['cartes', '🃏'], ['bouge', '🤸'], ['souffle', '🫧']].map(([k, ic]) => `<button class="pm ${k === kind ? 'on' : ''}" data-pk="${k}" aria-label="${k}">${ic}</button>`).join('')}</div>
+      <p class="return">${W.words('On revient ici :')}<br><b>${U.esc(c.lesson.title)} — ${U.esc(step.title || '')}</b></p>${P.note ? `<p class="hint">${U.esc(P.note)}</p>` : ''}
+      <p class="pause-clock">⏱ <span id="p-min">${mins()}</span> min</p>
+      <button class="btn big" id="resume">Reprendre ▶</button></div>`;
     U.$('#resume').onclick = () => UI.pause(false);
+    const more = U.$('#p-more'); if (more) more.onclick = () => { P.i = ((P.i || 0) + 1 + Math.floor(Math.random() * 3)) % UI.MOVES.length; ST.save(); UI.renderPause(); };
+    U.$$('.pause-modes .pm', p).forEach(b => b.onclick = () => { P.kind = b.dataset.pk; ST.save(); UI.renderPause(); });
+    UI._pauseClock = setInterval(() => { const el = U.$('#p-min'); if (!el) { clearInterval(UI._pauseClock); return; } el.textContent = mins(); }, 15000);
   };
 
   // ---------- focus reader (tutor-controlled visual phonics) ----------
@@ -489,7 +505,8 @@
         <ol class="steplist">${steps.map((s2, i) => { const done = (c.holder.stepState[s2.id] || {})._done; return `<li class="${i === c.idx ? 'cur' : ''}"><button data-jump="${i}">${done ? '✓ ' : ''}${U.esc(s2.title || s2.id)} <span class="muted">${s2.min}′</span></button></li>`; }).join('')}</ol>
       </section>
       <section><h4>Extra challenges (open now)</h4>${L.extensions.length ? L.extensions.map(x => `<button class="btn small block" data-ext="${x.id}">${U.esc(x.title)} <span class="muted">· ${x.type}</span></button>`).join('') : '<p class="muted">—</p>'}</section>
-      <section><h4>Off-screen</h4><button class="btn small" id="d-pause">Pause for cards / movement</button>
+      <section><h4>Off-screen</h4><div class="row"><button class="btn small" id="d-pause">🃏 Pause for cards</button><button class="btn small" id="d-pause-move">🤸 Movement break</button><button class="btn small" id="d-pause-calm">🫧 Calm break</button></div>
+        <p class="small muted">Movement break: one French action at a time (« Touche ta tête ! »); the child does it, « Encore ! » gives the next. Calm break: breathe with the circle. The pause shows how long it has lasted.</p>
         ${L.hands ? `<p class="small">${U.esc(L.hands)}</p>` : ''}</section>`}
       <section><h4>Session</h4><div class="row"><button class="btn small" id="d-summary">End session · summary</button><button class="btn small ghost" id="d-tutorhub">Tutor settings</button></div></section>
     </div>`;
@@ -529,6 +546,8 @@
       U.$$('[data-jump]', d).forEach(b => b.onclick = () => UI.jump(+b.dataset.jump));
       U.$$('[data-ext]', d).forEach(b => b.onclick = () => UI.startLesson(L.id, { single: b.dataset.ext, from: 'extension' }));
       U.$('#d-pause').onclick = () => { UI.pause(true); };
+      U.$('#d-pause-move').onclick = () => { UI.closeDrawer(); UI.pause(true, '', 'bouge'); };
+      U.$('#d-pause-calm').onclick = () => { UI.closeDrawer(); UI.pause(true, '', 'souffle'); };
     } else U.$('#d-endside').onclick = () => move(1);
     U.$('#d-summary').onclick = () => { UI.closeDrawer(); UI.go('summary'); };
     U.$('#d-tutorhub').onclick = () => { UI.closeDrawer(); UI.go('tutor'); };

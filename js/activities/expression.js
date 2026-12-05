@@ -26,7 +26,7 @@
   // ---------- J’ÉCRIS : a sentence with a word bank ----------
   ACT.ecrire = {
     init(step, api) {
-      const L = ARA.ui.context().lesson, bank = EX.banks[L.unit] || EX.banks[1];
+      const L = ARA.ui.context().lesson, bank = step.bank || EX.banks[L.unit] || EX.banks[1];
       return { slots: EX.SLOTS[api.band] || EX.SLOTS.g1, picks: {}, cur: null, saved: [], unit: L.unit, order: {
         who: api.rng.shuffle(bank.who.slice()), does: api.rng.shuffle(bank.does.map(d => api.band === 'k' ? d.k : d.v)),
         what: api.rng.shuffle(bank.what.slice()), where: api.rng.shuffle(bank.where.slice()), why: api.rng.shuffle(bank.why.slice()) } };

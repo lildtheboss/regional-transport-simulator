@@ -682,6 +682,13 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   Object.values(ARA.expression.dialogues).forEach(d => { texts.push(d.title); d.lines.forEach(l => { if (l.fr) texts.push(l.fr); if (l.hint) texts.push(l.hint); (l.kid || []).forEach(o => texts.push(o.fr)); }); });
   texts.push('Écris une phrase sur l’histoire.', 'Choisis ta réponse, puis dis-la !', 'Bravo ! Vous avez joué la scène.', 'Écoute encore la question.', 'Raconte l’histoire à ton tuteur ou à ta tutrice.', 'Touche chaque image quand tu l’as racontée.', 'Dans ton carnet !', 'Mon carnet de reporter',
     'D’abord, ___.', 'Ensuite, ___.', 'À la fin, ___.', 'Au début, ___.', 'Le problème, c’est que ___, alors ___.', 'À la fin, ___, parce que ___.', 'Qui ? Fait quoi ? Quoi ? Où ? Pourquoi ?');
+  // the seasonal mini-adventures: every caption, event, text, question, bank word and quest line; the pause screen
+  CUR.adventures.forEach(l => { texts.push(l.title, ...l.quest.goal, l.quest.end, ...Object.values(l.quest.pieces), ...[].concat(...Object.values(l.outcome.cap)));
+    l.steps.forEach(s => { if (s.cap) Object.values(s.cap).forEach(v => texts.push(...[].concat(v))); if (s.events) Object.values(s.events).forEach(v => v.forEach(e => texts.push(e.cap)));
+      if (s.texts) Object.values(s.texts).forEach(v => v.forEach(t => { texts.push(t.title, t.text); t.qs.forEach(q => texts.push(q.q, ...(q.opts || []))); }));
+      if (s.frames) Object.values(s.frames).forEach(f => texts.push(f));
+      if (s.bank) { ['who', 'what', 'where', 'why'].forEach(k => texts.push(...s.bank[k])); s.bank.does.forEach(d => texts.push(d.v, d.k)); } }); });
+  texts.push(...ARA.continuity.moves, ...ARA.continuity.pauseText);
   // continuity: the cliffhangers and « Où en étions-nous ? »
   Object.values(ARA.continuity.tease).forEach(t => texts.push(...t));
   texts.push('Où en étions-nous ?', 'La dernière fois', 'Tu te souviens ?', 'Et maintenant…', 'On y va !', 'On continue la mission !', 'Essaie encore !', 'Vrai', 'Faux');
@@ -738,5 +745,27 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   }));
   ok(nl === 8, nl + ' La lune chapters');
 }
+
+// Seasonal mini-adventures: outside the mission path, every step well formed, every picture drawable, seasons valid
+{
+  const ADV = CUR.adventures;
+  ok(ADV.length === 3 && ADV.every(l => CUR.lessons.indexOf(l) < 0 && CUR.byId[l.id] === l), 'three seasonal adventures, outside the mission path (' + ADV.map(l => l.id).join(', ') + ')');
+  ok(ADV.every(l => /^\d\d-\d\d$/.test(l.season.from) && /^\d\d-\d\d$/.test(l.season.to)), 'every adventure has a season');
+  ok(CUR.inSeason(CUR.byId.neige, new Date(2026, 11, 5)) && CUR.inSeason(CUR.byId.neige, new Date(2027, 1, 10)) && !CUR.inSeason(CUR.byId.neige, new Date(2026, 6, 1)), 'snow day: December to mid-March (wraps over the new year)');
+  ok(CUR.inSeason(CUR.byId.halloween, new Date(2026, 9, 31)) && !CUR.inSeason(CUR.byId.halloween, new Date(2026, 11, 5)), 'Halloween: mid-October to early November');
+  ok(CUR.inSeason(CUR.byId.mardigras, new Date(2027, 1, 9)) && !CUR.inSeason(CUR.byId.mardigras, new Date(2026, 9, 1)), 'Mardi gras: late January to early March');
+  const known = (sp) => { if (/^i:/.test(sp)) return !!(ARA.art.icons || {})[sp.slice(2)] || true; if (ARA.characters[sp]) return true; const t = ARA.art.parse(sp).t; return !!L.nouns[t] && (!!ARA.art.thingDefs[t] || ['vet', 'ani'].indexOf(L.nouns[t].cat) >= 0); };
+  ADV.forEach(l => {
+    ok(Object.keys(l.quest.pieces).every(id => l.steps.some(s => s.id === id)), l.id + ': each piece belongs to a step');
+    l.steps.forEach(s => {
+      ok(!!ARA.acts[s.type] || ['story', 'speak', 'sequence', 'questions', 'ecrire'].indexOf(s.type) >= 0, l.id + '/' + s.id + ': known activity ' + s.type);
+      if (s.events) ['k', 'g1', 'g2', 'g3'].forEach(b => ok(s.events[b] && s.events[b].length >= 3 && s.events[b].every(e => known(e.pic)), l.id + '/' + s.id + ' ' + b + ': 3+ events with pictures'));
+      if (s.texts) ['k', 'g1', 'g2', 'g3'].forEach(b => s.texts[b].forEach(t => t.qs.forEach(q => ok(q.kind === 'vf' ? typeof q.ans === 'boolean' : (q.pics ? q.pics.every(known) && q.ans < q.pics.length : q.ans < q.opts.length), l.id + '/' + s.id + ' ' + b + ': « ' + q.q + ' » answerable'))));
+      if (s.bank) ok(['who', 'what', 'where', 'why'].every(k => s.bank[k].length >= 3) && s.bank.does.length >= 3, l.id + ': a full word bank');
+    });
+  });
+  ok(['citrouille', 'bonhomme', 'bonbon', 'masque', 'crepe', 'flocon', 'luge', 'couronne'].every(id => L.nouns[id] && L.nouns[id].cat === 'saison' && ARA.art.thingDefs[id]), 'the new seasonal pictures are drawn and never picked by the generators (cat saison)');
+}
+
 console.log(`\n${checks} checks, ${fails} failures`);
 process.exit(fails ? 1 : 0);

@@ -16,6 +16,7 @@
     if (read && W.readCredit) W.readCredit(api, st, tag, ok, read);   // a reading question also moves the reading ladder (once)
   };
   W.pic = function (spec, opts) {
+    if (typeof spec === 'string' && /^i:/.test(spec)) return `<span class="ico-pic">${A.icon(spec.slice(2))}</span>`;   // the custom icon set
     if (spec && spec.person) {
       const base = spec.person === 'self' ? (ARA.store.active().profile.avatar) : ARA.characters[spec.person];
       return A.person(Object.assign({}, base, { outfit: spec.outfit || base.outfit, expr: spec.expr || 'sourire' }), { vb: '-6 -8 212 312' });

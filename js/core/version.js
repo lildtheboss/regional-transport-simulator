@@ -4,9 +4,15 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.7.0';
+  ARA.VERSION = '2.8.0';
   ARA.RELEASED = '2026-12-05';
   ARA.CHANGELOG = [
+    { v: '2.8.0', date: '2026-12-05',
+      fr: ['Il neige ! Une petite aventure t’attend : Jour de neige.', 'Pause : on peut bouger ou respirer.', 'Des cases plus grandes sur le téléphone.'],
+      en: ['Seasonal mini-adventures (about 20 minutes each), outside the mission path: « Jour de neige » (1 Dec – 15 Mar: get dressed for the snow, build the biggest snowman with Sami), « L’Halloween du quartier » (15 Oct – 5 Nov: a costume, the pumpkin, « Des bonbons ou un sort ! », nothing scary) and « Mardi gras » (20 Jan – 10 Mar: Mamie Jo’s crêpes and the masked parade). In season, a tile on the home screen opens it; Tutor › Missions opens any of them at any time. Each one has a story, a speaking moment, story order, a reading at the child’s level (two tries per question) and « J’écris » with its own words. Playing one never changes ▶ Jouer, the map or unlocking. New pictures: pumpkin, snowman, candy, mask, crêpe, snowflake, sled, crown.',
+           'The pause is now three pauses: 🃏 cards and objects, 🤸 a movement break (one French action at a time, « Touche ta tête ! », « Saute comme une grenouille ! », « Encore ! » for the next one) and 🫧 a calm break (breathe with the circle). The child or the tutor can switch between them; the pause shows how long it has lasted. The tutor drawer opens each one directly.',
+           'Larger tiles on phones: sorting cards, item tiles, answer tiles, the clothes rack, the home tiles and the 🔍 sentence button are all bigger (sorting cards 86 → 104 px).',
+           '« Read it to me » (listening credit) and the ⏸ pause were already in place; nothing changed in how they count.'] },
     { v: '2.7.0', date: '2026-12-05',
       fr: ['Où en étions-nous ? On se souvient de la dernière fois, puis on découvre la suite !', 'Sur la carte, les lieux terminés brillent.'],
       en: ['« Où en étions-nous ? »: when a new session starts (more than 3 hours since the last activity), ▶ Jouer first shows « La dernière fois » (the ending picture and line of the last mission, or the goal and the pieces already earned when a mission is in progress), then one question about that story at the child’s level (K pictures; two tries, then the answer; the first try counts toward Reading comprehension), then « Et maintenant… », a cliffhanger written for the next mission (« Dring ! Dring ! Le téléphone de la boutique sonne sans arrêt. Qui appelle ? »). Once a day. Turn it off in Tutor › Levels.',

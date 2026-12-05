@@ -28,3 +28,4 @@ node tests/e2e-skills.js
 node tests/e2e-quests.js
 node tests/e2e-expression.js
 node tests/e2e-continuity.js
+node tests/e2e-polish.js

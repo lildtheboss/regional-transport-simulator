@@ -70,6 +70,7 @@
           <div class="home-status"><span class="tc-lvl">Niv. ${s.level}</span><div class="xpbar big"><i style="width:${Math.round(100 * s.xp / need)}%"></i></div><span class="tc-coins">🪙 ${s.coins}</span><span class="tc-stars">⭐ ${avail}</span>${pending ? `<button class="btn small pulse" id="h-collect">Encaisser 🪙 ${pending}</button>` : ''}</div>
           <button class="btn huge" id="h-continue"><span>▶ ${resuming ? 'Continuer' : 'Jouer'}</span><small>${U.esc(nl.title)}${resuming ? ' — étape ' + (cur.idx + 1) : ''}</small></button>
           <div class="home-tiles">
+            ${(CUR.adventures || []).filter(l => CUR.inSeason && CUR.inSeason(l)).map(l => `<button class="tile-big season" data-adv="${l.id}"><i>${l.season.icon}</i><b>${U.esc(l.title)}</b>${s.progress.lessons[l.id] && s.progress.lessons[l.id].completedAt ? '<small>✓</small>' : ''}</button>`).join('')}
             <button class="tile-big" id="h-map"><i>🗺</i><b>Mon quartier</b></button>
             <button class="tile-big" id="h-me"><i>🪞</i><b>Mon personnage</b>${avail ? `<small>⭐ ${avail}</small>` : ''}</button>
             <button class="tile-big race-btn" id="h-race"><i>${ARA.race.label(s).icon}</i><b>${ARA.race.label(s).name}</b><small>${tickets}</small></button>
@@ -91,6 +92,7 @@
     };
     const hc = U.$('#h-collect'); if (hc) hc.onclick = () => { const c = PR.collect(s); UI.coinPop({ coins: c, xp: 0 }, 'Recettes du quartier'); UI.go('home'); };
     U.$('#h-map').onclick = () => UI.go('map');
+    U.$$('[data-adv]').forEach(b => b.onclick = () => UI.startLesson(b.dataset.adv));   // a seasonal mini-adventure
     U.$('#h-race').onclick = () => UI.go('course', { restart: true });
     U.$('#h-rev').onclick = () => UI.startReview();
     U.$('#h-voy').onclick = () => UI.openVoyelles();

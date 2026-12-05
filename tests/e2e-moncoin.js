@@ -11,7 +11,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
   await p.evaluate(() => { const s = ARA.store.add({ name: 'Maya', grade: 'G2', form: 'f' }); ARA.store.setActive(s.id); s.placement.done = true; s.stars.total = 30; ['u1l1', 'u2l1', 'u3l1', 'u4l1', 'u5l1', 'u6l1'].forEach(id => s.progress.lessons[id] = { completedAt: new Date().toISOString() }); ARA.store.save(); ARA.ui.go('home'); });
   await p.waitForTimeout(200);
   console.log('1. Home screen');
-  ok(await p.$('#h-continue') && (await p.$$('.home-tiles .tile-big')).length === 6, 'home: one big Jouer button and six picture tiles (Les voyelles is the new one)');
+  ok(await p.$('#h-continue') && (await p.$$('.home-tiles .tile-big:not(.season)')).length === 6, 'home: one big Jouer button and six picture tiles (plus a seasonal adventure when one is in season)');
   ok(!(await p.$('#h-rew')), 'no separate Récompenses button: rewards live in Mon personnage');
   ok(await p.$('#h-hero .home-scene'), 'home shows the child in their own place');
   console.log('2. Choose a place');

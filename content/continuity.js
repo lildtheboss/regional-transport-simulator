@@ -43,6 +43,12 @@
     u8l3: ['Ce soir, c’est le spectacle !', 'Ce soir, c’est le spectacle du quartier. Mais rien n’est prêt !']
   };
 
+  // the movement break (pause 🤸): one action at a time, the child does it
+  CT.moves = ['Saute trois fois !', 'Touche ta tête !', 'Touche tes pieds !', 'Lève les bras !', 'Tourne sur toi-même !', 'Tape dans tes mains cinq fois !',
+    'Marche comme un canard !', 'Saute comme une grenouille !', 'Vole comme un oiseau !', 'Fais le chat : miaou !', 'Touche ton nez !', 'Assieds-toi par terre !'];
+  // the pause screen's own words
+  CT.pauseText = ['Pause !', 'On travaille avec les cartes.', 'On bouge !', 'Encore !', 'On respire.', 'Inspire…', 'Expire…', 'On revient ici :'];
+
   CT.home = {
     1: [{ fr: 'Qu’est-ce que tu portes aujourd’hui ?', en: 'What are you wearing today?', say: 'Je porte un pull bleu.' },
         { fr: 'De quelle couleur est ton t-shirt ?', en: 'What colour is your T-shirt?', say: 'Il est rouge.' }],

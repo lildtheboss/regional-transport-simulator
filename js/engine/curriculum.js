@@ -3,7 +3,7 @@
   'use strict';
   const ARA = root.ARA = root.ARA || {};
   const U = ARA.util, ST = ARA.store;
-  const CUR = ARA.curriculum = { units: [], lessons: [], byId: {} };
+  const CUR = ARA.curriculum = { units: [], lessons: [], byId: {}, sideUnits: [], adventures: [] };
 
   const SKILL = { pick: 'lecture', questions: 'lecture', build: 'lecture', sequence: 'lecture', dress: 'lecture', place: 'lecture', route: 'lecture',
     lire: 'lecture', voy: 'lecture', speak: 'parole', pack: 'nombres', graph: 'nombres', sort: 'observation', search: 'observation', create: 'creation', story: 'lecture', offscreen: 'mouvement', math: 'nombres' };
@@ -47,7 +47,20 @@
     CUR.units.sort((a, b) => a.n - b.n);
     CUR.lessons.sort((a, b) => a.unit - b.unit || a.n - b.n);
   };
-  CUR.unit = (n) => CUR.units.find(u => u.n === n);
+  /* Side stories (the seasonal mini-adventures): played like a mission, but outside the mission path (never in
+     CUR.lessons, so « Jouer », the map, unlocking and the 45–75 minute rule are untouched). No reading weave. */
+  CUR.addAdventures = function (unit, lessons) {
+    unit.lessons = []; unit.side = true;
+    lessons.forEach((l, i) => {
+      l.unit = unit.n; l.n = i + 1; l.loc = l.loc || unit.loc; l.adventure = true;
+      l.steps.forEach(s => { s.skill = s.skill || SKILL[s.type] || 'lecture'; s.tutor = Object.assign({}, TUTOR[s.type] || {}, s.tutor || {}); if (!s.min) s.min = 5; });
+      l.short = l.short || l.steps.filter(s => s.core).map(s => s.id);
+      l.extensions = l.extensions || [];
+      unit.lessons.push(l.id); CUR.adventures.push(l); CUR.byId[l.id] = l;
+    });
+    CUR.sideUnits.push(unit);
+  };
+  CUR.unit = (n) => CUR.units.find(u => u.n === n) || CUR.sideUnits.find(u => u.n === n);
   CUR.step = (lesson, id) => lesson.steps.find(s => s.id === id) || lesson.extensions.find(s => s.id === id);
   CUR.minutes = (lesson, ids) => (ids ? ids.map(id => CUR.step(lesson, id)) : lesson.steps).reduce((a, s) => a + (s ? s.min : 0), 0);
 
