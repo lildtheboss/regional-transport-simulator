@@ -87,7 +87,7 @@
     }
     const n = rng.int(3, 6), L = rng.int(4, Math.min(9, Math.floor((o.numMax || 100) / n))), P = n * L, used = [P];
     return {
-      kind: 'mesure', lv: 3, std: '3.OA.A.3 · 3.MD.A',
+      kind: 'mesure', lv: 3, std: '3.OA.A.3',
       intro: 'Madame Lila fait un nœud sur ' + n + ' cadeaux. Pour chaque nœud, il faut ' + L + ' cm de ruban.', q: 'Combien de centimètres de ruban faut-il en tout ?',
       pic: { type: 'segs', n: n, L: L }, manip: 'Touche un morceau du ruban pour le compter.',
       opts: mix(rng, [{ t: P + ' cm', ok: true },

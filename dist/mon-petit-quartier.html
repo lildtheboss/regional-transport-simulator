@@ -1328,9 +1328,12 @@ th.sk-h, td.sk-c { border-left: 2px solid #c9c2d6; }
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.8.1';
+  ARA.VERSION = '2.8.2';
   ARA.RELEASED = '2026-12-05';
   ARA.CHANGELOG = [
+    { v: '2.8.2', date: '2026-12-05',
+      fr: ['Petites corrections pour le tuteur.'],
+      en: ['Checked against the PGCPS French immersion expectations (Maya Angelou, Dora Kennedy): every math problem’s standard was checked against the grade and the numbers it uses. One label fixed: Grade 3 « ribbon pieces for the presents » is 3.OA.A.3 (multiplication with measurement quantities), not 3.MD.A. Tutor › Missions › Curriculum map now notes that the codes are Maryland’s 2010 codes and that the revised 2025 standards keep the same K–3 content under new codes.'] },
     { v: '2.8.1', date: '2026-12-05',
       fr: ['Des petites corrections de français.'],
       en: ['A LanguageTool pass (open-source French grammar checker) over every child-facing text added in 2.3–2.8: the stories and their questions, the cliffhangers, the scenes, the seasonal adventures, the pause, and every sentence « J’écris » can build (about 12,000 lines). Fixed: « savoir quoi porter / quoi mettre » → « savoir ce qu’il faut porter / mettre » (« Sami ne sait pas ce qu’il faut porter ! », « Tu sais ce qu’il faut porter. », « Comment sais-tu ce qu’il faut mettre dans les bols ? »), and « l’objet où l’on mange » → « le meuble où l’on mange ». The other flags were checked by hand and are correct (Moustache is a male cat, « Ouaf ! », numbers written as digits in math, word tiles in lower case).'] },
@@ -5611,7 +5614,7 @@ th.sk-h, td.sk-c { border-left: 2px solid #c9c2d6; }
     }
     const n = rng.int(3, 6), L = rng.int(4, Math.min(9, Math.floor((o.numMax || 100) / n))), P = n * L, used = [P];
     return {
-      kind: 'mesure', lv: 3, std: '3.OA.A.3 · 3.MD.A',
+      kind: 'mesure', lv: 3, std: '3.OA.A.3',
       intro: 'Madame Lila fait un nœud sur ' + n + ' cadeaux. Pour chaque nœud, il faut ' + L + ' cm de ruban.', q: 'Combien de centimètres de ruban faut-il en tout ?',
       pic: { type: 'segs', n: n, L: L }, manip: 'Touche un morceau du ruban pour le compter.',
       opts: mix(rng, [{ t: P + ' cm', ok: true },
@@ -16238,7 +16241,7 @@ neigé=snowed|nez=nose|gros=big|énorme=huge|glace=ice cream|fondre=to melt|boul
     el.innerHTML = `<p>Every lesson is ready to teach: press <b>Teach</b> to start or continue, <b>Repeat fresh</b> for new examples and the next text version, or open any single activity. Lessons can be taught in any order.</p>` +
       `<details class="unit"><summary><b>Curriculum map · PGCPS course codes</b> <span class="muted">French Reading · French Oral &amp; Written · Mathematics</span></summary>
         <table class="cmap"><tr><th>Grade</th><th>Reading</th><th>Oral &amp; Written</th><th>Math</th></tr>${MAP.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr><tr><td></td><td colspan="2" class="muted">${U.esc(r[4])}</td><td class="muted">${U.esc(r[5])}</td></tr>`).join('')}</table>
-        <p class="muted">Source: PGCPS elementary course guide (math p. 17, French immersion literacy pp. 61–62). These are district expectations, not a school-specific weekly sequence.</p></details>` +
+        <p class="muted">Source: PGCPS elementary course guide (math p. 17, French immersion literacy pp. 61–62). These are district expectations, not a school-specific weekly sequence. Math standard codes shown with each problem are the Maryland (MCCRS) codes from 2010; Maryland’s revised math standards (adopted July 2025, in classrooms from 2026–27) keep the same K–3 content under new codes, so match by topic when comparing with a school document.</p></details>` +
       CUR.units.map(u => `<details class="unit" ${u.n === (CUR.byId[CUR.nextLesson(s)] || {}).unit ? 'open' : ''}><summary><b>Unit ${u.n} · ${U.esc(u.title)}</b> <span class="muted">${U.esc(u.place)} · ${U.esc(u.en)}</span></summary>
         <p class="muted">${U.esc(u.goal)}</p>${u.school ? `<p class="school"><b>School links (PGCPS French immersion):</b> ${U.esc(u.school)}</p>` : ''}
         ${u.lessons.map(id => lessonCard(CUR.byId[id], s)).join('')}</details>`).join('') +

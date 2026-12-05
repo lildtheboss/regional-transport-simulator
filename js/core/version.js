@@ -4,9 +4,12 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.8.1';
+  ARA.VERSION = '2.8.2';
   ARA.RELEASED = '2026-12-05';
   ARA.CHANGELOG = [
+    { v: '2.8.2', date: '2026-12-05',
+      fr: ['Petites corrections pour le tuteur.'],
+      en: ['Checked against the PGCPS French immersion expectations (Maya Angelou, Dora Kennedy): every math problem’s standard was checked against the grade and the numbers it uses. One label fixed: Grade 3 « ribbon pieces for the presents » is 3.OA.A.3 (multiplication with measurement quantities), not 3.MD.A. Tutor › Missions › Curriculum map now notes that the codes are Maryland’s 2010 codes and that the revised 2025 standards keep the same K–3 content under new codes.'] },
     { v: '2.8.1', date: '2026-12-05',
       fr: ['Des petites corrections de français.'],
       en: ['A LanguageTool pass (open-source French grammar checker) over every child-facing text added in 2.3–2.8: the stories and their questions, the cliffhangers, the scenes, the seasonal adventures, the pause, and every sentence « J’écris » can build (about 12,000 lines). Fixed: « savoir quoi porter / quoi mettre » → « savoir ce qu’il faut porter / mettre » (« Sami ne sait pas ce qu’il faut porter ! », « Tu sais ce qu’il faut porter. », « Comment sais-tu ce qu’il faut mettre dans les bols ? »), and « l’objet où l’on mange » → « le meuble où l’on mange ». The other flags were checked by hand and are correct (Moustache is a male cat, « Ouaf ! », numbers written as digits in math, word tiles in lower case).'] },
