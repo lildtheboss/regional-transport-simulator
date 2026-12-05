@@ -188,6 +188,7 @@
         if (lock.done || st.i + ':' + st.phase !== at) return;
         const o = cur.opts[+b.dataset.i]; if (!o) return;
         W.track(api, st, 'p' + st.i + (ex ? 'x' : ''), [ex ? 'm:explain' : 'm:' + p.kind], !!o.ok);
+        if (!ex) W.track(api, st, 'r' + st.i, ['m:read'], !(ARA.skills && ARA.skills.isReadError(o)));
         if (!o.ok) {
           b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600);
           if (!ex) p.missed = true;

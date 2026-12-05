@@ -113,7 +113,8 @@
       rerender: () => UI.renderLessonBody(),
       /* Run fn after ms only if the child is still on this same step (not after leaving, jumping or changing screen). */
       later: (fn, ms) => { const g = UI.viewGen; setTimeout(() => { if (UI.viewGen === g) fn(); }, ms); },
-      item: (key, ok) => { ARA.progress.record(ARA.progress.ensure(s).items, key, ok); ST.save(); },
+      item: (key, ok) => { if (ARA.skills) ARA.skills.item(s, key, ok); ARA.progress.record(ARA.progress.ensure(s).items, key, ok); ST.save(); },
+      aloud: () => !!(ARA.skills && ARA.skills.aloud(s)),
       saveCreation: (book) => { book.id = U.uid('bk'); book.created = new Date().toISOString(); book.lessonId = c.lesson.id; s.books.push(book); ST.save(); },
       complete: (o) => completeStep(c, step, o || {}),
       wrong: (msg) => {
@@ -447,6 +448,7 @@
         <div class="marks"><button class="mark" data-mark="indep">Independent</button><button class="mark" data-mark="help">With help</button><button class="mark" data-mark="revisit">Revisit</button><button class="mark ghost" data-mark="cont">Just continue</button></div>
         <p class="muted small">${lastMark(s, L.id, step.id)}</p>
       </section>
+      ${skillsSection(s)}
       ${readingSection(c, step, st)}
       <section class="${drawerFlag || tries >= 2 ? 'hl warn' : ''}"><h4>Support ${tries ? `<span class="muted">· ${tries} tries</span>` : ''}</h4>
         <div class="row"><button class="btn small" id="d-simpler">${meta.support ? 'Back to normal level' : 'Simpler version'}</button><button class="btn small" id="d-fresh">New examples</button><button class="btn small" id="d-skip">Allow moving on</button></div>
@@ -484,6 +486,7 @@
       UI.renderDrawer();
     });
     bindReading(d, c, step);
+    const al = U.$('#d-aloud', d); if (al) al.onclick = () => { ARA.skills.setAloud(s, !ARA.skills.aloud(s)); UI.renderDrawer(); UI.renderLessonBody(); };
     const doSupport = (fn) => { c.holder.meta = c.holder.meta || {}; const m = c.holder.meta[step.id] = c.holder.meta[step.id] || {}; fn(m); ST.save(); UI.renderLessonBody(); };
     U.$('#d-simpler').onclick = () => doSupport(m => { m.support = !m.support; });
     U.$('#d-fresh').onclick = () => doSupport(m => { m.fresh = (m.fresh || 0) + 1; });
@@ -534,6 +537,19 @@
         <button class="btn small" id="d-voy">Open « Les voyelles »</button>
       </section>`;
     function rv(k, label, body) { return `<div class="reveal"><button class="chip ${reveal[k] ? 'on' : ''}" data-rv="${k}">${label}</button>${reveal[k] ? `<div class="rv-body">${body}</div>` : ''}</div>`; }
+  }
+  /* SKILLS (tutor view): the five strands for today, and the « Read it to me » switch (today only). With it on, the
+     tutor reads the text aloud: answers count as listening, the reading ladder records « I read the words », and
+     math still counts as math. */
+  function skillsSection(s) {
+    const SK = ARA.skills; if (!SK) return '';
+    const on = SK.aloud(s), rep = SK.report(s, { since: U.today() });
+    const cell = (r) => `<span class="sk-chip ${r.n ? ARA.progress.STATUS[r.status].cls : 'st-new'}" title="${U.esc(r.how)}"><b>${U.esc(r.en)}</b> ${r.n ? (Math.round(r.right * 2) / 2) + '/' + r.n : '—'}</span>`;
+    return `<section class="sk-sec ${on ? 'hl' : ''}"><h4>Skills today <span class="muted">· first tries, kept apart</span></h4>
+        <div class="sk-row">${rep.map(cell).join('')}</div>
+        <button class="btn small ${on ? 'on' : ''}" id="d-aloud" aria-pressed="${on}">${on ? '🔊 Read it to me: ON' : 'Read it to me: off'}</button>
+        <p class="muted small">${on ? 'You read the text aloud: answers count as <b>listening</b>, not reading; reading questions are recorded as « I read the words »; math still counts. Turns itself off tomorrow.' : 'Turn on when you read the questions aloud to the child: their answers then count as listening instead of reading.'}</p>
+      </section>`;
   }
   function bindReading(d, c, step) {
     const RD = ARA.reading; if (!RD || !U.$('#d-rung', d)) return;

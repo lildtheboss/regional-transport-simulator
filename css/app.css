@@ -1091,3 +1091,13 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 /* two tries: the right answer shown after the second miss (no credit) */
 .opt.shown, .sent.shown, .tray-it.shown, .rd-zone.shown { outline: 4px dashed var(--green); outline-offset: 3px; background: #e8f7e8; }
 .m-shown { margin: 0; font-weight: 700; color: var(--green); font-size: 1.2em; }
+/* skill strands (tutor) */
+.sk-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.sk-chip { border-radius: 10px; padding: 3px 8px; font-size: .85em; white-space: nowrap; }
+.btn.on { background: var(--green, #2e9b4f); color: #fff; }
+.skills-tbl td:first-child { min-width: 150px; }
+.sk-dots { display: inline-flex; gap: 2px; vertical-align: middle; }
+.sk-dots i { width: 8px; height: 8px; border-radius: 50%; background: #ddd; }
+.sk-dots i.y { background: #3a9d3a; } .sk-dots i.h { background: #e0b400; } .sk-dots i.n { background: #d9534f; }
+th.sk-h, td.sk-c { border-left: 2px solid #c9c2d6; }
+@media (max-width: 700px) { .report table.areas { display: block; max-width: 100%; overflow-x: auto; } }

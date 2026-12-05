@@ -4,9 +4,15 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.3.0';
+  ARA.VERSION = '2.4.0';
   ARA.RELEASED = '2026-12-05';
   ARA.CHANGELOG = [
+    { v: '2.4.0', date: '2026-12-05',
+      fr: ['Ton tuteur peut te lire les questions.'],
+      en: ['Five skills tracked apart, so one does not hide another: Decoding (reading the words), Reading comprehension, Listening, Speaking & writing, and Math. Each has its own status, first-try accuracy, the last 10 first tries and the last 7 days in the child’s report (Progress), a column in the all-students table, and a « Skills today » line in the tutor drawer. Existing history is folded in, nothing is lost.',
+           'Math and reading kept apart: a math problem read together still counts for math, and a wrong math answer that is not a misreading (a calculation slip) still counts as reading the problem correctly. A misreading (answering another quantity, counting everything instead of what was asked, missing « en tout » or « de plus ») counts against reading comprehension too.',
+           'The reading ladder feeds two skills: « I read the words » is a decoding miss only; « I explained the meaning » means the words were read (decoding) but not understood (comprehension).',
+           'New in the tutor drawer: « Read it to me ». Turn it on when you read the questions aloud: answers then count as Listening instead of reading, reading questions are recorded as « I read the words » (they never move the ladder up), and math still counts as math. It turns itself off the next day, so silent reading stays the default. Speaking marks feed Speaking & writing (independent = 1, with help = ½).'] },
     { v: '2.3.0', date: '2026-12-05',
       fr: ['Des maths dans chaque endroit du quartier !', 'Tu peux toucher l’image pour t’aider à compter.'],
       en: ['Math in every unit: each place now has a math step that belongs to its story, at the child’s number range (Tutor › Levels › Number range). La boutique: lengths (K compare two scarves side by side · Grade 1 measure with cubes · Grade 2 compare two ribbons on a ruler · Grade 3 equal pieces of ribbon). Le refuge: animals (K how many dogs are still in the yard · Grade 1 one bowl per cat, how many more · Grade 2 odd or even, in pairs · Grade 3 share the kibble equally). Le marché: money (K count out 1 ¢ coins · Grade 1 bags of ten · Grade 2 count a purse of coins · Grade 3 two steps and the change). La place: weather and the clock (K sunny days in the week · Grade 1 o’clock and half past · Grade 2 to five minutes · Grade 3 how much time went by). Le parc: graphs (K sort the leaves · Grade 1 picture graph, how many more · Grade 2 bar graph, how many in all · Grade 3 picture graph where one picture stands for 2 or 5). La fête: sharing (K is it fair? line up the cookies · Grade 1 halves and quarters · Grade 2 rows and columns · Grade 3 what fraction was eaten). Mamie Jo’s errand uses the market money problems.',

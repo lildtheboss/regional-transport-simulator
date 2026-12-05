@@ -29,6 +29,7 @@
         </div>
         <p class="muted">On-screen work: ${scr} activities, ${scr ? pct(first / scr) : '—'} right on the first try. Accuracy counts only the <b>first attempt</b> of each question (last 10 attempts per item). Speaking comes only from your marks. Items move up a box when right the first time and back to box 1 after a miss; box 4–5 = mastered.</p>
         <table class="areas"><tr><th>Area</th><th>Status</th><th>First-try accuracy</th><th>Tries</th><th>Details</th><th>Practise</th></tr>${rep.list.slice().sort((a, b) => rep.order.indexOf(a.status) - rep.order.indexOf(b.status)).map(areaRow).join('')}</table>
+        ${skillsBlock(s)}
         ${readingBlock(s)}
         <h3>Stars by skill</h3><p>${Object.keys(CUR.skillNames).map(k => `${CUR.skillNames[k]} ⭐ ${s.stars.bySkill[k] || 0}`).join(' · ')}</p>
       </div></div>`;
@@ -37,6 +38,20 @@
     U.$$('[data-rev]').forEach(b => b.onclick = () => { ST.setActive(s.id); UI.startReview(b.dataset.rev); });
     U.$$('[data-les]').forEach(b => b.onclick = () => { ST.setActive(s.id); UI.startLesson(b.dataset.les); });
   };
+
+  // the five skill strands, kept apart: decoding, reading comprehension, listening, speaking & writing, math
+  function skillsBlock(s) {
+    const SK = ARA.skills; if (!SK) return '';
+    const all = SK.report(s), wk = SK.report(s, { since: (() => { const d = new Date(Date.now() - 6 * 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })() });
+    const dots = (r) => `<span class="sk-dots" aria-label="last ${r.recent.length} first tries">${r.recent.map(x => `<i class="${x >= 1 ? 'y' : x > 0 ? 'h' : 'n'}"></i>`).join('')}</span>`;
+    const tr = { up: ' ↗ improving', down: ' ↘ slipping', flat: ' → steady' };
+    return `<h3 id="sk-report">Skills</h3>
+        <p class="muted">Each skill is counted on its own, so a reading difficulty does not hide the math (and the other way round). A math problem read together still counts for math; a wrong math answer that is not a misreading still counts as a correct reading of the problem. With « Read it to me » on, answers count as listening.</p>
+        <table class="areas skills-tbl"><tr><th>Skill</th><th>Status</th><th>First-try accuracy</th><th>Tries</th><th>Last 10</th><th>Last 7 days</th></tr>
+        ${all.map(r => { const w = wk.find(x => x.id === r.id); return `<tr data-sk="${r.id}"><td><b>${U.esc(r.en)}</b><br><span class="muted small">${U.esc(r.fr)}</span></td><td>${pill(r.status)}</td><td>${r.n ? bar(r.acc, r.status) + ' ' + pct(r.acc) : '—'}</td><td class="small">${r.n}</td>
+          <td>${r.recent.length ? dots(r) : '—'}<span class="small muted">${r.trend ? tr[r.trend] : ''}</span></td><td class="small">${w.n ? pct(w.acc) + ' of ' + w.n : '—'}</td></tr>
+          <tr class="sk-how"><td colspan="6" class="small muted">${U.esc(r.how)}</td></tr>`; }).join('')}</table>`;
+  }
 
   // the reading ladder: where the child is, what was read alone, and the two kinds of help kept apart
   function readingBlock(s) {
@@ -58,8 +73,8 @@
     const list = ST.list().map(s => { PR.ensure(s); return { s, rep: PR.studentReport(s) }; });
     const areas = Object.keys(ARA.areas);
     app.innerHTML = `<div class="tutorscreen"><header class="topbar"><button class="icon-btn" id="c-back">←</button><div class="title"><b>Progress · all students</b><span class="loc">Tap a name for the full report</span></div></header>
-      <div class="report">${list.length ? `<div class="tablewrap"><table class="grid"><tr><th>Student</th><th>Level</th>${areas.map(a => `<th class="vert"><span>${U.esc(ARA.areas[a].en)}</span></th>`).join('')}</tr>
-        ${list.map(({ s, rep }) => `<tr><td><button class="linkish" data-id="${s.id}"><b>${U.esc(s.profile.name)}</b></button><br><span class="muted small">${U.esc(s.profile.grade)}</span></td><td>${s.level}</td>${areas.map(a => { const r = rep.list.find(x => x.id === a); return `<td class="cell-st ${PR.STATUS[r.status].cls}" title="${U.esc(ARA.areas[a].en)}: ${PR.STATUS[r.status].en}${r.n ? ' ' + pct(r.acc) : ''}">${r.n ? pct(r.acc) : '·'}</td>`; }).join('')}</tr>`).join('')}</table></div>
+      <div class="report">${list.length ? `<div class="tablewrap"><table class="grid"><tr><th>Student</th><th>Level</th>${ARA.skills ? ARA.skills.ORDER.map((k, i) => `<th class="vert${i ? '' : ' sk-h'}"><span>${U.esc(ARA.skills.STRANDS[k].en)}</span></th>`).join('') : ''}${areas.map(a => `<th class="vert"><span>${U.esc(ARA.areas[a].en)}</span></th>`).join('')}</tr>
+        ${list.map(({ s, rep }) => `<tr><td><button class="linkish" data-id="${s.id}"><b>${U.esc(s.profile.name)}</b></button><br><span class="muted small">${U.esc(s.profile.grade)}</span></td><td>${s.level}</td>${ARA.skills ? ARA.skills.report(s).map((r, i) => `<td class="cell-st ${PR.STATUS[r.status].cls}${i ? '' : ' sk-c'}" title="${U.esc(r.en)}: ${PR.STATUS[r.status].en}${r.n ? ' · ' + pct(r.acc) + ' of ' + r.n : ''}">${r.n ? pct(r.acc) : '·'}</td>`).join('') : ''}${areas.map(a => { const r = rep.list.find(x => x.id === a); return `<td class="cell-st ${PR.STATUS[r.status].cls}" title="${U.esc(ARA.areas[a].en)}: ${PR.STATUS[r.status].en}${r.n ? ' ' + pct(r.acc) : ''}">${r.n ? pct(r.acc) : '·'}</td>`; }).join('')}</tr>`).join('')}</table></div>
         <p class="legend">${Object.keys(PR.STATUS).map(k => pill(k)).join(' ')}</p>` : '<p>No students yet.</p>'}
         <h3>Each student’s top needs</h3><ul>${list.map(({ s, rep }) => `<li><b>${U.esc(s.profile.name)}</b>: ${rep.needs.slice(0, 3).map(a => U.esc(a.en)).join(', ') || 'nothing flagged yet'}</li>`).join('')}</ul>
         ${ST.db().tutor.showWorkshop ? '<button class="btn" id="c-me">My own progress (Atelier)</button>' : ''}</div></div>`;

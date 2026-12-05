@@ -64,7 +64,7 @@
     const R = RD.ensure(s), S = RD.state(s), ch = o.ch;
     const e = { t: new Date().toISOString(), date: U.today(), lessonId: o.lessonId || null, stepId: o.stepId || null, cid: ch.id, rung: ch.rung, at: S.rung,
       kind: ch.kind, q: ch.q || '', text: ch.text || ch.note || '', res: o.help ? 'together' : o.ok ? 'indep' : 'miss', help: o.help || null, tries: o.tries || 0,
-      look: (o.look || []).slice(0, 8), w: (ch.words || [])[0] || null, bank: ch.bank || null, bridge: !!ch.bridge, review: !!ch.review, by: o.by || 'app',
+      look: (o.look || []).slice(0, 8), w: (ch.words || [])[0] || null, bank: ch.bank || null, bridge: !!ch.bridge, review: !!ch.review, by: o.by || 'app', aloud: o.aloud ? 1 : 0,
       snap: { rung: S.rung, streak: S.streak, misses: S.misses, today: RD.isToday(s) } };
     // ★ / ★★ ask the child to recognise a written word: if the meaning of an answer word was looked up, the answer is
     // good practice (same reward, never a miss) but it does not count toward moving up

@@ -130,7 +130,8 @@
   W.readDone = function (api, step, ch, cs, ok) {
     if (cs.rec) return cs.rec;
     const c = ARA.ui.context();
-    const e = RD.record(api.s, { ch: ch, ok: ok, tries: cs.tries, help: cs.help || null, look: cs.look, lessonId: c && c.lesson.id, stepId: step.id, by: cs.byTutor ? 'tutor' : 'app' });
+    const aloud = !!(api.aloud && api.aloud());
+    const e = RD.record(api.s, { ch: ch, ok: ok, tries: cs.tries, help: cs.help || (aloud ? 'words' : null), aloud: aloud, look: cs.look, lessonId: c && c.lesson.id, stepId: step.id, by: cs.byTutor ? 'tutor' : 'app' });
     cs.rec = { res: e.res, move: e.move };
     RD.looks = [];
     // reading counts toward levelling up: independent success pays most, supported practice still pays
