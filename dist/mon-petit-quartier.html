@@ -1135,9 +1135,13 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.1.2';
+  ARA.VERSION = '2.1.3';
   ARA.RELEASED = '2026-12-04';
   ARA.CHANGELOG = [
+    { v: '2.1.3', date: '2026-12-05',
+      fr: ['Des phrases encore plus justes.'],
+      en: ['French check of every screen (all 24 lessons × 4 reading levels × 3 fresh draws) and of 12,000 generated reading questions. Fixed: « Les bottes est… » → « Les bottes sont… »; « Où est les gants ? » → « Où sont les gants ? »; « « Les », c’est les bottes » → « ce sont »; a true-or-false item that turned « dans le noir » into « dans le orange »; ★ word cards now say « bottes », « gants », « lunettes de soleil » (never « botte »); animals are no longer « taken » (« Quelle poule faut-il prendre ? »); « sortir se promener » → « se promener »; a lemon is no longer offered as a « légume ».',
+           'Wording that fits every child: « Tu es un vrai détective ! » → « Toi, tu sais bien chercher ! »; « Madame Lila a besoin d’une styliste » → « …d’aide pour créer les tenues »; « Tu es une super aide » → « Tu m’aides beaucoup ». tests/content-check.js now checks the grammar of 9,000 generated questions on every run.'] },
     { v: '2.1.2', date: '2026-12-04',
       fr: ['Montre la phrase qui le dit !'],
       en: ['The evidence question is now « Montre la phrase qui le dit. » (or « Montre les mots qui le disent. » when the child picks clue words) instead of « Quelle phrase t’a aidé ? » / « Quels mots t’ont aidé ? », which were abstract for K–3 and needed « aidée » for a girl.'] },
@@ -5134,12 +5138,13 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
   function wordQ(theme, rng, o) {
     const P = pool(theme, o.tier), cand = P.filter(x => (o.avoid || []).indexOf(x) < 0), t = o.word || rng.pick(cand.length ? cand : P);
     const other = o.other || pick2(rng, P, [t])[0] || (t === 'bonnet' ? 'manteau' : 'bonnet');
+    const name = (x) => plural(x) ? noun(x).pl : noun(x).sg;
     if (o.flip == null ? rng() < 0.5 : o.flip) {
       const a = shuffleAns(rng, [t, other]);
-      return mk(0, 'pics', { q: 'Quelle image va avec le mot ?', note: noun(t).sg, pics: a.list, ans: a.ans, words: [t], text: noun(t).sg });
+      return mk(0, 'pics', { q: 'Quelle image va avec le mot ?', note: name(t), pics: a.list, ans: a.ans, words: [t], text: name(t) });
     }
-    const a = shuffleAns(rng, [noun(t).sg, noun(other).sg]);
-    return mk(0, 'words', { q: 'Quel mot va avec l’image ?', pic: t, opts: a.list, ans: a.ans, words: [t], text: noun(t).sg });
+    const a = shuffleAns(rng, [name(t), name(other)]);
+    return mk(0, 'words', { q: 'Quel mot va avec l’image ?', pic: t, opts: a.list, ans: a.ans, words: [t], text: name(t) });
   }
 
   // ---------- ★★ one detail in a phrase (a colour, a number, a place) ----------
@@ -5154,7 +5159,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     if (mode === 'col' && colN.length) {
       const t = o.word && RD.colourable(o.word) ? o.word : rng.pick(colN), cols = colsFor(theme, t), c = o.c || rng.pick(cols), c2 = rng.pick(cols.filter(x => x !== c));
       const a = shuffleAns(rng, [{ t: t, c: c }, { t: t, c: c2 }]);
-      return mk(1, 'pics', { q: quel(t) + ' faut-il prendre ?', note: le({ t: t, c: c }), pics: a.list, ans: a.ans, words: [t], text: le({ t: t, c: c }), part: { c: c } });
+      return mk(1, 'pics', { q: noun(t).cat === 'ani' ? 'Quelle image va avec les mots ?' : quel(t) + ' faut-il prendre ?', note: le({ t: t, c: c }), pics: a.list, ans: a.ans, words: [t], text: le({ t: t, c: c }), part: { c: c } });
     }
     if (mode === 'num' && T.num) {
       const t = o.word || rng.pick(P.filter(x => !plural(x))), n = rng.int(1, 3), n2 = n === 1 ? 2 : rng() < 0.5 ? n - 1 : n + 1;
@@ -5197,7 +5202,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     const land = rng.pick(R.lands.filter(l => R.spots.filter(s2 => s2[1] === l.id).length >= 2)) || R.lands[0];
     const two = rng.shuffle(R.spots.filter(s2 => s2[1] === land.id)).slice(0, 2), truth = two[0], lie = two[1];
     const third = ['sur', 'sous', 'dans', 'devant'].find(p => p !== truth[0] && p !== lie[0]);
-    const caption = Cap(le({ t: t })) + ' est ' + where(room, lie) + '.';
+    const caption = Cap(le({ t: t })) + (plural(t) ? ' sont ' : ' est ') + where(room, lie) + '.';
     const fix = (p) => LX().positions[p].fr;
     const a = shuffleAns(rng, [fix(truth[0]), fix(third)]);
     return mk(2, 'words', { q: 'Il y a une erreur. Quel mot faut-il à la place de « ' + fix(lie[0]) + ' » ?', pic: { scene: { bg: R.bg, landmarks: [Object.assign({}, land, { x: 500 })], objects: [{ id: 'o', spec: { t: t }, pos: truth[0], land: land.id }] } }, note: caption, opts: a.list, ans: a.ans, words: [t], text: caption });
@@ -5211,15 +5216,15 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
       const text = `${A.n} met ${son({ t })} dans ${le({ t: box })}. Puis ${il(A.g)} donne ${le({ t: box })} à ${B.n}.`;
       const a = shuffleAns(rng, [{ who: B.id }, { who: A.id }, { who: C.id }]);
       return { text, q: `Qui a ${le({ t: box })} à la fin ?`, pics: a.list, ans: a.ans, words: [t, box], say: `${B.n} a ${le({ t: box })}.`,
-        lit: { text: `${A.n} met ${son({ t })} dans ${le({ t: box })}.`, q: `Où est ${le({ t })} ?`, opts: ['dans ' + le({ t: box }), 'sur la table'], } };
+        lit: { text: `${A.n} met ${son({ t })} dans ${le({ t: box })}.`, q: `${plural(t) ? 'Où sont' : 'Où est'} ${le({ t })} ?`, opts: ['dans ' + le({ t: box }), 'sur la table'], } };
     },
     // follow a pronoun
     pron(theme, rng, o) {
       const A = rng.pick(WHO), t = rng.pick(pool(theme, o.tier, 'carry').filter(x => noun(x).cat !== 'ani').concat(['livre'])), box = rng.pick(['panier', 'boite']);
       const text = `${A.n} prend ${un({ t })}. ${Cap(il(A.g))} ${pro(t)} met dans ${le({ t: box })}.`;
       const a = shuffleAns(rng, [le({ t }), le({ t: box }), A.n]);
-      return { text, q: `Dans la deuxième phrase, « ${pro(t)} », c’est…`, opts: a.list, ans: a.ans, words: [t], say: `« ${Cap(pro(t))} », c’est ${le({ t })}.`,
-        lit: { text: `${A.n} met ${le({ t })} dans ${le({ t: box })}.`, q: `Où est ${le({ t })} ?`, opts: ['dans ' + le({ t: box }), 'sous la chaise'] } };
+      return { text, q: `Dans la deuxième phrase, « ${pro(t)} », c’est…`, opts: a.list, ans: a.ans, words: [t], say: `« ${Cap(pro(t))} », ${plural(t) ? 'ce sont' : 'c’est'} ${le({ t })}.`,
+        lit: { text: `${A.n} met ${le({ t })} dans ${le({ t: box })}.`, q: `${plural(t) ? 'Où sont' : 'Où est'} ${le({ t })} ?`, opts: ['dans ' + le({ t: box }), 'sous la chaise'] } };
     },
     // the order of two events
     order(theme, rng, o) {
@@ -5415,7 +5420,8 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
       const decl = sents.map((s2, si) => si).filter(si => /\.$/.test(sents[si].trim()) && all[si].length >= 3 && !/[«»]/.test(sents[si]));
       const opts2 = [];
       decl.forEach(si => all[si].forEach(t => {
-        if (X.cols[t.low]) { const f = X.cols[t.low][0]; const alt = rng.shuffle(Object.keys(ARA.lex.colors).filter(c => (ARA.lex.colors[c].tier || 0) === 0 && c !== f.id).map(c => ARA.lex.colors[c][f.k]).filter(w => !inText[lowN(w)]))[0]; if (alt) opts2.push({ si, t, alt }); }
+        const prev = (all[si][all[si].indexOf(t) - 1] || {}).low || '';
+        if (X.cols[t.low] && !/^(le|la|les|l'|un|une|du|des|au)$/.test(prev)) { const f = X.cols[t.low][0]; const alt = rng.shuffle(Object.keys(ARA.lex.colors).filter(c => (ARA.lex.colors[c].tier || 0) === 0 && c !== f.id).map(c => ARA.lex.colors[c][f.k]).filter(w => !inText[lowN(w)]))[0]; if (alt) opts2.push({ si, t, alt }); }
         else if (NUMW.indexOf(t.low) >= 0) { const alt = rng.shuffle(NUMW.filter(w => !inText[w]))[0]; if (alt) opts2.push({ si, t, alt }); }
       }));
       if (!opts2.length) return false;
@@ -8351,7 +8357,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
         evp: [['de longues oreilles', 1], ['J’adore les carottes', 1], ['Qui suis-je', 0]], lit: { q: 'Qu’est-ce que cet animal adore ?', pics: ['carotte', 'fromage', 'poisson:rouge'] }, say: 'Un lapin : de longues oreilles et des carottes.', why: 'Quel indice t’aide le plus ?', words: ['lapin'] },
       { id: 'a4', t: 'Qui suis-je ? Je vis à la ferme. Le matin, je donne des œufs.', q: 'Qui suis-je ?', pics: ['poule', 'vache', 'chat:noir'],
         evp: [['je donne des œufs', 1], ['Je vis à la ferme', 1], ['Le matin', 0]], lit: { q: 'Où vit cet animal ?', o: ['à la ferme', 'dans la mer', 'dans la forêt'] }, say: 'Une poule : elle donne des œufs.', why: 'La vache vit à la ferme aussi. Quel indice change tout ?', words: ['poule'] },
-      { id: 'a5', t: 'Le chien de Sami tourne autour de la porte. Il tient sa laisse dans la gueule.', q: 'Que veut le chien ?', o: ['sortir se promener', 'manger', 'dormir'],
+      { id: 'a5', t: 'Le chien de Sami tourne autour de la porte. Il tient sa laisse dans la gueule.', q: 'Que veut le chien ?', o: ['se promener', 'manger', 'dormir'],
         evp: [['autour de la porte', 1], ['sa laisse', 1], ['Le chien de Sami', 0]], lit: { q: 'Qu’est-ce que le chien tient ?', o: ['sa laisse', 'sa balle', 'son os'] }, say: 'Il veut sortir : il a sa laisse et il attend à la porte.', why: 'À quoi sert une laisse ?', words: ['chien'] },
       { id: 'a6', t: 'Qui suis-je ? Je porte ma maison sur mon dos. Je marche très lentement.', q: 'Qui suis-je ?', pics: ['tortue', 'lapin:blanc', 'cheval'],
         evp: [['ma maison sur mon dos', 1], ['très lentement', 1], ['Qui suis-je', 0]], lit: { q: 'Comment marche cet animal ?', o: ['très lentement', 'très vite', 'en sautant'] }, say: 'Une tortue : sa maison est sur son dos.', why: 'Quel animal est très rapide ?', words: ['tortue'] }
@@ -8365,7 +8371,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
         evp: [['un gâteau aux fraises', 1], ['du lait, des œufs et du beurre', 1], ['Léo veut', 0]], lit: { q: 'Qu’est-ce que Léo veut faire ?', o: ['un gâteau', 'une soupe', 'une salade'] }, say: 'Des fraises : il n’y en a pas dans le frigo.', why: 'Qu’est-ce qu’il a déjà ?', words: ['fraise'] },
       { id: 'n4', t: 'C’est l’heure du goûter. Inès a quatre biscuits. Elle en donne un à Sami et un à Léo.', q: 'Combien de biscuits reste-t-il à Inès ?', o: ['deux', 'trois', 'quatre'],
         ev: [1, 2], lit: { q: 'À qui Inès donne-t-elle des biscuits ?', o: ['à Sami et à Léo', 'à Mamie Jo', 'à Moustache'] }, say: 'Deux : quatre moins deux.', why: 'Montre-moi avec tes doigts.', words: ['biscuit'] },
-      { id: 'n5', t: 'Mamie Jo veut faire une soupe orange. Au marché, elle regarde les tomates, les carottes et les citrons.', q: 'Quel légume va-t-elle acheter ?', pics: ['carotte', 'tomate', 'citron'],
+      { id: 'n5', t: 'Mamie Jo veut faire une soupe orange. Au marché, elle regarde les tomates, les carottes et les citrons.', q: 'Qu’est-ce qu’elle va acheter ?', pics: ['carotte', 'tomate', 'citron'],
         evp: [['une soupe orange', 1], ['les carottes', 1], ['Au marché', 0]], lit: { q: 'Où est Mamie Jo ?', o: ['au marché', 'à la maison', 'au parc'] }, say: 'Des carottes : elles sont orange.', why: 'Et pour une soupe rouge ?', words: ['carotte'] }
     ],
     meteo: [
@@ -8381,8 +8387,8 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
         evp: [['Il fait très chaud', 1], ['son t-shirt', 1], ['Sami hésite', 0]], lit: { q: 'Quel temps fait-il ?', o: ['Il fait chaud.', 'Il neige.', 'Il pleut.'] }, say: 'Son t-shirt, parce qu’il fait très chaud.', why: 'Quand est-ce qu’on met un pull ?', words: ['tshirt', 'pull'] }
     ],
     parc: [
-      { id: 'p1', t: 'Léo cache le ballon dans le parc. Le ballon n’est ni sous le banc ni derrière l’arbre. Il reste un seul endroit : le buisson.', q: 'Où est le ballon ?', o: ['derrière le buisson', 'sous le banc', 'derrière l’arbre'],
-        ev: [1, 2], lit: { q: 'Qui cache le ballon ?', o: ['Léo', 'Sami', 'Inès'] }, say: 'Derrière le buisson : c’est le seul endroit qui reste.', why: 'Comment as-tu éliminé les autres endroits ?', words: ['ballon'] },
+      { id: 'p1', t: 'Léo cache le ballon dans le parc. Le ballon n’est ni sous le banc ni derrière l’arbre. Il reste un seul endroit : le buisson.', q: 'Où est le ballon ?', o: ['dans le buisson', 'sous le banc', 'derrière l’arbre'],
+        ev: [1, 2], lit: { q: 'Qui cache le ballon ?', o: ['Léo', 'Sami', 'Inès'] }, say: 'Dans le buisson : c’est le seul endroit qui reste.', why: 'Comment as-tu éliminé les autres endroits ?', words: ['ballon'] },
       { id: 'p2', t: 'Le toboggan est tout mouillé. Inès veut garder sa robe sèche.', q: 'Est-ce qu’Inès va glisser sur le toboggan ?', o: ['Non, pas maintenant.', 'Oui, tout de suite.'],
         evp: [['tout mouillé', 1], ['garder sa robe sèche', 1], ['Le toboggan', 0]], lit: { q: 'Comment est le toboggan ?', o: ['mouillé', 'sec', 'cassé'] }, say: 'Non : le toboggan est mouillé et elle veut rester sèche.', why: 'Que peut-elle faire à la place ?', words: ['toboggan', 'robe'] },
       { id: 'p3', t: 'C’est l’après-midi au parc. Moustache voit un oiseau dans l’arbre. Il ne bouge plus et regarde vers le haut.', q: 'Que veut faire Moustache ?', o: ['attraper l’oiseau', 'dormir sur le banc', 'boire à la fontaine'],
@@ -8500,7 +8506,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
       endCheck: 'Reads two new orders and picks the exact item each time (same garment in several colours).',
       hands: 'Play shop with clothing cards: the student is the customer and must say « Je cherche… » before you hand a card over. Then swap.',
       outcome: { scene: { bg: 'boutique', people: [{ who: 'lila', x: 650, expr: 'joie' }, { who: 'self', x: 330, expr: 'joie' }] },
-        cap: { k: ['Merci !'], g1: ['Merci ! Tu es une super aide.'], g2: ['Toutes les commandes sont prêtes. Madame Lila dit : « Merci, tu travailles bien ! »'], g3: ['Les clients repartent contents. Madame Lila sourit : « Avec toi, aucune commande n’est mélangée. Reviens demain ! »'] } },
+        cap: { k: ['Merci !'], g1: ['Merci ! Tu m’aides beaucoup.'], g2: ['Toutes les commandes sont prêtes. Madame Lila dit : « Merci, tu travailles bien ! »'], g3: ['Les clients repartent contents. Madame Lila sourit : « Avec toi, aucune commande n’est mélangée. Reviens demain ! »'] } },
       steps: [
         S('warm', 'speak', 'Rappel : c’est quoi ?', 5, { core: true, pics: ['pull:rouge', 'robe:violet', 'chapeau:gris'],
           frames: { 0: '___ !', 1: 'C’est un pull ___.', 2: 'C’est un pull rouge.', 3: 'Il y a un pull rouge et une robe violette.' },
@@ -8628,7 +8634,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
           tutor: { fr: 'Tu te souviens ? Qu’est-ce que la cliente mystère porte ?', en: 'Retrieval from La cliente mystère.', answers: ['Elle porte une robe violette.'] } }),
         S('intro', 'story', 'Le défilé', 6, { core: true, scene: { bg: 'place', people: [{ who: 'lila', x: 250 }, { who: 'sami', x: 520, outfit: [], expr: 'inquiet' }, { who: 'karim', x: 780, outfit: [], expr: 'surpris' }] },
           cap: { k: ['Le défilé !', 'Vite, des vêtements !'], g1: ['C’est le défilé ! Sami n’a pas de tenue.', 'Monsieur Karim n’a pas de vêtements pour le défilé !'],
-            g2: ['Aujourd’hui, il y a un défilé sur la place. Mais Sami et Monsieur Karim n’ont pas de tenue ! Madame Lila a besoin d’une styliste.', 'Madame Lila organise un défilé. Les mannequins attendent. Qui va créer les tenues ?'],
+            g2: ['Aujourd’hui, il y a un défilé sur la place. Mais Sami et Monsieur Karim n’ont pas de tenue ! Madame Lila a besoin d’aide pour créer les tenues.', 'Madame Lila organise un défilé. Les mannequins attendent. Qui va créer les tenues ?'],
             g3: ['Madame Lila organise un petit défilé sur la place du quartier. Les mannequins sont prêts : Sami, Inès et même Monsieur Karim ! Mais ils n’ont pas encore de tenue. Madame Lila te demande de créer une tenue et d’écrire une fiche pour le catalogue.', 'Le défilé commence dans une heure. Madame Lila a une idée : chaque mannequin aura une tenue unique. C’est toi qui choisis les vêtements et les couleurs. Ensuite, tu écris la fiche qui explique la tenue.'] } }),
         S('fiches', 'pick', 'Les fiches du défilé', 8, { core: true, goal: 'Read a catalogue card and find the model.',
           rounds: {
@@ -9761,7 +9767,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
           cap: { k: ['Oh là là ! Où est mon manteau ?', 'Il neige ! Où est le manteau ?'],
             g1: ['Il neige. Mamie Jo veut sortir. Mais où est son manteau ?', 'Mamie Jo cherche son manteau rouge. Il n’est pas là !'],
             g2: ['Il neige ! Mamie Jo veut sortir, mais elle ne trouve pas son manteau rouge. « Tu peux m’aider ? » demande-t-elle.', 'Mamie Jo veut aller au marché. Mais son manteau, son bonnet et ses gants sont cachés partout !'],
-            g3: ['Il neige depuis ce matin. Mamie Jo veut aller au marché, mais elle ne trouve pas son manteau rouge. Elle a cherché partout ! « Tu peux m’aider ? Tu es un vrai détective ! »', 'Ce matin, le chat Moustache a joué avec les affaires de Mamie Jo. Maintenant, le manteau, le bonnet, l’écharpe et les gants sont cachés dans toute la cabane.'] },
+            g3: ['Il neige depuis ce matin. Mamie Jo veut aller au marché, mais elle ne trouve pas son manteau rouge. Elle a cherché partout ! « Tu peux m’aider ? Toi, tu sais bien chercher ! »', 'Ce matin, le chat Moustache a joué avec les affaires de Mamie Jo. Maintenant, le manteau, le bonnet, l’écharpe et les gants sont cachés dans toute la cabane.'] },
           tutor: { fr: 'Qu’est-ce qui se passe ? Qu’est-ce que Mamie Jo cherche ?', en: 'Play Mamie Jo (a puppet helps). Read the caption together, then go through the word bank cards: sort them into an « il » pile and an « elle » pile.', follow: 'C’est un manteau… il ou elle ?', answers: ['Elle cherche son manteau.', 'Le manteau ? Il !'],
             easier: 'Just name each item and its colour.', harder: 'The child sorts by themselves and says why: « C’est une écharpe, alors elle. »', why: 'Il / elle for objects follows the word’s gender: le manteau → il, l’écharpe → elle. It is about the word, not the thing.' } }),
         S('ecoute', 'pick', 'Mamie Jo cherche…', 10, { core: true, goal: 'Round A (listening/reading): Mamie Jo describes an item; the child picks the one that matches every detail.',

@@ -36,7 +36,7 @@
         evp: [['de longues oreilles', 1], ['J’adore les carottes', 1], ['Qui suis-je', 0]], lit: { q: 'Qu’est-ce que cet animal adore ?', pics: ['carotte', 'fromage', 'poisson:rouge'] }, say: 'Un lapin : de longues oreilles et des carottes.', why: 'Quel indice t’aide le plus ?', words: ['lapin'] },
       { id: 'a4', t: 'Qui suis-je ? Je vis à la ferme. Le matin, je donne des œufs.', q: 'Qui suis-je ?', pics: ['poule', 'vache', 'chat:noir'],
         evp: [['je donne des œufs', 1], ['Je vis à la ferme', 1], ['Le matin', 0]], lit: { q: 'Où vit cet animal ?', o: ['à la ferme', 'dans la mer', 'dans la forêt'] }, say: 'Une poule : elle donne des œufs.', why: 'La vache vit à la ferme aussi. Quel indice change tout ?', words: ['poule'] },
-      { id: 'a5', t: 'Le chien de Sami tourne autour de la porte. Il tient sa laisse dans la gueule.', q: 'Que veut le chien ?', o: ['sortir se promener', 'manger', 'dormir'],
+      { id: 'a5', t: 'Le chien de Sami tourne autour de la porte. Il tient sa laisse dans la gueule.', q: 'Que veut le chien ?', o: ['se promener', 'manger', 'dormir'],
         evp: [['autour de la porte', 1], ['sa laisse', 1], ['Le chien de Sami', 0]], lit: { q: 'Qu’est-ce que le chien tient ?', o: ['sa laisse', 'sa balle', 'son os'] }, say: 'Il veut sortir : il a sa laisse et il attend à la porte.', why: 'À quoi sert une laisse ?', words: ['chien'] },
       { id: 'a6', t: 'Qui suis-je ? Je porte ma maison sur mon dos. Je marche très lentement.', q: 'Qui suis-je ?', pics: ['tortue', 'lapin:blanc', 'cheval'],
         evp: [['ma maison sur mon dos', 1], ['très lentement', 1], ['Qui suis-je', 0]], lit: { q: 'Comment marche cet animal ?', o: ['très lentement', 'très vite', 'en sautant'] }, say: 'Une tortue : sa maison est sur son dos.', why: 'Quel animal est très rapide ?', words: ['tortue'] }
@@ -50,7 +50,7 @@
         evp: [['un gâteau aux fraises', 1], ['du lait, des œufs et du beurre', 1], ['Léo veut', 0]], lit: { q: 'Qu’est-ce que Léo veut faire ?', o: ['un gâteau', 'une soupe', 'une salade'] }, say: 'Des fraises : il n’y en a pas dans le frigo.', why: 'Qu’est-ce qu’il a déjà ?', words: ['fraise'] },
       { id: 'n4', t: 'C’est l’heure du goûter. Inès a quatre biscuits. Elle en donne un à Sami et un à Léo.', q: 'Combien de biscuits reste-t-il à Inès ?', o: ['deux', 'trois', 'quatre'],
         ev: [1, 2], lit: { q: 'À qui Inès donne-t-elle des biscuits ?', o: ['à Sami et à Léo', 'à Mamie Jo', 'à Moustache'] }, say: 'Deux : quatre moins deux.', why: 'Montre-moi avec tes doigts.', words: ['biscuit'] },
-      { id: 'n5', t: 'Mamie Jo veut faire une soupe orange. Au marché, elle regarde les tomates, les carottes et les citrons.', q: 'Quel légume va-t-elle acheter ?', pics: ['carotte', 'tomate', 'citron'],
+      { id: 'n5', t: 'Mamie Jo veut faire une soupe orange. Au marché, elle regarde les tomates, les carottes et les citrons.', q: 'Qu’est-ce qu’elle va acheter ?', pics: ['carotte', 'tomate', 'citron'],
         evp: [['une soupe orange', 1], ['les carottes', 1], ['Au marché', 0]], lit: { q: 'Où est Mamie Jo ?', o: ['au marché', 'à la maison', 'au parc'] }, say: 'Des carottes : elles sont orange.', why: 'Et pour une soupe rouge ?', words: ['carotte'] }
     ],
     meteo: [
@@ -66,8 +66,8 @@
         evp: [['Il fait très chaud', 1], ['son t-shirt', 1], ['Sami hésite', 0]], lit: { q: 'Quel temps fait-il ?', o: ['Il fait chaud.', 'Il neige.', 'Il pleut.'] }, say: 'Son t-shirt, parce qu’il fait très chaud.', why: 'Quand est-ce qu’on met un pull ?', words: ['tshirt', 'pull'] }
     ],
     parc: [
-      { id: 'p1', t: 'Léo cache le ballon dans le parc. Le ballon n’est ni sous le banc ni derrière l’arbre. Il reste un seul endroit : le buisson.', q: 'Où est le ballon ?', o: ['derrière le buisson', 'sous le banc', 'derrière l’arbre'],
-        ev: [1, 2], lit: { q: 'Qui cache le ballon ?', o: ['Léo', 'Sami', 'Inès'] }, say: 'Derrière le buisson : c’est le seul endroit qui reste.', why: 'Comment as-tu éliminé les autres endroits ?', words: ['ballon'] },
+      { id: 'p1', t: 'Léo cache le ballon dans le parc. Le ballon n’est ni sous le banc ni derrière l’arbre. Il reste un seul endroit : le buisson.', q: 'Où est le ballon ?', o: ['dans le buisson', 'sous le banc', 'derrière l’arbre'],
+        ev: [1, 2], lit: { q: 'Qui cache le ballon ?', o: ['Léo', 'Sami', 'Inès'] }, say: 'Dans le buisson : c’est le seul endroit qui reste.', why: 'Comment as-tu éliminé les autres endroits ?', words: ['ballon'] },
       { id: 'p2', t: 'Le toboggan est tout mouillé. Inès veut garder sa robe sèche.', q: 'Est-ce qu’Inès va glisser sur le toboggan ?', o: ['Non, pas maintenant.', 'Oui, tout de suite.'],
         evp: [['tout mouillé', 1], ['garder sa robe sèche', 1], ['Le toboggan', 0]], lit: { q: 'Comment est le toboggan ?', o: ['mouillé', 'sec', 'cassé'] }, say: 'Non : le toboggan est mouillé et elle veut rester sèche.', why: 'Que peut-elle faire à la place ?', words: ['toboggan', 'robe'] },
       { id: 'p3', t: 'C’est l’après-midi au parc. Moustache voit un oiseau dans l’arbre. Il ne bouge plus et regarde vers le haut.', q: 'Que veut faire Moustache ?', o: ['attraper l’oiseau', 'dormir sur le banc', 'boire à la fontaine'],

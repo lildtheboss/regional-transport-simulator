@@ -79,7 +79,7 @@
       endCheck: 'Reads two new orders and picks the exact item each time (same garment in several colours).',
       hands: 'Play shop with clothing cards: the student is the customer and must say « Je cherche… » before you hand a card over. Then swap.',
       outcome: { scene: { bg: 'boutique', people: [{ who: 'lila', x: 650, expr: 'joie' }, { who: 'self', x: 330, expr: 'joie' }] },
-        cap: { k: ['Merci !'], g1: ['Merci ! Tu es une super aide.'], g2: ['Toutes les commandes sont prêtes. Madame Lila dit : « Merci, tu travailles bien ! »'], g3: ['Les clients repartent contents. Madame Lila sourit : « Avec toi, aucune commande n’est mélangée. Reviens demain ! »'] } },
+        cap: { k: ['Merci !'], g1: ['Merci ! Tu m’aides beaucoup.'], g2: ['Toutes les commandes sont prêtes. Madame Lila dit : « Merci, tu travailles bien ! »'], g3: ['Les clients repartent contents. Madame Lila sourit : « Avec toi, aucune commande n’est mélangée. Reviens demain ! »'] } },
       steps: [
         S('warm', 'speak', 'Rappel : c’est quoi ?', 5, { core: true, pics: ['pull:rouge', 'robe:violet', 'chapeau:gris'],
           frames: { 0: '___ !', 1: 'C’est un pull ___.', 2: 'C’est un pull rouge.', 3: 'Il y a un pull rouge et une robe violette.' },
@@ -207,7 +207,7 @@
           tutor: { fr: 'Tu te souviens ? Qu’est-ce que la cliente mystère porte ?', en: 'Retrieval from La cliente mystère.', answers: ['Elle porte une robe violette.'] } }),
         S('intro', 'story', 'Le défilé', 6, { core: true, scene: { bg: 'place', people: [{ who: 'lila', x: 250 }, { who: 'sami', x: 520, outfit: [], expr: 'inquiet' }, { who: 'karim', x: 780, outfit: [], expr: 'surpris' }] },
           cap: { k: ['Le défilé !', 'Vite, des vêtements !'], g1: ['C’est le défilé ! Sami n’a pas de tenue.', 'Monsieur Karim n’a pas de vêtements pour le défilé !'],
-            g2: ['Aujourd’hui, il y a un défilé sur la place. Mais Sami et Monsieur Karim n’ont pas de tenue ! Madame Lila a besoin d’une styliste.', 'Madame Lila organise un défilé. Les mannequins attendent. Qui va créer les tenues ?'],
+            g2: ['Aujourd’hui, il y a un défilé sur la place. Mais Sami et Monsieur Karim n’ont pas de tenue ! Madame Lila a besoin d’aide pour créer les tenues.', 'Madame Lila organise un défilé. Les mannequins attendent. Qui va créer les tenues ?'],
             g3: ['Madame Lila organise un petit défilé sur la place du quartier. Les mannequins sont prêts : Sami, Inès et même Monsieur Karim ! Mais ils n’ont pas encore de tenue. Madame Lila te demande de créer une tenue et d’écrire une fiche pour le catalogue.', 'Le défilé commence dans une heure. Madame Lila a une idée : chaque mannequin aura une tenue unique. C’est toi qui choisis les vêtements et les couleurs. Ensuite, tu écris la fiche qui explique la tenue.'] } }),
         S('fiches', 'pick', 'Les fiches du défilé', 8, { core: true, goal: 'Read a catalogue card and find the model.',
           rounds: {

@@ -168,12 +168,13 @@
   function wordQ(theme, rng, o) {
     const P = pool(theme, o.tier), cand = P.filter(x => (o.avoid || []).indexOf(x) < 0), t = o.word || rng.pick(cand.length ? cand : P);
     const other = o.other || pick2(rng, P, [t])[0] || (t === 'bonnet' ? 'manteau' : 'bonnet');
+    const name = (x) => plural(x) ? noun(x).pl : noun(x).sg;
     if (o.flip == null ? rng() < 0.5 : o.flip) {
       const a = shuffleAns(rng, [t, other]);
-      return mk(0, 'pics', { q: 'Quelle image va avec le mot ?', note: noun(t).sg, pics: a.list, ans: a.ans, words: [t], text: noun(t).sg });
+      return mk(0, 'pics', { q: 'Quelle image va avec le mot ?', note: name(t), pics: a.list, ans: a.ans, words: [t], text: name(t) });
     }
-    const a = shuffleAns(rng, [noun(t).sg, noun(other).sg]);
-    return mk(0, 'words', { q: 'Quel mot va avec l’image ?', pic: t, opts: a.list, ans: a.ans, words: [t], text: noun(t).sg });
+    const a = shuffleAns(rng, [name(t), name(other)]);
+    return mk(0, 'words', { q: 'Quel mot va avec l’image ?', pic: t, opts: a.list, ans: a.ans, words: [t], text: name(t) });
   }
 
   // ---------- ★★ one detail in a phrase (a colour, a number, a place) ----------
@@ -188,7 +189,7 @@
     if (mode === 'col' && colN.length) {
       const t = o.word && RD.colourable(o.word) ? o.word : rng.pick(colN), cols = colsFor(theme, t), c = o.c || rng.pick(cols), c2 = rng.pick(cols.filter(x => x !== c));
       const a = shuffleAns(rng, [{ t: t, c: c }, { t: t, c: c2 }]);
-      return mk(1, 'pics', { q: quel(t) + ' faut-il prendre ?', note: le({ t: t, c: c }), pics: a.list, ans: a.ans, words: [t], text: le({ t: t, c: c }), part: { c: c } });
+      return mk(1, 'pics', { q: noun(t).cat === 'ani' ? 'Quelle image va avec les mots ?' : quel(t) + ' faut-il prendre ?', note: le({ t: t, c: c }), pics: a.list, ans: a.ans, words: [t], text: le({ t: t, c: c }), part: { c: c } });
     }
     if (mode === 'num' && T.num) {
       const t = o.word || rng.pick(P.filter(x => !plural(x))), n = rng.int(1, 3), n2 = n === 1 ? 2 : rng() < 0.5 ? n - 1 : n + 1;
@@ -231,7 +232,7 @@
     const land = rng.pick(R.lands.filter(l => R.spots.filter(s2 => s2[1] === l.id).length >= 2)) || R.lands[0];
     const two = rng.shuffle(R.spots.filter(s2 => s2[1] === land.id)).slice(0, 2), truth = two[0], lie = two[1];
     const third = ['sur', 'sous', 'dans', 'devant'].find(p => p !== truth[0] && p !== lie[0]);
-    const caption = Cap(le({ t: t })) + ' est ' + where(room, lie) + '.';
+    const caption = Cap(le({ t: t })) + (plural(t) ? ' sont ' : ' est ') + where(room, lie) + '.';
     const fix = (p) => LX().positions[p].fr;
     const a = shuffleAns(rng, [fix(truth[0]), fix(third)]);
     return mk(2, 'words', { q: 'Il y a une erreur. Quel mot faut-il à la place de « ' + fix(lie[0]) + ' » ?', pic: { scene: { bg: R.bg, landmarks: [Object.assign({}, land, { x: 500 })], objects: [{ id: 'o', spec: { t: t }, pos: truth[0], land: land.id }] } }, note: caption, opts: a.list, ans: a.ans, words: [t], text: caption });
@@ -245,15 +246,15 @@
       const text = `${A.n} met ${son({ t })} dans ${le({ t: box })}. Puis ${il(A.g)} donne ${le({ t: box })} à ${B.n}.`;
       const a = shuffleAns(rng, [{ who: B.id }, { who: A.id }, { who: C.id }]);
       return { text, q: `Qui a ${le({ t: box })} à la fin ?`, pics: a.list, ans: a.ans, words: [t, box], say: `${B.n} a ${le({ t: box })}.`,
-        lit: { text: `${A.n} met ${son({ t })} dans ${le({ t: box })}.`, q: `Où est ${le({ t })} ?`, opts: ['dans ' + le({ t: box }), 'sur la table'], } };
+        lit: { text: `${A.n} met ${son({ t })} dans ${le({ t: box })}.`, q: `${plural(t) ? 'Où sont' : 'Où est'} ${le({ t })} ?`, opts: ['dans ' + le({ t: box }), 'sur la table'], } };
     },
     // follow a pronoun
     pron(theme, rng, o) {
       const A = rng.pick(WHO), t = rng.pick(pool(theme, o.tier, 'carry').filter(x => noun(x).cat !== 'ani').concat(['livre'])), box = rng.pick(['panier', 'boite']);
       const text = `${A.n} prend ${un({ t })}. ${Cap(il(A.g))} ${pro(t)} met dans ${le({ t: box })}.`;
       const a = shuffleAns(rng, [le({ t }), le({ t: box }), A.n]);
-      return { text, q: `Dans la deuxième phrase, « ${pro(t)} », c’est…`, opts: a.list, ans: a.ans, words: [t], say: `« ${Cap(pro(t))} », c’est ${le({ t })}.`,
-        lit: { text: `${A.n} met ${le({ t })} dans ${le({ t: box })}.`, q: `Où est ${le({ t })} ?`, opts: ['dans ' + le({ t: box }), 'sous la chaise'] } };
+      return { text, q: `Dans la deuxième phrase, « ${pro(t)} », c’est…`, opts: a.list, ans: a.ans, words: [t], say: `« ${Cap(pro(t))} », ${plural(t) ? 'ce sont' : 'c’est'} ${le({ t })}.`,
+        lit: { text: `${A.n} met ${le({ t })} dans ${le({ t: box })}.`, q: `${plural(t) ? 'Où sont' : 'Où est'} ${le({ t })} ?`, opts: ['dans ' + le({ t: box }), 'sous la chaise'] } };
     },
     // the order of two events
     order(theme, rng, o) {
@@ -449,7 +450,8 @@
       const decl = sents.map((s2, si) => si).filter(si => /\.$/.test(sents[si].trim()) && all[si].length >= 3 && !/[«»]/.test(sents[si]));
       const opts2 = [];
       decl.forEach(si => all[si].forEach(t => {
-        if (X.cols[t.low]) { const f = X.cols[t.low][0]; const alt = rng.shuffle(Object.keys(ARA.lex.colors).filter(c => (ARA.lex.colors[c].tier || 0) === 0 && c !== f.id).map(c => ARA.lex.colors[c][f.k]).filter(w => !inText[lowN(w)]))[0]; if (alt) opts2.push({ si, t, alt }); }
+        const prev = (all[si][all[si].indexOf(t) - 1] || {}).low || '';
+        if (X.cols[t.low] && !/^(le|la|les|l'|un|une|du|des|au)$/.test(prev)) { const f = X.cols[t.low][0]; const alt = rng.shuffle(Object.keys(ARA.lex.colors).filter(c => (ARA.lex.colors[c].tier || 0) === 0 && c !== f.id).map(c => ARA.lex.colors[c][f.k]).filter(w => !inText[lowN(w)]))[0]; if (alt) opts2.push({ si, t, alt }); }
         else if (NUMW.indexOf(t.low) >= 0) { const alt = rng.shuffle(NUMW.filter(w => !inText[w]))[0]; if (alt) opts2.push({ si, t, alt }); }
       }));
       if (!opts2.length) return false;

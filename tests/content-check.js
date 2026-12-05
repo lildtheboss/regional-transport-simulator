@@ -674,6 +674,28 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
 }
 
 
+// Grammar of everything the reading generators write (agreement, elision, contractions, plural pairs)
+{
+  const RDg = ARA.reading, bad = {};
+  const flag = (k, s) => { (bad[k] = bad[k] || []).push(s); };
+  const plN = {}; Object.keys(ARA.lex.nouns).forEach(id => { const x = ARA.lex.nouns[id]; if (x.pl) plN[x.pl.toLowerCase()] = 1; });
+  const scan = (s) => {
+    if (typeof s !== 'string') return;
+    const m = s.match(/\b(les|des|ses|mes) ([a-zà-ÿœ]+) (est|va)\b/i); if (m && plN[m[2].toLowerCase()]) flag('plural subject + est/va', s);
+    if (/\bOù (est|va) les\b/.test(s)) flag('Où est/va les', s);
+    if (/« Les », c’est/.test(s)) flag('« Les », c’est', s);
+    if (/(?:^|[\s«])(le|la|de|que|ne) [aeiouyâàéèêîôû]/i.test(s) && !/« (Le|La) »/.test(s)) flag('missing elision', s);
+    if (/(?:^|\s)à (le|les) |(?:^|\s)de le /.test(s)) flag('à le / de le', s);
+  };
+  const scanCh = (ch) => { if (!ch) return; ['q', 'note', 'text', 'say', 'evq', 'frame'].forEach(k => scan(ch[k])); (ch.opts || []).forEach(scan); if (ch.lit) { scan(ch.lit.text); scan(ch.lit.q); } if (ch.change) scan(ch.change.note); };
+  let ng = 0;
+  Object.keys(RDg.THEMES).forEach(th => { for (let i = 0; i < 300; i++) for (let r = 0; r <= 4; r++) { const ch = RDg.make(r, th, U.rng(i * 7 + r + 1), [{}, { colour: true }, { change: true }, { fix: true }][i % 4]); scanCh(ch); scanCh(RDg.bridge(ch, th, U.rng(i + 3), 0)); ng++;
+    if (r === 0 && /^(botte|gant|lunette|chaussette|chaussure|sandale)$/.test(ch.text)) flag('a pair named in the singular', ch.text); } });
+  CUR.lessons.forEach(l => (l.steps || []).forEach(s => { if (s.type === 'story' && s.cap) Object.keys(s.cap).forEach(g => (s.cap[g] || []).forEach((t, vi) => { for (let k = 0; k < 4; k++) (RDg.storyQs(t, 2, U.rng(k + vi * 9 + 1), null) || []).forEach(scanCh); })); }));
+  ok(RDg.storyQs('Le bateau est dans le noir. La voile reste noire.', 2, U.rng(5), null).every(q => !/dans le (?!noir)/.test(q.frame || '')), 'vrai ou faux never swaps « noir » in « dans le noir » (a noun, not a colour)');
+  Object.keys(bad).forEach(k => ok(false, k + ': ' + bad[k].length + ' sentences, e.g. « ' + bad[k][0] + ' »'));
+  ok(ng === 9000, ng + ' generated challenges checked for French grammar');
+}
 // La lune en papier: the Grade 3 meaning question of each chapter points at real sentences of that chapter
 {
   const LA = ARA.readingBank.lune || {}; let nl = 0;

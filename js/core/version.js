@@ -4,9 +4,13 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.1.2';
+  ARA.VERSION = '2.1.3';
   ARA.RELEASED = '2026-12-04';
   ARA.CHANGELOG = [
+    { v: '2.1.3', date: '2026-12-05',
+      fr: ['Des phrases encore plus justes.'],
+      en: ['French check of every screen (all 24 lessons × 4 reading levels × 3 fresh draws) and of 12,000 generated reading questions. Fixed: « Les bottes est… » → « Les bottes sont… »; « Où est les gants ? » → « Où sont les gants ? »; « « Les », c’est les bottes » → « ce sont »; a true-or-false item that turned « dans le noir » into « dans le orange »; ★ word cards now say « bottes », « gants », « lunettes de soleil » (never « botte »); animals are no longer « taken » (« Quelle poule faut-il prendre ? »); « sortir se promener » → « se promener »; a lemon is no longer offered as a « légume ».',
+           'Wording that fits every child: « Tu es un vrai détective ! » → « Toi, tu sais bien chercher ! »; « Madame Lila a besoin d’une styliste » → « …d’aide pour créer les tenues »; « Tu es une super aide » → « Tu m’aides beaucoup ». tests/content-check.js now checks the grammar of 9,000 generated questions on every run.'] },
     { v: '2.1.2', date: '2026-12-04',
       fr: ['Montre la phrase qui le dit !'],
       en: ['The evidence question is now « Montre la phrase qui le dit. » (or « Montre les mots qui le disent. » when the child picks clue words) instead of « Quelle phrase t’a aidé ? » / « Quels mots t’ont aidé ? », which were abstract for K–3 and needed « aidée » for a girl.'] },
