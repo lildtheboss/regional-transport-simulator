@@ -148,6 +148,9 @@
             g3: [{ text: 'Commence là où l’eau sort de la pierre. Ensuite, va au banc de la même couleur que les feuilles. Après, trouve l’endroit où les enfants glissent. Enfin, la surprise t’attend près des canards.', qs: [{ q: 'Où est « l’endroit où les enfants glissent » ?', opts: ['le toboggan', 'la fontaine', 'la mare'], ans: 0 }, { q: 'Pourquoi faut-il aller au banc vert ?', kind: 'inference', opts: ['Les feuilles sont vertes.', 'Il est rouge.', 'Les canards sont verts.'], ans: 0 }, { q: 'Touche l’indice qui parle de la fontaine.', kind: 'evidence', ev: 0 }] }]
           } }),
         S('parle', 'speak', 'Raconte ton chemin', 8, { core: true, scene: { bg: 'parc', people: [{ who: 'self', x: 500 }] }, frames: { 0: 'Fontaine !', 1: 'Je vais à ___.', 2: 'D’abord, je vais à la fontaine.', 3: 'D’abord, je vais à la fontaine, puis au banc vert, et enfin à la mare.' }, tutor: { fr: 'Raconte ton chemin : où vas-tu d’abord ? Et puis ?', en: 'Speaking goal: retell in order with d’abord / puis / enfin.', answers: ['D’abord, je vais à la fontaine.', 'Puis, je vais au banc vert.'] } }),
+        S('maths', 'math', 'Le cahier de Monsieur Paul', 8, { core: true, problems: { k: ['graphique:0', 'graphique:0'], g1: ['graphique:1', 'graphique:1'], g2: ['graphique:2', 'graphique:2'], g3: ['graphique:3', 'graphique:3'] },
+          goal: 'Math in this place: work on the picture, answer, then say how you know.', done: 'Bravo ! Le cahier de Monsieur Paul est complet.',
+          tutor: { en: 'Data in the park: sort and count leaves (K) · picture graph, « combien de plus » (Gr 1) · bar graph, « en tout » (Gr 2) · picture graph where each picture = 2 or 5 (Gr 3).', hands: 'Collect real leaves or toys, sort them, and draw a tally or a graph on paper together.' } }),
         S('fin', 'route', 'Un autre chemin', 6, { core: true, nodes: NODES, start: { x: 500, y: 150 }, goal: 'End check.',
           routes: {
             k: [{ text: 'D’abord, le toboggan. Puis, l’arbre.', path: ['toboggan', 'arbre'], find: 'ballon:rouge' }],
@@ -156,7 +159,7 @@
             g3: [{ text: 'D’abord, va là où les canards nagent. Ensuite, trouve le banc de la couleur des fraises. Après, va là où l’eau sort de la pierre. Enfin, regarde sous les branches.', path: ['mare', 'bancR', 'fontaine', 'arbre'], find: 'ballon:rouge' }]
           } })
       ],
-      short: ['intro', 'chemin', 'questions', 'fin'],
+      short: ['intro', 'chemin', 'questions', 'maths', 'fin'],
       extensions: [
         S('x-route', 'route', 'Encore un chemin', 8, { nodes: NODES, start: { x: 500, y: 150 }, routes: { all: [{ text: 'D’abord, va à la mare. Ensuite, va au banc vert. Enfin, va au toboggan.', path: ['mare', 'bancV', 'toboggan'], find: 'cadeau:violet' }] } }),
         S('x-seq', 'sequence', 'Dans l’ordre', 8, { events: { all: [{ cap: 'Je vais à la fontaine.', pic: 'fontaine' }, { cap: 'Je cherche le banc vert.', pic: 'banc:vert' }, { cap: 'Je trouve le panier.', pic: 'panier' }] } })

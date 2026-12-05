@@ -173,12 +173,15 @@
             g2: [{ text: 'Sur mon étal, une carotte coûte 5 ¢. Le client prend quatre carottes.', qs: [{ q: 'Combien coûtent les quatre carottes ?', opts: ['20 ¢', '9 ¢', '15 ¢'], ans: 0 }] }],
             g3: [{ text: 'Je vends les crayons 10 ¢ et les cahiers 25 ¢. Le client prend trois crayons et deux cahiers. Il me donne 1 $.', qs: [{ q: 'Combien paie le client ?', opts: ['80 ¢', '35 ¢', '1 $'], ans: 0 }, { q: 'Combien je lui rends ?', kind: 'inference', opts: ['20 ¢', '80 ¢', '10 ¢'], ans: 0 }] }] } }),
         S('verifie', 'pack', 'Prépare la commande', 8, { mode: 'list', listTitle: { all: 'La commande du client' } }),
+        S('maths', 'math', 'Les pièces du marché', 8, { core: true, problems: { k: ['monnaie:0', 'monnaie:0'], g1: ['monnaie:1', 'monnaie:1'], g2: ['monnaie:2', 'monnaie:2'], g3: ['monnaie:3', 'monnaie:3'] },
+          goal: 'Math in this place: work on the picture, answer, then say how you know.', done: 'Bravo ! Tu sais compter l’argent.',
+          tutor: { en: 'Money at the market: count out 1 ¢ coins (K) · bags of ten and loose apples (Gr 1) · count mixed coins (Gr 2) · price of several, then the change (Gr 3).', hands: 'Real coins (pennies, nickels, dimes, quarters) or paper coins; let the child pay and give change.' } }),
         S('fin', 'build', 'Vous voulez combien ?', 5, { core: true,
           sentences: { k: [{ tiles: ['J’en ai', 'deux.'], pic: { item: 'pomme#2' } }], g1: [{ tiles: ['Vous voulez', 'combien', 'de pommes ?'], pic: { item: 'pomme#5' } }, { tiles: ['J’en ai', 'cinq.'], pic: { item: 'poire#5' } }],
             g2: [{ tiles: ['Bonjour !', 'Vous voulez', 'combien', 'de poires ?'] }, { tiles: ['J’en ai', 'six,', 'mais', 'pas plus.'] }],
             g3: [{ tiles: ['Pardon,', 'j’en ai', 'seulement deux,', 'mais', 'j’ai beaucoup de poires.'] }, { tiles: ['Vous voulez', 'combien de fraises', 'pour', 'votre gâteau ?'] }] } })
       ],
-      short: ['liste', 'client', 'parle', 'fin'],
+      short: ['liste', 'client', 'parle', 'maths', 'fin'],
       extensions: [
         S('x-liste', 'create', 'Une autre liste', 8, { kind: 'list', bookTitle: 'Ma liste du marché', prompt: { all: 'Écris une autre liste.' } }),
         S('x-graph', 'graph', 'Mes ventes', 10, { opt: { items: ['pomme', 'poire', 'fraise', 'banane'] } }),

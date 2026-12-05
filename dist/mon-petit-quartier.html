@@ -1070,6 +1070,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 .m-lab { font-size: 22px; fill: #fff; paint-order: stroke; stroke: #2d2a32; stroke-width: 4px; }
 .m-jump { fill: #1f5fd6; font-size: 24px; }
 .m-q { font: 700 64px Andika, sans-serif; fill: #ffe680; }
+.m-big { font-size: 34px; fill: #2d2a32; paint-order: stroke; stroke: #fff; stroke-width: 6px; }
 .m-tools { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .m-tools .chip { font-size: 1.25em; min-width: 64px; min-height: 52px; font-weight: 700; }
 .m-talk { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
@@ -1177,9 +1178,14 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.2.1';
+  ARA.VERSION = '2.3.0';
   ARA.RELEASED = '2026-12-05';
   ARA.CHANGELOG = [
+    { v: '2.3.0', date: '2026-12-05',
+      fr: ['Des maths dans chaque endroit du quartier !', 'Tu peux toucher l’image pour t’aider à compter.'],
+      en: ['Math in every unit: each place now has a math step that belongs to its story, at the child’s number range (Tutor › Levels › Number range). La boutique: lengths (K compare two scarves side by side · Grade 1 measure with cubes · Grade 2 compare two ribbons on a ruler · Grade 3 equal pieces of ribbon). Le refuge: animals (K how many dogs are still in the yard · Grade 1 one bowl per cat, how many more · Grade 2 odd or even, in pairs · Grade 3 share the kibble equally). Le marché: money (K count out 1 ¢ coins · Grade 1 bags of ten · Grade 2 count a purse of coins · Grade 3 two steps and the change). La place: weather and the clock (K sunny days in the week · Grade 1 o’clock and half past · Grade 2 to five minutes · Grade 3 how much time went by). Le parc: graphs (K sort the leaves · Grade 1 picture graph, how many more · Grade 2 bar graph, how many in all · Grade 3 picture graph where one picture stands for 2 or 5). La fête: sharing (K is it fair? line up the cookies · Grade 1 halves and quarters · Grade 2 rows and columns · Grade 3 what fraction was eaten). Mamie Jo’s errand uses the market money problems.',
+           'The child can work on every picture: line things up, add cubes, pair the dogs, move coins, jump the clock forward, tap the bars of a graph. Each wrong tile gives a hint aimed at that mistake; two misses show the answer. From Grade 1 a « how do you know? » step follows. Each problem shows the tutor its Maryland standard (K.MD, 1.MD, 2.MD, 2.OA.C.3, 3.MD, 3.NF…).',
+           'Word cards for the new math words (horloge, aiguille, dizaine, monnaie, rend, pair, impair, fraction, colonne…). Lessons stay within 45–75 minutes.'] },
     { v: '2.2.1', date: '2026-12-05',
       fr: ['Tu as deux essais. Après, on te montre la réponse.', 'Les blocs de phrases sont plus petits pour les plus jeunes.'],
       en: ['Two tries, then the answer: no more guessing until something works. On every question in the children’s activities (picture choices, reading questions, « show the sentence that says it », story order, sorting, dressing, the basket, counting, positions, routes, search, graphs, math, sentence blocks, story chapters and the race), the first miss gives the hint and a second try. After the second miss the right answer is shown with a dashed green outline, the activity moves on, the item is recorded as missed, and no first-try star is given. In math, « La réponse : … » stays on screen and a fresh problem of the same kind follows.',
@@ -5326,6 +5332,515 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
+<script>/* js/engine/math-units.js */
+/* MATH IN EVERY UNIT: problem generators for the six places of the neighbourhood (used by ACT.math, like the show's
+   problems in js/engine/math.js). One kind per place, four levels each (K, Grade 1, 2, 3; from the child's number
+   range, or forced with 'kind:lv'):
+     mesure     La boutique : compare two scarves (K) · measure a ribbon with cubes (1) · how much longer (2) · equal pieces (3)
+     animaux    Le refuge   : dogs go inside (K) · how many bowls are missing (1) · walking in pairs, odd or even (2) · sharing kibble (3)
+     monnaie    Le marché   : count out 1 ¢ coins (K) · bags of ten (1) · count coins (2) · the change (3)
+     meteo      La place    : sunny days in the week (K) · the hour and half hour (1) · five minutes (2) · how long the walk takes (3)
+     graphique  Le parc     : sort the leaves (K) · picture graph « de plus » (1) · bar graph « en tout » (2) · each picture = 2 (3)
+     partage    La fête     : which plate has more (K) · halves and quarters (1) · a cake in rows and columns (2) · fraction eaten (3)
+   Every wrong tile carries the hint for the mistake that leads to it; the right one changes the scene (cons). */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA = root.ARA || {};
+  const MA = ARA.math;
+
+  const plf = (n, sg, plu) => n === 1 ? 'une ' + sg : n + ' ' + plu;
+  const plm = (n, sg, plu) => n === 1 ? 'un ' + sg : n + ' ' + plu;
+  const uniq = (opts) => { const seen = {}; return opts.filter(o => o && !seen[o.t] && (seen[o.t] = 1)); };
+  const mix = (rng, opts) => rng.shuffle(uniq(opts));
+  const lvOf = (o) => o.lv != null ? o.lv : MA.level(o.numMax || 10);
+  // a level forced with 'kind:lv' needs at least that level's number range (a Grade 2 coin count cannot fit under 10)
+  const atLeast = (o, lv) => Object.assign({}, o, { numMax: Math.max(o.numMax || 0, [10, 20, 50, 100][lv]) });
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const c$ = (n) => n + '\u00a0¢';      // no line break between the number and ¢
+  // a wrong number that is not the answer and not already used
+  const other = (ans, cands, used) => { for (const c of cands) if (c !== ans && c > 0 && used.indexOf(c) < 0) { used.push(c); return c; } return null; };
+
+  /* ======================= LA BOUTIQUE · mesure (K.MD.A.2 · 1.MD.A.2 · 2.MD.B.5 · 3.OA.A.3) ======================= */
+  const FEM = { rouge: 'rouge', bleu: 'bleue', vert: 'verte', jaune: 'jaune', violet: 'violette', orange: 'orange' };
+  MA.mesure = function (rng, o) {
+    const lv = lvOf(o); o = atLeast(o, lv);
+    if (lv === 0) {
+      const [cL, cS] = rng.shuffle(['rouge', 'bleu', 'vert', 'jaune']).slice(0, 2);
+      const L = rng.int(6, 9), S = rng.int(3, L - 2), off = L - S + 2;
+      const eL = 'l’écharpe ' + FEM[cL], eS = 'l’écharpe ' + FEM[cS];
+      return {
+        kind: 'mesure', lv: 0, std: 'K.MD.A.2',
+        intro: 'Madame Lila a deux écharpes : une ' + FEM[cL] + ' et une ' + FEM[cS] + '.', q: 'Quelle écharpe est la plus longue ?',
+        pic: { type: 'bars', bars: [{ len: L, c: cL, off: 0 }, { len: S, c: cS, off: off }], max: L + 3, scarf: true, align: true },
+        manip: 'Touche « Aligne » : les deux écharpes partent du même endroit.',
+        opts: mix(rng, [{ t: cap(eL) + '.', ok: true },
+          { t: cap(eS) + '.', hint: 'Le bout de ' + eS + ' va plus loin, mais elle commence plus loin aussi. Aligne les deux écharpes au même départ.' },
+          { t: 'Elles sont pareilles.', hint: 'Aligne les deux écharpes au même départ. Est-ce qu’elles finissent au même endroit ?' }]),
+        cons: 'Madame Lila met ' + eL + ' dans la vitrine : c’est la plus longue !',
+        say: [cap(eL) + ' est la plus longue.'], words: ['la plus longue', 'aligner'],
+        en: 'Compare two lengths (K.MD.A.2). The trap: the shorter scarf starts further right, so its end looks further. Tap « Aligne » to line up the starts, then compare the ends.'
+      };
+    }
+    if (lv === 1) {
+      const n = rng.int(5, Math.min(14, (o.numMax || 20) - 2)), c = rng.pick(['rouge', 'bleu', 'violet']);
+      const used = [], h = 'Pose les cubes bout à bout, sans espace, du début à la fin du ruban. Puis compte-les.';
+      return {
+        kind: 'mesure', lv: 1, std: '1.MD.A.2',
+        intro: 'Madame Lila mesure un ruban avec des cubes.', q: 'Le ruban mesure combien de cubes ?',
+        pic: { type: 'bars', bars: [{ len: n, c: c, off: 0 }], max: n + 3, cubes: n }, manip: 'Touche le ruban : un cube se pose au bout.',
+        opts: mix(rng, [{ t: String(n), ok: true }, { t: String(other(n, [n + 1], used)), hint: h }, { t: String(other(n, [n - 1], used)), hint: h },
+          { t: String(other(n, [n + 3, n + 2], used)), hint: 'Le dernier cube ne doit pas dépasser. Arrête-toi au bout du ruban.' }]),
+        cons: 'Le ruban mesure ' + n + ' cubes. Madame Lila fait un nœud sur un cadeau.',
+        explain: { q: 'Comment as-tu mesuré ?', opts: mix(rng, [
+          { t: 'J’ai posé les cubes bout à bout, sans espace.', ok: true },
+          { t: 'J’ai compté les cubes du début à la fin.', ok: true },
+          { t: 'J’ai laissé des espaces entre les cubes.', hint: 'Avec des espaces, la mesure est fausse. Les cubes doivent se toucher.' }]) },
+        say: ['Le ruban mesure ' + n + ' cubes.'], words: ['mesurer', 'un cube', 'bout à bout'],
+        en: 'Measure a length with same-size units laid end to end, no gaps or overlaps (1.MD.A.2). Ribbon = ' + n + ' cubes.'
+      };
+    }
+    if (lv === 2) {
+      const top = Math.min(95, (o.numMax || 100) - 2);
+      const a = rng.int(28, Math.max(30, top)); let b = rng.int(11, a - 9); if ((a - b) % 10 === 0) b++;
+      const d = a - b, up = Math.ceil(b / 10) * 10, used = [];
+      const jumpH = 'Fais des bonds sur la règle : de ' + b + ' à ' + up + ', puis jusqu’à ' + a + '. Combien en tout ?';
+      return {
+        kind: 'mesure', lv: 2, std: '2.MD.B.5 · 2.NBT.B.5',
+        intro: 'Madame Lila a un ruban rouge de ' + a + ' cm et un ruban bleu de ' + b + ' cm.', q: 'Le ruban rouge a combien de centimètres de plus que le bleu ?',
+        pic: { type: 'bars', bars: [{ len: a, c: 'rouge', off: 0, lab: a + ' cm' }, { len: b, c: 'bleu', off: 0, lab: b + ' cm' }], max: Math.ceil(a / 10) * 10, ruler: true, diff: true },
+        manip: 'Regarde le bout du ruban bleu sur la règle, puis le bout du ruban rouge.',
+        opts: mix(rng, [{ t: d + ' cm', ok: true },
+          { t: (a + b) + ' cm', hint: 'Tu as ajouté les deux rubans. On cherche ce qui dépasse : la différence entre ' + a + ' et ' + b + '.' },
+          { t: other(d, [d + 10, d - 10], used) + ' cm', hint: jumpH }, { t: other(d, [d + 1, d - 1], used) + ' cm', hint: jumpH }]),
+        cons: 'Madame Lila coupe ' + d + ' cm du ruban rouge. Maintenant, les deux rubans ont la même longueur !',
+        explain: { q: 'Comment le sais-tu ?', opts: mix(rng, [
+          { t: b + ' + ' + (up - b) + ' + ' + (a - up) + ' = ' + a, ok: true }, { t: a + ' − ' + b + ' = ' + d, ok: true },
+          { t: a + ' + ' + b + ' = ' + (a + b), hint: 'Ça, c’est la longueur des deux rubans ensemble. On cherche ce qui dépasse.' }]) },
+        say: ['Le ruban rouge a ' + d + ' cm de plus.', a + ' − ' + b + ' = ' + d + '.'], words: ['de plus', 'un centimètre', 'la différence'],
+        en: 'How much longer: ' + a + ' cm vs ' + b + ' cm (' + d + ' cm), 2.MD.B.5. Accept jumps on the ruler (' + b + ' → ' + up + ' → ' + a + ') or subtraction. Slips: adding (' + (a + b) + '), regrouping errors (±10).'
+      };
+    }
+    const n = rng.int(3, 6), L = rng.int(4, Math.min(9, Math.floor((o.numMax || 100) / n))), P = n * L, used = [P];
+    return {
+      kind: 'mesure', lv: 3, std: '3.OA.A.3 · 3.MD.A',
+      intro: 'Madame Lila fait un nœud sur ' + n + ' cadeaux. Pour chaque nœud, il faut ' + L + ' cm de ruban.', q: 'Combien de centimètres de ruban faut-il en tout ?',
+      pic: { type: 'segs', n: n, L: L }, manip: 'Touche un morceau du ruban pour le compter.',
+      opts: mix(rng, [{ t: P + ' cm', ok: true },
+        { t: (n + L) + ' cm', hint: 'Tu as ajouté ' + n + ' et ' + L + '. Il y a ' + n + ' morceaux de ' + L + ' cm : ' + n + ' fois ' + L + '.' },
+        { t: other(P, [(n - 1) * L], used) + ' cm', hint: 'Compte les morceaux : il en faut ' + n + ', un pour chaque cadeau.' },
+        { t: other(P, [(n + 1) * L], used) + ' cm', hint: 'Compte les morceaux : il en faut ' + n + ', un pour chaque cadeau.' }]),
+      cons: 'Madame Lila coupe ' + n + ' morceaux de ' + L + ' cm. Chaque cadeau a son nœud !',
+      explain: { q: 'Explique : comment le sais-tu ?', opts: mix(rng, [
+        { t: n + ' × ' + L + ' = ' + P, ok: true }, { t: Array(n).fill(L).join(' + ') + ' = ' + P, ok: true },
+        { t: n + ' + ' + L + ' = ' + (n + L), hint: 'On n’ajoute pas le nombre de cadeaux et la longueur. Chaque cadeau a ' + L + ' cm de ruban.' }]) },
+      frame: 'Il faut ___ cm parce que ___.',
+      say: ['Il faut ' + P + ' cm de ruban.', n + ' × ' + L + ' = ' + P + '.'], words: ['un morceau', 'en tout', 'fois'],
+      en: n + ' equal pieces of ' + L + ' cm: total ' + P + ' cm (3.OA.A.3, equal groups of length). Slip: ' + n + ' + ' + L + '. Then the child explains orally.'
+    };
+  };
+
+  /* ======================= LE REFUGE · animaux (K.OA.A.2 · 1.OA.A.1 · 2.OA.C.3 · 3.OA.A.2) ======================= */
+  const ANI = { chien: ['chien', 'chiens'], chat: ['chat', 'chats'], lapin: ['lapin', 'lapins'] };
+  MA.animaux = function (rng, o) {
+    const lv = lvOf(o); o = atLeast(o, lv);
+    if (lv === 0) {
+      const t = rng.pick(['chien', 'chat', 'lapin']), [sg, pl] = ANI[t];
+      const a = rng.int(4, Math.min(9, o.numMax || 9)), b = rng.int(1, a - 1), r = a - b, used = [];
+      const go = b === 1 ? 'Puis, un ' + sg + ' rentre dans la maison.' : 'Puis, ' + b + ' ' + pl + ' rentrent dans la maison.';
+      return {
+        kind: 'animaux', lv: 0, std: 'K.OA.A.2',
+        intro: 'Il y a ' + a + ' ' + pl + ' dans le jardin du refuge. ' + go, q: 'Combien de ' + pl + ' restent dans le jardin ?',
+        pic: { type: 'yard', a: a, b: b, t: t }, manip: 'Touche un ' + sg + ' : il rentre dans la maison.',
+        opts: mix(rng, [{ t: String(r), ok: true },
+          { t: String(a + b), hint: 'Les ' + pl + ' rentrent : il en reste moins dans le jardin, pas plus.' },
+          b !== r ? { t: String(b), hint: 'Ça, ce sont les ' + pl + ' qui rentrent. Combien restent dehors ?' } : null,
+          { t: String(other(r, [a, r + 1], used.concat([b, a + b]))), hint: 'Fais rentrer les ' + pl + ' : touche-les. Puis compte ceux qui restent dans le jardin.' }]),
+        cons: r === 1 ? 'Dans le jardin, un ' + sg + ' joue encore. Les autres dorment !' : 'Dans le jardin, ' + r + ' ' + pl + ' jouent encore. Les autres dorment !',
+        say: ['Il reste ' + plm(r, sg, pl) + ' dans le jardin.'], words: ['rentrer', 'rester', 'le jardin'],
+        en: a + ' ' + t + 's in the yard, ' + b + ' go inside: how many stay? (' + r + '), K.OA.A.2 take from. Let the child tap the animals inside, then count the rest.'
+      };
+    }
+    if (lv === 1) {
+      const c = rng.int(6, Math.min(12, o.numMax || 12)), k = rng.int(2, c - 2), m = c - k, used = [];
+      return {
+        kind: 'animaux', lv: 1, std: '1.OA.A.1 · 1.OA.D.8',
+        intro: 'C’est l’heure du repas au refuge. Il y a ' + c + ' chats et ' + k + ' bols.', q: 'Combien de bols manque-t-il ?',
+        pic: { type: 'match', top: c, bottom: k, lim: k, limMsg: 'Il n’y a plus de bols.' }, manip: 'Touche un chat : un bol se pose devant lui.',
+        opts: mix(rng, [{ t: String(m), ok: true },
+          { t: String(c + k), hint: 'Tu as ajouté les chats et les bols. Mets un bol devant chaque chat, puis compte les chats sans bol.' },
+          k !== m ? { t: String(k), hint: 'Ça, ce sont les bols qu’on a déjà. Combien de chats n’ont pas de bol ?' } : null,
+          { t: String(other(m, [c, m + 1], used.concat([k, c + k]))), hint: 'Tu as compté tous les chats. Compte seulement les chats sans bol.' }]),
+        cons: 'Léo apporte ' + m + ' bols. Chaque chat mange dans son bol !',
+        explain: { q: 'Comment as-tu trouvé ?', opts: mix(rng, [
+          { t: c + ' − ' + k + ' = ' + m, ok: true }, { t: 'J’ai compté de ' + k + ' jusqu’à ' + c + '.', ok: true },
+          { t: c + ' + ' + k + ' = ' + (c + k), hint: 'On ne met pas les chats et les bols ensemble. On cherche les chats sans bol.' }]) },
+        say: ['Il manque ' + m + ' bols.', c + ' − ' + k + ' = ' + m + '.'], words: ['il manque', 'un bol', 'chaque'],
+        en: c + ' cats, ' + k + ' bowls: how many bowls are missing? (' + m + '), 1.OA.A.1 compare. One bowl per cat, then count the cats with none.'
+      };
+    }
+    if (lv === 2) {
+      const n = rng.int(5, Math.min(20, o.numMax || 20)), even = n % 2 === 0, half = Math.floor(n / 2);
+      return {
+        kind: 'animaux', lv: 2, std: '2.OA.C.3',
+        intro: 'Léo emmène ' + n + ' chiens en promenade. Les chiens marchent deux par deux.', q: 'Est-ce que chaque chien a un ami ?',
+        pic: { type: 'pairs', n: n }, manip: 'Touche les chiens : ils se mettent deux par deux.',
+        opts: mix(rng, even ? [{ t: 'Oui, ' + n + ' est un nombre pair.', ok: true },
+          { t: 'Non, il reste un chien tout seul.', hint: 'Fais des paires : touche les chiens. Est-ce qu’il reste un chien tout seul ?' },
+          { t: 'On ne peut pas savoir.', hint: 'On peut savoir : fais des paires, ou compte de 2 en 2.' }]
+          : [{ t: 'Non, ' + n + ' est un nombre impair.', ok: true },
+          { t: 'Oui, chaque chien a un ami.', hint: 'Fais des paires : touche les chiens. Regarde le dernier chien.' },
+          { t: 'On ne peut pas savoir.', hint: 'On peut savoir : fais des paires, ou compte de 2 en 2.' }]),
+        cons: even ? 'Les ' + n + ' chiens partent en promenade, deux par deux. Chaque chien a un ami !' : 'Il reste un chien tout seul. Léo marche avec lui : comme ça, personne n’est seul !',
+        explain: { q: 'Comment le sais-tu ?', opts: mix(rng, [
+          { t: 'J’ai fait des paires.', ok: true },
+          even ? { t: half + ' + ' + half + ' = ' + n, ok: true } : { t: half + ' + ' + half + ' = ' + (n - 1) + ', et il en reste un.', ok: true },
+          { t: n + ' est un grand nombre.', hint: 'Un grand nombre peut être pair ou impair. Fais des paires.' }]) },
+        say: ['Le nombre ' + n + ' est ' + (even ? 'pair.' : 'impair.'), even ? half + ' + ' + half + ' = ' + n + '.' : 'Il reste un chien tout seul.'],
+        words: ['deux par deux', 'un nombre pair', 'un nombre impair'],
+        en: n + ' dogs walking in pairs: ' + (even ? 'even' : 'odd') + ' (2.OA.C.3). Pair them up, or write ' + n + ' as a sum of two equal addends' + (even ? ' (' + half + ' + ' + half + ').' : ' plus one.')
+      };
+    }
+    const g = rng.int(3, 6), e = rng.int(3, Math.min(8, Math.floor((o.numMax || 100) / g))), T = g * e, used = [e];
+    const dealH = 'On partage ' + T + ' croquettes entre ' + g + ' chiens : donne une croquette à chaque chien, puis encore une… jusqu’à la fin.';
+    return {
+      kind: 'animaux', lv: 3, std: '3.OA.A.2 · 3.OA.B.6',
+      intro: 'Léo a ' + T + ' croquettes pour ' + g + ' chiens. Chaque chien reçoit la même quantité.', q: 'Combien de croquettes pour chaque chien ?',
+      pic: { type: 'share', T: T, g: g }, manip: 'Touche le sac : chaque chien reçoit une croquette.',
+      opts: mix(rng, [{ t: String(e), ok: true }, { t: String(T - g), hint: 'Tu as enlevé ' + g + '. ' + dealH },
+        { t: String(other(e, [e + 1, e + 2], used)), hint: 'Vérifie : ' + g + ' chiens × ' + (e + 1) + ' croquettes, c’est plus que ' + T + '.' },
+        { t: String(other(e, [e - 1, e - 2], used)), hint: 'Vérifie : ' + g + ' chiens × ' + (e - 1) + ' croquettes, ça ne fait pas ' + T + '. Il en reste dans le sac.' }]),
+      cons: 'Léo pose ' + e + ' croquettes dans chaque bol. Les ' + g + ' chiens mangent ensemble !',
+      explain: { q: 'Explique : comment le sais-tu ?', opts: mix(rng, [
+        { t: g + ' × ' + e + ' = ' + T, ok: true }, { t: 'J’ai donné une croquette à chaque chien, ' + e + ' fois.', ok: true },
+        { t: T + ' − ' + g + ' = ' + (T - g), hint: 'On ne cherche pas ce qui reste. On partage en ' + g + ' parts égales.' }]) },
+      frame: 'Chaque chien reçoit ___ croquettes parce que ___.',
+      say: ['Chaque chien reçoit ' + e + ' croquettes.', T + ' ÷ ' + g + ' = ' + e + '.'], words: ['partager', 'chaque', 'la même quantité'],
+      en: T + ' kibbles shared among ' + g + ' dogs: ' + e + ' each (3.OA.A.2, division as equal sharing; ' + g + ' × ' + e + ' = ' + T + '). Slip: ' + T + ' − ' + g + '.'
+    };
+  };
+
+  /* ======================= LE MARCHÉ · monnaie (K.CC.B.5 · 1.NBT.B.2 · 2.MD.C.8 · 3.OA.D.8) ======================= */
+  const FRUIT = { pomme: ['pomme', 'pommes'], poire: ['poire', 'poires'], banane: ['banane', 'bananes'] };
+  MA.monnaie = function (rng, o) {
+    const lv = lvOf(o); o = atLeast(o, lv);
+    if (lv === 0) {
+      const f = rng.pick(['pomme', 'poire', 'banane']), p = rng.int(3, Math.min(9, o.numMax || 9)), used = [];
+      const h = 'Touche les pièces une par une et compte : 1, 2, 3… Arrête-toi à ' + p + '.';
+      return {
+        kind: 'monnaie', lv: 0, std: 'K.CC.B.5',
+        intro: 'Une ' + f + ' coûte ' + c$(p) + '. Tu as des pièces de 1\u00a0¢.', q: 'Combien de pièces donnes-tu à Monsieur Karim ?',
+        pic: { type: 'coins1', p: p, f: f, purse: 10 }, manip: 'Touche une pièce : tu la donnes à Monsieur Karim.',
+        opts: mix(rng, [{ t: String(p), ok: true }, { t: String(other(p, [p + 1], used)), hint: h }, { t: String(other(p, [p - 1], used)), hint: h },
+          { t: '10', hint: 'Tu n’as pas besoin de toutes tes pièces. Il faut seulement ' + c$(p) + '.' }].filter(x => x.ok || x.t !== String(p))),
+        cons: 'Tu donnes ' + p + ' pièces. Monsieur Karim te donne la ' + f + '. Merci !',
+        say: ['Je donne ' + p + ' pièces.', 'La ' + f + ' coûte ' + c$(p) + '.'], words: ['une pièce', 'coûter', 'donner'],
+        en: 'Count out ' + p + ' one-cent coins for a ' + f + ' (K.CC.B.5, count out a number of objects). Watch for one tap per coin and stopping at ' + p + '.'
+      };
+    }
+    if (lv === 1) {
+      const t = rng.int(1, Math.max(1, Math.min(9, Math.floor(((o.numMax || 20) - 1) / 10)))), u = rng.int(1, 9), N = 10 * t + u, used = [N];
+      const bags = t === 1 ? 'un sac' : t + ' sacs', loose = plf(u, 'pomme', 'pommes');
+      const rev = 10 * u + t;
+      return {
+        kind: 'monnaie', lv: 1, std: '1.NBT.B.2 · 1.NBT.C.4',
+        intro: 'Monsieur Karim range les pommes dans des sacs de 10. Il a ' + bags + ' et ' + loose + '.', q: 'Combien de pommes a-t-il en tout ?',
+        pic: { type: 'tens', t: t, u: u }, manip: 'Touche un sac pour compter : 10, 20…',
+        opts: mix(rng, [{ t: String(N), ok: true },
+          { t: String(t + u), hint: 'Un sac, ce n’est pas une pomme : chaque sac a 10 pommes. Compte de 10 en 10, puis ajoute les pommes seules.' },
+          { t: String(other(N, [rev, N + 10], used)), hint: 'Regarde bien : ' + bags + ' de 10, c’est ' + (t === 1 ? 'une dizaine' : t + ' dizaines') + '. Et ' + loose + (u === 1 ? ' seule.' : ' seules.') },
+          { t: String(other(N, [N - 1, N + 1], used)), hint: 'Compte encore : 10' + (t > 1 ? ', 20…' : '') + ' pour les sacs, puis une de plus pour chaque pomme seule.' }]),
+        cons: 'Monsieur Karim écrit ' + N + ' sur l’étiquette : ' + N + ' pommes !',
+        explain: { q: 'Comment as-tu trouvé ?', opts: mix(rng, [
+          { t: (t === 1 ? '1 dizaine' : t + ' dizaines') + ' et ' + u + (u === 1 ? ' unité.' : ' unités.'), ok: true },
+          { t: Array(t).fill(10).join(' + ') + ' + ' + u + ' = ' + N, ok: true },
+          { t: t + ' + ' + u + ' = ' + (t + u), hint: 'Un sac vaut 10 pommes, pas 1.' }]) },
+        say: ['Il a ' + N + ' pommes.', (t === 1 ? 'Une dizaine' : t + ' dizaines') + ' et ' + u + (u === 1 ? ' unité.' : ' unités.')], words: ['un sac de dix', 'une dizaine', 'une unité'],
+        en: t + ' bags of ten and ' + u + ' loose apples = ' + N + ' (1.NBT.B.2, tens and ones). Slips: ' + (t + u) + ' (bags counted as ones), ' + rev + ' (digits reversed).'
+      };
+    }
+    if (lv === 2) {
+      let coins, T;
+      do {
+        coins = [].concat(Array(rng.int(0, 2)).fill(25), Array(rng.int(1, 3)).fill(10), Array(rng.int(0, 2)).fill(5), Array(rng.int(1, 4)).fill(1));
+        T = coins.reduce((a, b) => a + b, 0);
+      } while (T > Math.min(99, o.numMax || 99) || new Set(coins).size < 3 || T < 15);
+      const n = coins.length, swap = coins.reduce((a, c) => a + (c === 10 ? 5 : c === 5 ? 10 : c), 0), used = [T, n];
+      return {
+        kind: 'monnaie', lv: 2, std: '2.MD.C.8',
+        intro: 'Tu as ces pièces dans ta poche.', q: 'Combien d’argent as-tu ?',
+        pic: { type: 'purse', coins: coins }, manip: 'Touche une pièce pour la compter. Commence par les plus grandes.',
+        opts: mix(rng, [{ t: c$(T), ok: true },
+          { t: c$(n), hint: 'Tu as compté les pièces. Mais chaque pièce a sa valeur : 25\u00a0¢, 10\u00a0¢, 5\u00a0¢ ou 1\u00a0¢.' },
+          swap !== T ? { t: c$(swap), hint: 'Attention : la petite pièce vaut 10\u00a0¢, et la grosse pièce argentée vaut 5\u00a0¢.' } : null,
+          { t: c$(other(T, [T + 10, T - 10, T + 5], used)), hint: 'Commence par les plus grandes pièces, puis compte de 10 en 10, de 5 en 5, puis de 1 en 1.' }]),
+        cons: 'Tu as ' + c$(T) + '. Le panier de fraises coûte ' + c$(T) + ' : c’est juste assez !',
+        explain: { q: 'Comment as-tu compté ?', opts: mix(rng, [
+          { t: coins.slice().sort((a, b) => b - a).join(' + ') + ' = ' + T, ok: true },
+          { t: 'J’ai commencé par les plus grandes pièces.', ok: true },
+          { t: 'Il y a ' + n + ' pièces, alors ' + c$(n) + '.', hint: 'Le nombre de pièces n’est pas la somme d’argent. Regarde la valeur de chaque pièce.' }]) },
+        say: ['J’ai ' + c$(T) + '.', coins.slice().sort((a, b) => b - a).join(' + ') + ' = ' + T + '.'], words: ['une pièce', 'la valeur', 'l’argent'],
+        en: 'Count coins: ' + coins.slice().sort((a, b) => b - a).join(' + ') + ' = ' + T + ' ¢ (2.MD.C.8). Slips: counting coins (' + n + '), swapping the dime and the nickel (' + swap + ' ¢).'
+      };
+    }
+    let k, c, pay;
+    do { k = rng.int(2, 5); c = rng.pick([5, 10, 15, 20]); pay = k * c < 50 ? 50 : 100; } while (pay - k * c < 5 || pay > Math.max(50, o.numMax || 100));
+    const P = k * c, R = pay - P, used = [R];
+    return {
+      kind: 'monnaie', lv: 3, std: '3.OA.D.8 · 3.OA.A.3',
+      intro: 'Lina achète ' + k + ' pommes. Chaque pomme coûte ' + c$(c) + '. Elle donne ' + c$(pay) + ' à Monsieur Karim.', q: 'Combien d’argent Monsieur Karim lui rend-il ?',
+      pic: { type: 'change', k: k, c: c, pay: pay }, manip: 'Touche une pomme pour ajouter son prix.',
+      opts: mix(rng, [{ t: c$(R), ok: true },
+        { t: c$(P), hint: 'Ça, c’est le prix des ' + k + ' pommes. Monsieur Karim rend ce qui reste de ' + c$(pay) + '.' },
+        { t: c$(other(R, [pay - c], used)), hint: 'Lina achète ' + k + ' pommes, pas une seule. Calcule d’abord le prix des ' + k + ' pommes.' },
+        { t: c$(other(R, [pay + P, R + 10], used)), hint: 'On rend la monnaie : c’est moins que ' + c$(pay) + '.' }]),
+      cons: 'Monsieur Karim rend ' + c$(R) + ' à Lina. Elle met les ' + k + ' pommes dans son panier.',
+      explain: { q: 'Explique : comment le sais-tu ?', opts: mix(rng, [
+        { t: k + ' × ' + c + ' = ' + P + ', puis ' + pay + ' − ' + P + ' = ' + R + '.', ok: true },
+        { t: 'Les pommes coûtent ' + c$(P) + '. Je compte de ' + P + ' jusqu’à ' + pay + '.', ok: true },
+        { t: pay + ' − ' + c + ' = ' + (pay - c) + '.', hint: 'Il faut d’abord le prix de toutes les pommes : ' + k + ' × ' + c + '.' }]) },
+      frame: 'Monsieur Karim rend ___ parce que ___.',
+      say: ['Il rend ' + c$(R) + '.', k + ' × ' + c + ' = ' + P + ', puis ' + pay + ' − ' + P + ' = ' + R + '.'], words: ['rendre la monnaie', 'le prix', 'chaque'],
+      en: 'Two steps (3.OA.D.8): ' + k + ' apples × ' + c + ' ¢ = ' + P + ' ¢, paid ' + pay + ' ¢, change ' + R + ' ¢. Slips: answering the cost (' + P + '), using one apple (' + (pay - c) + ').'
+    };
+  };
+
+  /* ======================= LA PLACE · meteo (K.CC.B.5 · 1.MD.B.3 · 2.MD.C.7 · 3.MD.A.1) ======================= */
+  const DAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi'];
+  const hm = (h, m) => h + ' h' + (m ? ' ' + (m < 10 ? '0' + m : m) : '');
+  const hNorm = (h) => ((h - 1) % 12 + 12) % 12 + 1;
+  MA.meteo = function (rng, o) {
+    const lv = lvOf(o); o = atLeast(o, lv);
+    if (lv === 0) {
+      let days, s;
+      do { days = DAYS.map(() => rng.pick(['soleil', 'pluie'])); s = days.filter(d => d === 'soleil').length; } while (s < 1 || s > 4);
+      const r = 5 - s, used = [s];
+      return {
+        kind: 'meteo', lv: 0, std: 'K.CC.B.5 · K.MD.B.3',
+        intro: 'Sami dessine le temps de la semaine : du soleil ou de la pluie.', q: 'Combien de jours de soleil ?',
+        pic: { type: 'week', days: days }, manip: 'Touche chaque soleil pour le compter.',
+        opts: mix(rng, [{ t: String(s), ok: true },
+          { t: '5', hint: 'Tu as compté tous les jours. Compte seulement les jours avec un soleil.' },
+          r !== s ? { t: String(r), hint: 'Ça, ce sont les jours de pluie. Compte les soleils.' } : null,
+          { t: String(other(s, [s + 1, s - 1, s + 2], used.concat([5, r]))), hint: 'Touche chaque soleil une seule fois, en comptant.' }]),
+        cons: s === 1 ? 'Il y a un jour de soleil. Ce jour-là, Sami va au parc !' : 'Il y a ' + s + ' jours de soleil. Ces jours-là, Sami va au parc !',
+        say: ['Il y a ' + plm(s, 'jour', 'jours') + ' de soleil.'], words: ['un jour', 'la semaine', 'le soleil'],
+        en: 'Count the sunny days in a 5-day weather chart (' + s + '), K.CC.B.5 / K.MD.B.3 classify and count. Point and count each sun once.'
+      };
+    }
+    if (lv === 1 || lv === 2) {
+      const h = rng.int(1, 11), m = lv === 1 ? rng.pick([0, 30]) : rng.pick([5, 10, 15, 20, 25, 35, 40, 45, 50, 55]), used = [hm(h, m)];
+      const opts = [{ t: hm(h, m), ok: true }];
+      const add = (t, hint) => { if (used.indexOf(t) < 0) { used.push(t); opts.push({ t: t, hint: hint }); } };
+      const readBig = 'La petite aiguille montre l’heure. La grande aiguille montre les minutes.';
+      if (lv === 1) {
+        if (m === 30) {
+          add(hm(hNorm(h + 1), 30), 'La petite aiguille est entre le ' + h + ' et le ' + hNorm(h + 1) + ' : il est encore ' + h + ' h.');
+          add(hm(h, 0), 'La grande aiguille est sur le 6 : c’est la demie. ' + h + ' h 30.');
+          add(hm(6, (h * 5) % 60), readBig);
+        } else {
+          add(hm(h, 30), 'La grande aiguille est sur le 12 : c’est l’heure pile.');
+          add(hm(12, (h * 5) % 60), readBig);
+          add(hm(hNorm(h + 1), 0), 'Regarde bien la petite aiguille : elle est sur le ' + h + '.');
+        }
+      } else {
+        const k = m / 5;
+        add(hm(h, k), 'La grande aiguille est sur le ' + k + '. Compte de 5 en 5 jusqu’au ' + k + ' : 5, 10, 15…');
+        if (m >= 30) add(hm(hNorm(h + 1), m), 'La petite aiguille n’a pas encore atteint le ' + hNorm(h + 1) + ' : il est encore ' + h + ' h.');
+        add(hm(h, m === 55 ? 50 : m + 5), 'Compte encore de 5 en 5 : 5, 10, 15… jusqu’à la grande aiguille.');
+        add(hm(hNorm(k), h * 5 % 60), readBig);
+      }
+      const said = (h, m) => h + (h === 1 ? ' heure' : ' heures') + (m === 30 ? ' et demie' : m === 15 ? ' et quart' : m ? ' ' + m : '');
+      return {
+        kind: 'meteo', lv: lv, std: lv === 1 ? '1.MD.B.3' : '2.MD.C.7',
+        intro: 'Il fait beau ! Sami regarde l’horloge avant de partir au parc.', q: 'Quelle heure est-il ?',
+        pic: { type: 'clock', h: h, m: m }, manip: 'La petite aiguille montre l’heure. La grande aiguille montre les minutes.',
+        opts: mix(rng, opts.slice(0, 4)),
+        cons: 'Il est ' + said(h, m) + '. Sami met sa casquette et part au parc !',
+        explain: { q: 'Comment le sais-tu ?', opts: mix(rng, lv === 1 ? [
+          { t: 'La petite aiguille montre ' + h + ', la grande montre ' + (m ? 'la demie.' : 'le 12.'), ok: true },
+          { t: 'La grande aiguille montre l’heure.', hint: 'Non : la petite aiguille montre l’heure. La grande montre les minutes.' }] : [
+          { t: 'J’ai compté de 5 en 5 jusqu’à la grande aiguille.', ok: true },
+          { t: 'La grande aiguille est sur le ' + (m / 5) + ', alors ' + (m / 5) + (m === 5 ? ' minute.' : ' minutes.'), hint: 'Chaque nombre vaut 5 minutes : compte de 5 en 5.' }]) },
+        say: ['Il est ' + said(h, m) + '.'], words: ['l’horloge', 'la petite aiguille', 'la grande aiguille'],
+        en: 'Read the clock: ' + hm(h, m) + ' (' + (lv === 1 ? '1.MD.B.3, hours and half hours' : '2.MD.C.7, to the nearest five minutes') + '). Slips: reading the hands the other way round' + (lv === 2 ? ', reading the minute number as minutes (' + hm(h, m / 5) + ')' : '') + '.'
+      };
+    }
+    const h = rng.int(1, 10), m = rng.pick([5, 10, 15, 20, 25, 30, 35, 40]), d = rng.pick([15, 20, 25, 30, 35, 40, 45]);
+    const tot = m + d, eh = tot >= 60 ? h + 1 : h, em = tot % 60, used = [hm(eh, em)];
+    const opts = [{ t: hm(eh, em), ok: true }];
+    const add = (t, hint) => { if (used.indexOf(t) < 0 && opts.length < 4) { used.push(t); opts.push({ t: t, hint: hint }); } };
+    add(hm(eh + 1, em), 'Sami marche ' + d + ' minutes, pas une heure de plus. Fais des bonds de minutes sur l’horloge.');
+    if (tot >= 60) add(h + ' h ' + tot, tot === 60 ? '60 minutes, c’est une heure : on passe à l’heure suivante.' : 'Il n’y a pas ' + tot + ' minutes dans une heure ! Après 60 minutes, on passe à l’heure suivante.');
+    add(hm(eh, (em + 10) % 60), 'Fais des bonds : de ' + hm(h, m) + ', ajoute ' + d + ' minutes, 5 ou 10 à la fois.');
+    add(hm(h, (m + d - 10 + 60) % 60), 'Fais des bonds : de ' + hm(h, m) + ', ajoute ' + d + ' minutes, 5 ou 10 à la fois.');
+    add(hm(h + 1, m), 'Sami marche ' + d + ' minutes, pas une heure.');
+    return {
+      kind: 'meteo', lv: 3, std: '3.MD.A.1',
+      intro: 'Sami part de la maison à ' + hm(h, m) + '. Il marche ' + d + ' minutes jusqu’au parc.', q: 'À quelle heure arrive-t-il ?',
+      pic: { type: 'clock', h: h, m: m, walk: d }, manip: 'Touche les bonds : la grande aiguille avance de 5 ou de 10 minutes.',
+      opts: mix(rng, opts),
+      cons: 'Sami arrive au parc à ' + hm(eh, em) + '. Monsieur Paul l’attend devant la fontaine !',
+      explain: { q: 'Explique : comment le sais-tu ?', opts: mix(rng, [
+        tot >= 60 ? { t: hm(h, m) + ' + ' + (60 - m) + ' min = ' + (h + 1) + ' h' + (tot > 60 ? ', puis + ' + (tot - 60) + ' min.' : '.'), ok: true } : { t: m + ' + ' + d + ' = ' + tot + ', alors ' + hm(h, tot) + '.', ok: true },
+        { t: 'J’ai fait des bonds de 5 et de 10 minutes.', ok: true },
+        { t: 'J’ai ajouté une heure.', hint: 'Sami marche ' + d + ' minutes : moins d’une heure.' }]) },
+      frame: 'Il arrive à ___ parce que ___.',
+      say: ['Il arrive à ' + hm(eh, em) + '.'], words: ['une minute', 'arriver', 'jusqu’au'],
+      en: 'Elapsed time (3.MD.A.1): ' + hm(h, m) + ' + ' + d + ' min = ' + hm(eh, em) + '. Use the jump buttons on the clock or an open number line' + (tot >= 60 ? '; the key step is crossing the hour at ' + (h + 1) + ' h.' : '.')
+    };
+  };
+
+  /* ======================= LE PARC · graphique (K.MD.B.3 · 1.MD.C.4 · 2.MD.D.10 · 3.MD.B.3) ======================= */
+  const BIRDS = { oiseau: ['oiseau', 'oiseaux', 'd’oiseaux'], ecureuil: ['écureuil', 'écureuils', 'd’écureuils'], canard: ['canard', 'canards', 'de canards'], lapin: ['lapin', 'lapins', 'de lapins'] };
+  MA.graphique = function (rng, o) {
+    const lv = lvOf(o); o = atLeast(o, lv);
+    if (lv === 0) {
+      const r = rng.int(2, 6), y = rng.int(2, 6), used = [r];
+      return {
+        kind: 'graphique', lv: 0, std: 'K.MD.B.3',
+        intro: 'Monsieur Paul ramasse des feuilles rouges et des feuilles jaunes.', q: 'Combien de feuilles rouges ?',
+        pic: { type: 'leaves', r: r, y: y }, manip: 'Touche une feuille : elle va dans le panier de sa couleur.',
+        opts: mix(rng, [{ t: String(r), ok: true },
+          { t: String(r + y), hint: 'Tu as compté toutes les feuilles. Mets les feuilles rouges dans le panier rouge, puis compte-les.' },
+          y !== r ? { t: String(y), hint: 'Ça, ce sont les feuilles jaunes. Compte les feuilles rouges.' } : null,
+          { t: String(other(r, [r + 1, r - 1], used.concat([y, r + y]))), hint: 'Touche chaque feuille rouge une seule fois.' }]),
+        cons: 'Monsieur Paul met les ' + r + ' feuilles rouges dans le panier rouge. Bravo !',
+        say: ['Il y a ' + r + ' feuilles rouges.'], words: ['une feuille', 'trier', 'un panier'],
+        en: 'Sort the leaves by colour, then count the red ones (' + r + '), K.MD.B.3.'
+      };
+    }
+    const cats = rng.shuffle(Object.keys(BIRDS)).slice(0, lv === 2 ? 4 : 3);
+    const k = lv === 3 ? rng.pick([2, 5]) : 1, lim = lv === 1 ? Math.min(8, o.numMax || 8) : lv === 2 ? 12 : (k === 2 ? 16 : 40);
+    let counts;
+    do { counts = cats.map(() => k * rng.int(1, Math.floor(lim / k))); } while (new Set(counts).size < cats.length);
+    const order = counts.map((c, i) => i).sort((a, b) => counts[b] - counts[a]);
+    const iA = order[0], iB = order[order.length - 1], A = counts[iA], B = counts[iB], dif = A - B;
+    const nA = BIRDS[cats[iA]], nB = BIRDS[cats[iB]];
+    const pic = { type: lv === 2 ? 'bgraph' : 'pgraph', cats: cats, counts: counts, k: k };
+    if (lv === 1 || lv === 3) {
+      const used = [dif];
+      const opts = [{ t: String(dif), ok: true },
+        { t: String(A + B), hint: 'Tu as fait une addition. Pour « de plus », compare les deux lignes : combien ' + nA[2] + ' n’ont rien en face ?' },
+        { t: String(other(dif, [A], used)), hint: 'Ça, c’est le nombre ' + nA[2] + '. On cherche combien de plus que les ' + nB[1] + '.' }];
+      if (lv === 3) opts.push({ t: String(other(dif, [dif / k, dif / k + 1], used)), hint: 'Chaque dessin vaut ' + k + ' animaux, pas 1. Compte de ' + k + ' en ' + k + '.' });
+      else opts.push({ t: String(other(dif, [dif + 1, dif - 1], used)), hint: 'Mets les deux lignes l’une sous l’autre et compte ce qui dépasse.' });
+      return {
+        kind: 'graphique', lv: lv, std: lv === 1 ? '1.MD.C.4' : '3.MD.B.3',
+        intro: 'Monsieur Paul compte les animaux du parc.' + (lv === 3 ? ' Dans son tableau, chaque dessin vaut ' + k + ' animaux.' : ''),
+        q: 'Combien ' + nA[2] + ' de plus que ' + nB[2] + ' ?',
+        pic: pic, manip: 'Touche une ligne pour la compter.',
+        opts: mix(rng, opts),
+        cons: 'Monsieur Paul écrit dans son cahier : « ' + dif + ' ' + (dif === 1 ? nA[0] : nA[1]) + ' de plus ! »',
+        explain: { q: 'Comment as-tu trouvé ?', opts: mix(rng, lv === 3 ? [
+          { t: A + ' − ' + B + ' = ' + dif, ok: true }, { t: 'J’ai compté de ' + k + ' en ' + k + ' les dessins en plus.', ok: true },
+          { t: 'J’ai compté les dessins en plus.', hint: 'Chaque dessin vaut ' + k + '. Compte de ' + k + ' en ' + k + '.' }] : [
+          { t: A + ' − ' + B + ' = ' + dif, ok: true }, { t: 'J’ai compté les ' + nA[1] + ' en plus.', ok: true },
+          { t: A + ' + ' + B + ' = ' + (A + B), hint: 'On ne met pas ensemble. On compare : combien de plus ?' }]) },
+        say: ['Il y a ' + plm(dif, nA[0], nA[1]) + ' de plus que ' + nB[2].replace(/^de |^d’/, '').replace(/^/, 'de ').replace(/^de ([aeéiou])/, 'd’$1') + '.'], words: ['de plus que', 'un tableau', lv === 3 ? 'chaque dessin vaut' : 'compter'],
+        en: (lv === 3 ? 'Scaled picture graph, each picture = ' + k + ' (3.MD.B.3). ' : 'Picture graph (1.MD.C.4). ') + 'How many more ' + cats[iA] + ' than ' + cats[iB] + ': ' + A + ' − ' + B + ' = ' + dif + '. Slips: adding (' + (A + B) + ')' + (lv === 3 ? ', counting pictures as 1 (' + dif / k + ').' : '.')
+      };
+    }
+    // Gr 2: bar graph, « en tout » for two categories
+    const [i1, i2] = rng.shuffle([0, 1, 2, 3]).slice(0, 2), a = counts[i1], b = counts[i2], s = a + b, used = [s];
+    const n1 = BIRDS[cats[i1]], n2 = BIRDS[cats[i2]];
+    return {
+      kind: 'graphique', lv: 2, std: '2.MD.D.10 · 2.OA.A.1',
+      intro: 'Monsieur Paul fait un diagramme des animaux du parc.', q: 'Combien ' + n1[2] + ' et ' + n2[2] + ' en tout ?',
+      pic: pic, manip: 'Suis le haut d’une barre jusqu’aux nombres.',
+      opts: mix(rng, [{ t: String(s), ok: true },
+        { t: String(other(s, [Math.abs(a - b)], used) || s + 2), hint: '« En tout », c’est ensemble : on ajoute les deux barres.' },
+        { t: String(other(s, [s + 1, s - 1], used)), hint: 'Suis le haut de chaque barre jusqu’aux nombres, sans sauter de ligne.' },
+        { t: String(other(s, [s + 10, s - 10, s + 2], used)), hint: 'Vérifie ton calcul : ' + a + ' + ' + b + '.' }]),
+      cons: 'Monsieur Paul écrit ' + s + ' dans son cahier. Il prépare des graines pour tout le monde !',
+      explain: { q: 'Comment le sais-tu ?', opts: mix(rng, [
+        { t: a + ' + ' + b + ' = ' + s, ok: true }, { t: 'J’ai lu les deux barres, puis j’ai fait l’addition.', ok: true },
+        { t: Math.max(a, b) + ' − ' + Math.min(a, b) + ' = ' + Math.abs(a - b), hint: '« En tout », on ajoute.' }]) },
+      say: ['En tout, il y a ' + s + ' animaux.', a + ' + ' + b + ' = ' + s + '.'], words: ['un diagramme', 'une barre', 'en tout'],
+      en: 'Bar graph (2.MD.D.10): ' + cats[i1] + ' ' + a + ' + ' + cats[i2] + ' ' + b + ' = ' + s + '. Read each bar to the scale, then add.'
+    };
+  };
+
+  /* ======================= LA FÊTE · partage (K.CC.C.6 · 1.G.A.3 · 2.G.A.2 · 3.NF.A.1) ======================= */
+  MA.partage = function (rng, o) {
+    const lv = lvOf(o); o = atLeast(o, lv);
+    if (lv === 0) {
+      const few = rng.int(3, 5), many = few + rng.int(1, 3), inesMore = rng.int(0, 1) === 1;
+      const a = inesMore ? many : few, b = inesMore ? few : many;      // a = Inès, b = Sami; the fewer cookies are spread wide
+      const more = inesMore ? 'l’assiette d’Inès' : 'l’assiette de Sami', less = inesMore ? 'l’assiette de Sami' : 'l’assiette d’Inès', lessWho = inesMore ? 'Sami' : 'Inès';
+      return {
+        kind: 'partage', lv: 0, std: 'K.CC.C.6',
+        intro: 'Mamie Jo donne des biscuits à Inès et à Sami.', q: 'Quelle assiette a plus de biscuits ?',
+        pic: { type: 'plates', a: a, b: b, align: true }, manip: 'Touche « Aligne » : les biscuits se mettent en face, deux par deux.',
+        opts: mix(rng, [{ t: cap(more) + '.', ok: true },
+          { t: cap(less) + '.', hint: (lessWho === 'Inès' ? 'Les biscuits d’Inès' : 'Les biscuits de Sami') + ' sont écartés : ils prennent plus de place, mais il y en a moins. Fais des paires.' },
+          { t: 'C’est pareil.', hint: 'Mets les biscuits en face, deux par deux. Est-ce qu’il en reste ?' }]),
+        cons: 'Mamie Jo donne ' + (many - few === 1 ? 'un biscuit' : (many - few) + ' biscuits') + ' à ' + lessWho + '. Maintenant, c’est pareil !',
+        say: [cap(more) + ' a plus de biscuits.'], words: ['plus de', 'une assiette', 'pareil'],
+        en: 'Which plate has more? (' + Math.max(a, b) + ' vs ' + Math.min(a, b) + ', K.CC.C.6). The plate with fewer cookies is spread out, so it looks like more. Match them one to one, then see what is left.'
+      };
+    }
+    if (lv === 1) {
+      const n = rng.pick([2, 4]);
+      const ok = n === 2 ? 'une moitié' : 'un quart';
+      return {
+        kind: 'partage', lv: 1, std: '1.G.A.3',
+        intro: 'Mamie Jo coupe le gâteau en ' + n + ' parts égales.', q: 'Comment s’appelle une part ?',
+        pic: { type: 'cake', n: n }, manip: 'Touche une part pour la sortir du gâteau.',
+        opts: mix(rng, [{ t: cap(ok) + '.', ok: true },
+          n === 2 ? { t: 'Un quart.', hint: 'Un quart, c’est une part quand on coupe en 4 parts égales. Ici, il y a 2 parts.' } : { t: 'Une moitié.', hint: 'Une moitié, c’est une part quand on coupe en 2 parts égales. Ici, il y a 4 parts.' },
+          { t: n === 2 ? 'Deux gâteaux.' : 'Quatre gâteaux.', hint: 'C’est toujours un seul gâteau, coupé en ' + n + ' parts.' }]),
+        cons: 'Mamie Jo donne ' + ok + ' du gâteau à chaque ami. Ce sont ' + n + ' parts égales !',
+        explain: { q: 'Comment le sais-tu ?', opts: mix(rng, [
+          { t: 'Il y a ' + n + ' parts égales.', ok: true },
+          { t: 'La part est petite.', hint: 'Le nom vient du nombre de parts égales, pas de la taille.' }]) },
+        say: ['Une part, c’est ' + ok + '.', 'Il y a ' + n + ' parts égales.'], words: [ok, 'des parts égales', 'couper'],
+        en: 'Name the equal share: ' + (n === 2 ? 'a half (une moitié)' : 'a fourth / quarter (un quart)') + ', 1.G.A.3.'
+      };
+    }
+    if (lv === 2) {
+      const r = rng.int(2, 4), c = rng.int(2, 5), N = r * c, used = [N];
+      return {
+        kind: 'partage', lv: 2, std: '2.G.A.2 · 2.OA.C.4',
+        intro: 'Mamie Jo coupe le grand gâteau en ' + r + ' rangées et ' + c + ' colonnes.', q: 'Combien de morceaux y a-t-il ?',
+        pic: { type: 'grid', r: r, c: c }, manip: 'Touche une rangée pour l’entourer.',
+        opts: mix(rng, [{ t: String(N), ok: true },
+          r + c !== N ? { t: String(r + c), hint: 'Tu as ajouté les rangées et les colonnes. Une rangée a ' + c + ' morceaux. Compte : ' + Array(r).fill(c).join(' + ') + '.' } : null,
+          { t: String(other(N, [N - c, N + c], used.concat([r + c]))), hint: 'Compte toutes les rangées : il y en a ' + r + '.' },
+          { t: String(other(N, [N + 1, N - 1], used.concat([r + c]))), hint: 'Entoure chaque rangée et compte ses morceaux, puis ajoute.' }]),
+        cons: 'Il y a ' + N + ' morceaux. Tous les voisins ont un morceau de gâteau !',
+        explain: { q: 'Comment le sais-tu ?', opts: mix(rng, [
+          { t: Array(r).fill(c).join(' + ') + ' = ' + N, ok: true }, { t: r + ' rangées de ' + c + ' morceaux.', ok: true },
+          { t: r + ' + ' + c + ' = ' + (r + c), hint: 'Les rangées et les colonnes ne sont pas des morceaux. Compte les morceaux de chaque rangée.' }]) },
+        say: ['Il y a ' + N + ' morceaux.', Array(r).fill(c).join(' + ') + ' = ' + N + '.'], words: ['une rangée', 'une colonne', 'un morceau'],
+        en: 'Rectangle partitioned into ' + r + ' rows and ' + c + ' columns = ' + N + ' pieces (2.G.A.2, repeated addition 2.OA.C.4). Slip: ' + r + ' + ' + c + '.'
+      };
+    }
+    const b = rng.pick([4, 6, 8]), a = rng.pick(Array.from({ length: b - 1 }, (_, i) => i + 1).filter(x => x * 2 !== b));
+    const used = [a + '/' + b];
+    const opt = (t, hint) => { if (used.indexOf(t) < 0) { used.push(t); return { t: t, hint: hint }; } return null; };
+    return {
+      kind: 'partage', lv: 3, std: '3.NF.A.1',
+      intro: 'Mamie Jo coupe une tarte en ' + b + ' parts égales. Les amis mangent ' + (a === 1 ? 'une part.' : a + ' parts.'), q: 'Quelle fraction de la tarte est mangée ?',
+      pic: { type: 'eaten', b: b, a: a }, manip: 'Compte les parts mangées, puis toutes les parts.',
+      opts: mix(rng, [{ t: a + '/' + b, ok: true },
+        opt(a + '/' + (b - a), 'En bas, on écrit le nombre de parts en tout : ' + b + '. Pas les parts qui restent.'),
+        opt((b - a) + '/' + b, 'Ça, c’est la partie qui reste. On cherche la partie mangée.'),
+        opt(b + '/' + a, 'Le nombre de parts mangées va en haut. Le nombre de parts en tout va en bas.')]),
+      cons: 'Il reste ' + (b - a) + '/' + b + ' de la tarte. Mamie Jo la garde pour le goûter !',
+      explain: { q: 'Explique : comment le sais-tu ?', opts: mix(rng, [
+        { t: a + (a === 1 ? ' part mangée' : ' parts mangées') + ' sur ' + b + ' parts égales.', ok: true },
+        { t: a + (a === 1 ? ' part mangée' : ' parts mangées') + ' et ' + (b - a) + (b - a === 1 ? ' qui reste.' : ' qui restent.'), hint: 'En bas, il faut toutes les parts : ' + b + '.' }]) },
+      frame: 'On a mangé ___ de la tarte parce que ___.',
+      say: ['On a mangé ' + a + '/' + b + ' de la tarte.', 'Ce sont ' + a + (a === 1 ? ' part' : ' parts') + ' sur ' + b + '.'], words: ['une fraction', 'des parts égales', 'manger'],
+      en: 'Fraction of a whole (3.NF.A.1): ' + a + ' of ' + b + ' equal parts eaten = ' + a + '/' + b + '. Slips: ' + a + '/' + (b - a) + ' (eaten over left), ' + (b - a) + '/' + b + ' (the part left).'
+    };
+  };
+
+  Object.assign(MA.kinds, { mesure: MA.mesure, animaux: MA.animaux, monnaie: MA.monnaie, meteo: MA.meteo, graphique: MA.graphique, partage: MA.partage });
+  MA.unitKinds = ['mesure', 'animaux', 'monnaie', 'meteo', 'graphique', 'partage'];
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
 <script>/* js/engine/reading.js */
 /* THE READING LADDER — questions drive the reading.
    Five rungs, like the five stars of La course, with one saved level per child:
@@ -8199,8 +8714,12 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
   const shapePic = (t) => svg(240, 200, SHAPE[t](120, 100, t === 'rectangle' ? 1.05 : 1.05, `fill="${SCOL[t] === '#fff7c2' ? '#ffd21a' : SCOL[t] === '#fff1a8' ? '#ff8a00' : SCOL[t]}" stroke="${OL()}" stroke-width="5" stroke-linejoin="round"`), 'm-opt');
   const tartPic = (o) => svg(240, 240, tart(120, 120, 95, o.n, o.equal, -1), 'm-opt');
   ACT._mathDraw = D;
+  ACT._mathKit = { star, chair, sitter, emptySeat, svg, floor, tart, sector };
 
-  const blankState = () => ({ on: [], moved: 0, jumps: [], extra: 0, circled: [], lift: [-1, -1] });
+  const blankState = () => ({ on: [], moved: 0, jumps: [], extra: 0, circled: [], lift: [-1, -1], aligned: false });
+  // how far a tap-to-add picture can go (an animal goes inside, a cube is laid, two dogs pair up, a round of kibble…)
+  const INC = { yard: p => p.pic.a, bars: p => p.pic.max, pairs: p => Math.floor(p.pic.n / 2), share: p => p.pic.T / p.pic.g };
+  ACT._mathInc = INC;
 
   ACT.math = {
     init(step, api) {
@@ -8220,7 +8739,9 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
       const pic = D[p.pic.type] ? D[p.pic.type](p, st.m, solved) : '';
       const tools = solved ? '' : p.pic.type === 'ribbon' ? `<div class="m-tools">${[1, 2, 5, 10].map(j => `<button class="chip m-j" data-j="${j}">+${j}</button>`).join('')}<button class="chip m-reset" aria-label="Recommencer">↺</button></div>`
         : p.pic.type === 'rows' ? `<div class="m-tools"><button class="chip m-add">+ une rangée</button><button class="chip m-del" ${st.m.extra ? '' : 'disabled'}>−</button></div>`
-        : p.pic.type === 'stars' || p.pic.type === 'tenframe' ? `<div class="m-tools"><button class="chip m-reset" aria-label="Recommencer">↺</button></div>` : '';
+        : p.pic.type === 'clock' && p.pic.walk ? `<div class="m-tools">${[5, 10].map(j => `<button class="chip m-cj" data-j="${j}">+${j} min</button>`).join('')}<button class="chip m-reset" aria-label="Recommencer">↺</button></div>`
+        : p.pic.align ? `<div class="m-tools"><button class="chip m-align ${st.m.aligned ? 'on' : ''}">${st.m.aligned ? '↺' : 'Aligne'}</button></div>`
+        : ['stars', 'tenframe', 'bars', 'segs', 'yard', 'match', 'pairs', 'share', 'coins1', 'tens', 'purse', 'change', 'week', 'leaves', 'pgraph', 'bgraph', 'grid'].indexOf(p.pic.type) >= 0 ? `<div class="m-tools"><button class="chip m-reset" aria-label="Recommencer">↺</button></div>` : '';
       const ex = st.phase === 'explain' ? p.explain : null;
       const cur = ex || p;
       const tiles = st.phase === 'next' ? '' : (!ex && p.pics) ? W.options(p.opts.map(o => ({ html: o.shape ? shapePic(o.shape) : tartPic(o.tart) })))
@@ -8245,9 +8766,13 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
         else if (g.dataset.wait != null) { if (m.moved < p.pic.add) m.moved++; }
         else if (g.dataset.row != null) { const i = +g.dataset.row, k = m.circled.indexOf(i); if (k >= 0) m.circled.splice(k, 1); else m.circled.push(i); }
         else if (g.dataset.tart != null) { const sl = e.target.closest('[data-slice]'); if (sl) m.lift[+g.dataset.tart] = +sl.dataset.slice; }
+        else if (g.dataset.tog != null) { const i = +g.dataset.tog, k = m.on.indexOf(i), lim = p.pic.lim; if (k >= 0) m.on.splice(k, 1); else if (lim == null || m.on.length < lim) m.on.push(i); else W.toast(false, p.pic.limMsg || 'Il n’y en a plus.'); }
+        else if (g.dataset.inc != null) { const mx = INC[p.pic.type] ? INC[p.pic.type](p) : 99; if (m.moved < mx) m.moved++; }
         api.save(); api.rerender();
       });
       U.$$('.m-j', box).forEach(b => b.addEventListener('click', () => { const j = +b.dataset.j, pos = p.pic.have + st.m.jumps.reduce((a, x) => a + x, 0); if (pos + j > p.pic.need) { W.toast(false, 'Trop loin !'); return; } st.m.jumps.push(j); api.save(); api.rerender(); }));
+      U.$$('.m-cj', box).forEach(b => b.addEventListener('click', () => { const tot = st.m.jumps.reduce((a, x) => a + x, 0); if (tot + (+b.dataset.j) > 60) { W.toast(false, 'Trop loin !'); return; } st.m.jumps.push(+b.dataset.j); api.save(); api.rerender(); }));
+      U.$$('.m-align', box).forEach(b => b.addEventListener('click', () => { st.m.aligned = !st.m.aligned; api.save(); api.rerender(); }));
       U.$$('.m-reset', box).forEach(b => b.addEventListener('click', () => { st.m = blankState(); api.save(); api.rerender(); }));
       U.$$('.m-add', box).forEach(b => b.addEventListener('click', () => { if (st.m.extra < 3) st.m.extra++; api.save(); api.rerender(); }));
       U.$$('.m-del', box).forEach(b => b.addEventListener('click', () => { if (st.m.extra > 0) st.m.extra--; st.m.circled = st.m.circled.filter(i => i < p.pic.rows + st.m.extra); api.save(); api.rerender(); }));
@@ -8297,6 +8822,302 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
       if (st.phase === 'explain') b.push({ id: 'accept', label: 'Accept the spoken explanation', fn: (s) => { s.phase = 'next'; s.hint = ''; } });
       return b;
     }
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* js/activities/math-draw.js */
+/* Pictures for the math problems of every unit (js/engine/math-units.js). Each drawing takes (problem, work, solved):
+   `work` is what the child did on the picture (m.on: things tapped, m.moved: things moved, m.aligned, m.jumps,
+   m.circled, m.lift) and `solved` draws the scene after the right answer, with the new part in .m-new.
+   Tappable parts carry data-tog (tap on/off), data-inc (one more), data-row or data-tart; js/activities/math.js
+   handles the taps. Coins: 1 ¢ copper, 5 ¢ big silver, 10 ¢ small silver, 25 ¢ biggest silver. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA;
+  const A = ARA.art, ACT = ARA.acts, D = ACT._mathDraw, K = ACT._mathKit;
+  const OL = () => A.OL;
+  const svg = K.svg, star = K.star;
+  const txt = (x, y, s, cls, extra) => `<text x="${x}" y="${y}" text-anchor="middle" class="m-num ${cls || ''}" ${extra || ''}>${s}</text>`;
+  const bg = (w, h, c) => `<rect x="0" y="0" width="${w}" height="${h}" fill="${c || '#fff8ec'}"/>`;
+  const COL = { rouge: '#e53935', bleu: '#1f5fd6', vert: '#43a047', jaune: '#ffc400', violet: '#8e44ad', orange: '#ff8a00' };
+  const new_ = (s, on) => on ? `<g class="m-new">${s}</g>` : s;
+
+  // ---------- La boutique ----------
+  D.bars = (p, m, solved) => {
+    const P = p.pic, uw = 860 / P.max, x0 = 70, rowH = P.ruler ? 90 : 120, top = P.cubes ? uw + 40 : 50, h = top + 10 + P.bars.length * rowH + (P.ruler ? 90 : 40);
+    let s = bg(1000, h);
+    const aligned = solved || m.aligned || !P.align;
+    P.bars.forEach((b, i) => {
+      const y = top + i * rowH, x = x0 + (aligned ? 0 : b.off) * uw, w = b.len * uw, c = COL[b.c] || '#e53935';
+      if (P.scarf) {
+        s += `<rect x="${x}" y="${y}" width="${w}" height="46" rx="14" fill="${c}" stroke="${OL()}" stroke-width="3"/>`;
+        for (let k = 1; k < b.len; k++) s += `<path d="M${x + k * uw},${y + 6} v34" stroke="#fff" stroke-width="5" opacity=".45"/>`;
+        [x, x + w].forEach(fx => { for (let k = 0; k < 4; k++) s += `<path d="M${fx},${y + 8 + k * 10} h${fx === x ? -16 : 16}" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`; });
+      } else s += `<rect x="${x}" y="${y + 10}" width="${w}" height="30" rx="6" fill="${c}" stroke="${OL()}" stroke-width="3"/>`;
+      if (b.lab) s += txt(x + w + 54, y + 36, b.lab, 'm-big');
+      if (P.align && aligned) s += `<path d="M${x0},${y - 8} v62" stroke="#ff8a00" stroke-width="4" stroke-dasharray="6 5"/>`;
+    });
+    if (P.align && solved) { const L = P.bars[0]; s += new_(star(x0 + L.len * uw + 40, top + 22, 26), true); }
+    if (P.cubes) {                       // cubes laid end to end along the ribbon
+      const n = solved ? P.cubes : m.moved, y = top - uw - 2;
+      for (let k = 0; k < n; k++) s += new_(`<rect x="${x0 + k * uw}" y="${y}" width="${uw}" height="${uw}" fill="${k < P.cubes ? '#ffd21a' : '#ffab91'}" stroke="${OL()}" stroke-width="2.5"/>` + (n <= 20 ? txt(x0 + k * uw + uw / 2, y + uw * 0.68, k + 1, '', `style="font-size:${Math.min(28, uw * 0.55)}px"`) : ''), solved);
+      if (!solved) s += `<g class="m-hit" data-inc="1"><rect x="${x0 - 20}" y="${top - uw - 10}" width="${P.max * uw + 40}" height="${uw + 80}" fill="transparent"/></g>`;
+    }
+    if (P.ruler) {
+      const y = top + 10 + P.bars.length * rowH;
+      s += `<rect x="${x0 - 8}" y="${y}" width="${P.max * uw + 16}" height="48" rx="6" fill="#ffe9a8" stroke="${OL()}" stroke-width="3"/>`;
+      for (let v = 0; v <= P.max; v++) { const big = v % 10 === 0, mid = v % 5 === 0; s += `<path d="M${(x0 + v * uw).toFixed(1)},${y} v${big ? 22 : mid ? 14 : 8}" stroke="${OL()}" stroke-width="${big ? 3 : 1.5}"/>`; if (big) s += txt(x0 + v * uw, y + 42, v); }
+      if (P.diff && solved) { const a = P.bars[0].len, b = P.bars[1].len; s += new_(`<rect x="${x0 + b * uw}" y="${top + rowH + 6}" width="${(a - b) * uw}" height="36" rx="6" fill="#fff1a8" stroke="#ff8a00" stroke-width="4" stroke-dasharray="8 6"/>` + txt(x0 + (a + b) / 2 * uw, top + rowH + 32, (a - b) + ' cm', 'm-big'), true); }
+    }
+    return svg(1000, h, s);
+  };
+  D.segs = (p, m, solved) => {
+    const P = p.pic, tot = P.n * P.L, uw = 860 / tot, x0 = 70;
+    let s = bg(1000, 300);
+    for (let k = 0; k < P.n; k++) {
+      const x = x0 + k * P.L * uw, on = solved || m.on.indexOf(k) >= 0;
+      s += `<g class="m-hit" data-tog="${k}"><rect x="${x}" y="80" width="${P.L * uw}" height="50" fill="${on ? '#8e44ad' : '#e05a7a'}" stroke="${OL()}" stroke-width="3"/>` +
+        (on ? txt(x + P.L * uw / 2, 116, P.L + ' cm', 'm-lab') : '') + `</g>`;
+    }
+    s += `<rect x="${x0 - 8}" y="150" width="${tot * uw + 16}" height="48" rx="6" fill="#ffe9a8" stroke="${OL()}" stroke-width="3"/>`;
+    for (let k = 0; k <= P.n; k++) s += `<path d="M${x0 + k * P.L * uw},150 v22" stroke="${OL()}" stroke-width="3"/>` + txt(x0 + k * P.L * uw, 192, k * P.L);
+    const cnt = m.on.length;
+    if (!solved && cnt) s += txt(500, 50, cnt + ' × ' + P.L + ' cm', 'm-big');
+    if (solved) s += new_(`<path d="M${x0},240 h${tot * uw}" stroke="#ff8a00" stroke-width="5"/><path d="M${x0},228 v24 M${x0 + tot * uw},228 v24" stroke="#ff8a00" stroke-width="5"/>` + txt(500, 285, tot + ' cm', 'm-big'), true);
+    return svg(1000, 300, s);
+  };
+
+  // ---------- Le refuge ----------
+  const ani = (t, x, y, w) => A.place(t, x, y, w);
+  const house = (x, y) => `<path d="M${x},${y + 90} L${x + 130},${y} L${x + 260},${y + 90} Z" fill="#c0392b" stroke="${OL()}" stroke-width="4"/><rect x="${x + 20}" y="${y + 90}" width="220" height="190" fill="#f4e3bd" stroke="${OL()}" stroke-width="4"/>`;
+  D.yard = (p, m, solved) => {
+    const P = p.pic, inside = solved ? P.b : Math.min(m.moved, P.a), out = P.a - inside;
+    let s = bg(1000, 400, '#dff3ff') + `<rect x="0" y="250" width="1000" height="150" fill="#8bc34a"/>` + house(700, 60);
+    const gap = Math.min(130, 620 / Math.max(1, out));
+    for (let k = 0; k < out; k++) s += `<g class="m-hit${solved ? ' m-new' : ''}" data-inc="1">${ani(P.t, 30 + k * gap, 250 + (k % 2) * 40, Math.min(120, gap))}</g>`;
+    for (let k = 0; k < inside; k++) s += `<g opacity=".95">${ani(P.t, 730 + (k % 3) * 70, 170 + Math.floor(k / 3) * 60, 64)}</g>`;
+    return svg(1000, 400, s);
+  };
+  D.match = (p, m, solved) => {
+    const P = p.pic, c = P.top, gap = 900 / c, w = Math.min(110, gap - 6);
+    let s = bg(1000, 400) + `<rect x="0" y="300" width="1000" height="100" fill="#f0d9b5"/>`;
+    const tray = solved ? 0 : P.bottom - m.on.length;
+    for (let k = 0; k < tray; k++) s += `<svg x="${40 + k * 56}" y="10" width="54" height="54" viewBox="0 0 60 60">${A.thingInner('bol:bleu')}</svg>`;
+    for (let i = 0; i < c; i++) {
+      const x = 50 + i * gap, has = solved ? true : m.on.indexOf(i) >= 0, isNew = solved && i >= P.bottom;
+      s += `<g class="m-hit" data-tog="${i}"><rect x="${x}" y="90" width="${w}" height="260" fill="transparent"/>${ani('chat:' + ['gris', 'noir', 'orange', 'blanc'][i % 4], x, 110, w)}` +
+        (has ? new_(`<svg x="${x + w * 0.15}" y="270" width="${w * 0.7}" height="${w * 0.7}" viewBox="0 0 60 60">${A.thingInner(isNew ? 'bol:vert' : 'bol:bleu')}</svg>`, isNew) : `<rect x="${x + w * 0.15}" y="285" width="${w * 0.7}" height="${w * 0.4}" rx="10" fill="none" stroke="#9aa5b1" stroke-width="3" stroke-dasharray="6 5"/>`) + `</g>`;
+    }
+    return svg(1000, 400, s);
+  };
+  D.pairs = (p, m, solved) => {
+    const P = p.pic, made = solved ? Math.floor(P.n / 2) : m.moved, cols = Math.ceil(P.n / 2), gap = Math.min(150, 940 / cols), w = Math.min(84, gap * 0.62);
+    let s = bg(1000, 400, '#e8f5e9') + `<rect x="0" y="330" width="1000" height="70" fill="#a5d6a7"/>`;
+    for (let i = 0; i < P.n; i++) {
+      const pairI = Math.floor(i / 2), paired = pairI < made && i < made * 2;
+      const x = paired ? 30 + pairI * gap + (i % 2) * (w * 0.75) : 30 + Math.floor(i / 2) * gap + (i % 2) * (w * 0.75);
+      const y = paired ? 90 : 220;
+      s += `<g class="m-hit" data-inc="1">${ani('chien:' + ['marron', 'blanc', 'noir', 'gris'][i % 4], x, y, w)}</g>`;
+      if (paired && i % 2 === 1) s += new_(`<path d="M${x - w * 0.3},${y + 30} q${w * 0.2},-30 ${w * 0.5},0" stroke="#e53935" stroke-width="4" fill="none"/>`, solved);
+    }
+    if (solved && P.n % 2) s += new_(star(30 + Math.floor(P.n / 2) * gap + w / 2, 200, 22));
+    return svg(1000, 400, s);
+  };
+  D.share = (p, m, solved) => {
+    const P = p.pic, e = P.T / P.g, rounds = solved ? e : Math.min(m.moved, e), left = P.T - rounds * P.g, gap = 760 / P.g;
+    let s = bg(1000, 400) + `<rect x="0" y="330" width="1000" height="70" fill="#f0d9b5"/>`;
+    s += `<g class="m-hit" data-inc="1"><path d="M40,80 L170,80 L190,250 L20,250 Z" fill="#c8935a" stroke="${OL()}" stroke-width="4"/>${txt(105, 180, left, 'm-big')}</g>`;
+    for (let i = 0; i < P.g; i++) {
+      const x = 220 + i * gap;
+      s += ani('chien:' + ['marron', 'blanc', 'noir', 'gris', 'marron', 'blanc'][i], x + gap * 0.1, 120, Math.min(120, gap * 0.8));
+      s += `<ellipse cx="${x + gap * 0.5}" cy="330" rx="${gap * 0.38}" ry="22" fill="#1f5fd6" stroke="${OL()}" stroke-width="3"/>`;
+      for (let k = 0; k < rounds; k++) s += new_(`<circle cx="${x + gap * 0.5 + ((k % 4) - 1.5) * 14}" cy="${320 - Math.floor(k / 4) * 13}" r="7" fill="#8d5a2b" stroke="${OL()}" stroke-width="1.5"/>`, solved);
+      if (rounds) s += txt(x + gap * 0.5, 385, rounds, '', 'style="font-size:28px"');
+    }
+    return svg(1000, 400, s);
+  };
+
+  // ---------- Le marché ----------
+  const COIN = { 1: [34, '#c97a3d', '#8d4f1f'], 5: [42, '#cfd6dc', '#8d98a3'], 10: [30, '#d9dee3', '#8d98a3'], 25: [48, '#e3e7ea', '#8d98a3'] };
+  const coin = (v, x, y, cls) => { const [r, f, e] = COIN[v]; return `<g${cls ? ` class="${cls}"` : ''}><circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${OL()}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r - 6}" fill="none" stroke="${e}" stroke-width="2"/>${txt(x, y + 9, v + '¢', '', `style="font-size:${Math.max(20, r * 0.62)}px"`)}</g>`; };
+  const fruit = (f, x, y, w) => `<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 60 60">${A.thingInner(f)}</svg>`;
+  const tag = (x, y, s) => `<rect x="${x}" y="${y}" width="96" height="44" rx="10" fill="#fff" stroke="${OL()}" stroke-width="3"/>` + txt(x + 48, y + 32, s, '', 'style="font-size:26px"');
+  D.coins1 = (p, m, solved) => {
+    const P = p.pic, given = solved ? P.p : m.on.length;
+    let s = bg(1000, 400) + `<rect x="620" y="250" width="360" height="130" rx="20" fill="#c8935a" stroke="${OL()}" stroke-width="4"/>`;
+    s += fruit(P.f, 700, 40, 140) + tag(840, 80, P.p + ' ¢');
+    for (let i = 0; i < P.purse; i++) {
+      const on = solved ? i < P.p : m.on.indexOf(i) >= 0;
+      const k = on ? (solved ? i : m.on.indexOf(i)) : i;
+      const x = on ? 660 + (k % 5) * 62 : 70 + (i % 5) * 92, y = on ? 285 + Math.floor(k / 5) * 60 : 150 + Math.floor(i / 5) * 100;
+      s += `<g class="m-hit" data-tog="${i}">${coin(1, x, y)}</g>`;
+    }
+    s += txt(800, 235, given, 'm-big');
+    if (solved) s += new_(fruit(P.f, 860, 180, 70), true);
+    return svg(1000, 400, s);
+  };
+  D.tens = (p, m, solved) => {
+    const P = p.pic;
+    let s = bg(1000, 400) + `<rect x="0" y="330" width="1000" height="70" fill="#f0d9b5"/>`;
+    for (let i = 0; i < P.t; i++) {
+      const x = 40 + i * 110, on = solved || m.on.indexOf(i) >= 0;
+      s += `<g class="m-hit" data-tog="${i}"><path d="M${x},140 q50,-40 100,0 l10,180 h-120 Z" fill="${on ? '#ffe082' : '#e0c08a'}" stroke="${OL()}" stroke-width="4"/>` +
+        fruit('pomme:rouge', x + 22, 170, 56) + txt(x + 50, 300, '10', '', 'style="font-size:30px"') + `</g>`;
+      if (on && !solved) s += txt(x + 50, 110, 10 * (m.on.slice().sort((a, b) => a - b).indexOf(i) + 1), 'm-big');
+    }
+    for (let k = 0; k < P.u; k++) s += fruit('pomme:rouge', 40 + P.t * 110 + 20 + (k % 5) * 60, 200 + Math.floor(k / 5) * 64, 56);
+    if (solved) s += new_(tag(820, 30, (10 * P.t + P.u) + ''), true);
+    return svg(1000, 400, s);
+  };
+  D.purse = (p, m, solved) => {
+    const P = p.pic, order = P.coins.map((v, i) => i);
+    let s = bg(1000, 400);
+    const tot = (solved ? order : m.on).reduce((a, i) => a + P.coins[i], 0);
+    P.coins.forEach((v, i) => { const on = solved || m.on.indexOf(i) >= 0; s += `<g class="m-hit" data-tog="${i}" opacity="${on ? 0.45 : 1}">${coin(v, 90 + (i % 6) * 120, 120 + Math.floor(i / 6) * 120)}</g>`; });
+    s += `<rect x="760" y="60" width="210" height="90" rx="16" fill="#fff" stroke="${OL()}" stroke-width="3"/>` + txt(865, 122, tot + ' ¢', 'm-big');
+    if (solved) s += new_(fruit('fraise', 800, 190, 120), true);
+    return svg(1000, 400, s);
+  };
+  D.change = (p, m, solved) => {
+    const P = p.pic, cost = (solved ? P.k : m.on.length) * P.c;
+    let s = bg(1000, 400) + `<rect x="0" y="330" width="1000" height="70" fill="#f0d9b5"/>`;
+    for (let i = 0; i < P.k; i++) { const on = solved || m.on.indexOf(i) >= 0; s += `<g class="m-hit" data-tog="${i}">${fruit('pomme:rouge', 40 + i * 120, 140, 100)}${on ? tag(42 + i * 120, 250, P.c + ' ¢') : ''}</g>`; }
+    s += `<rect x="660" y="40" width="300" height="80" rx="16" fill="#fff" stroke="${OL()}" stroke-width="3"/>` + txt(810, 95, 'Prix : ' + cost + ' ¢', 'm-big');
+    s += `<rect x="660" y="140" width="300" height="80" rx="16" fill="#e8f5e9" stroke="${OL()}" stroke-width="3"/>` + txt(810, 195, 'Lina donne ' + P.pay + ' ¢', '', 'style="font-size:30px"');
+    if (solved) s += new_(`<rect x="660" y="240" width="300" height="80" rx="16" fill="#fff1a8" stroke="#ff8a00" stroke-width="4"/>` + txt(810, 295, '+ ' + (P.pay - P.k * P.c) + ' ¢', 'm-big'), true);
+    return svg(1000, 400, s);
+  };
+
+  // ---------- La place (météo, heure) ----------
+  const sunIco = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffd21a" stroke="${OL()}" stroke-width="3"/>` + Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return `<path d="M${x + Math.cos(a) * (r + 6)},${y + Math.sin(a) * (r + 6)} L${x + Math.cos(a) * (r + 18)},${y + Math.sin(a) * (r + 18)}" stroke="#ffb300" stroke-width="5" stroke-linecap="round"/>`; }).join('');
+  const rainIco = (x, y) => `<ellipse cx="${x}" cy="${y - 10}" rx="52" ry="28" fill="#9aa5b1" stroke="${OL()}" stroke-width="3"/>` + [-24, 0, 24].map(d => `<path d="M${x + d},${y + 26} l-6,22" stroke="#1f5fd6" stroke-width="5" stroke-linecap="round"/>`).join('');
+  D.week = (p, m, solved) => {
+    const days = p.pic.days, DN = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi'];
+    let s = bg(1000, 360);
+    let n = 0;
+    days.forEach((d, i) => {
+      const x = 20 + i * 194, on = d === 'soleil' && (solved || m.on.indexOf(i) >= 0);
+      s += `<g class="m-hit" data-tog="${i}"><rect x="${x}" y="30" width="180" height="300" rx="18" fill="${on ? '#fff1a8' : '#fff'}" stroke="${on ? '#ff8a00' : OL()}" stroke-width="${on ? 6 : 3}"/>` +
+        txt(x + 90, 80, DN[i], '', 'style="font-size:30px"') + (d === 'soleil' ? sunIco(x + 90, 190, 40) : rainIco(x + 90, 190)) + `</g>`;
+      if (on) { n++; s += new_(txt(x + 90, 300, n, 'm-big'), solved); }
+    });
+    return svg(1000, 360, s);
+  };
+  const hand = (cx, cy, ang, len, w, c) => { const a = (ang - 90) * Math.PI / 180; return `<path d="M${cx},${cy} L${(cx + Math.cos(a) * len).toFixed(1)},${(cy + Math.sin(a) * len).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`; };
+  D.clock = (p, m, solved) => {
+    const P = p.pic, cx = 330, cy = 200, R = 170;
+    const add = P.walk ? (solved ? P.walk : m.jumps.reduce((a, x) => a + x, 0)) : 0, tot = P.m + add, h = P.h + Math.floor(tot / 60), mm = tot % 60;
+    let s = bg(1000, 400) + `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#fff" stroke="${OL()}" stroke-width="8"/>`;
+    for (let k = 0; k < 60; k++) { const a = k * 6 * Math.PI / 180, big = k % 5 === 0; s += `<path d="M${(cx + Math.sin(a) * (R - (big ? 22 : 12))).toFixed(1)},${(cy - Math.cos(a) * (R - (big ? 22 : 12))).toFixed(1)} L${(cx + Math.sin(a) * (R - 4)).toFixed(1)},${(cy - Math.cos(a) * (R - 4)).toFixed(1)}" stroke="${OL()}" stroke-width="${big ? 4 : 1.5}"/>`; }
+    for (let k = 1; k <= 12; k++) { const a = k * 30 * Math.PI / 180; s += txt((cx + Math.sin(a) * (R - 48)).toFixed(1), (cy - Math.cos(a) * (R - 48) + 12).toFixed(1), k, '', 'style="font-size:34px"'); }
+    if (P.walk && add) {                // the time walked, as a coloured slice of the face
+      const a0 = P.m * 6, a1 = tot * 6, big = a1 - a0 > 180 ? 1 : 0, pt = (a) => [(cx + Math.sin(a * Math.PI / 180) * (R - 30)).toFixed(1), (cy - Math.cos(a * Math.PI / 180) * (R - 30)).toFixed(1)].join(',');
+      s += new_(`<path d="M${cx},${cy} L${pt(a0)} A${R - 30},${R - 30} 0 ${big} 1 ${pt(a1)} Z" fill="#8fd3ff" opacity=".55"/>`, solved);
+    }
+    s += hand(cx, cy, ((h % 12) + mm / 60) * 30, R * 0.5, 14, '#2d2a32') + hand(cx, cy, mm * 6, R * 0.8, 8, '#e53935') + `<circle cx="${cx}" cy="${cy}" r="12" fill="${OL()}"/>`;
+    s += `<g transform="translate(620 120)"><rect x="0" y="0" width="300" height="70" rx="14" fill="#fff" stroke="${OL()}" stroke-width="3"/>${txt(150, 48, '<tspan fill="#2d2a32">petite</tspan> = heure', '', 'style="font-size:26px"')}</g>`;
+    s += `<g transform="translate(620 210)"><rect x="0" y="0" width="300" height="70" rx="14" fill="#fff" stroke="${OL()}" stroke-width="3"/>${txt(150, 48, '<tspan fill="#e53935">grande</tspan> = minutes', '', 'style="font-size:26px"')}</g>`;
+    if (P.walk) s += txt(770, 340, '+ ' + add + ' min', 'm-big');
+    if (solved) s += new_(`<rect x="620" y="20" width="300" height="80" rx="16" fill="#fff1a8" stroke="#ff8a00" stroke-width="4"/>` + txt(770, 75, h + ' h ' + (mm < 10 ? '0' + mm : mm), 'm-big'), true);
+    return svg(1000, 400, s);
+  };
+
+  // ---------- Le parc ----------
+  const leaf = (x, y, c, rot) => `<path transform="rotate(${rot} ${x} ${y})" d="M${x},${y - 34} Q${x + 30},${y - 6} ${x},${y + 30} Q${x - 30},${y - 6} ${x},${y - 34} Z" fill="${c}" stroke="${OL()}" stroke-width="3"/><path transform="rotate(${rot} ${x} ${y})" d="M${x},${y - 28} V${y + 38}" stroke="${OL()}" stroke-width="2.5"/>`;
+  D.leaves = (p, m, solved) => {
+    const P = p.pic, all = [].concat(Array(P.r).fill('r'), Array(P.y).fill('y'));
+    const seq = all.map((c, i) => [c, i]).sort((a, b) => ((a[1] * 7) % 11) - ((b[1] * 7) % 11));
+    let s = bg(1000, 400, '#e8f5e9') + `<path d="M620,300 h150 l-15,80 h-120 Z M800,300 h150 l-15,80 h-120 Z" fill="#c8935a" stroke="${OL()}" stroke-width="4"/><rect x="630" y="285" width="130" height="16" fill="#e53935"/><rect x="810" y="285" width="130" height="16" fill="#ffc400"/>`;
+    const inR = [], inY = [];
+    seq.forEach(([c, i], k) => {
+      const sorted = solved ? c === 'r' : m.on.indexOf(i) >= 0;
+      if (sorted) (c === 'r' ? inR : inY).push(i);
+      else s += `<g class="m-hit" data-tog="${i}">${leaf(70 + (k % 6) * 90, 90 + Math.floor(k / 6) * 110 + (k % 2) * 20, c === 'r' ? '#e53935' : '#ffc400', (k * 37) % 360)}</g>`;
+    });
+    inR.forEach((i, k) => { s += `<g class="m-hit" data-tog="${i}">${new_(leaf(650 + (k % 4) * 30, 250 - Math.floor(k / 4) * 40, '#e53935', k * 20), solved)}</g>`; });
+    inY.forEach((i, k) => { s += `<g class="m-hit" data-tog="${i}">${leaf(830 + (k % 4) * 30, 250 - Math.floor(k / 4) * 40, '#ffc400', k * 20)}</g>`; });
+    return svg(1000, 400, s);
+  };
+  const BIRD = { oiseau: 'oiseau:bleu', ecureuil: 'ecureuil', canard: 'canard', lapin: 'lapin:gris' };
+  D.pgraph = (p, m, solved) => {
+    const P = p.pic, n = P.cats.length, k = P.k, rowH = 110, h = 40 + n * rowH + 50;
+    const max = Math.max.apply(null, P.counts) / k, iw = Math.min(70, 760 / max);
+    const order = P.counts.map((c, i) => i).sort((a, b) => P.counts[b] - P.counts[a]), iA = order[0], iB = order[n - 1];
+    let s = bg(1000, h);
+    P.cats.forEach((c, i) => {
+      const y = 30 + i * rowH, on = m.circled.indexOf(i) >= 0;
+      s += `<g class="m-hit" data-row="${i}"><rect x="10" y="${y}" width="980" height="${rowH - 10}" rx="14" fill="${on ? '#fff1a8' : '#fff'}" stroke="${on ? '#ff8a00' : '#ddd'}" stroke-width="${on ? 5 : 2}"/>` +
+        A.place(BIRD[c], 20, y + 8, 100);
+      for (let j = 0; j < P.counts[i] / k; j++) {
+        const extra = solved && i === iA && j >= P.counts[iB] / k;
+        s += `<rect x="${140 + j * iw}" y="${y + 14}" width="${iw - 8}" height="${rowH - 38}" rx="10" fill="${extra ? '#fff1a8' : 'none'}" stroke="${extra ? '#ff8a00' : 'none'}" stroke-width="4" class="${extra ? 'm-new' : ''}"/>` + A.place(BIRD[c], 140 + j * iw, y + 20, iw - 8);
+      }
+      if (on) s += txt(950, y + 66, P.counts[i], 'm-big');
+      s += `</g>`;
+    });
+    if (k > 1) s += `<g transform="translate(560 ${h - 48})"><rect width="420" height="44" rx="10" fill="#fff" stroke="${OL()}" stroke-width="3"/>${A.place(BIRD.oiseau, 12, 2, 46)}${txt(250, 32, '= ' + k + ' animaux', '', 'style="font-size:26px"')}</g>`;
+    return svg(1000, h, s);
+  };
+  D.bgraph = (p, m, solved) => {
+    const P = p.pic, n = P.cats.length, max = Math.max(12, Math.max.apply(null, P.counts)), x0 = 110, y0 = 340, H = 290, bw = 160, gap = 210;
+    let s = bg(1000, 460);
+    for (let v = 0; v <= max; v++) { const y = y0 - v * H / max; s += `<path d="M${x0},${y} H${x0 + n * gap}" stroke="${v % 2 ? '#eee' : '#ccc'}" stroke-width="2"/>` + (v % 2 === 0 ? txt(x0 - 30, y + 9, v, '', 'style="font-size:24px"') : ''); }
+    P.cats.forEach((c, i) => {
+      const x = x0 + 25 + i * gap, hh = P.counts[i] * H / max, on = m.circled.indexOf(i) >= 0;
+      s += `<g class="m-hit" data-row="${i}"><rect x="${x}" y="${y0 - H}" width="${bw}" height="${H + 110}" fill="transparent"/><rect x="${x}" y="${y0 - hh}" width="${bw}" height="${hh}" fill="${['#1f5fd6', '#43a047', '#ff8a00', '#8e44ad'][i]}" stroke="${on ? '#ff8a00' : OL()}" stroke-width="${on ? 7 : 3}"/>` + A.place(BIRD[c], x + 30, y0 + 10, 100) +
+        (on || solved ? new_(txt(x + bw / 2, y0 - hh - 12, P.counts[i], 'm-big'), solved) : '') + `</g>`;
+      if (on) s += `<path d="M${x0},${y0 - hh} H${x}" stroke="#ff8a00" stroke-width="3" stroke-dasharray="8 6"/>`;
+    });
+    s += `<path d="M${x0},${y0} H${x0 + n * gap} M${x0},${y0} V${y0 - H - 10}" stroke="${OL()}" stroke-width="4"/>`;
+    return svg(1000, 460, s);
+  };
+
+  // ---------- La fête ----------
+  const cookie = (x, y, cls) => `<g${cls ? ` class="${cls}"` : ''}><circle cx="${x}" cy="${y}" r="26" fill="#d9a05b" stroke="${OL()}" stroke-width="3"/><circle cx="${x - 8}" cy="${y - 6}" r="4" fill="#5d3a1a"/><circle cx="${x + 9}" cy="${y + 2}" r="4" fill="#5d3a1a"/><circle cx="${x - 2}" cy="${y + 11}" r="3.5" fill="#5d3a1a"/></g>`;
+  D.plates = (p, m, solved) => {
+    const P = p.pic, al = solved || m.aligned, few = Math.min(P.a, P.b);
+    let s = bg(1000, 400);
+    [['Inès', P.a, 110], ['Sami', P.b, 290]].forEach(([who, n, y]) => {
+      s += `<ellipse cx="560" cy="${y}" rx="440" ry="70" fill="#fff" stroke="${OL()}" stroke-width="3"/>` + txt(60, y + 10, who, '', 'style="font-size:30px"');
+      const spread = !al && n === few, step = al ? 70 : spread ? Math.min(150, 760 / n) : 62;
+      for (let k = 0; k < n; k++) s += cookie(170 + k * step, y, al && k >= few ? 'm-new' : '');
+      if (al && n > few) s += `<rect x="${170 + few * 70 - 34}" y="${y - 40}" width="${(n - few) * 70}" height="80" rx="20" fill="none" stroke="#ff8a00" stroke-width="5" stroke-dasharray="10 7"/>`;
+    });
+    if (al) for (let k = 0; k < few; k++) s += `<path d="M${170 + k * 70},146 V254" stroke="#43a047" stroke-width="4" stroke-dasharray="6 6"/>`;
+    return svg(1000, 400, s);
+  };
+  D.cake = (p, m, solved) => {
+    const n = p.pic.n;
+    let s = bg(1000, 400) + `<ellipse cx="380" cy="350" rx="300" ry="30" fill="#e6cfa6"/>`;
+    s += `<g class="m-hit" data-tart="0">${K.tart(380, 200, 150, n, true, solved ? 0 : m.lift[0], '#8d5a2b')}</g>`;
+    if (solved) s += new_(`<rect x="660" y="140" width="300" height="110" rx="18" fill="#fff1a8" stroke="#ff8a00" stroke-width="4"/>` + txt(810, 212, n === 2 ? 'une moitié' : 'un quart', 'm-big'), true);
+    return svg(1000, 400, s);
+  };
+  D.grid = (p, m, solved) => {
+    const P = p.pic, cw = Math.min(140, 700 / P.c), ch = Math.min(90, 300 / P.r), x0 = (1000 - P.c * cw) / 2, y0 = 40;
+    let s = bg(1000, 40 + P.r * ch + 60);
+    let run = 0;
+    for (let i = 0; i < P.r; i++) {
+      const on = solved || m.circled.indexOf(i) >= 0;
+      s += `<g class="m-hit" data-row="${i}">`;
+      for (let j = 0; j < P.c; j++) s += `<rect x="${x0 + j * cw}" y="${y0 + i * ch}" width="${cw}" height="${ch}" fill="${on ? '#f8bbd0' : '#f4c27a'}" stroke="${OL()}" stroke-width="3"/>` + `<circle cx="${x0 + j * cw + cw / 2}" cy="${y0 + i * ch + ch / 2}" r="7" fill="#e53935"/>`;
+      if (on) { run += P.c; s += txt(x0 + P.c * cw + 60, y0 + i * ch + ch / 2 + 12, run, 'm-big'); }
+      s += `</g>`;
+    }
+    if (solved) s += new_(txt(500, y0 + P.r * ch + 50, P.r * P.c + ' morceaux', 'm-big'), true);
+    return svg(1000, 40 + P.r * ch + 60, s);
+  };
+  D.eaten = (p, m, solved) => {
+    const P = p.pic, R = 150, cx = 360, cy = 200;
+    let s = bg(1000, 400) + `<circle cx="${cx}" cy="${cy}" r="${R + 10}" fill="#d9a05b" stroke="${OL()}" stroke-width="3"/>`;
+    for (let k = 0; k < P.b; k++) {
+      const a0 = (k * 360 / P.b - 90) * Math.PI / 180, a1 = ((k + 1) * 360 / P.b - 90) * Math.PI / 180, gone = k < P.a;
+      s += `<path d="${K.sector(cx, cy, R, a0, a1)}" fill="${gone ? '#fff8ec' : '#e05a7a'}" stroke="${OL()}" stroke-width="3" ${gone ? 'stroke-dasharray="8 6"' : ''}/>`;
+      if (gone) { const mid = (a0 + a1) / 2; s += [0, 1, 2].map(j => `<circle cx="${(cx + Math.cos(mid) * (60 + j * 25)).toFixed(1)}" cy="${(cy + Math.sin(mid) * (60 + j * 25)).toFixed(1)}" r="4" fill="#d9a05b"/>`).join(''); }
+    }
+    if (solved) s += new_(`<rect x="640" y="120" width="300" height="160" rx="18" fill="#fff1a8" stroke="#ff8a00" stroke-width="4"/>` + txt(790, 220, P.a + '/' + P.b, 'm-big', 'style="font-size:64px"'), true);
+    return svg(1000, 400, s);
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -8886,7 +9707,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  const T = `musicien=musician|tiers=thirds|pareilles=the same|ajouter=to add|celle-là=that one|suffit=is enough|assez=enough|huitièmes=eighths|huitième=eighth|chanteur=singer|sixièmes=sixths|sixième=sixth|entraîner=to practise|carré=square|colle=glues|triangle=triangle|coins=corners|fabrique=makes|forme=shape|découpe=cuts out|rectangle=rectangle|pareils=the same|taille=size|spectateurs=audience members|assoient=sit down|placer=to place|cm=cm (centimetres)|décoration=decoration|morceau=piece|morceaux=pieces|bonds=jumps|coupée=cut|égales=equal|étoile=star|étoiles=stars|places=seats|costumes=costumes|aboie=barks|accroche=hangs up|accrochons=let’s hang up|accueille=welcomes|actions=actions|affaires=things|affiche=poster|aidé=helped|ailes=wings|ajoute=adds|aliments=foods
+  const T = `cubes=cubes|cube=cube|nœud=bow|espace=gap|espaces=gaps|dépasser=to stick out|mesuré=measured|fausse=wrong|différence=difference|ceux=the ones|emmène=takes|pair=even|impair=odd|quantité=amount|étiquette=label|dizaine=ten (a group of ten)|dizaines=tens|vaut=is worth|valeur=value|grosse=big|argentée=silver|somme=sum|rend=gives back|monnaie=change (money)|comptant=counting|horloge=clock|h=o’clock (hours)|aiguille=hand (of a clock)|atteint=reached|suivante=next|min=minutes|minute=minute|ramasse=picks up|feuille=leaf|face=opposite (en face)|barre=bar|barres=bars|sauter=to skip|calcul=calculation|pareil=the same|écartés=spread out|coupé=cut|colonnes=columns|colonne=column|fraction=fraction|musicien=musician|tiers=thirds|pareilles=the same|ajouter=to add|celle-là=that one|suffit=is enough|assez=enough|huitièmes=eighths|huitième=eighth|chanteur=singer|sixièmes=sixths|sixième=sixth|entraîner=to practise|carré=square|colle=glues|triangle=triangle|coins=corners|fabrique=makes|forme=shape|découpe=cuts out|rectangle=rectangle|pareils=the same|taille=size|spectateurs=audience members|assoient=sit down|placer=to place|cm=cm (centimetres)|décoration=decoration|morceau=piece|morceaux=pieces|bonds=jumps|coupée=cut|égales=equal|étoile=star|étoiles=stars|places=seats|costumes=costumes|aboie=barks|accroche=hangs up|accrochons=let’s hang up|accueille=welcomes|actions=actions|affaires=things|affiche=poster|aidé=helped|ailes=wings|ajoute=adds|aliments=foods
 allumer=to light|allumée=lit|allumées=lit|animal=animal|anniversaire=birthday|annonce=announces|annonçais=was announcing|applaudissent=clap|apporter=to bring|apportera=will bring|apportez=bring|apporté=brought|apportent=bring
 apprends-moi=teach me|appuyer=to press|arrose=waters|arrêt=stop|article=item|articles=items|assistant=assistant|assistante=assistant|attentifs=paying attention|attentive=paying attention|attrape=catches|attraper=to catch
 aucune=none|automne=autumn|autour=around|autrice=author|badge=badge|bain=bath|bas=bottom|bat=beats|bataille=battle|bec=beak|belle=beautiful|belles=beautiful|beurre=butter|billet=ticket|bonbons=sweets|bonhomme=little man
@@ -9214,6 +10035,9 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
           frames: { 0: '___, s’il vous plaît.', 1: 'Je cherche ___.', 2: 'Je cherche un pull vert, s’il vous plaît.', 3: 'Je cherche un pull vert, mais pas le vert clair.' },
           tutor: { fr: 'Bonjour ! Je peux vous aider ?', en: 'Role-play: you are Madame Lila. The student asks for an item. Mark the request.', follow: 'De quelle couleur ? C’est pour qui ?', answers: ['Je cherche une robe rose.', 'Je voudrais un chapeau noir, s’il vous plaît.'] } }),
         S('ombre', 'pick', 'Clair ou foncé ?', 8, { gen: 'pickColor', note: true, opt: { shades: true, rounds: 3, nouns: ['pull', 'robe', 'chapeau'] }, goal: 'Harder: clair / foncé (with extended vocabulary).' }),
+        S('maths', 'math', 'Les rubans de Madame Lila', 8, { core: true, problems: { k: ['mesure:0', 'mesure:0'], g1: ['mesure:1', 'mesure:1'], g2: ['mesure:2', 'mesure:2'], g3: ['mesure:3', 'mesure:3'] },
+          goal: 'Math in this place: work on the picture, answer, then say how you know.', done: 'Bravo ! Les cadeaux sont prêts.',
+          tutor: { en: 'Madame Lila wraps the orders: compare two scarves (K) · measure a ribbon with cubes (Gr 1) · how much longer, on a ruler (Gr 2) · equal pieces of ribbon (Gr 3).', hands: 'Real ribbons or strings and cubes/paper clips (K–1), a ruler or tape measure (Gr 2–3).' } }),
         S('fin', 'pick', 'Deux nouvelles commandes', 6, { core: true, note: true, goal: 'End check.',
           rounds: {
             k: [[{ text: 'un chapeau vert', opts: ['chapeau:vert', 'chapeau:rouge', 'chapeau:jaune'], ans: 0 }, { text: 'une robe bleue', opts: ['robe:bleu', 'robe:orange', 'robe:noir'], ans: 0 }],
@@ -9226,7 +10050,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
               [{ text: 'Bonjour ! Mon petit frère cherche un bonnet. Il ne veut pas de bonnet vert clair : il préfère le vert foncé.', opts: ['bonnet:vert_fonce', 'bonnet:vert_clair', 'casquette:vert_fonce', 'bonnet:vert'], ans: 0 }, { text: 'Je voudrais une jupe pour l’école. Pas une jupe noire, s’il vous plaît : une jupe beige.', opts: ['jupe:beige', 'jupe:noir', 'pantalon:beige', 'jupe:blanc'], ans: 0 }]]
           } })
       ],
-      short: ['warm', 'intro', 'commandes', 'deux', 'fin'],
+      short: ['warm', 'intro', 'commandes', 'deux', 'maths', 'fin'],
       extensions: [
         S('x-accord', 'pick', 'La bonne terminaison', 8, { gen: 'pickAgree', tutor: { en: 'Choose the adjective form that agrees (vert / verte / verts / vertes). Matches “L’accord dans le groupe du nom”.', fr: 'Masculin ou féminin ? Un ou plusieurs ?' } }),
         S('x-ordre', 'build', 'La commande en ordre', 6, { sentences: { k: [{ tiles: ['Je cherche', 'un chapeau.'], pic: { item: 'chapeau:rouge' } }], g1: [{ tiles: ['Je cherche', 'la robe', 'verte.'] }], g2: [{ tiles: ['Bonjour !', 'Je voudrais', 'deux pulls gris,', 's’il vous plaît.'] }], g3: [{ tiles: ['Mon grand-père', 'cherche', 'un pull bleu foncé', 'pour', 'l’hiver.'] }] } }),
@@ -9468,11 +10292,14 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
           frames: { 0: 'Carottes !', 1: 'Il a faim.', 2: 'Le chien a faim. Il veut des os.', 3: 'Le chien a faim, alors je lui donne deux os.' },
           tutor: { fr: 'Qui a faim ? Qu’est-ce qu’il veut ?', en: 'Speaking goal. Accept « Il veut… » and « Je donne… ».', answers: ['Le lapin a faim. Il veut des carottes.', 'Le cheval veut des pommes.'] } }),
         S('grand', 'pack', 'Le grand repas', 10, { mode: 'list', opt: { items: ['carotte', 'os', 'pomme', 'noisette', 'biscuit'] }, goal: 'Harder: generated list in the current number range (bundles of ten above 20).' }),
+        S('maths', 'math', 'Les maths du refuge', 8, { core: true, problems: { k: ['animaux:0', 'animaux:0'], g1: ['animaux:1', 'animaux:1'], g2: ['animaux:2', 'animaux:2'], g3: ['animaux:3', 'animaux:3'] },
+          goal: 'Math in this place: work on the picture, answer, then say how you know.', done: 'Bravo ! Tous les animaux sont contents.',
+          tutor: { en: 'Feeding time: animals go inside, how many are left (K) · how many bowls are missing (Gr 1) · walking in pairs, odd or even (Gr 2) · sharing kibble equally (Gr 3).', hands: 'Toy animals and cups (K–1), counters in pairs (Gr 2), dried pasta shared into bowls (Gr 3).' } }),
         S('fin', 'pack', 'Le dernier bol', 6, { core: true, mode: 'list', goal: 'End check.',
           listTitle: { all: 'Le tableau du soir' },
           lists: { k: [['pomme#2'], ['carotte#4']], g1: [['os#3', 'pomme#2'], ['carotte#3', 'graines#4']], g2: [['os#5', 'carotte#4', 'pomme#3'], ['pomme#6', 'carotte#2', 'os#4']], g3: [['carotte#15', 'pomme#5', 'os#3'], ['graines#25', 'os#6', 'carotte#8']] } })
       ],
-      short: ['warm', 'intro', 'bols', 'parle', 'fin'],
+      short: ['warm', 'intro', 'bols', 'parle', 'maths', 'fin'],
       extensions: [
         S('x-graph', 'graph', 'Le diagramme des repas', 10, { opt: { items: ['carotte', 'pomme', 'os', 'noisette'] } }),
         S('x-qui', 'questions', 'Relie : qui mange quoi ?', 8, { texts: { all: [{ text: 'Le lapin mange des carottes. Le chien mange un os. Le cheval mange des pommes.', qs: [{ q: 'Qui mange un os ?', pics: ['chien:marron', 'lapin:blanc', 'cheval:marron'], ans: 0 }, { q: 'Le cheval mange…', pics: ['pomme', 'carotte', 'os'], ans: 0 }, { q: 'Le lapin mange des pommes.', kind: 'vf', ans: false }] }] } }),
@@ -9766,12 +10593,15 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
             g2: [{ text: 'Sur mon étal, une carotte coûte 5 ¢. Le client prend quatre carottes.', qs: [{ q: 'Combien coûtent les quatre carottes ?', opts: ['20 ¢', '9 ¢', '15 ¢'], ans: 0 }] }],
             g3: [{ text: 'Je vends les crayons 10 ¢ et les cahiers 25 ¢. Le client prend trois crayons et deux cahiers. Il me donne 1 $.', qs: [{ q: 'Combien paie le client ?', opts: ['80 ¢', '35 ¢', '1 $'], ans: 0 }, { q: 'Combien je lui rends ?', kind: 'inference', opts: ['20 ¢', '80 ¢', '10 ¢'], ans: 0 }] }] } }),
         S('verifie', 'pack', 'Prépare la commande', 8, { mode: 'list', listTitle: { all: 'La commande du client' } }),
+        S('maths', 'math', 'Les pièces du marché', 8, { core: true, problems: { k: ['monnaie:0', 'monnaie:0'], g1: ['monnaie:1', 'monnaie:1'], g2: ['monnaie:2', 'monnaie:2'], g3: ['monnaie:3', 'monnaie:3'] },
+          goal: 'Math in this place: work on the picture, answer, then say how you know.', done: 'Bravo ! Tu sais compter l’argent.',
+          tutor: { en: 'Money at the market: count out 1 ¢ coins (K) · bags of ten and loose apples (Gr 1) · count mixed coins (Gr 2) · price of several, then the change (Gr 3).', hands: 'Real coins (pennies, nickels, dimes, quarters) or paper coins; let the child pay and give change.' } }),
         S('fin', 'build', 'Vous voulez combien ?', 5, { core: true,
           sentences: { k: [{ tiles: ['J’en ai', 'deux.'], pic: { item: 'pomme#2' } }], g1: [{ tiles: ['Vous voulez', 'combien', 'de pommes ?'], pic: { item: 'pomme#5' } }, { tiles: ['J’en ai', 'cinq.'], pic: { item: 'poire#5' } }],
             g2: [{ tiles: ['Bonjour !', 'Vous voulez', 'combien', 'de poires ?'] }, { tiles: ['J’en ai', 'six,', 'mais', 'pas plus.'] }],
             g3: [{ tiles: ['Pardon,', 'j’en ai', 'seulement deux,', 'mais', 'j’ai beaucoup de poires.'] }, { tiles: ['Vous voulez', 'combien de fraises', 'pour', 'votre gâteau ?'] }] } })
       ],
-      short: ['liste', 'client', 'parle', 'fin'],
+      short: ['liste', 'client', 'parle', 'maths', 'fin'],
       extensions: [
         S('x-liste', 'create', 'Une autre liste', 8, { kind: 'list', bookTitle: 'Ma liste du marché', prompt: { all: 'Écris une autre liste.' } }),
         S('x-graph', 'graph', 'Mes ventes', 10, { opt: { items: ['pomme', 'poire', 'fraise', 'banane'] } }),
@@ -9842,13 +10672,16 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
             g2: [{ text: 'Lundi, il neige. Mardi, il pleut. Mercredi, il fait chaud et il y a du soleil.', qs: [{ q: 'Quel jour Sami porte-t-il un short ?', opts: ['mercredi', 'lundi', 'mardi'], ans: 0 }, { q: 'Quel jour faut-il des gants ?', opts: ['lundi', 'mercredi', 'mardi'], ans: 0 }, { q: 'Touche la phrase qui parle de la pluie.', kind: 'evidence', ev: 1 }] }],
             g3: [{ text: 'Voici la météo de la semaine. Lundi, il fera froid, mais il ne neigera pas. Mardi, il pleuvra toute la journée. Mercredi, le soleil reviendra et il fera chaud. Jeudi, il neigera dans l’après-midi.', qs: [{ q: 'Quel jour Sami peut-il porter des sandales ?', opts: ['mercredi', 'mardi', 'jeudi'], ans: 0 }, { q: 'Pourquoi Sami prend-il son parapluie mardi ?', kind: 'inference', opts: ['Il pleuvra toute la journée.', 'Il fera chaud.', 'Il neigera.'], ans: 0 }, { q: 'Touche la phrase qui annonce la neige.', kind: 'evidence', ev: 4 }] }]
           }, tutor: { en: 'Gr 3 text uses the futur simple (il fera, il pleuvra) for recognition only; the speaking stays in the present.' } }),
+        S('maths', 'math', 'Le temps et l’heure', 8, { core: true, problems: { k: ['meteo:0', 'meteo:0'], g1: ['meteo:1', 'meteo:1'], g2: ['meteo:2', 'meteo:2'], g3: ['meteo:3', 'meteo:3'] },
+          goal: 'Math in this place: work on the picture, answer, then say how you know.', done: 'Bravo ! Sami est prêt à sortir.',
+          tutor: { en: 'Before going out: count the sunny days of the week (K) · read the clock to the hour and half hour (Gr 1) · to five minutes (Gr 2) · how long the walk takes (Gr 3).', hands: 'A real clock or a paper plate clock; move the hands together.' } }),
         S('fin', 'build', 'Ma phrase météo', 5, { core: true,
           sentences: { k: [{ tiles: ['Il pleut.'], pic: { item: 'parapluie:bleu' } }, { tiles: ['Il neige.'], pic: { item: 'bonnet:rouge' } }],
             g1: [{ tiles: ['Il fait froid.', 'Je porte', 'un manteau.'], pic: { item: 'manteau:bleu' } }, { tiles: ['Il pleut.', 'Je porte', 'des bottes.'], pic: { item: 'bottes:jaune' } }],
             g2: [{ tiles: ['Il fait chaud,', 'alors', 'Sami porte', 'un short.'], pic: { item: 'short:bleu' } }, { tiles: ['Il neige,', 'alors', 'je mets', 'mes gants.'], pic: { item: 'gants:vert' } }],
             g3: [{ tiles: ['Quand il pleut,', 'je porte', 'un imperméable', 'parce que', 'je veux rester au sec.'] }, { tiles: ['Aujourd’hui,', 'il fait froid,', 'mais', 'il ne neige pas.'] }] } })
       ],
-      short: ['warm', 'intro', 'tri', 'lire', 'fin'],
+      short: ['warm', 'intro', 'tri', 'lire', 'maths', 'fin'],
       extensions: [
         S('x-tri', 'sort', 'Encore la météo', 8, { gen: 'sortWeather', instr: { all: 'Pour quel temps ?' } }),
         S('x-cherche', 'pick', 'Le bon vêtement', 6, { gen: 'pickColor', opt: { rounds: 3, nouns: ['manteau', 'bonnet', 'echarpe', 'bottes', 'impermeable'] } })
@@ -10143,6 +10976,9 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
             g3: [{ text: 'Commence là où l’eau sort de la pierre. Ensuite, va au banc de la même couleur que les feuilles. Après, trouve l’endroit où les enfants glissent. Enfin, la surprise t’attend près des canards.', qs: [{ q: 'Où est « l’endroit où les enfants glissent » ?', opts: ['le toboggan', 'la fontaine', 'la mare'], ans: 0 }, { q: 'Pourquoi faut-il aller au banc vert ?', kind: 'inference', opts: ['Les feuilles sont vertes.', 'Il est rouge.', 'Les canards sont verts.'], ans: 0 }, { q: 'Touche l’indice qui parle de la fontaine.', kind: 'evidence', ev: 0 }] }]
           } }),
         S('parle', 'speak', 'Raconte ton chemin', 8, { core: true, scene: { bg: 'parc', people: [{ who: 'self', x: 500 }] }, frames: { 0: 'Fontaine !', 1: 'Je vais à ___.', 2: 'D’abord, je vais à la fontaine.', 3: 'D’abord, je vais à la fontaine, puis au banc vert, et enfin à la mare.' }, tutor: { fr: 'Raconte ton chemin : où vas-tu d’abord ? Et puis ?', en: 'Speaking goal: retell in order with d’abord / puis / enfin.', answers: ['D’abord, je vais à la fontaine.', 'Puis, je vais au banc vert.'] } }),
+        S('maths', 'math', 'Le cahier de Monsieur Paul', 8, { core: true, problems: { k: ['graphique:0', 'graphique:0'], g1: ['graphique:1', 'graphique:1'], g2: ['graphique:2', 'graphique:2'], g3: ['graphique:3', 'graphique:3'] },
+          goal: 'Math in this place: work on the picture, answer, then say how you know.', done: 'Bravo ! Le cahier de Monsieur Paul est complet.',
+          tutor: { en: 'Data in the park: sort and count leaves (K) · picture graph, « combien de plus » (Gr 1) · bar graph, « en tout » (Gr 2) · picture graph where each picture = 2 or 5 (Gr 3).', hands: 'Collect real leaves or toys, sort them, and draw a tally or a graph on paper together.' } }),
         S('fin', 'route', 'Un autre chemin', 6, { core: true, nodes: NODES, start: { x: 500, y: 150 }, goal: 'End check.',
           routes: {
             k: [{ text: 'D’abord, le toboggan. Puis, l’arbre.', path: ['toboggan', 'arbre'], find: 'ballon:rouge' }],
@@ -10151,7 +10987,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
             g3: [{ text: 'D’abord, va là où les canards nagent. Ensuite, trouve le banc de la couleur des fraises. Après, va là où l’eau sort de la pierre. Enfin, regarde sous les branches.', path: ['mare', 'bancR', 'fontaine', 'arbre'], find: 'ballon:rouge' }]
           } })
       ],
-      short: ['intro', 'chemin', 'questions', 'fin'],
+      short: ['intro', 'chemin', 'questions', 'maths', 'fin'],
       extensions: [
         S('x-route', 'route', 'Encore un chemin', 8, { nodes: NODES, start: { x: 500, y: 150 }, routes: { all: [{ text: 'D’abord, va à la mare. Ensuite, va au banc vert. Enfin, va au toboggan.', path: ['mare', 'bancV', 'toboggan'], find: 'cadeau:violet' }] } }),
         S('x-seq', 'sequence', 'Dans l’ordre', 8, { events: { all: [{ cap: 'Je vais à la fontaine.', pic: 'fontaine' }, { cap: 'Je cherche le banc vert.', pic: 'banc:vert' }, { cap: 'Je trouve le panier.', pic: 'panier' }] } })
@@ -10341,9 +11177,12 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
             g2: [{ text: 'Monsieur Paul cherche Moustache. Le chat n’est pas sous la table. Il dort derrière la fontaine, à côté des ballons.', qs: [{ q: 'Où dort Moustache ?', opts: ['derrière la fontaine', 'sous la table', 'dans le panier'], ans: 0 }, { q: 'Touche la phrase qui dit où est le chat.', kind: 'evidence', ev: 2 }] }],
             g3: [{ text: 'Au moment de couper le gâteau, Mamie Jo ne trouve pas le couteau. Sami se souvient : « Ce matin, Monsieur Karim l’a posé dans le panier de fruits. » Mais Monsieur Karim a déjà rangé le panier sous le banc vert. Inès court le chercher.', qs: [{ q: 'Où est le couteau maintenant ?', kind: 'inference', opts: ['dans le panier, sous le banc vert', 'sur la table', 'dans la cabane'], ans: 0 }, { q: 'Qui se souvient du couteau ?', kind: 'who', pics: ['sami', 'karim', 'ines'], ans: 0 }, { q: 'Touche la phrase qui dit où est le panier.', kind: 'evidence', ev: 3 }] }]
           } }),
+        S('maths', 'math', 'Le partage du goûter', 8, { core: true, problems: { k: ['partage:0', 'partage:0'], g1: ['partage:1', 'partage:1'], g2: ['partage:2', 'partage:2'], g3: ['partage:3', 'partage:3'] },
+          goal: 'Math in this place: work on the picture, answer, then say how you know.', done: 'Bravo ! Tout le monde a sa part.',
+          tutor: { en: 'Sharing the party food: which plate has more (K) · halves and quarters (Gr 1) · a cake in rows and columns (Gr 2) · what fraction was eaten (Gr 3).', hands: 'Paper plates or a real snack: cut in equal parts, count, name the parts.' } }),
         S('parle', 'speak', 'Explique ta solution', 8, { scene: FETE, frames: { 0: 'Celui-là !', 1: 'C’est ___.', 2: 'C’est le lapin avec le ruban bleu.', 3: 'C’est celui-là parce que le petit mot dit « ruban bleu », pas « collier ».' }, tutor: { fr: 'Comment tu sais ? Qu’est-ce que le petit mot dit ?', en: 'Speaking goal: justify with the text.', answers: ['Parce que le petit mot dit ruban bleu.', 'C’est écrit : pas de collier.'] } })
       ],
-      short: ['intro', 'lapins', 'robe', 'preuve'],
+      short: ['intro', 'lapins', 'robe', 'preuve', 'maths'],
       extensions: [
         S('x-animal', 'pick', 'D’autres invités perdus', 8, { gen: 'pickAnimal', note: true, opt: { rounds: 3 } }),
         S('x-seq', 'sequence', 'Que s’est-il passé ?', 8, { events: { all: [{ cap: 'Les invités arrivent.', pic: 'invitation' }, { cap: 'Les lapins se mélangent.', pic: 'lapin:blanc+ruban:bleu' }, { cap: 'Madame Lila trouve sa robe.', pic: 'robe:vert' }, { cap: 'On mange le gâteau.', pic: 'gateau' }] } })
@@ -10639,6 +11478,9 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
         S('marche', 'offscreen', 'Le petit marché', 10, { icon: 'objets', title: 'Le petit marché', student: 'On joue au marché ! Demande poliment et aide ton client.',
           tutor: { fr: 'Bonjour ! Qu’est-ce que vous voulez ? … Vous pouvez m’aider à compter ?', en: 'Real objects. Take turns as seller and customer. The customer must use « Je voudrais… s’il vous plaît »; the seller must offer help once (« Je peux vous aider ? »). Count the change together.', answers: ['Je voudrais trois pommes, s’il vous plaît.', 'Tu peux m’aider à compter ?', 'Je peux vous aider ?'],
             easier: 'The child just says the item + s’il te plaît: « Une pomme, s’il te plaît ! »', harder: 'Two items with numbers and a change of mind: « Je voudrais cinq fraises… non, six ! »', why: 'Je veux is blunt in a shop; je voudrais is the polite default. Both are correct French.' } }),
+        S('maths', 'math', 'On paie au marché', 8, { core: true, problems: { k: ['monnaie:0', 'monnaie:0'], g1: ['monnaie:1', 'monnaie:1'], g2: ['monnaie:2', 'monnaie:2'], g3: ['monnaie:3', 'monnaie:3'] },
+          goal: 'Math in this place: work on the picture, answer, then say how you know.', done: 'Bravo ! Les courses sont payées.',
+          tutor: { en: 'Mamie Jo’s errand: pay at the market (same money problems as Le marché, new numbers).', hands: 'Play shop with real or paper coins: the child pays and checks the change.' } }),
         S('fin', 'build', 'La phrase polie', 8, { core: true,
           sentences: {
             k: [{ tiles: ['Tu peux', 'm’aider ?'], pic: { item: 'panier' } }, { tiles: ['Trois pommes,', 's’il te plaît !'], pic: { item: 'pomme#3' } }],
@@ -10648,7 +11490,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
           },
           tutor: { fr: 'Remets les mots dans l’ordre. Lis ta phrase.', en: 'End check.', why: 'me aider is never written: before a vowel, me becomes m’.' } })
       ],
-      short: ['warm', 'intro', 'commande', 'aide', 'fin'],
+      short: ['warm', 'intro', 'commande', 'aide', 'maths', 'fin'],
       extensions: [
         S('x-plus', 'pick', 'Encore des commandes', 8, { rounds: { all: [{ text: 'Je voudrais sept fraises, s’il vous plaît.', opts: ['fraise#7', 'fraise#6', 'pomme#7'], ans: 0 }, { text: 'Vous pouvez me donner trois baguettes ?', opts: ['baguette#3', 'baguette#2', 'fromage#3'], ans: 0 }] } }),
         S('x-aide', 'offscreen', 'Qui a besoin d’aide ?', 8, { icon: 'jeu', title: 'Qui a besoin d’aide ?', student: 'Mime un problème. Ton tuteur te demande : « Je peux t’aider ? »', tutor: { fr: 'Oh ! Tu as un problème ? Je peux t’aider ?', en: 'Take turns miming a problem (can’t open, too heavy, lost something). The other offers help with « Je peux t’aider à… ? »', answers: ['Oui, tu peux m’aider à ouvrir la boîte ?'] } })

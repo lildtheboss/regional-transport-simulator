@@ -1061,6 +1061,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 .m-lab { font-size: 22px; fill: #fff; paint-order: stroke; stroke: #2d2a32; stroke-width: 4px; }
 .m-jump { fill: #1f5fd6; font-size: 24px; }
 .m-q { font: 700 64px Andika, sans-serif; fill: #ffe680; }
+.m-big { font-size: 34px; fill: #2d2a32; paint-order: stroke; stroke: #fff; stroke-width: 6px; }
 .m-tools { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .m-tools .chip { font-size: 1.25em; min-width: 64px; min-height: 52px; font-weight: 700; }
 .m-talk { display: flex; flex-direction: column; gap: 10px; min-width: 0; }

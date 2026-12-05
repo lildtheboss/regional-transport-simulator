@@ -245,6 +245,9 @@
         S('marche', 'offscreen', 'Le petit marché', 10, { icon: 'objets', title: 'Le petit marché', student: 'On joue au marché ! Demande poliment et aide ton client.',
           tutor: { fr: 'Bonjour ! Qu’est-ce que vous voulez ? … Vous pouvez m’aider à compter ?', en: 'Real objects. Take turns as seller and customer. The customer must use « Je voudrais… s’il vous plaît »; the seller must offer help once (« Je peux vous aider ? »). Count the change together.', answers: ['Je voudrais trois pommes, s’il vous plaît.', 'Tu peux m’aider à compter ?', 'Je peux vous aider ?'],
             easier: 'The child just says the item + s’il te plaît: « Une pomme, s’il te plaît ! »', harder: 'Two items with numbers and a change of mind: « Je voudrais cinq fraises… non, six ! »', why: 'Je veux is blunt in a shop; je voudrais is the polite default. Both are correct French.' } }),
+        S('maths', 'math', 'On paie au marché', 8, { core: true, problems: { k: ['monnaie:0', 'monnaie:0'], g1: ['monnaie:1', 'monnaie:1'], g2: ['monnaie:2', 'monnaie:2'], g3: ['monnaie:3', 'monnaie:3'] },
+          goal: 'Math in this place: work on the picture, answer, then say how you know.', done: 'Bravo ! Les courses sont payées.',
+          tutor: { en: 'Mamie Jo’s errand: pay at the market (same money problems as Le marché, new numbers).', hands: 'Play shop with real or paper coins: the child pays and checks the change.' } }),
         S('fin', 'build', 'La phrase polie', 8, { core: true,
           sentences: {
             k: [{ tiles: ['Tu peux', 'm’aider ?'], pic: { item: 'panier' } }, { tiles: ['Trois pommes,', 's’il te plaît !'], pic: { item: 'pomme#3' } }],
@@ -254,7 +257,7 @@
           },
           tutor: { fr: 'Remets les mots dans l’ordre. Lis ta phrase.', en: 'End check.', why: 'me aider is never written: before a vowel, me becomes m’.' } })
       ],
-      short: ['warm', 'intro', 'commande', 'aide', 'fin'],
+      short: ['warm', 'intro', 'commande', 'aide', 'maths', 'fin'],
       extensions: [
         S('x-plus', 'pick', 'Encore des commandes', 8, { rounds: { all: [{ text: 'Je voudrais sept fraises, s’il vous plaît.', opts: ['fraise#7', 'fraise#6', 'pomme#7'], ans: 0 }, { text: 'Vous pouvez me donner trois baguettes ?', opts: ['baguette#3', 'baguette#2', 'fromage#3'], ans: 0 }] } }),
         S('x-aide', 'offscreen', 'Qui a besoin d’aide ?', 8, { icon: 'jeu', title: 'Qui a besoin d’aide ?', student: 'Mime un problème. Ton tuteur te demande : « Je peux t’aider ? »', tutor: { fr: 'Oh ! Tu as un problème ? Je peux t’aider ?', en: 'Take turns miming a problem (can’t open, too heavy, lost something). The other offers help with « Je peux t’aider à… ? »', answers: ['Oui, tu peux m’aider à ouvrir la boîte ?'] } })

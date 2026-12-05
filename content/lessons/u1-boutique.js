@@ -100,6 +100,9 @@
           frames: { 0: '___, s’il vous plaît.', 1: 'Je cherche ___.', 2: 'Je cherche un pull vert, s’il vous plaît.', 3: 'Je cherche un pull vert, mais pas le vert clair.' },
           tutor: { fr: 'Bonjour ! Je peux vous aider ?', en: 'Role-play: you are Madame Lila. The student asks for an item. Mark the request.', follow: 'De quelle couleur ? C’est pour qui ?', answers: ['Je cherche une robe rose.', 'Je voudrais un chapeau noir, s’il vous plaît.'] } }),
         S('ombre', 'pick', 'Clair ou foncé ?', 8, { gen: 'pickColor', note: true, opt: { shades: true, rounds: 3, nouns: ['pull', 'robe', 'chapeau'] }, goal: 'Harder: clair / foncé (with extended vocabulary).' }),
+        S('maths', 'math', 'Les rubans de Madame Lila', 8, { core: true, problems: { k: ['mesure:0', 'mesure:0'], g1: ['mesure:1', 'mesure:1'], g2: ['mesure:2', 'mesure:2'], g3: ['mesure:3', 'mesure:3'] },
+          goal: 'Math in this place: work on the picture, answer, then say how you know.', done: 'Bravo ! Les cadeaux sont prêts.',
+          tutor: { en: 'Madame Lila wraps the orders: compare two scarves (K) · measure a ribbon with cubes (Gr 1) · how much longer, on a ruler (Gr 2) · equal pieces of ribbon (Gr 3).', hands: 'Real ribbons or strings and cubes/paper clips (K–1), a ruler or tape measure (Gr 2–3).' } }),
         S('fin', 'pick', 'Deux nouvelles commandes', 6, { core: true, note: true, goal: 'End check.',
           rounds: {
             k: [[{ text: 'un chapeau vert', opts: ['chapeau:vert', 'chapeau:rouge', 'chapeau:jaune'], ans: 0 }, { text: 'une robe bleue', opts: ['robe:bleu', 'robe:orange', 'robe:noir'], ans: 0 }],
@@ -112,7 +115,7 @@
               [{ text: 'Bonjour ! Mon petit frère cherche un bonnet. Il ne veut pas de bonnet vert clair : il préfère le vert foncé.', opts: ['bonnet:vert_fonce', 'bonnet:vert_clair', 'casquette:vert_fonce', 'bonnet:vert'], ans: 0 }, { text: 'Je voudrais une jupe pour l’école. Pas une jupe noire, s’il vous plaît : une jupe beige.', opts: ['jupe:beige', 'jupe:noir', 'pantalon:beige', 'jupe:blanc'], ans: 0 }]]
           } })
       ],
-      short: ['warm', 'intro', 'commandes', 'deux', 'fin'],
+      short: ['warm', 'intro', 'commandes', 'deux', 'maths', 'fin'],
       extensions: [
         S('x-accord', 'pick', 'La bonne terminaison', 8, { gen: 'pickAgree', tutor: { en: 'Choose the adjective form that agrees (vert / verte / verts / vertes). Matches “L’accord dans le groupe du nom”.', fr: 'Masculin ou féminin ? Un ou plusieurs ?' } }),
         S('x-ordre', 'build', 'La commande en ordre', 6, { sentences: { k: [{ tiles: ['Je cherche', 'un chapeau.'], pic: { item: 'chapeau:rouge' } }], g1: [{ tiles: ['Je cherche', 'la robe', 'verte.'] }], g2: [{ tiles: ['Bonjour !', 'Je voudrais', 'deux pulls gris,', 's’il vous plaît.'] }], g3: [{ tiles: ['Mon grand-père', 'cherche', 'un pull bleu foncé', 'pour', 'l’hiver.'] }] } }),

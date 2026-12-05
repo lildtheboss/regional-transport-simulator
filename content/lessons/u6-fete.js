@@ -141,9 +141,12 @@
             g2: [{ text: 'Monsieur Paul cherche Moustache. Le chat n’est pas sous la table. Il dort derrière la fontaine, à côté des ballons.', qs: [{ q: 'Où dort Moustache ?', opts: ['derrière la fontaine', 'sous la table', 'dans le panier'], ans: 0 }, { q: 'Touche la phrase qui dit où est le chat.', kind: 'evidence', ev: 2 }] }],
             g3: [{ text: 'Au moment de couper le gâteau, Mamie Jo ne trouve pas le couteau. Sami se souvient : « Ce matin, Monsieur Karim l’a posé dans le panier de fruits. » Mais Monsieur Karim a déjà rangé le panier sous le banc vert. Inès court le chercher.', qs: [{ q: 'Où est le couteau maintenant ?', kind: 'inference', opts: ['dans le panier, sous le banc vert', 'sur la table', 'dans la cabane'], ans: 0 }, { q: 'Qui se souvient du couteau ?', kind: 'who', pics: ['sami', 'karim', 'ines'], ans: 0 }, { q: 'Touche la phrase qui dit où est le panier.', kind: 'evidence', ev: 3 }] }]
           } }),
+        S('maths', 'math', 'Le partage du goûter', 8, { core: true, problems: { k: ['partage:0', 'partage:0'], g1: ['partage:1', 'partage:1'], g2: ['partage:2', 'partage:2'], g3: ['partage:3', 'partage:3'] },
+          goal: 'Math in this place: work on the picture, answer, then say how you know.', done: 'Bravo ! Tout le monde a sa part.',
+          tutor: { en: 'Sharing the party food: which plate has more (K) · halves and quarters (Gr 1) · a cake in rows and columns (Gr 2) · what fraction was eaten (Gr 3).', hands: 'Paper plates or a real snack: cut in equal parts, count, name the parts.' } }),
         S('parle', 'speak', 'Explique ta solution', 8, { scene: FETE, frames: { 0: 'Celui-là !', 1: 'C’est ___.', 2: 'C’est le lapin avec le ruban bleu.', 3: 'C’est celui-là parce que le petit mot dit « ruban bleu », pas « collier ».' }, tutor: { fr: 'Comment tu sais ? Qu’est-ce que le petit mot dit ?', en: 'Speaking goal: justify with the text.', answers: ['Parce que le petit mot dit ruban bleu.', 'C’est écrit : pas de collier.'] } })
       ],
-      short: ['intro', 'lapins', 'robe', 'preuve'],
+      short: ['intro', 'lapins', 'robe', 'preuve', 'maths'],
       extensions: [
         S('x-animal', 'pick', 'D’autres invités perdus', 8, { gen: 'pickAnimal', note: true, opt: { rounds: 3 } }),
         S('x-seq', 'sequence', 'Que s’est-il passé ?', 8, { events: { all: [{ cap: 'Les invités arrivent.', pic: 'invitation' }, { cap: 'Les lapins se mélangent.', pic: 'lapin:blanc+ruban:bleu' }, { cap: 'Madame Lila trouve sa robe.', pic: 'robe:vert' }, { cap: 'On mange le gâteau.', pic: 'gateau' }] } })

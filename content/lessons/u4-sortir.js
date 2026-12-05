@@ -57,13 +57,16 @@
             g2: [{ text: 'Lundi, il neige. Mardi, il pleut. Mercredi, il fait chaud et il y a du soleil.', qs: [{ q: 'Quel jour Sami porte-t-il un short ?', opts: ['mercredi', 'lundi', 'mardi'], ans: 0 }, { q: 'Quel jour faut-il des gants ?', opts: ['lundi', 'mercredi', 'mardi'], ans: 0 }, { q: 'Touche la phrase qui parle de la pluie.', kind: 'evidence', ev: 1 }] }],
             g3: [{ text: 'Voici la météo de la semaine. Lundi, il fera froid, mais il ne neigera pas. Mardi, il pleuvra toute la journée. Mercredi, le soleil reviendra et il fera chaud. Jeudi, il neigera dans l’après-midi.', qs: [{ q: 'Quel jour Sami peut-il porter des sandales ?', opts: ['mercredi', 'mardi', 'jeudi'], ans: 0 }, { q: 'Pourquoi Sami prend-il son parapluie mardi ?', kind: 'inference', opts: ['Il pleuvra toute la journée.', 'Il fera chaud.', 'Il neigera.'], ans: 0 }, { q: 'Touche la phrase qui annonce la neige.', kind: 'evidence', ev: 4 }] }]
           }, tutor: { en: 'Gr 3 text uses the futur simple (il fera, il pleuvra) for recognition only; the speaking stays in the present.' } }),
+        S('maths', 'math', 'Le temps et l’heure', 8, { core: true, problems: { k: ['meteo:0', 'meteo:0'], g1: ['meteo:1', 'meteo:1'], g2: ['meteo:2', 'meteo:2'], g3: ['meteo:3', 'meteo:3'] },
+          goal: 'Math in this place: work on the picture, answer, then say how you know.', done: 'Bravo ! Sami est prêt à sortir.',
+          tutor: { en: 'Before going out: count the sunny days of the week (K) · read the clock to the hour and half hour (Gr 1) · to five minutes (Gr 2) · how long the walk takes (Gr 3).', hands: 'A real clock or a paper plate clock; move the hands together.' } }),
         S('fin', 'build', 'Ma phrase météo', 5, { core: true,
           sentences: { k: [{ tiles: ['Il pleut.'], pic: { item: 'parapluie:bleu' } }, { tiles: ['Il neige.'], pic: { item: 'bonnet:rouge' } }],
             g1: [{ tiles: ['Il fait froid.', 'Je porte', 'un manteau.'], pic: { item: 'manteau:bleu' } }, { tiles: ['Il pleut.', 'Je porte', 'des bottes.'], pic: { item: 'bottes:jaune' } }],
             g2: [{ tiles: ['Il fait chaud,', 'alors', 'Sami porte', 'un short.'], pic: { item: 'short:bleu' } }, { tiles: ['Il neige,', 'alors', 'je mets', 'mes gants.'], pic: { item: 'gants:vert' } }],
             g3: [{ tiles: ['Quand il pleut,', 'je porte', 'un imperméable', 'parce que', 'je veux rester au sec.'] }, { tiles: ['Aujourd’hui,', 'il fait froid,', 'mais', 'il ne neige pas.'] }] } })
       ],
-      short: ['warm', 'intro', 'tri', 'lire', 'fin'],
+      short: ['warm', 'intro', 'tri', 'lire', 'maths', 'fin'],
       extensions: [
         S('x-tri', 'sort', 'Encore la météo', 8, { gen: 'sortWeather', instr: { all: 'Pour quel temps ?' } }),
         S('x-cherche', 'pick', 'Le bon vêtement', 6, { gen: 'pickColor', opt: { rounds: 3, nouns: ['manteau', 'bonnet', 'echarpe', 'bottes', 'impermeable'] } })

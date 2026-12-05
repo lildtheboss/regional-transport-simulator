@@ -103,11 +103,14 @@
           frames: { 0: 'Carottes !', 1: 'Il a faim.', 2: 'Le chien a faim. Il veut des os.', 3: 'Le chien a faim, alors je lui donne deux os.' },
           tutor: { fr: 'Qui a faim ? Qu’est-ce qu’il veut ?', en: 'Speaking goal. Accept « Il veut… » and « Je donne… ».', answers: ['Le lapin a faim. Il veut des carottes.', 'Le cheval veut des pommes.'] } }),
         S('grand', 'pack', 'Le grand repas', 10, { mode: 'list', opt: { items: ['carotte', 'os', 'pomme', 'noisette', 'biscuit'] }, goal: 'Harder: generated list in the current number range (bundles of ten above 20).' }),
+        S('maths', 'math', 'Les maths du refuge', 8, { core: true, problems: { k: ['animaux:0', 'animaux:0'], g1: ['animaux:1', 'animaux:1'], g2: ['animaux:2', 'animaux:2'], g3: ['animaux:3', 'animaux:3'] },
+          goal: 'Math in this place: work on the picture, answer, then say how you know.', done: 'Bravo ! Tous les animaux sont contents.',
+          tutor: { en: 'Feeding time: animals go inside, how many are left (K) · how many bowls are missing (Gr 1) · walking in pairs, odd or even (Gr 2) · sharing kibble equally (Gr 3).', hands: 'Toy animals and cups (K–1), counters in pairs (Gr 2), dried pasta shared into bowls (Gr 3).' } }),
         S('fin', 'pack', 'Le dernier bol', 6, { core: true, mode: 'list', goal: 'End check.',
           listTitle: { all: 'Le tableau du soir' },
           lists: { k: [['pomme#2'], ['carotte#4']], g1: [['os#3', 'pomme#2'], ['carotte#3', 'graines#4']], g2: [['os#5', 'carotte#4', 'pomme#3'], ['pomme#6', 'carotte#2', 'os#4']], g3: [['carotte#15', 'pomme#5', 'os#3'], ['graines#25', 'os#6', 'carotte#8']] } })
       ],
-      short: ['warm', 'intro', 'bols', 'parle', 'fin'],
+      short: ['warm', 'intro', 'bols', 'parle', 'maths', 'fin'],
       extensions: [
         S('x-graph', 'graph', 'Le diagramme des repas', 10, { opt: { items: ['carotte', 'pomme', 'os', 'noisette'] } }),
         S('x-qui', 'questions', 'Relie : qui mange quoi ?', 8, { texts: { all: [{ text: 'Le lapin mange des carottes. Le chien mange un os. Le cheval mange des pommes.', qs: [{ q: 'Qui mange un os ?', pics: ['chien:marron', 'lapin:blanc', 'cheval:marron'], ans: 0 }, { q: 'Le cheval mange…', pics: ['pomme', 'carotte', 'os'], ans: 0 }, { q: 'Le lapin mange des pommes.', kind: 'vf', ans: false }] }] } }),

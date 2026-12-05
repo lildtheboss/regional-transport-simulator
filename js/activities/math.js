@@ -120,8 +120,12 @@
   const shapePic = (t) => svg(240, 200, SHAPE[t](120, 100, t === 'rectangle' ? 1.05 : 1.05, `fill="${SCOL[t] === '#fff7c2' ? '#ffd21a' : SCOL[t] === '#fff1a8' ? '#ff8a00' : SCOL[t]}" stroke="${OL()}" stroke-width="5" stroke-linejoin="round"`), 'm-opt');
   const tartPic = (o) => svg(240, 240, tart(120, 120, 95, o.n, o.equal, -1), 'm-opt');
   ACT._mathDraw = D;
+  ACT._mathKit = { star, chair, sitter, emptySeat, svg, floor, tart, sector };
 
-  const blankState = () => ({ on: [], moved: 0, jumps: [], extra: 0, circled: [], lift: [-1, -1] });
+  const blankState = () => ({ on: [], moved: 0, jumps: [], extra: 0, circled: [], lift: [-1, -1], aligned: false });
+  // how far a tap-to-add picture can go (an animal goes inside, a cube is laid, two dogs pair up, a round of kibble…)
+  const INC = { yard: p => p.pic.a, bars: p => p.pic.max, pairs: p => Math.floor(p.pic.n / 2), share: p => p.pic.T / p.pic.g };
+  ACT._mathInc = INC;
 
   ACT.math = {
     init(step, api) {
@@ -141,7 +145,9 @@
       const pic = D[p.pic.type] ? D[p.pic.type](p, st.m, solved) : '';
       const tools = solved ? '' : p.pic.type === 'ribbon' ? `<div class="m-tools">${[1, 2, 5, 10].map(j => `<button class="chip m-j" data-j="${j}">+${j}</button>`).join('')}<button class="chip m-reset" aria-label="Recommencer">↺</button></div>`
         : p.pic.type === 'rows' ? `<div class="m-tools"><button class="chip m-add">+ une rangée</button><button class="chip m-del" ${st.m.extra ? '' : 'disabled'}>−</button></div>`
-        : p.pic.type === 'stars' || p.pic.type === 'tenframe' ? `<div class="m-tools"><button class="chip m-reset" aria-label="Recommencer">↺</button></div>` : '';
+        : p.pic.type === 'clock' && p.pic.walk ? `<div class="m-tools">${[5, 10].map(j => `<button class="chip m-cj" data-j="${j}">+${j} min</button>`).join('')}<button class="chip m-reset" aria-label="Recommencer">↺</button></div>`
+        : p.pic.align ? `<div class="m-tools"><button class="chip m-align ${st.m.aligned ? 'on' : ''}">${st.m.aligned ? '↺' : 'Aligne'}</button></div>`
+        : ['stars', 'tenframe', 'bars', 'segs', 'yard', 'match', 'pairs', 'share', 'coins1', 'tens', 'purse', 'change', 'week', 'leaves', 'pgraph', 'bgraph', 'grid'].indexOf(p.pic.type) >= 0 ? `<div class="m-tools"><button class="chip m-reset" aria-label="Recommencer">↺</button></div>` : '';
       const ex = st.phase === 'explain' ? p.explain : null;
       const cur = ex || p;
       const tiles = st.phase === 'next' ? '' : (!ex && p.pics) ? W.options(p.opts.map(o => ({ html: o.shape ? shapePic(o.shape) : tartPic(o.tart) })))
@@ -166,9 +172,13 @@
         else if (g.dataset.wait != null) { if (m.moved < p.pic.add) m.moved++; }
         else if (g.dataset.row != null) { const i = +g.dataset.row, k = m.circled.indexOf(i); if (k >= 0) m.circled.splice(k, 1); else m.circled.push(i); }
         else if (g.dataset.tart != null) { const sl = e.target.closest('[data-slice]'); if (sl) m.lift[+g.dataset.tart] = +sl.dataset.slice; }
+        else if (g.dataset.tog != null) { const i = +g.dataset.tog, k = m.on.indexOf(i), lim = p.pic.lim; if (k >= 0) m.on.splice(k, 1); else if (lim == null || m.on.length < lim) m.on.push(i); else W.toast(false, p.pic.limMsg || 'Il n’y en a plus.'); }
+        else if (g.dataset.inc != null) { const mx = INC[p.pic.type] ? INC[p.pic.type](p) : 99; if (m.moved < mx) m.moved++; }
         api.save(); api.rerender();
       });
       U.$$('.m-j', box).forEach(b => b.addEventListener('click', () => { const j = +b.dataset.j, pos = p.pic.have + st.m.jumps.reduce((a, x) => a + x, 0); if (pos + j > p.pic.need) { W.toast(false, 'Trop loin !'); return; } st.m.jumps.push(j); api.save(); api.rerender(); }));
+      U.$$('.m-cj', box).forEach(b => b.addEventListener('click', () => { const tot = st.m.jumps.reduce((a, x) => a + x, 0); if (tot + (+b.dataset.j) > 60) { W.toast(false, 'Trop loin !'); return; } st.m.jumps.push(+b.dataset.j); api.save(); api.rerender(); }));
+      U.$$('.m-align', box).forEach(b => b.addEventListener('click', () => { st.m.aligned = !st.m.aligned; api.save(); api.rerender(); }));
       U.$$('.m-reset', box).forEach(b => b.addEventListener('click', () => { st.m = blankState(); api.save(); api.rerender(); }));
       U.$$('.m-add', box).forEach(b => b.addEventListener('click', () => { if (st.m.extra < 3) st.m.extra++; api.save(); api.rerender(); }));
       U.$$('.m-del', box).forEach(b => b.addEventListener('click', () => { if (st.m.extra > 0) st.m.extra--; st.m.circled = st.m.circled.filter(i => i < p.pic.rows + st.m.extra); api.save(); api.rerender(); }));

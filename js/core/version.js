@@ -4,9 +4,14 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.2.1';
+  ARA.VERSION = '2.3.0';
   ARA.RELEASED = '2026-12-05';
   ARA.CHANGELOG = [
+    { v: '2.3.0', date: '2026-12-05',
+      fr: ['Des maths dans chaque endroit du quartier !', 'Tu peux toucher l’image pour t’aider à compter.'],
+      en: ['Math in every unit: each place now has a math step that belongs to its story, at the child’s number range (Tutor › Levels › Number range). La boutique: lengths (K compare two scarves side by side · Grade 1 measure with cubes · Grade 2 compare two ribbons on a ruler · Grade 3 equal pieces of ribbon). Le refuge: animals (K how many dogs are still in the yard · Grade 1 one bowl per cat, how many more · Grade 2 odd or even, in pairs · Grade 3 share the kibble equally). Le marché: money (K count out 1 ¢ coins · Grade 1 bags of ten · Grade 2 count a purse of coins · Grade 3 two steps and the change). La place: weather and the clock (K sunny days in the week · Grade 1 o’clock and half past · Grade 2 to five minutes · Grade 3 how much time went by). Le parc: graphs (K sort the leaves · Grade 1 picture graph, how many more · Grade 2 bar graph, how many in all · Grade 3 picture graph where one picture stands for 2 or 5). La fête: sharing (K is it fair? line up the cookies · Grade 1 halves and quarters · Grade 2 rows and columns · Grade 3 what fraction was eaten). Mamie Jo’s errand uses the market money problems.',
+           'The child can work on every picture: line things up, add cubes, pair the dogs, move coins, jump the clock forward, tap the bars of a graph. Each wrong tile gives a hint aimed at that mistake; two misses show the answer. From Grade 1 a « how do you know? » step follows. Each problem shows the tutor its Maryland standard (K.MD, 1.MD, 2.MD, 2.OA.C.3, 3.MD, 3.NF…).',
+           'Word cards for the new math words (horloge, aiguille, dizaine, monnaie, rend, pair, impair, fraction, colonne…). Lessons stay within 45–75 minutes.'] },
     { v: '2.2.1', date: '2026-12-05',
       fr: ['Tu as deux essais. Après, on te montre la réponse.', 'Les blocs de phrases sont plus petits pour les plus jeunes.'],
       en: ['Two tries, then the answer: no more guessing until something works. On every question in the children’s activities (picture choices, reading questions, « show the sentence that says it », story order, sorting, dressing, the basket, counting, positions, routes, search, graphs, math, sentence blocks, story chapters and the race), the first miss gives the hint and a second try. After the second miss the right answer is shown with a dashed green outline, the activity moves on, the item is recorded as missed, and no first-try star is given. In math, « La réponse : … » stays on screen and a fresh problem of the same kind follows.',

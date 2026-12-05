@@ -668,12 +668,13 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   for (let r = 0; r < 5; r++) { const n = RD.moveNote(r, rng); texts.push(n.q, n.a, n.b); }
   V.list.forEach(p => { texts.push(p.phrase, p.findQ); p.yes.concat(p.no).forEach(w => texts.push(w)); });
   // the math problems: every text a child can tap (story line, question, tiles, hints, consequence, explanation)
-  ['etoiles', 'formes:0', 'formes:1', 'chaises', 'ruban', 'parts', 'rangees', 'tartes'].forEach(sp => [10, 20, 50, 100].forEach(nm => { for (let k = 0; k < 25; k++) { const p = ARA.math.make(sp, rng, { numMax: nm }); texts.push(p.intro, p.q, p.cons, p.frame); p.opts.forEach(o => texts.push(o.t, o.hint)); if (p.explain) { texts.push(p.explain.q); p.explain.opts.forEach(o => texts.push(o.t, o.hint)); } } }));
-  texts.push('Encore un, pour t’entraîner !', 'À l’oral :', 'Bravo ! Tout est prêt pour le spectacle.');
+  ['etoiles', 'formes:0', 'formes:1', 'chaises', 'ruban', 'parts', 'rangees', 'tartes'].concat(...ARA.math.unitKinds.map(k => [0, 1, 2, 3].map(lv => k + ':' + lv))).forEach(sp => [10, 20, 50, 100].forEach(nm => { for (let k = 0; k < 25; k++) { const p = ARA.math.make(sp, rng, { numMax: nm }); texts.push(p.intro, p.q, p.cons, p.frame, p.pic.limMsg); p.opts.forEach(o => texts.push(o.t, o.hint)); if (p.explain) { texts.push(p.explain.q); p.explain.opts.forEach(o => texts.push(o.t, o.hint)); } } }));
+  texts.push('Encore un, pour t’entraîner !', 'À l’oral :', 'Bravo ! Tout est prêt pour le spectacle.', 'La réponse : 4', 'Voici la bonne réponse.', 'Voici la phrase.', 'Voici la phrase. Lis-la avec ton tuteur.', 'Il n’y en a plus.');
+  CUR.lessons.forEach(l => l.steps.forEach(s => { if (s.type === 'math') ['k', 'g1', 'g2', 'g3'].forEach(b => texts.push(U.pickBand(s.done, b))); }));
   CUR.lessons.forEach(l => l.steps.forEach(s => { if (s.cap) ['k', 'g1', 'g2', 'g3'].forEach(b => [].concat(U.pickBand(s.cap, b) || []).forEach(t => texts.push(t))); if (s.ask) Object.values(s.ask).forEach(v => [].concat(v).forEach(a => { texts.push(a.q); a.o.forEach(o => texts.push(o)); })); if (s.chapter) ['k', 'g1', 'g2', 'g3'].forEach(b => { const L = s.chapter[b]; if (L && L.lines) L.lines.forEach(t => texts.push(t)); }); }));
   const noCard = {}; let nw = 0;
   texts.filter(Boolean).forEach(t => PH.sentences(FRR.typo(t)).forEach(sn => { const ws = GL.tokens(sn).filter(x => x.w).map(x => x.w); ws.forEach((w, i) => { nw++; const m = GL.meaning(ws, i); if (!m || !m.en) noCard[w.toLowerCase()] = 1; }); }));
-  ok(Object.keys(noCard).length === 0, nw + ' tappable words all have an English card' + (Object.keys(noCard).length ? ' (missing: ' + Object.keys(noCard).slice(0, 20).join(', ') + ')' : ''));
+  ok(Object.keys(noCard).length === 0, nw + ' tappable words all have an English card' + (Object.keys(noCard).length ? ' (missing: ' + Object.keys(noCard).slice(0, 400).join(', ') + ')' : ''));
 }
 
 
