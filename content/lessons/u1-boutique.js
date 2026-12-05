@@ -81,7 +81,7 @@
       outcome: { scene: { bg: 'boutique', people: [{ who: 'lila', x: 650, expr: 'joie' }, { who: 'self', x: 330, expr: 'joie' }] },
         cap: { k: ['Merci !'], g1: ['Merci ! Tu m’aides beaucoup.'], g2: ['Toutes les commandes sont prêtes. Madame Lila dit : « Merci, tu travailles bien ! »'], g3: ['Les clients repartent contents. Madame Lila sourit : « Avec toi, aucune commande n’est mélangée. Reviens demain ! »'] } },
       steps: [
-        S('warm', 'speak', 'Rappel : c’est quoi ?', 5, { core: true, pics: ['pull:rouge', 'robe:violet', 'chapeau:gris'],
+        S('warm', 'speak', 'Rappel : qu’est-ce que c’est ?', 5, { core: true, pics: ['pull:rouge', 'robe:violet', 'chapeau:gris'],
           frames: { 0: '___ !', 1: 'C’est un pull ___.', 2: 'C’est un pull rouge.', 3: 'Il y a un pull rouge et une robe violette.' },
           tutor: { fr: 'Qu’est-ce que c’est ?', en: 'Retrieval from Le grand tri: name the three items with colour.', answers: ['C’est un pull rouge.', 'C’est une robe violette.', 'C’est un chapeau gris.'] } }),
         S('intro', 'story', 'Dring !', 6, { core: true, scene: { bg: 'boutique', people: [{ who: 'lila', x: 650, expr: 'surpris' }, { who: 'self', x: 330 }], items: [{ spec: 'cahier:jaune', x: 470, y: 380, w: 80 }] },
@@ -151,7 +151,7 @@
           tutor: { fr: 'Mets ton chapeau ! Mets tes bottes ! Enlève ton manteau !', en: 'Mime getting dressed as you give orders; speed up; then the student gives you orders.', answers: ['Mets ton écharpe !'] } }),
         S('questions', 'questions', 'Questions sur la lettre', 10, { core: true, goal: 'Literal first; Gr 2–3 add inference and evidence.',
           texts: {
-            k: [{ text: 'une robe violette', qs: [{ q: 'C’est quoi ?', pics: ['robe:violet', 'robe:jaune', 'pull:violet'], ans: 0 }] }, { text: 'un pull jaune', qs: [{ q: 'C’est quoi ?', pics: ['pull:jaune', 'pull:vert', 'robe:jaune'], ans: 0 }] }],
+            k: [{ text: 'une robe violette', qs: [{ q: 'Qu’est-ce que c’est ?', pics: ['robe:violet', 'robe:jaune', 'pull:violet'], ans: 0 }] }, { text: 'un pull jaune', qs: [{ q: 'Qu’est-ce que c’est ?', pics: ['pull:jaune', 'pull:vert', 'robe:jaune'], ans: 0 }] }],
             g1: [{ text: 'Je voudrais une robe violette et un chapeau blanc.', qs: [{ q: 'La robe est de quelle couleur ?', opts: ['violette', 'blanche', 'jaune'], ans: 0 }, { q: 'Le chapeau est blanc.', kind: 'vf', ans: true }] },
               { text: 'Je voudrais un pull jaune et une jupe verte.', qs: [{ q: 'La jupe est de quelle couleur ?', opts: ['verte', 'jaune', 'rose'], ans: 0 }, { q: 'La cliente voudrait un chapeau.', kind: 'vf', ans: false }] }],
             g2: [{ text: 'Bonjour ! Pour la fête, je voudrais une robe violette. Je voudrais aussi un chapeau blanc et des chaussures noires.', qs: [{ q: 'Où va la cliente ?', opts: ['à une fête', 'au marché', 'à l’école'], ans: 0 }, { q: 'Combien de vêtements voudrait-elle ?', opts: ['trois', 'deux', 'quatre'], ans: 0 }, { q: 'Les chaussures sont blanches.', kind: 'vf', ans: false }] },
@@ -220,7 +220,7 @@
           prompt: { k: 'Choisis des vêtements pour ton ami.', g1: 'Crée une tenue pour le défilé.', g2: 'Choisis un mannequin. Crée sa tenue pour le défilé.', g3: 'Choisis un mannequin et crée une tenue unique. Ta fiche ira dans le catalogue.' },
           tutor: { fr: 'Pour qui ? Qu’est-ce qu’il porte ?', en: 'Open task: any outfit is right. The card text is written from the student’s choices, so it always matches the picture.', follow: 'Pourquoi tu as choisi cette couleur ?' } }),
         S('runway', 'offscreen', 'Le défilé !', 8, { icon: 'bouge', title: 'Le défilé !', student: 'Marche comme un mannequin !',
-          tutor: { fr: 'Et voici… ! Elle porte… !', en: 'Make a runway. Announce the student like a host using their real clothes; then they announce you.', answers: ['Et voici Madame…! Elle porte un pull bleu.'] } }),
+          tutor: { fr: 'Et voici… ! Elle porte… !', en: 'Make a runway. Announce the student like a host using their real clothes; then they announce you.', answers: ['Et voici Madame… ! Elle porte un pull bleu.'] } }),
         S('prefere', 'speak', 'Je préfère…', 10, { core: true, from: 'design',
           frames: { 0: 'J’aime ___ !', 1: 'Je préfère ___.', 2: 'Je préfère le pull rouge.', 3: 'Je préfère le pull rouge parce que c’est ma couleur préférée.' },
           tutor: { fr: 'Qu’est-ce que tu préfères dans ta tenue ? Pourquoi ?', en: 'Speaking goal of the lesson. Accept any sensible preference; for Gr 2–3 push for « parce que… ».', answers: ['Je préfère les bottes.', 'Je préfère la robe parce que c’est violet.', 'Je préfère le chapeau parce qu’il fait soleil.'], alt: '« J’aime mieux… » is also natural.' } }),

@@ -145,7 +145,7 @@
         tasks: [['act', 'Regarde la boîte comme la fille.', 'Regarde en haut, puis baisse les yeux vers la boîte.'],
           ['pick', 'Comment est la boîte ?', 'Elle est cassée.|Elle est bleue.|Elle est neuve.', 'Relis : « La boîte est… »'],
           ['pick', 'Qu’est-ce qui penche ?', 'la lampe|le bateau|le garçon', 'Relis : « La… penche. »'],
-          ['sound', 'plafond', 'plaf__d', 'on|ou|oi', 'Les lettres on font « on ». Le d est muet.']] },
+          ['sound', 'plafond', 'plaf__d', 'on|ou|oi', 'Les lettres o et n font le son « on ». Le d est muet.']] },
       g2: { lines: ['La fille regarde la boîte.', 'Un coin de la boîte est écrasé.', 'La lampe penche, alors la lumière va au plafond.', 'La fille cherche quelque chose de plat.'],
         tasks: [['act', 'Suis le regard de la fille.', 'Regarde en haut, puis baisse les yeux vers la boîte.'],
           ['sound', 'coin', 'c__', 'oin|ou|on', 'Dans coin, les trois lettres o-i-n forment un seul groupe à entendre. Redis « un coin ».'],

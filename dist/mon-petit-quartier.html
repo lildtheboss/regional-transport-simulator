@@ -1135,9 +1135,12 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.1.3';
+  ARA.VERSION = '2.1.4';
   ARA.RELEASED = '2026-12-04';
   ARA.CHANGELOG = [
+    { v: '2.1.4', date: '2026-12-05',
+      fr: ['Encore des phrases corrigées.'],
+      en: ['Second French check with LanguageTool (open-source grammar checker) over every screen and 12,000 generated questions. Fixed: a changed colour in a true-or-false sentence now agrees with its noun (« une enveloppe noire », « des bottes blanches »); « aujourd » (from « aujourd’hui ») is no longer offered as a word of the text; « C’est quoi ? » → « Qu’est-ce que c’est ? »; « Comment savoir quoi porter ? » → « Qu’est-ce que je vais porter ? »; « Les lettres on font « on » » → « Les lettres o et n font le son « on » »; missing « » around « Je peux t’aider ? »; « Utilise « d’abord », « puis », « ensuite » et « enfin » »; « Madame… ! »; « sous ce qui sert à s’asseoir ».'] },
     { v: '2.1.3', date: '2026-12-05',
       fr: ['Des phrases encore plus justes.'],
       en: ['French check of every screen (all 24 lessons × 4 reading levels × 3 fresh draws) and of 12,000 generated reading questions. Fixed: « Les bottes est… » → « Les bottes sont… »; « Où est les gants ? » → « Où sont les gants ? »; « « Les », c’est les bottes » → « ce sont »; a true-or-false item that turned « dans le noir » into « dans le orange »; ★ word cards now say « bottes », « gants », « lunettes de soleil » (never « botte »); animals are no longer « taken » (« Quelle poule faut-il prendre ? »); « sortir se promener » → « se promener »; a lemon is no longer offered as a « légume ».',
@@ -5383,7 +5386,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
       add(r, { q: 'Qui est dans le texte ?', pics: a.list, ans: a.ans, words: [], ev: [t.si] }); return true;
     };
     const spotQ = (r) => {   // always possible: which word is written in the text
-      const cand = flat.filter(t => t.w.length >= 4); const t = cand.length ? rng.pick(cand) : flat[0]; if (!t) return false;
+      const cand = flat.filter(t => t.w.length >= 4 && !/['’]/.test(sents[t.si].charAt(t.i + t.w.length)) && !/['’]/.test(sents[t.si].charAt(t.i - 1))); const t = cand.length ? rng.pick(cand) : flat[0]; if (!t) return false;
       const not = rng.shuffle(['maison', 'jardin', 'soleil', 'école', 'bateau', 'dragon', 'lundi', 'fenêtre', 'musique', 'valise'].filter(w => !inText[w] && Math.abs(w.length - t.w.length) <= 4))[0] || 'dragon';
       const a = shuffleAns(rng, [t.low, not]);
       add(r, { q: 'Quel mot est écrit dans le texte ?', opts: a.list, ans: a.ans, words: [], ev: [t.si] }); return true;
@@ -5420,8 +5423,8 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
       const decl = sents.map((s2, si) => si).filter(si => /\.$/.test(sents[si].trim()) && all[si].length >= 3 && !/[«»]/.test(sents[si]));
       const opts2 = [];
       decl.forEach(si => all[si].forEach(t => {
-        const prev = (all[si][all[si].indexOf(t) - 1] || {}).low || '';
-        if (X.cols[t.low] && !/^(le|la|les|l'|un|une|du|des|au)$/.test(prev)) { const f = X.cols[t.low][0]; const alt = rng.shuffle(Object.keys(ARA.lex.colors).filter(c => (ARA.lex.colors[c].tier || 0) === 0 && c !== f.id).map(c => ARA.lex.colors[c][f.k]).filter(w => !inText[lowN(w)]))[0]; if (alt) opts2.push({ si, t, alt }); }
+        const prev = (all[si][all[si].indexOf(t) - 1] || {}).low || '', pn = X.nouns[prev];
+        if (X.cols[t.low] && pn && ARA.lex.nouns[pn.id]) { const nn = ARA.lex.nouns[pn.id], f = { id: X.cols[t.low][0].id, k: (nn.g === 'f' ? 'f' : 'm') + (pn.pl || nn.plOnly || nn.pair ? 'p' : '') }; const alt = rng.shuffle(Object.keys(ARA.lex.colors).filter(c => (ARA.lex.colors[c].tier || 0) === 0 && c !== f.id).map(c => ARA.lex.colors[c][f.k]).filter(w => !inText[lowN(w)]))[0]; if (alt) opts2.push({ si, t, alt }); }
         else if (NUMW.indexOf(t.low) >= 0) { const alt = rng.shuffle(NUMW.filter(w => !inText[w]))[0]; if (alt) opts2.push({ si, t, alt }); }
       }));
       if (!opts2.length) return false;
@@ -5459,7 +5462,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     if (rung === 1) return { q: 'Où faut-il chercher ?', a: P(a[0]), b: P(flip), en: 'A phrase. Hide a flashcard there first; the child reads and looks in that place.' };
     if (rung === 2) return { q: 'Où faut-il chercher ?', a: 'Regarde ' + P(a[0]) + '.', b: 'Regarde ' + P(flip) + '.', en: 'The child reads the note and looks there for real. Then change one word and see whether they change where they look.' };
     if (rung === 3) return { q: 'Que faut-il faire ?', a: 'Prends une carte. Pose-la ' + P(a[0]) + '.', b: 'Prends une carte. Pose-la ' + P(flip) + '.', en: 'Two linked sentences: « la » is the card. The child does both actions.' };
-    return { q: 'Où est la surprise ?', a: 'La surprise n’est pas sur la table. Elle est sous l’objet où l’on s’assoit.', b: 'La surprise n’est pas sous la chaise. Elle est sur l’objet où l’on mange.', en: 'An inference: « where you sit » = the chair (then « where you eat » = the table). Ask which words helped.' };
+    return { q: 'Où est la surprise ?', a: 'La surprise n’est pas sur la table. Elle est sous ce qui sert à s’asseoir.', b: 'La surprise n’est pas sous la chaise. Elle est sur l’objet où l’on mange.', en: 'An inference: « where you sit » = the chair (then « where you eat » = the table). Ask which words helped.' };
   };
 
   // ---------- weave reading into every lesson (called by curriculum.addUnit) ----------
@@ -8508,7 +8511,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
       outcome: { scene: { bg: 'boutique', people: [{ who: 'lila', x: 650, expr: 'joie' }, { who: 'self', x: 330, expr: 'joie' }] },
         cap: { k: ['Merci !'], g1: ['Merci ! Tu m’aides beaucoup.'], g2: ['Toutes les commandes sont prêtes. Madame Lila dit : « Merci, tu travailles bien ! »'], g3: ['Les clients repartent contents. Madame Lila sourit : « Avec toi, aucune commande n’est mélangée. Reviens demain ! »'] } },
       steps: [
-        S('warm', 'speak', 'Rappel : c’est quoi ?', 5, { core: true, pics: ['pull:rouge', 'robe:violet', 'chapeau:gris'],
+        S('warm', 'speak', 'Rappel : qu’est-ce que c’est ?', 5, { core: true, pics: ['pull:rouge', 'robe:violet', 'chapeau:gris'],
           frames: { 0: '___ !', 1: 'C’est un pull ___.', 2: 'C’est un pull rouge.', 3: 'Il y a un pull rouge et une robe violette.' },
           tutor: { fr: 'Qu’est-ce que c’est ?', en: 'Retrieval from Le grand tri: name the three items with colour.', answers: ['C’est un pull rouge.', 'C’est une robe violette.', 'C’est un chapeau gris.'] } }),
         S('intro', 'story', 'Dring !', 6, { core: true, scene: { bg: 'boutique', people: [{ who: 'lila', x: 650, expr: 'surpris' }, { who: 'self', x: 330 }], items: [{ spec: 'cahier:jaune', x: 470, y: 380, w: 80 }] },
@@ -8578,7 +8581,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
           tutor: { fr: 'Mets ton chapeau ! Mets tes bottes ! Enlève ton manteau !', en: 'Mime getting dressed as you give orders; speed up; then the student gives you orders.', answers: ['Mets ton écharpe !'] } }),
         S('questions', 'questions', 'Questions sur la lettre', 10, { core: true, goal: 'Literal first; Gr 2–3 add inference and evidence.',
           texts: {
-            k: [{ text: 'une robe violette', qs: [{ q: 'C’est quoi ?', pics: ['robe:violet', 'robe:jaune', 'pull:violet'], ans: 0 }] }, { text: 'un pull jaune', qs: [{ q: 'C’est quoi ?', pics: ['pull:jaune', 'pull:vert', 'robe:jaune'], ans: 0 }] }],
+            k: [{ text: 'une robe violette', qs: [{ q: 'Qu’est-ce que c’est ?', pics: ['robe:violet', 'robe:jaune', 'pull:violet'], ans: 0 }] }, { text: 'un pull jaune', qs: [{ q: 'Qu’est-ce que c’est ?', pics: ['pull:jaune', 'pull:vert', 'robe:jaune'], ans: 0 }] }],
             g1: [{ text: 'Je voudrais une robe violette et un chapeau blanc.', qs: [{ q: 'La robe est de quelle couleur ?', opts: ['violette', 'blanche', 'jaune'], ans: 0 }, { q: 'Le chapeau est blanc.', kind: 'vf', ans: true }] },
               { text: 'Je voudrais un pull jaune et une jupe verte.', qs: [{ q: 'La jupe est de quelle couleur ?', opts: ['verte', 'jaune', 'rose'], ans: 0 }, { q: 'La cliente voudrait un chapeau.', kind: 'vf', ans: false }] }],
             g2: [{ text: 'Bonjour ! Pour la fête, je voudrais une robe violette. Je voudrais aussi un chapeau blanc et des chaussures noires.', qs: [{ q: 'Où va la cliente ?', opts: ['à une fête', 'au marché', 'à l’école'], ans: 0 }, { q: 'Combien de vêtements voudrait-elle ?', opts: ['trois', 'deux', 'quatre'], ans: 0 }, { q: 'Les chaussures sont blanches.', kind: 'vf', ans: false }] },
@@ -8647,7 +8650,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
           prompt: { k: 'Choisis des vêtements pour ton ami.', g1: 'Crée une tenue pour le défilé.', g2: 'Choisis un mannequin. Crée sa tenue pour le défilé.', g3: 'Choisis un mannequin et crée une tenue unique. Ta fiche ira dans le catalogue.' },
           tutor: { fr: 'Pour qui ? Qu’est-ce qu’il porte ?', en: 'Open task: any outfit is right. The card text is written from the student’s choices, so it always matches the picture.', follow: 'Pourquoi tu as choisi cette couleur ?' } }),
         S('runway', 'offscreen', 'Le défilé !', 8, { icon: 'bouge', title: 'Le défilé !', student: 'Marche comme un mannequin !',
-          tutor: { fr: 'Et voici… ! Elle porte… !', en: 'Make a runway. Announce the student like a host using their real clothes; then they announce you.', answers: ['Et voici Madame…! Elle porte un pull bleu.'] } }),
+          tutor: { fr: 'Et voici… ! Elle porte… !', en: 'Make a runway. Announce the student like a host using their real clothes; then they announce you.', answers: ['Et voici Madame… ! Elle porte un pull bleu.'] } }),
         S('prefere', 'speak', 'Je préfère…', 10, { core: true, from: 'design',
           frames: { 0: 'J’aime ___ !', 1: 'Je préfère ___.', 2: 'Je préfère le pull rouge.', 3: 'Je préfère le pull rouge parce que c’est ma couleur préférée.' },
           tutor: { fr: 'Qu’est-ce que tu préfères dans ta tenue ? Pourquoi ?', en: 'Speaking goal of the lesson. Accept any sensible preference; for Gr 2–3 push for « parce que… ».', answers: ['Je préfère les bottes.', 'Je préfère la robe parce que c’est violet.', 'Je préfère le chapeau parce qu’il fait soleil.'], alt: '« J’aime mieux… » is also natural.' } }),
@@ -9130,7 +9133,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
         S('intro', 'story', 'La météo de la semaine', 5, { core: true, scene: { bg: 'place', weather: 'pluie', people: [{ who: 'sami', x: 650, expr: 'inquiet' }, { who: 'self', x: 330 }] },
           cap: { k: ['Il pleut !', 'Oh, il pleut !'], g1: ['Il pleut ! Sami veut jouer dehors.', 'Sami regarde la météo. Il pleut !'],
             g2: ['Sami veut jouer dehors toute la semaine. Mais le temps change chaque jour ! Ses vêtements sont tous mélangés.', 'Sami regarde le panneau de la météo sur la place. Lundi, il pleut. Mardi, il neige ! Que faut-il porter ?'],
-            g3: ['Cette semaine, Sami veut jouer dehors chaque jour. Il regarde le panneau de la météo sur la place : pluie, neige, soleil… Le temps change tout le temps ! Dans sa chambre, ses vêtements forment une montagne. Il faut les trier.', 'Sur la place, un grand panneau annonce la météo de la semaine. Sami soupire : « Comment savoir quoi porter ? » Tu lui proposes de trier ses vêtements selon le temps.'] } }),
+            g3: ['Cette semaine, Sami veut jouer dehors chaque jour. Il regarde le panneau de la météo sur la place : pluie, neige, soleil… Le temps change tout le temps ! Dans sa chambre, ses vêtements forment une montagne. Il faut les trier.', 'Sur la place, un grand panneau annonce la météo de la semaine. Sami soupire : « Qu’est-ce que je vais porter ? » Tu lui proposes de trier ses vêtements selon le temps.'] } }),
         S('tri', 'sort', 'Chaud, froid ou pluie ?', 10, { core: true, gen: 'sortWeather', instr: { k: 'Range les vêtements.', g1: 'Pour quel temps ?', g2: 'Range chaque vêtement selon le temps.', g3: 'Lis les étiquettes. Pour quel temps porte-t-on chaque vêtement ?' },
           tutor: { en: 'Several answers can be right (boots for rain AND snow). The sort accepts any sensible weather. Ask why.', fr: 'Pourquoi tu mets les bottes ici ?', answers: ['Les bottes, c’est pour la pluie.', 'Il fait froid : je mets le bonnet.'] } }),
         S('mime', 'offscreen', 'La météo mimée', 8, { icon: 'bouge', title: 'On mime la météo !', student: 'Il pleut ! Il neige ! Il fait chaud !',
@@ -9552,7 +9555,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
             g3: ['Dans la cabane à histoires, Mamie Jo pose l’enveloppe trouvée au parc sur la table. « Samedi, toute la rue se retrouve sur la place pour la fête du quartier ! Mais rien n’est prêt : ni les invitations, ni les décorations. » Elle te tend un crayon.', 'Chaque année, le quartier organise une grande fête. Cette année, c’est Mamie Jo qui s’en occupe, et elle compte sur toi. Première mission : lire et préparer les invitations.'] } }),
         S('lire', 'questions', 'Lis l’invitation', 10, { core: true,
           texts: {
-            k: [{ text: 'La fête ! Samedi.', pic: { bg: 'place', items: [{ spec: 'ballon:rouge', x: 400, y: 200, w: 90 }, { spec: 'gateau', x: 480, y: 360, w: 110 }] }, qs: [{ q: 'C’est quoi ?', pics: ['gateau', 'livre:bleu', 'bottes:noir'], ans: 0 }] }],
+            k: [{ text: 'La fête ! Samedi.', pic: { bg: 'place', items: [{ spec: 'ballon:rouge', x: 400, y: 200, w: 90 }, { spec: 'gateau', x: 480, y: 360, w: 110 }] }, qs: [{ q: 'Qu’est-ce que c’est ?', pics: ['gateau', 'livre:bleu', 'bottes:noir'], ans: 0 }] }],
             g1: [{ text: 'Viens à la fête ! Samedi, sur la place.', qs: [{ q: 'Où est la fête ?', opts: ['sur la place', 'au marché', 'au parc'], ans: 0 }, { q: 'La fête est lundi.', kind: 'vf', ans: false }] }],
             g2: [{ title: 'Invitation', text: 'Bonjour les voisins ! Samedi, il y a une fête sur la place. Venez à quatre heures. Apportez un dessert ou des fleurs ! Mamie Jo', qs: [{ q: 'Quel jour est la fête ?', opts: ['samedi', 'dimanche', 'mercredi'], ans: 0 }, { q: 'À quelle heure faut-il venir ?', opts: ['à quatre heures', 'à deux heures', 'à huit heures'], ans: 0 }, { q: 'Touche la phrase qui dit quoi apporter.', kind: 'evidence', ev: 3 }] },
               { title: 'Invitation', text: 'Chers voisins, vous êtes invités à la fête du quartier ! Elle commence samedi à trois heures, sur la place. Apportez des chaises, s’il vous plaît. Mamie Jo', qs: [{ q: 'Qu’est-ce qu’il faut apporter ?', opts: ['des chaises', 'des gâteaux', 'des ballons'], ans: 0 }, { q: 'La fête est au parc.', kind: 'vf', ans: false }, { q: 'Touche la phrase qui dit quand commence la fête.', kind: 'evidence', ev: 1 }] }],
@@ -9687,7 +9690,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
         S('livre', 'create', 'Mon livre de la fête', 15, { core: true, kind: 'book', pages: 4, place: 'place', save: 'livre', titles: ['La fête du quartier', 'Une journée magique', 'Le grand gâteau', 'Mes amis du quartier'],
           subjects: ['self', 'ines', 'sami', 'lila', 'karim', 'paul', 'mamiejo', 'pompon', 'moustache', 'biscuit'],
           acts: [{ fr: 'écrit les invitations', with: 'invitation' }, { fr: 'décore la place', with: 'ballon:rouge', why: 'c’est la fête' }, { fr: 'apporte des fruits', with: 'pomme#5' }, { fr: 'danse', why: 'la musique est super' }, { fr: 'mange le gâteau', with: 'gateau', why: 'il est délicieux' }, { fr: 'porte une robe violette', with: 'robe:violet' }, { fr: 'trouve un cadeau', with: 'cadeau:bleu' }, { fr: 'saute de joie', why: 'c’est une belle journée' }, { fr: 'chante avec les voisins' }, { fr: 'lit une histoire', with: 'livre:jaune' }],
-          prompt: { k: 'Fais ton livre ! Choisis qui et quoi pour chaque page.', g1: 'Crée ton livre de la fête : une phrase par page.', g2: 'Crée ton livre de quatre pages. Pense à l’ordre de l’histoire !', g3: 'Écris ton histoire en quatre pages. Utilise d’abord, puis, ensuite, enfin.' },
+          prompt: { k: 'Fais ton livre ! Choisis qui et quoi pour chaque page.', g1: 'Crée ton livre de la fête : une phrase par page.', g2: 'Crée ton livre de quatre pages. Pense à l’ordre de l’histoire !', g3: 'Écris ton histoire en quatre pages. Utilise « d’abord », « puis », « ensuite » et « enfin ».' },
           tutor: { fr: 'Qu’est-ce qui se passe sur cette page ?', en: 'Every combination is a correct sentence that matches its picture. Unlocked stickers can be added. The book is saved to the bookshelf and can be reopened later.' } }),
         S('dessine', 'offscreen', 'Le livre en papier', 8, { icon: 'dessin', title: 'Fais ton livre en papier !', student: 'Dessine et écris.', tutor: { fr: 'Qu’est-ce que tu dessines sur cette page ?', en: 'Optional paper version of the same book.' } }),
         S('lis', 'speak', 'Lis ton livre', 8, { core: true, scene: { bg: 'cabane', people: [{ who: 'mamiejo', x: 650 }, { who: 'self', x: 330 }] }, frames: { all: 'Lis ton livre à Mamie Jo !' }, tutor: { fr: 'Lis-moi ton livre, page par page.', en: 'Open it from the bookshelf if you prefer the page-by-page view. Mark the reading.' } }),
@@ -9964,7 +9967,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
       short: ['warm', 'intro', 'commande', 'aide', 'fin'],
       extensions: [
         S('x-plus', 'pick', 'Encore des commandes', 8, { rounds: { all: [{ text: 'Je voudrais sept fraises, s’il vous plaît.', opts: ['fraise#7', 'fraise#6', 'pomme#7'], ans: 0 }, { text: 'Vous pouvez me donner trois baguettes ?', opts: ['baguette#3', 'baguette#2', 'fromage#3'], ans: 0 }] } }),
-        S('x-aide', 'offscreen', 'Qui a besoin d’aide ?', 8, { icon: 'jeu', title: 'Qui a besoin d’aide ?', student: 'Mime un problème. Ton tuteur te demande : Je peux t’aider ?', tutor: { fr: 'Oh ! Tu as un problème ? Je peux t’aider ?', en: 'Take turns miming a problem (can’t open, too heavy, lost something). The other offers help with « Je peux t’aider à… ? »', answers: ['Oui, tu peux m’aider à ouvrir la boîte ?'] } })
+        S('x-aide', 'offscreen', 'Qui a besoin d’aide ?', 8, { icon: 'jeu', title: 'Qui a besoin d’aide ?', student: 'Mime un problème. Ton tuteur te demande : « Je peux t’aider ? »', tutor: { fr: 'Oh ! Tu as un problème ? Je peux t’aider ?', en: 'Take turns miming a problem (can’t open, too heavy, lost something). The other offers help with « Je peux t’aider à… ? »', answers: ['Oui, tu peux m’aider à ouvrir la boîte ?'] } })
       ]
     },
 
@@ -10340,7 +10343,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
         tasks: [['act', 'Regarde la boîte comme la fille.', 'Regarde en haut, puis baisse les yeux vers la boîte.'],
           ['pick', 'Comment est la boîte ?', 'Elle est cassée.|Elle est bleue.|Elle est neuve.', 'Relis : « La boîte est… »'],
           ['pick', 'Qu’est-ce qui penche ?', 'la lampe|le bateau|le garçon', 'Relis : « La… penche. »'],
-          ['sound', 'plafond', 'plaf__d', 'on|ou|oi', 'Les lettres on font « on ». Le d est muet.']] },
+          ['sound', 'plafond', 'plaf__d', 'on|ou|oi', 'Les lettres o et n font le son « on ». Le d est muet.']] },
       g2: { lines: ['La fille regarde la boîte.', 'Un coin de la boîte est écrasé.', 'La lampe penche, alors la lumière va au plafond.', 'La fille cherche quelque chose de plat.'],
         tasks: [['act', 'Suis le regard de la fille.', 'Regarde en haut, puis baisse les yeux vers la boîte.'],
           ['sound', 'coin', 'c__', 'oin|ou|on', 'Dans coin, les trois lettres o-i-n forment un seul groupe à entendre. Redis « un coin ».'],

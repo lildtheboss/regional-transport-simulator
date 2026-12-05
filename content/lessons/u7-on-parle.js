@@ -257,7 +257,7 @@
       short: ['warm', 'intro', 'commande', 'aide', 'fin'],
       extensions: [
         S('x-plus', 'pick', 'Encore des commandes', 8, { rounds: { all: [{ text: 'Je voudrais sept fraises, s’il vous plaît.', opts: ['fraise#7', 'fraise#6', 'pomme#7'], ans: 0 }, { text: 'Vous pouvez me donner trois baguettes ?', opts: ['baguette#3', 'baguette#2', 'fromage#3'], ans: 0 }] } }),
-        S('x-aide', 'offscreen', 'Qui a besoin d’aide ?', 8, { icon: 'jeu', title: 'Qui a besoin d’aide ?', student: 'Mime un problème. Ton tuteur te demande : Je peux t’aider ?', tutor: { fr: 'Oh ! Tu as un problème ? Je peux t’aider ?', en: 'Take turns miming a problem (can’t open, too heavy, lost something). The other offers help with « Je peux t’aider à… ? »', answers: ['Oui, tu peux m’aider à ouvrir la boîte ?'] } })
+        S('x-aide', 'offscreen', 'Qui a besoin d’aide ?', 8, { icon: 'jeu', title: 'Qui a besoin d’aide ?', student: 'Mime un problème. Ton tuteur te demande : « Je peux t’aider ? »', tutor: { fr: 'Oh ! Tu as un problème ? Je peux t’aider ?', en: 'Take turns miming a problem (can’t open, too heavy, lost something). The other offers help with « Je peux t’aider à… ? »', answers: ['Oui, tu peux m’aider à ouvrir la boîte ?'] } })
       ]
     },
 

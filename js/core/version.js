@@ -4,9 +4,12 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.1.3';
+  ARA.VERSION = '2.1.4';
   ARA.RELEASED = '2026-12-04';
   ARA.CHANGELOG = [
+    { v: '2.1.4', date: '2026-12-05',
+      fr: ['Encore des phrases corrigées.'],
+      en: ['Second French check with LanguageTool (open-source grammar checker) over every screen and 12,000 generated questions. Fixed: a changed colour in a true-or-false sentence now agrees with its noun (« une enveloppe noire », « des bottes blanches »); « aujourd » (from « aujourd’hui ») is no longer offered as a word of the text; « C’est quoi ? » → « Qu’est-ce que c’est ? »; « Comment savoir quoi porter ? » → « Qu’est-ce que je vais porter ? »; « Les lettres on font « on » » → « Les lettres o et n font le son « on » »; missing « » around « Je peux t’aider ? »; « Utilise « d’abord », « puis », « ensuite » et « enfin » »; « Madame… ! »; « sous ce qui sert à s’asseoir ».'] },
     { v: '2.1.3', date: '2026-12-05',
       fr: ['Des phrases encore plus justes.'],
       en: ['French check of every screen (all 24 lessons × 4 reading levels × 3 fresh draws) and of 12,000 generated reading questions. Fixed: « Les bottes est… » → « Les bottes sont… »; « Où est les gants ? » → « Où sont les gants ? »; « « Les », c’est les bottes » → « ce sont »; a true-or-false item that turned « dans le noir » into « dans le orange »; ★ word cards now say « bottes », « gants », « lunettes de soleil » (never « botte »); animals are no longer « taken » (« Quelle poule faut-il prendre ? »); « sortir se promener » → « se promener »; a lemon is no longer offered as a « légume ».',

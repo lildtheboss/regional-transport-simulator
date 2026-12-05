@@ -413,7 +413,7 @@
       add(r, { q: 'Qui est dans le texte ?', pics: a.list, ans: a.ans, words: [], ev: [t.si] }); return true;
     };
     const spotQ = (r) => {   // always possible: which word is written in the text
-      const cand = flat.filter(t => t.w.length >= 4); const t = cand.length ? rng.pick(cand) : flat[0]; if (!t) return false;
+      const cand = flat.filter(t => t.w.length >= 4 && !/['’]/.test(sents[t.si].charAt(t.i + t.w.length)) && !/['’]/.test(sents[t.si].charAt(t.i - 1))); const t = cand.length ? rng.pick(cand) : flat[0]; if (!t) return false;
       const not = rng.shuffle(['maison', 'jardin', 'soleil', 'école', 'bateau', 'dragon', 'lundi', 'fenêtre', 'musique', 'valise'].filter(w => !inText[w] && Math.abs(w.length - t.w.length) <= 4))[0] || 'dragon';
       const a = shuffleAns(rng, [t.low, not]);
       add(r, { q: 'Quel mot est écrit dans le texte ?', opts: a.list, ans: a.ans, words: [], ev: [t.si] }); return true;
@@ -450,8 +450,8 @@
       const decl = sents.map((s2, si) => si).filter(si => /\.$/.test(sents[si].trim()) && all[si].length >= 3 && !/[«»]/.test(sents[si]));
       const opts2 = [];
       decl.forEach(si => all[si].forEach(t => {
-        const prev = (all[si][all[si].indexOf(t) - 1] || {}).low || '';
-        if (X.cols[t.low] && !/^(le|la|les|l'|un|une|du|des|au)$/.test(prev)) { const f = X.cols[t.low][0]; const alt = rng.shuffle(Object.keys(ARA.lex.colors).filter(c => (ARA.lex.colors[c].tier || 0) === 0 && c !== f.id).map(c => ARA.lex.colors[c][f.k]).filter(w => !inText[lowN(w)]))[0]; if (alt) opts2.push({ si, t, alt }); }
+        const prev = (all[si][all[si].indexOf(t) - 1] || {}).low || '', pn = X.nouns[prev];
+        if (X.cols[t.low] && pn && ARA.lex.nouns[pn.id]) { const nn = ARA.lex.nouns[pn.id], f = { id: X.cols[t.low][0].id, k: (nn.g === 'f' ? 'f' : 'm') + (pn.pl || nn.plOnly || nn.pair ? 'p' : '') }; const alt = rng.shuffle(Object.keys(ARA.lex.colors).filter(c => (ARA.lex.colors[c].tier || 0) === 0 && c !== f.id).map(c => ARA.lex.colors[c][f.k]).filter(w => !inText[lowN(w)]))[0]; if (alt) opts2.push({ si, t, alt }); }
         else if (NUMW.indexOf(t.low) >= 0) { const alt = rng.shuffle(NUMW.filter(w => !inText[w]))[0]; if (alt) opts2.push({ si, t, alt }); }
       }));
       if (!opts2.length) return false;
@@ -489,7 +489,7 @@
     if (rung === 1) return { q: 'Où faut-il chercher ?', a: P(a[0]), b: P(flip), en: 'A phrase. Hide a flashcard there first; the child reads and looks in that place.' };
     if (rung === 2) return { q: 'Où faut-il chercher ?', a: 'Regarde ' + P(a[0]) + '.', b: 'Regarde ' + P(flip) + '.', en: 'The child reads the note and looks there for real. Then change one word and see whether they change where they look.' };
     if (rung === 3) return { q: 'Que faut-il faire ?', a: 'Prends une carte. Pose-la ' + P(a[0]) + '.', b: 'Prends une carte. Pose-la ' + P(flip) + '.', en: 'Two linked sentences: « la » is the card. The child does both actions.' };
-    return { q: 'Où est la surprise ?', a: 'La surprise n’est pas sur la table. Elle est sous l’objet où l’on s’assoit.', b: 'La surprise n’est pas sous la chaise. Elle est sur l’objet où l’on mange.', en: 'An inference: « where you sit » = the chair (then « where you eat » = the table). Ask which words helped.' };
+    return { q: 'Où est la surprise ?', a: 'La surprise n’est pas sur la table. Elle est sous ce qui sert à s’asseoir.', b: 'La surprise n’est pas sous la chaise. Elle est sur l’objet où l’on mange.', en: 'An inference: « where you sit » = the chair (then « where you eat » = the table). Ask which words helped.' };
   };
 
   // ---------- weave reading into every lesson (called by curriculum.addUnit) ----------

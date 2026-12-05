@@ -693,6 +693,17 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
     if (r === 0 && /^(botte|gant|lunette|chaussette|chaussure|sandale)$/.test(ch.text)) flag('a pair named in the singular', ch.text); } });
   CUR.lessons.forEach(l => (l.steps || []).forEach(s => { if (s.type === 'story' && s.cap) Object.keys(s.cap).forEach(g => (s.cap[g] || []).forEach((t, vi) => { for (let k = 0; k < 4; k++) (RDg.storyQs(t, 2, U.rng(k + vi * 9 + 1), null) || []).forEach(scanCh); })); }));
   ok(RDg.storyQs('Le bateau est dans le noir. La voile reste noire.', 2, U.rng(5), null).every(q => !/dans le (?!noir)/.test(q.frame || '')), 'vrai ou faux never swaps « noir » in « dans le noir » (a noun, not a colour)');
+  { // vrai ou faux: a changed colour agrees with its noun; half of an elided word is never offered
+    let badC = 0, badA = 0;
+    for (let i = 0; i < 400; i++) {
+      const q = RDg.storyQs('Il y a trois bottes rouges et une robe verte. Le chat est noir.', 2, U.rng(i + 1), null)[0];
+      if (q && q.vf && /bottes (rouge|bleu|vert|noir|blanc|gris|jaune)\b(?!s)|robe (bleu|vert|noir|blanc|gris)\b(?!e)/.test(q.frame)) badC++;
+      const s = RDg.storyQs('Aujourd’hui, le refuge ouvre ses portes.', 0, U.rng(i + 1), null)[0];
+      if (s && (s.opts || []).some(o => /^aujourd$/i.test(o))) badA++;
+    }
+    ok(badC === 0, 'a colour changed in a true-or-false sentence agrees with its noun (' + badC + ' bad)');
+    ok(badA === 0, '« aujourd » (from « aujourd’hui ») is never offered as a word of the text (' + badA + ' bad)');
+  }
   Object.keys(bad).forEach(k => ok(false, k + ': ' + bad[k].length + ' sentences, e.g. « ' + bad[k][0] + ' »'));
   ok(ng === 9000, ng + ' generated challenges checked for French grammar');
 }
