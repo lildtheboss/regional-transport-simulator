@@ -4,9 +4,17 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.1.4';
-  ARA.RELEASED = '2026-12-04';
+  ARA.VERSION = '2.2.0';
+  ARA.RELEASED = '2026-12-05';
   ARA.CHANGELOG = [
+    { v: '2.2.0', date: '2026-12-05',
+      fr: ['Nouveau : « Le spectacle du quartier » ! Aide Lina à tout préparer avec les maths.', 'Une mauvaise réponse te donne un indice.'],
+      en: ['New lesson in La cabane à histoires: « Le spectacle du quartier » (unit 8, lesson 3). The neighbourhood puts on a show and the child helps Lina get it ready. Each activity fixes one piece of the problem: seats, decor, ribbon, tarts. The exit ticket is a fresh problem of the same kind, done alone.',
+           'Math at the child’s number range (Tutor › Levels › Number range), separate from the reading level: K, one star per chair and how many are missing, then shapes for the decor · Grade 1, chairs arrive (make ten), then shapes by sides and corners · Grade 2, the missing length of ribbon with jumps on a ruler, then tarts in equal parts · Grade 3, rows of chairs (arrays), then « is an eighth bigger than a quarter? ».',
+           'The child can work on the picture (place stars, move chairs into the row of ten, jump along the ruler, add or circle rows, lift out a part of each tart). Each wrong answer gets a hint aimed at that mistake, for example « Oui, il manque 6 places. Entoure une rangée de 6 chaises. Combien de rangées comme celle-là faut-il ajouter ? ». A right answer changes the scene. From Grade 1 the child then picks how they know; any sound strategy is accepted, and the tutor can accept a spoken explanation.',
+           'After a miss, a fresh problem of the same kind follows, so the last success is independent. Only first attempts are recorded. A missed problem comes back later as a « Rappel » with new numbers.',
+           'Reading in the same lesson, by level: K two sentences with picture answers and the letter l · Grade 1 two instructions to follow · Grade 2 who « elle » and « la » stand for · Grade 3 cause, evidence and a better solution. Wrong answers now show a hint about where to look.',
+           'Tutor view: the Maryland standard for each problem (K.CC, 1.OA, 2.MD, 3.OA, 3.NF…), the answer, the hint for each wrong choice, « New example » and « Accept the spoken explanation ». Word cards for math words (il en manque, en tout, une rangée, des parts égales, côte à côte…).'] },
     { v: '2.1.4', date: '2026-12-05',
       fr: ['Encore des phrases corrigées.'],
       en: ['Second French check with LanguageTool (open-source grammar checker) over every screen and 12,000 generated questions. Fixed: a changed colour in a true-or-false sentence now agrees with its noun (« une enveloppe noire », « des bottes blanches »); « aujourd » (from « aujourd’hui ») is no longer offered as a word of the text; « C’est quoi ? » → « Qu’est-ce que c’est ? »; « Comment savoir quoi porter ? » → « Qu’est-ce que je vais porter ? »; « Les lettres on font « on » » → « Les lettres o et n font le son « on » »; missing « » around « Je peux t’aider ? »; « Utilise « d’abord », « puis », « ensuite » et « enfin » »; « Madame… ! »; « sous ce qui sert à s’asseoir ».'] },

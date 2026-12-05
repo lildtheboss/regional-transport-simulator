@@ -9,6 +9,7 @@
     ines: { name: 'Inès', role: 'une amie', skin: '#d9a07a', hair: 'hijab', hairColor: '#ff7eb9', outfit: ['pull:jaune', 'pantalon:bleu', 'chaussures:blanc'] },
     sami: { name: 'Sami', role: 'un ami', skin: '#a8683f', hair: 'curly', hairColor: '#3b2416', outfit: ['tshirt:orange', 'short:bleu', 'chaussures:rouge'] },
     paul: { name: 'Monsieur Paul', role: 'le parc', skin: '#4a2c1a', hair: 'bald', hairColor: '#d5d5d5', beard: '#e0e0e0', outfit: ['chemise:vert_fonce', 'pantalon:marron', 'bottes:marron'] },
+    lina: { name: 'Lina', role: 'le spectacle du quartier', skin: '#8d5a3b', hair: 'braids', hairColor: '#1b1b1b', outfit: ['tshirt:jaune', 'jupe:bleu', 'chaussures:rouge'] },
     mamiejo: { name: 'Mamie Jo', role: 'la cabane à histoires', skin: '#f3d3bd', hair: 'bob', hairColor: '#cfd3d6', glasses: '#1f5fd6', pose: 'seated', outfit: ['pull:rose', 'pantalon:violet', 'chaussures:bleu'] }
   };
   // Recurring animal friends (the same rabbit returns across units)

@@ -4,7 +4,7 @@
   const ARA = root.ARA;
   const U = ARA.util, ST = ARA.store, CUR = ARA.curriculum, FR = ARA.fr, W = ARA.widgets, A = ARA.art, L = ARA.lex;
   const UI = ARA.ui;
-  const PURPOSE = { discover: 'Discover & sort', task: 'Use language to do a task', read: 'Read to solve a problem', create: 'Create or explain' };
+  const PURPOSE = { discover: 'Discover & sort', task: 'Use language to do a task', read: 'Read to solve a problem', create: 'Create or explain', math: 'Math in the neighbourhood' };
   UI.PURPOSE = PURPOSE;
 
   const seg = (name, vals, cur, labels) => `<div class="seg wide" data-set="${name}">${vals.map((v, i) => `<button class="${String(v) === String(cur) ? 'on' : ''}" data-v="${v}">${U.esc(labels ? labels[i] : v)}</button>`).join('')}</div>`;

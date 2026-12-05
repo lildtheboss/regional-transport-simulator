@@ -1058,6 +1058,45 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 .cmap { width: 100%; border-collapse: collapse; font-size: .9em; } .cmap td, .cmap th { padding: 4px 6px; text-align: left; vertical-align: top; border-bottom: 1px solid #e3e3e3; }
 .trad-btn { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; display: flex; }
 
+/* ---------- MATH in the neighbourhood (js/activities/math.js) ---------- */
+.math { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.math > .round-dots { grid-column: 1 / -1; }
+.m-stage { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.m-pic { width: 100%; height: auto; max-height: 58vh; border-radius: 16px; border: 3px solid var(--ink, #2d2a32); background: #fff8ec; touch-action: manipulation; }
+.m-hit { cursor: pointer; }
+.m-new { animation: m-pop .5s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes m-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+.m-num { font: 700 26px Andika, sans-serif; fill: #2d2a32; }
+.m-lab { font-size: 22px; fill: #fff; paint-order: stroke; stroke: #2d2a32; stroke-width: 4px; }
+.m-jump { fill: #1f5fd6; font-size: 24px; }
+.m-q { font: 700 64px Andika, sans-serif; fill: #ffe680; }
+.m-tools { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.m-tools .chip { font-size: 1.25em; min-width: 64px; min-height: 52px; font-weight: 700; }
+.m-talk { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.m-intro, .m-cons { font-size: 1.3em; line-height: 1.45; margin: 0; }
+.m-cons { background: #e8f7e8; border-radius: 14px; padding: 10px 14px; border: 2px solid var(--green, #43a047); }
+.m-again { margin: 0; font-weight: 700; color: var(--pink, #e05a7a); }
+.math .q { font-size: 1.35em; font-weight: 700; margin: 0; }
+.m-hint { margin: 0; background: #fff4c2; border: 2px solid #ffb300; border-radius: 14px; padding: 10px 14px; font-size: 1.15em; line-height: 1.45; }
+.m-say { margin: 0; font-weight: 700; }
+.m-next { align-self: center; min-width: 200px; }
+.math .opts .opt { min-height: 64px; font-size: 1.25em; }
+.m-opt { width: 100%; height: auto; max-height: 150px; border: 0; background: transparent; }
+.m-done { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.m-done .m-pic { max-width: 760px; }
+.m-tutor ul { margin: 4px 0 8px 18px; padding: 0; }
+@media (max-width: 820px), (orientation: portrait) {
+  .math { grid-template-columns: 1fr; }
+  .m-pic { max-height: 34vh; }
+}
+@media (max-width: 520px) {
+  .m-intro, .m-cons { font-size: 1.15em; }
+  .math .opts { grid-template-columns: repeat(2, 1fr); }
+  .math .opts .opt { min-height: 72px; }
+}
+.m-tiles.long .opts { grid-template-columns: 1fr; }
+.m-tiles.long .opt { min-height: 56px; font-size: 1.15em; text-align: left; justify-content: flex-start; padding: 8px 16px; }
+
 </style>
 </head>
 <body>
@@ -1135,9 +1174,17 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.1.4';
-  ARA.RELEASED = '2026-12-04';
+  ARA.VERSION = '2.2.0';
+  ARA.RELEASED = '2026-12-05';
   ARA.CHANGELOG = [
+    { v: '2.2.0', date: '2026-12-05',
+      fr: ['Nouveau : « Le spectacle du quartier » ! Aide Lina à tout préparer avec les maths.', 'Une mauvaise réponse te donne un indice.'],
+      en: ['New lesson in La cabane à histoires: « Le spectacle du quartier » (unit 8, lesson 3). The neighbourhood puts on a show and the child helps Lina get it ready. Each activity fixes one piece of the problem: seats, decor, ribbon, tarts. The exit ticket is a fresh problem of the same kind, done alone.',
+           'Math at the child’s number range (Tutor › Levels › Number range), separate from the reading level: K, one star per chair and how many are missing, then shapes for the decor · Grade 1, chairs arrive (make ten), then shapes by sides and corners · Grade 2, the missing length of ribbon with jumps on a ruler, then tarts in equal parts · Grade 3, rows of chairs (arrays), then « is an eighth bigger than a quarter? ».',
+           'The child can work on the picture (place stars, move chairs into the row of ten, jump along the ruler, add or circle rows, lift out a part of each tart). Each wrong answer gets a hint aimed at that mistake, for example « Oui, il manque 6 places. Entoure une rangée de 6 chaises. Combien de rangées comme celle-là faut-il ajouter ? ». A right answer changes the scene. From Grade 1 the child then picks how they know; any sound strategy is accepted, and the tutor can accept a spoken explanation.',
+           'After a miss, a fresh problem of the same kind follows, so the last success is independent. Only first attempts are recorded. A missed problem comes back later as a « Rappel » with new numbers.',
+           'Reading in the same lesson, by level: K two sentences with picture answers and the letter l · Grade 1 two instructions to follow · Grade 2 who « elle » and « la » stand for · Grade 3 cause, evidence and a better solution. Wrong answers now show a hint about where to look.',
+           'Tutor view: the Maryland standard for each problem (K.CC, 1.OA, 2.MD, 3.OA, 3.NF…), the answer, the hint for each wrong choice, « New example » and « Accept the spoken explanation ». Word cards for math words (il en manque, en tout, une rangée, des parts égales, côte à côte…).'] },
     { v: '2.1.4', date: '2026-12-05',
       fr: ['Encore des phrases corrigées.'],
       en: ['Second French check with LanguageTool (open-source grammar checker) over every screen and 12,000 generated questions. Fixed: a changed colour in a true-or-false sentence now agrees with its noun (« une enveloppe noire », « des bottes blanches »); « aujourd » (from « aujourd’hui ») is no longer offered as a word of the text; « C’est quoi ? » → « Qu’est-ce que c’est ? »; « Comment savoir quoi porter ? » → « Qu’est-ce que je vais porter ? »; « Les lettres on font « on » » → « Les lettres o et n font le son « on » »; missing « » around « Je peux t’aider ? »; « Utilise « d’abord », « puis », « ensuite » et « enfin » »; « Madame… ! »; « sous ce qui sert à s’asseoir ».'] },
@@ -1514,6 +1561,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     ines: { name: 'Inès', role: 'une amie', skin: '#d9a07a', hair: 'hijab', hairColor: '#ff7eb9', outfit: ['pull:jaune', 'pantalon:bleu', 'chaussures:blanc'] },
     sami: { name: 'Sami', role: 'un ami', skin: '#a8683f', hair: 'curly', hairColor: '#3b2416', outfit: ['tshirt:orange', 'short:bleu', 'chaussures:rouge'] },
     paul: { name: 'Monsieur Paul', role: 'le parc', skin: '#4a2c1a', hair: 'bald', hairColor: '#d5d5d5', beard: '#e0e0e0', outfit: ['chemise:vert_fonce', 'pantalon:marron', 'bottes:marron'] },
+    lina: { name: 'Lina', role: 'le spectacle du quartier', skin: '#8d5a3b', hair: 'braids', hairColor: '#1b1b1b', outfit: ['tshirt:jaune', 'jupe:bleu', 'chaussures:rouge'] },
     mamiejo: { name: 'Mamie Jo', role: 'la cabane à histoires', skin: '#f3d3bd', hair: 'bob', hairColor: '#cfd3d6', glasses: '#1f5fd6', pose: 'seated', outfit: ['pull:rose', 'pantalon:violet', 'chaussures:bleu'] }
   };
   // Recurring animal friends (the same rabbit returns across units)
@@ -2965,6 +3013,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     ['il y a', 'there is / there are'], ['il n\' y a pas', 'there is no'], ['y a-t-il', 'is there / are there'],
     ['qu\' est-ce que', 'what'], ['qu\' est-ce qu\'', 'what'], ['qu\' est-ce qui', 'what'], ['est-ce que', '(this makes it a question)'], ['est-ce qu\'', '(this makes it a question)'],
     ['qui suis-je', 'who am I?'], ['c\' est', 'it is / this is'], ['s\' il te plaît', 'please'], ['s\' il vous plaît', 'please'],
+    ['côte à côte', 'side by side'], ['manque-t-il', 'is missing? (how many are missing)'], ['il en manque', 'some are missing'], ['il en reste', 'there are some left'], ['en tout', 'in all'], ['des parts égales', 'equal parts'], ['parts égales', 'equal parts'], ['a-t-elle raison', 'is she right?'], ['a raison', 'is right'], ['comme celle-là', 'like that one'], ['plus on', 'the more we'],
     ['à côté de', 'next to'], ['à côté d\'', 'next to'], ['à côté du', 'next to the'], ['en face de', 'opposite'], ['au revoir', 'goodbye'],
     ['parce que', 'because'], ['parce qu\'', 'because'], ['d\' abord', 'first'], ['tout à coup', 'suddenly'], ['tout de suite', 'right away'],
     ['il pleut', 'it is raining'], ['il neige', 'it is snowing'], ['quel temps fait-il', 'what is the weather like?'],
@@ -3061,6 +3110,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
       if (l === 'portes' && DET.test(prev)) return 'doors';
       return verbEn(l, flat, k) || FIX[l];
     }
+    if (/^rangées?$/.test(l) && (/^\d+$/.test(prev) || (prev === 'a' && prev2 === 'y') || /^(une|la|les|des|de|d'|deux|trois|quatre|cinq|six|seule|chaque|cette)$/.test(prev))) return l === 'rangée' ? 'row' : 'rows';   // « une rangée de chaises » (« la chambre est rangée » = tidy)
     if (l === 'fait' && prev === 'il') return 'it is (weather)';
     if (l === 'va' && autoV[next] && Object.keys(autoV[next]).some(inf => autoV[next][inf].tags.infinitive)) return 'is going to';
     const K = ARA.glossKids || {}; if (K[l]) return K[l];
@@ -4970,6 +5020,247 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
+<script>/* js/engine/math.js */
+/* MATH IN THE NEIGHBOURHOOD — problem generators for the math activity (js/activities/math.js).
+   Each problem is a small story moment in French: a picture the child can work on (stars on chairs, a row of ten
+   seats, a ribbon ruler, rows of chairs, tarts cut in parts, shapes), a question, and answer tiles. Every wrong tile
+   carries a hint aimed at the mistake that leads to it (counting every chair instead of the empty ones, adding the two
+   lengths, counting places instead of rows, « 8 is bigger than 4 so an eighth is bigger »…). After a right answer the
+   scene changes (the missing stars arrive, the audience sits down, the ribbon is long enough) and, from Grade 1, the
+   child picks how they know (any sound strategy is accepted).
+   The math level comes from the child's number range (Tutor › Levels › Number range), not from the reading level:
+   up to 10 → K, 20 → Grade 1, 50 → Grade 2, 100 → Grade 3. « Simpler version » goes one level down.
+   Standards (Maryland College and Career Ready Standards, used by PGCPS) are shown to the tutor only. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA = root.ARA || {};
+  const MA = ARA.math = {};
+
+  MA.level = (numMax) => numMax <= 10 ? 0 : numMax <= 31 ? 1 : numMax <= 50 ? 2 : 3;
+  const pl = (n, sg, plu) => n === 1 ? 'une ' + sg : n + ' ' + plu;      // only feminine nouns here (chaise, étoile)
+  // distinct options, the right one first in the list given; shuffled by the caller's rng
+  const uniq = (opts) => { const seen = {}; return opts.filter(o => o && !seen[o.t] && (seen[o.t] = 1)); };
+  const mix = (rng, opts) => rng.shuffle(uniq(opts));
+
+  /* ---------------- K · « Une étoile sur chaque chaise » (K.CC.B.4, K.CC.C.6, K.OA.A.1) ---------------- */
+  MA.etoiles = function (rng, o) {
+    const max = Math.max(4, Math.min(6, o.numMax || 6));
+    const c = rng.int(3, max), s = rng.int(Math.max(1, c - 3), c - 1), d = c - s;
+    const wrong = [
+      { t: String(c), hint: 'Tu as compté toutes les chaises. Compte seulement les chaises sans étoile.' },
+      { t: String(s), hint: 'Ça, ce sont les étoiles qu’on a déjà. Combien de chaises n’ont pas d’étoile ?' },
+      { t: String(d + 1), hint: 'Pose une étoile sur chaque chaise. Puis compte les chaises vides avec ton doigt.' }
+    ];
+    return {
+      kind: 'etoiles', lv: 0, std: 'K.CC.B.4 · K.CC.C.6 · K.OA.A.1',
+      intro: 'Il y a ' + pl(c, 'chaise', 'chaises') + ' pour le spectacle. Il y a ' + pl(s, 'étoile', 'étoiles') + '.',
+      q: 'Pose une étoile sur chaque chaise. Combien d’étoiles manque-t-il ?',
+      pic: { type: 'stars', chairs: c, stars: s }, manip: 'Touche une chaise : une étoile se pose dessus.',
+      opts: mix(rng, [{ t: String(d), ok: true }].concat(wrong)),
+      cons: 'Lina apporte ' + pl(d, 'étoile', 'étoiles') + '. Maintenant, chaque chaise a son étoile !',
+      say: ['Il manque ' + pl(d, 'étoile', 'étoiles') + '.', 'Il y a ' + c + ' chaises et ' + pl(s, 'étoile', 'étoiles') + '.'],
+      words: ['chaque', 'il manque'],
+      en: c + ' chairs, ' + s + ' stars: how many stars are missing? (' + d + ') One star per chair (one-to-one), then count the empty chairs. Ask: « Montre-moi une chaise sans étoile. »'
+    };
+  };
+
+  /* ---------------- K / Gr 1 · Les formes du décor (K.G.A.2, 1.G.A.1) ---------------- */
+  const SHAPES = {
+    triangle: { name: 'un triangle', sides: 3, use: 'la voile du bateau' },
+    carre: { name: 'un carré', sides: 4, use: 'une fenêtre du décor' },
+    cercle: { name: 'un cercle', sides: 0, use: 'la lune' },
+    rectangle: { name: 'un rectangle', sides: 4, use: 'la porte du décor' }
+  };
+  MA.formes = function (rng, o) {
+    const lv = o.lv || 0;
+    if (lv === 0) {
+      const t = rng.pick(['triangle', 'cercle', 'carre']), others = ['triangle', 'cercle', 'carre'].filter(x => x !== t);
+      const H = { triangle: 'Un triangle a 3 côtés. Compte les côtés avec ton doigt.', cercle: 'Un cercle est tout rond. Il n’a pas de coins.', carre: 'Un carré a 4 côtés. Compte les côtés avec ton doigt.' };
+      return {
+        kind: 'formes', lv: 0, std: 'K.G.A.2',
+        intro: 'Lina prépare le décor. Elle cherche ' + SHAPES[t].name + ' pour faire ' + SHAPES[t].use + '.',
+        q: 'Touche ' + SHAPES[t].name + '.', pic: { type: 'shapes', target: t },
+        opts: mix(rng, [{ shape: t, t: SHAPES[t].name, ok: true }].concat(others.map(x => ({ shape: x, t: SHAPES[x].name, hint: 'Ça, c’est ' + SHAPES[x].name + '. ' + H[t] })))),
+        pics: true,
+        cons: 'Lina colle ' + SHAPES[t].name + ' : voilà ' + SHAPES[t].use + ' !',
+        say: ['C’est ' + SHAPES[t].name + '.'], words: ['un triangle', 'un cercle', 'un carré'],
+        en: 'Name the shape (' + t + '). Then find one in the room together.'
+      };
+    }
+    const asks = [
+      { t: 'triangle', q: 'Lina cherche une forme avec 3 côtés et 3 coins. Laquelle ?' },
+      { t: 'carre', q: 'Lina cherche une forme avec 4 côtés de la même longueur. Laquelle ?' },
+      { t: 'cercle', q: 'Lina cherche une forme sans côtés et sans coins. Laquelle ?' },
+      { t: 'rectangle', q: 'Lina cherche une forme avec 4 côtés : 2 longs et 2 courts. Laquelle ?' }
+    ];
+    const a = rng.pick(asks);
+    const H = {
+      triangle: 'Le triangle a 3 côtés. Relis : combien de côtés faut-il ?',
+      carre: 'Le carré a 4 côtés pareils. Relis la question.',
+      cercle: 'Le cercle n’a pas de coins. Relis la question.',
+      rectangle: a.t === 'carre' ? 'Le rectangle a 4 côtés, mais 2 sont longs et 2 sont courts. Ils ne sont pas tous pareils.' : 'Le rectangle a 4 côtés : 2 longs et 2 courts. Relis la question.'
+    };
+    if (a.t === 'rectangle') H.carre = 'Le carré a 4 côtés, mais ils ont tous la même longueur.';
+    return {
+      kind: 'formes', lv: 1, std: '1.G.A.1',
+      intro: 'Lina fabrique le décor du spectacle.', q: a.q, pic: { type: 'shapes', target: a.t },
+      opts: mix(rng, Object.keys(SHAPES).map(x => x === a.t ? { shape: x, t: SHAPES[x].name, ok: true } : { shape: x, t: SHAPES[x].name, hint: H[x] })), pics: true,
+      cons: 'Lina découpe ' + SHAPES[a.t].name + ' pour faire ' + SHAPES[a.t].use + '.',
+      explain: { q: 'Comment le sais-tu ?', opts: mix(rng, [
+        { t: a.t === 'cercle' ? 'Il est tout rond.' : 'J’ai compté les côtés.', ok: true },
+        a.t === 'cercle' ? { t: 'J’ai compté les coins : il n’y en a pas.', ok: true } : { t: 'J’ai compté les coins.', ok: true },
+        { t: 'C’est la forme la plus grande.', hint: 'La taille ne change pas le nom d’une forme. Compte les côtés et les coins.' }]) },
+      say: ['C’est ' + SHAPES[a.t].name + '.'], words: ['un côté', 'un coin'],
+      en: 'Defining attributes (sides, corners, equal sides), not size or colour. Ask: « Combien de côtés ? Combien de coins ? »'
+    };
+  };
+
+  /* ---------------- Gr 1 · « On apporte des chaises » : faire 10 (1.OA.A.1, 1.OA.C.6) ---------------- */
+  MA.chaises = function (rng, o) {
+    const small = (o.numMax || 20) < 20;
+    const a = small ? rng.int(3, 6) : rng.int(6, 9), b = small ? rng.int(1, 10 - a) : rng.int(11 - a, 9), n = a + b;
+    const fill = 10 - a, rest = b - fill;
+    const tenHint = small ? 'Mets les nouvelles chaises dans les places vides, une par une. Puis compte toutes les chaises.'
+      : 'Remplis d’abord la rangée de 10 : ' + a + ' et ' + fill + ', ça fait 10. Il reste ' + pl(rest, 'chaise', 'chaises') + ' à placer.';
+    const wrong = [
+      { t: String(n - 1), hint: tenHint }, { t: String(n + 1), hint: tenHint },
+      { t: String(Math.abs(a - b) || n + 2), hint: 'On apporte des chaises : il y en a plus qu’avant, pas moins.' }
+    ];
+    return {
+      kind: 'chaises', lv: 1, std: '1.OA.A.1 · 1.OA.C.6',
+      intro: 'Il y a ' + a + ' chaises. On en apporte ' + b + '.', q: 'Combien y en a-t-il maintenant ?',
+      pic: { type: 'tenframe', have: a, add: b }, manip: 'Touche une nouvelle chaise : elle va dans une place vide.',
+      opts: mix(rng, [{ t: String(n), ok: true }].concat(wrong)),
+      cons: 'Les ' + n + ' spectateurs arrivent et s’assoient. Toutes les chaises sont prises !',
+      explain: small ? null : { q: 'Comment as-tu trouvé ?', opts: mix(rng, [
+        { t: a + ' + ' + fill + ' = 10, puis 10 + ' + rest + ' = ' + n + '.', ok: true },
+        { t: 'J’ai compté à partir de ' + a + '.', ok: true },
+        { t: Math.max(a, b) + ' − ' + Math.min(a, b) + ' = ' + Math.abs(a - b) + '.', hint: 'On apporte des chaises : on ajoute. Fais d’abord 10, puis ajoute ce qui reste.' }]) },
+      say: ['Il y a ' + n + ' chaises maintenant.', a + ' + ' + b + ' = ' + n + '.'], words: ['maintenant', 'en tout', 'une rangée de dix'],
+      en: a + ' chairs, ' + b + ' more arrive: how many now? (' + n + '). Make ten first: ' + a + ' + ' + fill + ' = 10, then 10 + ' + rest + '. Ask: « Combien de places vides dans la rangée de 10 ? »'
+    };
+  };
+
+  /* ---------------- Gr 2 · Le ruban (2.MD.B.5, 2.MD.B.6, 2.NBT.B.5) ---------------- */
+  MA.ruban = function (rng, o) {
+    const top = Math.min(90, Math.floor((o.numMax || 100) / 10) * 10);
+    const N = rng.int(4, Math.max(4, top / 10)) * 10;
+    let d = rng.int(12, Math.min(38, N - 2)); if (d % 10 === 0) d += 2;
+    const h = N - d, up = Math.ceil(h / 10) * 10;
+    const wrong = [
+      { t: (N + h) + ' cm', hint: 'Tu as ajouté les deux longueurs. Lina a déjà ' + h + ' cm : il lui faut seulement ce qui manque pour aller jusqu’à ' + N + ' cm.' },
+      { t: (d + 10) + ' cm', hint: 'Fais des bonds sur la règle : de ' + h + ' à ' + up + ', puis de ' + up + ' à ' + N + '. Combien en tout ?' },
+      { t: (d - 10 > 0 ? d - 10 : d + 1) + ' cm', hint: 'Fais des bonds sur la règle : de ' + h + ' à ' + up + ', puis de ' + up + ' à ' + N + '. Combien en tout ?' }
+    ];
+    return {
+      kind: 'ruban', lv: 2, std: '2.MD.B.5 · 2.MD.B.6 · 2.NBT.B.5',
+      intro: 'Il faut ' + N + ' cm de ruban pour la décoration. Lina a un morceau de ' + h + ' cm.', q: 'Quelle longueur lui manque-t-il ?',
+      pic: { type: 'ribbon', need: N, have: h }, manip: 'Touche les bonds pour aller de ' + h + ' à ' + N + '.',
+      opts: mix(rng, [{ t: d + ' cm', ok: true }].concat(wrong)),
+      cons: 'Lina coupe un morceau de ' + d + ' cm. Avec les deux morceaux, le ruban fait ' + N + ' cm : la décoration est prête !',
+      explain: { q: 'Comment le sais-tu ?', opts: mix(rng, [
+        { t: h + ' + ' + (up - h) + ' + ' + (N - up) + ' = ' + N, ok: true },
+        { t: N + ' − ' + h + ' = ' + d, ok: true },
+        { t: N + ' + ' + h + ' = ' + (N + h), hint: 'Ça, c’est la longueur des deux morceaux ensemble. Lina veut ' + N + ' cm en tout.' },
+        { t: Math.floor(N / 10) + ' − ' + Math.floor(h / 10) + ' = ' + (Math.floor(N / 10) - Math.floor(h / 10)) + ', alors ' + (Math.floor(N / 10) - Math.floor(h / 10)) + '0 cm', hint: 'Regarde aussi les unités : ' + h + ', ce n’est pas ' + Math.floor(h / 10) + '0.' }]) },
+      say: ['Il lui manque ' + d + ' cm.', h + ' + ' + (up - h) + ' + ' + (N - up) + ' = ' + N + '.'], words: ['une longueur', 'il manque', 'un centimètre'],
+      en: 'Need ' + N + ' cm, has ' + h + ' cm: how much is missing? (' + d + ' cm). Accept any sound strategy: jumps on the ruler (' + h + ' + ' + (up - h) + ' + ' + (N - up) + '), or ' + N + ' − ' + h + '. Common slips: adding (' + (N + h) + ') or forgetting to regroup (' + (d + 10) + ').'
+    };
+  };
+
+  /* ---------------- Gr 2 · Les tartes en parts égales (2.G.A.3) ---------------- */
+  const FRAC = { 2: ['moitié', 'moitiés', 'f', 'en deux moitiés'], 3: ['tiers', 'tiers', 'm', 'en tiers'], 4: ['quart', 'quarts', 'm', 'en quarts'], 6: ['sixième', 'sixièmes', 'm', 'en sixièmes'], 8: ['huitième', 'huitièmes', 'm', 'en huitièmes'] };
+  MA.parts = function (rng) {
+    const n = rng.pick([2, 3, 4]), m = n === 4 ? 3 : 4;
+    const opts = [
+      { tart: { n: n, equal: true }, t: 'coupée ' + FRAC[n][3], ok: true },
+      { tart: { n: n, equal: false }, t: 'coupée en ' + n + ' parts pas égales', hint: 'Il y a ' + n + ' parts, mais elles ne sont pas pareilles. Des ' + FRAC[n][1] + ', ce sont des parts égales.' },
+      { tart: { n: m, equal: true }, t: 'coupée ' + FRAC[m][3], hint: 'Ces parts sont égales, mais compte-les : il en faut ' + n + '.' }
+    ];
+    return {
+      kind: 'parts', lv: 2, std: '2.G.A.3',
+      intro: 'Après le spectacle, on mange des tartes. Lina veut une tarte coupée ' + FRAC[n][3] + '.',
+      q: 'Quelle tarte est coupée en ' + n + ' parts égales ?', pic: { type: 'tarts' }, opts: rng.shuffle(opts), pics: true,
+      cons: 'Lina partage la tarte : chaque musicien a une part de la même taille.',
+      explain: { q: 'Comment le sais-tu ?', opts: mix(rng, [
+        { t: 'Il y a ' + n + ' parts, et elles sont pareilles.', ok: true },
+        { t: 'Elle a le plus de parts.', hint: 'Compte les parts, puis regarde si elles ont toutes la même taille.' }]) },
+      say: ['La tarte est coupée ' + FRAC[n][3] + '.', 'Il y a ' + n + ' parts égales.'], words: ['une part', 'des parts égales'],
+      en: 'Equal shares: ' + n + ' equal parts (' + FRAC[n][1] + '). Ask: « Est-ce que les parts sont pareilles ? Combien de parts ? »'
+    };
+  };
+
+  /* ---------------- Gr 3 · Les rangées de chaises (3.OA.A.3, 3.OA.D.8) ---------------- */
+  MA.rangees = function (rng, o) {
+    const big = (o.numMax || 100) >= 100;
+    const c = rng.int(4, big ? 6 : 5), r = rng.int(3, big ? 5 : 4), k = rng.pick([1, 1, 2]), need = (r + k) * c, have = r * c, miss = need - have;
+    const rows = (n) => n === 1 ? 'une rangée' : n + ' rangées';
+    const wrong = [
+      { t: rows(miss), hint: 'Oui, il manque ' + miss + ' places. Entoure une rangée de ' + c + ' chaises. Combien de rangées comme celle-là faut-il ajouter ?' },
+      { t: rows(r + k), hint: (r + k) + ' rangées de ' + c + ', c’est ' + need + ' places en tout. Mais il y a déjà ' + r + ' rangées. Combien faut-il en ajouter ?' },
+      k === 1 ? { t: rows(2), hint: 'Ajoute une seule rangée et compte : ' + (r + 1) + ' rangées de ' + c + ', ça fait ' + need + ' places. Est-ce que ça suffit ?' }
+        : { t: rows(1), hint: 'Avec une rangée de plus, il y a ' + (r + 1) + ' rangées de ' + c + ' : ' + (r + 1) * c + ' places. Est-ce assez pour ' + need + ' ?' }
+    ];
+    return {
+      kind: 'rangees', lv: 3, std: '3.OA.A.3 · 3.OA.D.8',
+      intro: 'Il y a ' + r + ' rangées de ' + c + ' chaises.', q: 'Il faut ' + need + ' places. Combien de rangées de ' + c + ' faut-il ajouter ?',
+      pic: { type: 'rows', rows: r, cols: c, add: k }, manip: 'Touche une rangée pour l’entourer. Touche « + » pour ajouter une rangée.',
+      opts: mix(rng, [{ t: rows(k), ok: true }].concat(wrong)),
+      cons: 'On ajoute ' + rows(k) + '. Maintenant, il y a ' + (r + k) + ' rangées de ' + c + ' : ' + need + ' places pour les spectateurs.',
+      explain: { q: 'Explique : comment le sais-tu ?', opts: mix(rng, [
+        { t: 'Il manque ' + miss + ' places, et une rangée a ' + c + ' chaises.', ok: true },
+        { t: (r + k) + ' × ' + c + ' = ' + need + ', et il y a déjà ' + r + ' rangées.', ok: true },
+        { t: need + ' − ' + have + ' = ' + miss + ', alors ' + miss + ' rangées.', hint: miss + ', ce sont des places, pas des rangées. Une rangée, c’est ' + c + ' places.' }]) },
+      frame: 'Il faut ajouter ___ parce que ___.',
+      say: ['Il faut ajouter ' + rows(k) + '.', 'Il manque ' + miss + ' places, et une rangée a ' + c + ' chaises.'], words: ['une rangée', 'une place', 'ajouter'],
+      en: r + ' rows of ' + c + ' (' + have + ' seats); ' + need + ' are needed: how many rows of ' + c + ' to add? (' + k + '). The usual slip is answering in seats (' + miss + ') instead of rows. Then the child explains orally with the sentence frame.'
+    };
+  };
+
+  /* ---------------- Gr 3 · Un quart ou un huitième ? (3.NF.A.3d) ---------------- */
+  MA.tartes = function (rng) {
+    const [a, b] = rng.pick([[3, 6], [4, 8], [3, 4], [4, 6], [6, 8], [3, 8], [2, 4]]);
+    const un = (n) => (n === 2 ? 'une ' : 'un ') + FRAC[n][0];
+    const qu = (n) => (n === 2 ? 'qu’une ' : 'qu’un ') + FRAC[n][0];
+    const right = rng.int(0, 1) === 1;           // Lina is right half of the time
+    const big = a, small = b;                     // 1/a > 1/b because a < b
+    const claimBig = right ? big : small, claimSmall = right ? small : big;
+    const grand = (n) => FRAC[n][2] === 'f' ? 'plus grande' : 'plus grand';
+    const ok = right ? 'Oui, ' + un(big) + ' est ' + grand(big) + '.' : 'Non, ' + un(big) + ' est ' + grand(big) + '.';
+    return {
+      kind: 'tartes', lv: 3, std: '3.NF.A.3d',
+      intro: 'Il y a deux tartes de la même taille. Une est coupée ' + FRAC[a][3] + ', l’autre ' + FRAC[b][3] + '.',
+      q: 'Lina pense ' + 'qu’' + un(claimBig) + ' est ' + grand(claimBig) + ' ' + qu(claimSmall) + '. A-t-elle raison ?',
+      pic: { type: 'tarts2', a: a, b: b }, manip: 'Touche une part de chaque tarte pour les comparer.',
+      opts: mix(rng, [
+        { t: ok, ok: true },
+        { t: right ? 'Non, ' + un(small) + ' est ' + grand(small) + '.' : 'Oui, ' + un(small) + ' est ' + grand(small) + '.', hint: b + ' est plus grand que ' + a + ', mais regarde les parts : plus on coupe la tarte en parts égales, plus chaque part est petite.' },
+        { t: 'Les deux parts sont pareilles.', hint: 'Pose une part de chaque tarte côte à côte. Laquelle est la plus grande ?' }]),
+      cons: 'Lina donne ' + un(big) + ' de tarte au chanteur et ' + un(small) + ' au petit spectateur.',
+      explain: { q: 'Pourquoi ?', opts: mix(rng, [
+        { t: 'Plus il y a de parts égales, plus chaque part est petite.', ok: true },
+        { t: 'Le plus grand nombre fait la plus grande part.', hint: 'Regarde les deux tartes : la tarte coupée en ' + b + ' a des parts plus petites.' }]) },
+      say: [(un(big).charAt(0).toUpperCase() + un(big).slice(1)) + ' est ' + grand(big) + ' ' + qu(small) + '.', 'Plus il y a de parts égales, plus chaque part est petite.'],
+      words: ['un quart', 'un huitième', 'des parts égales'],
+      en: 'Compare unit fractions of the same whole: 1/' + a + ' > 1/' + b + '. Lina is ' + (right ? 'right' : 'wrong') + '. The usual reasoning error: « ' + b + ' > ' + a + ' so 1/' + b + ' is bigger ». Let the child tap one part of each tart to compare.'
+    };
+  };
+
+  MA.kinds = { etoiles: MA.etoiles, formes: MA.formes, chaises: MA.chaises, ruban: MA.ruban, parts: MA.parts, rangees: MA.rangees, tartes: MA.tartes };
+  /* One problem. spec: 'kind' or 'kind:lv'. o: { numMax } */
+  MA.make = function (spec, rng, o) {
+    const [kind, lv] = String(spec).split(':');
+    const p = MA.kinds[kind](rng, Object.assign({}, o || {}, lv != null ? { lv: +lv } : {}));
+    p.spec = spec;
+    p.opts.forEach((x, i) => { x.i = i; });
+    if (p.explain) p.explain.opts.forEach((x, i) => { x.i = i; });
+    return p;
+  };
+  /* The problems of a step for a math level: step.problems = { k: [...], g1: [...], g2: [...], g3: [...] } */
+  MA.forLevel = (problems, lv) => problems[['k', 'g1', 'g2', 'g3'][lv]] || problems.all || [];
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
 <script>/* js/engine/reading.js */
 /* THE READING LADDER — questions drive the reading.
    Five rungs, like the five stars of La course, with one saved level per child:
@@ -5511,7 +5802,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
   const CUR = ARA.curriculum = { units: [], lessons: [], byId: {} };
 
   const SKILL = { pick: 'lecture', questions: 'lecture', build: 'lecture', sequence: 'lecture', dress: 'lecture', place: 'lecture', route: 'lecture',
-    lire: 'lecture', voy: 'lecture', speak: 'parole', pack: 'nombres', graph: 'nombres', sort: 'observation', search: 'observation', create: 'creation', story: 'lecture', offscreen: 'mouvement' };
+    lire: 'lecture', voy: 'lecture', speak: 'parole', pack: 'nombres', graph: 'nombres', sort: 'observation', search: 'observation', create: 'creation', story: 'lecture', offscreen: 'mouvement', math: 'nombres' };
   CUR.skillNames = { lecture: 'Lecture', parole: 'Parole', nombres: 'Nombres', observation: 'Observation', creation: 'Création', mouvement: 'Mouvement' };
   const TUTOR = {
     story: { fr: 'Regarde l’image. Qu’est-ce que tu vois ?', en: 'Read the caption with the student (you read, the student points or echoes). Ask what they notice before moving on.', follow: 'Qu’est-ce qui va se passer ?', answers: ['Je vois…', 'Il y a…'] },
@@ -5528,6 +5819,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     build: { fr: 'Remets les mots dans l’ordre. Lis ta phrase.', en: 'Tap or drag word groups into the line. The student reads the finished sentence aloud.', follow: 'Est-ce que ta phrase a du sens ?', answers: [] },
     create: { fr: 'À toi ! Qu’est-ce que tu choisis ?', en: 'Open task: every combination is a correct, matching page. Let the student choose freely, then read the creation back to you.', follow: 'Pourquoi as-tu choisi ça ?', answers: [] },
     speak: { fr: 'Dis-moi…', en: 'You listen and decide. Mark Independent / With help / Revisit, or just continue (continuing does not count as independent).', follow: '', answers: [] },
+    math: { fr: 'Lis le problème avec moi. Qu’est-ce qu’on cherche ?', en: 'Read the problem together (reading it to the child is fine: this step records math, not reading). The child can work on the picture first. A wrong tile shows a hint aimed at that mistake: let the child read it and try again. From Grade 1, the child then picks how they know; you can accept a spoken explanation.', follow: 'Comment le sais-tu ?', answers: [] },
     offscreen: { fr: '', en: 'The game is paused. Use the cards/objects; come back to this screen when done.', follow: '', answers: [] }
   };
 
@@ -5595,6 +5887,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     if (rv.kind === 'pos') return Object.assign(base, { type: 'place', gen: true, bg: other === 'boutique' ? 'boutique' : 'parc', opt: { landmarks: loc === 'parc' ? ['table', 'chaise', 'panier'] : ['banc', 'arbre', 'boite'] }, skill: 'lecture', tutor: { en: intro, fr: 'Où va l’animal ? Lis avec moi.', follow: 'Il est où maintenant ?' } });
     if (rv.kind === 'color') return Object.assign(base, { type: 'pick', gen: 'pickColor', opt: { rounds: 2, shades: rv.shades, nouns: loc === 'boutique' ? ['ballon', 'crayon', 'livre', 'balle'] : ['pull', 'robe', 'chapeau', 'bonnet'] }, skill: 'lecture', tutor: { en: intro, fr: 'Je cherche… Lis le mot de la couleur.' } });
     if (rv.kind === 'num') return Object.assign(base, { type: 'pack', mode: 'count', opt: { rounds: 2, items: loc === 'marche' ? ['os', 'carotte', 'balle', 'noisette'] : ['pomme', 'crayon', 'fleur', 'ballon'] }, skill: 'nombres', tutor: { en: intro, fr: 'Combien y en a-t-il ? Compte avec ton doigt.' } });
+    if (rv.kind === 'math' && rv.spec) return Object.assign(base, { type: 'math', problems: { all: [rv.spec] }, skill: 'nombres', tutor: { en: intro + ' A fresh problem of the same kind.', fr: 'Lis le problème avec moi. Qu’est-ce qu’on cherche ?' } });
     if (rv.kind === 'read') return Object.assign(base, { type: 'pick', gen: 'pickAnimal', opt: { rounds: 2 }, skill: 'lecture', tutor: { en: intro, fr: 'Lis le petit mot. Quel animal est-ce ?' } });
     if (rv.kind === 'sort') return Object.assign(base, { type: 'search', opt: {}, bg: other, skill: 'observation', tutor: { en: intro, fr: 'Cherche bien !' } });
     if (rv.kind === 'chunk') return Object.assign(base, { type: 'speak', scene: { bg: other, people: [{ who: 'self', x: 330 }, { who: rv.with || 'sami', x: 680 }] }, frames: { all: rv.fr }, skill: 'parole', tutor: { en: intro + ' Use the chunk in this new place.', fr: rv.prompt || 'Dis-moi avec « ' + rv.fr + ' ».', answers: rv.answers || [] } });
@@ -6334,7 +6627,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
     t.textContent = FR.typo(msg || (ok ? GOOD[Math.floor(Math.random() * GOOD.length)] : TRY[Math.floor(Math.random() * TRY.length)]));
     t.className = 'toast show ' + (ok ? 'ok' : 'no');
     clearTimeout(W._tt);
-    W._tt = setTimeout(() => { t.className = 'toast'; }, 1600);
+    W._tt = setTimeout(() => { t.className = 'toast'; }, Math.max(1600, 70 * t.textContent.length));   // a hint stays long enough to read
   };
 
   /* Reading text: each sentence is tappable to open the focus reader (tutor phonics tools).
@@ -6710,7 +7003,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
           const good = (Array.isArray(q.ev) ? q.ev : [q.ev]).indexOf(+s.dataset.i) >= 0;
           W.track(api, st, 'q' + st.i, [qkey], good, credit);
           if (good) { s.classList.add('right'); next(); }
-          else { s.classList.add('wrong'); setTimeout(() => s.classList.remove('wrong'), 600); api.wrong('Relis le texte.'); }
+          else { s.classList.add('wrong'); setTimeout(() => s.classList.remove('wrong'), 600); api.wrong(q.hint || 'Relis le texte.'); }
         } else if (e.detail === 0) ARA.ui.openFocus(s.dataset.sent);
       }));
       const next = () => { lock.done = true; W.toast(true); st.i++; api.save(); if (st.i >= t.qs.length) api.complete(); api.later(() => api.rerender(), 600); };
@@ -6719,7 +7012,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
         const i = +b.dataset.i;
         const ok = q.kind === 'vf' ? (i === 0) === !!q.ans : (Array.isArray(q.ans) ? q.ans.indexOf(i) >= 0 : i === q.ans);
         W.track(api, st, 'q' + st.i, [qkey], ok, credit);
-        if (ok) { b.classList.add('right'); next(); } else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Relis le texte.'); }
+        if (ok) { b.classList.add('right'); next(); } else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong(q.hint || 'Relis le texte.'); }
       }));
     },
     answers: (step, st) => { const q = st.t.qs[st.i]; return q && q.say ? [q.say] : []; },
@@ -7637,6 +7930,220 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
+<script>/* js/activities/math.js */
+/* MATH activity: a problem from the neighbourhood (js/engine/math.js) with a picture the child can work on, a
+   question and answer tiles. A wrong tile shows a hint aimed at that mistake and stays on screen; a right one changes
+   the scene (the stars arrive, the audience sits, the ribbon is long enough…) and, from Grade 1, asks how the child
+   knows. A problem that needed a second try is followed by a fresh one of the same kind, so the last success is
+   independent. Only first attempts are recorded (keys m:<kind> and m:explain). */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA;
+  const U = ARA.util, A = ARA.art, FR = ARA.fr, W = ARA.widgets, ACT = ARA.acts, MA = ARA.math;
+  const OL = () => A.OL;
+
+  // ---------- drawings ----------
+  const star = (cx, cy, R, fill, cls) => { let d = ''; for (let k = 0; k < 10; k++) { const r = k % 2 ? R * 0.45 : R, a = -Math.PI / 2 + k * Math.PI / 5; d += (k ? 'L' : 'M') + (cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1); } return `<path class="${cls || ''}" d="${d}Z" fill="${fill || '#ffd21a'}" stroke="${OL()}" stroke-width="3" stroke-linejoin="round"/>`; };
+  const chair = (x, y, size, c, cls) => `<g${cls ? ` class="${cls}"` : ''}><svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="8 0 46 60" overflow="visible">${A.thingDefs.chaise(c || 'rouge')}</svg></g>`;
+  const SKIN = ['#f3d3bd', '#d9a07a', '#a8683f', '#6b4226', '#f1c9a5', '#c68c5a'], SHIRT = ['#e53935', '#1f5fd6', '#43a047', '#ff8a00', '#8e44ad', '#00a3a3'];
+  const sitter = (x, y, size, k) => { const s = size / 60; return `<g class="m-new"><g transform="translate(${x} ${y}) scale(${s})"><rect x="18" y="8" width="26" height="26" rx="10" fill="${SHIRT[k % 6]}" stroke="${OL()}" stroke-width="3"/><circle cx="31" cy="-4" r="11" fill="${SKIN[k % 6]}" stroke="${OL()}" stroke-width="3"/><circle cx="27" cy="-5" r="1.8" fill="${OL()}"/><circle cx="35" cy="-5" r="1.8" fill="${OL()}"/><path d="M27,0 Q31,3 35,0" stroke="${OL()}" stroke-width="2" fill="none"/></g></g>`; };
+  const emptySeat = (x, y, size) => `<rect x="${x + size * 0.18}" y="${y + size * 0.08}" width="${size * 0.64}" height="${size * 0.84}" rx="8" fill="none" stroke="#9aa5b1" stroke-width="3" stroke-dasharray="7 6"/>`;
+  const svg = (w, h, body, cls) => `<svg class="m-pic ${cls || ''}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+  const floor = (w, h, y) => `<rect x="0" y="0" width="${w}" height="${h}" fill="#fff8ec"/><rect x="0" y="${y}" width="${w}" height="${h - y}" fill="#f0d9b5"/><path d="M0,${y} H${w}" stroke="#c9a46b" stroke-width="4"/>`;
+
+  const D = {};
+  D.stars = (p, m, solved) => {
+    const c = p.pic.chairs, gap = 900 / c, size = Math.min(170, gap - 10), y = 336 - size * 0.93;
+    let s = floor(1000, 400, 336);
+    const tray = solved ? 0 : p.pic.stars - m.on.length;
+    s += `<rect x="40" y="30" width="${Math.max(160, p.pic.stars * 80 + 40)}" height="100" rx="18" fill="#fff" stroke="${OL()}" stroke-width="3"/>`;
+    for (let k = 0; k < tray; k++) s += star(100 + k * 80, 80, 30);
+    for (let i = 0; i < c; i++) {
+      const x = 60 + i * gap + (gap - size) / 2, has = solved ? i < p.pic.stars : m.on.indexOf(i) >= 0, cx = x + size * 0.5, cy = y + size * 0.32;
+      s += `<g class="m-hit" data-chair="${i}"><rect x="${x}" y="${y - 40}" width="${size}" height="${size + 40}" fill="transparent"/>${chair(x, y, size, 'bleu')}` +
+        (has ? star(cx, cy, size * 0.2) : solved ? `<g class="m-new">${star(cx, cy, size * 0.2, '#fff1a8')}</g>` : '') + `</g>`;
+    }
+    return svg(1000, 400, s);
+  };
+  D.tenframe = (p, m, solved) => {
+    const size = 74, x0 = 120, ys = [40, 150];
+    let s = floor(1000, 400, 270);
+    const total = p.pic.have + (solved ? p.pic.add : m.moved);
+    for (let k = 0; k < 20; k++) {
+      const x = x0 + (k % 10) * (size + 4), y = ys[Math.floor(k / 10)];
+      if (k < total) { s += chair(x, y, size, k < p.pic.have ? 'bleu' : 'vert'); if (solved && k < p.pic.have + p.pic.add) s += sitter(x + 2, y + 10, size * 0.9, k); }
+      else if (!solved) s += emptySeat(x, y, size);
+    }
+    s += `<path d="M${x0 - 14},${ys[0] - 10} h${10 * (size + 4) + 20} v${size + 20} h-${10 * (size + 4) + 20} Z" fill="none" stroke="#ff8a00" stroke-width="4" stroke-dasharray="2 0" opacity=".55"/>`;
+    const wait = solved ? 0 : p.pic.add - m.moved;
+    for (let k = 0; k < wait; k++) s += `<g class="m-hit" data-wait="${k}">${chair(120 + k * 70, 290, 64, 'vert')}</g>`;
+    return svg(1000, 400, s);
+  };
+  D.ribbon = (p, m, solved) => {
+    const N = p.pic.need, h = p.pic.have, X = (v) => 60 + v * 880 / N, pos = h + m.jumps.reduce((a, b) => a + b, 0);
+    let s = `<rect x="0" y="0" width="1000" height="360" fill="#fff8ec"/>`;
+    // ruler
+    s += `<rect x="${X(0) - 10}" y="250" width="${X(N) - X(0) + 20}" height="56" rx="6" fill="#ffe9a8" stroke="${OL()}" stroke-width="3"/>`;
+    for (let v = 0; v <= N; v++) { const big = v % 10 === 0, mid = v % 5 === 0; s += `<path d="M${X(v).toFixed(1)},250 v${big ? 24 : mid ? 16 : 9}" stroke="${OL()}" stroke-width="${big ? 3 : 1.5}"/>`; if (big) s += `<text x="${X(v).toFixed(1)}" y="298" text-anchor="middle" class="m-num">${v}</text>`; }
+    // the piece Lina has, and the piece she needs
+    s += `<path d="M${X(0)},214 H${X(h)} l-10,14 l10,14 H${X(0)} Z" fill="#ff7eb9" stroke="${OL()}" stroke-width="3"/>`;
+    if (solved) s += `<path d="M${X(h) + 3},214 H${X(N)} V242 H${X(h) + 3} l10,-14 Z" fill="#8e44ad" stroke="${OL()}" stroke-width="3" class="m-new"/><text x="${(X(h) + X(N)) / 2}" y="236" text-anchor="middle" class="m-num m-lab">${N - h} cm</text>`;
+    s += `<text x="${(X(0) + X(h)) / 2}" y="236" text-anchor="middle" class="m-num m-lab">${h} cm</text>`;
+    // the target
+    s += `<path d="M${X(N)},250 V120" stroke="${OL()}" stroke-width="4"/><path d="M${X(N)},120 l-56,16 l56,16 Z" fill="#43a047" stroke="${OL()}" stroke-width="3"/><text x="${X(N) - 8}" y="110" text-anchor="end" class="m-num">${N} cm</text>`;
+    // jumps
+    let at = h;
+    m.jumps.forEach(j => { const a = X(at), b = X(at + j), top = 200 - Math.min(110, 30 + j * 3); s += `<path d="M${a},210 Q${(a + b) / 2},${top} ${b},210" fill="none" stroke="#1f5fd6" stroke-width="4"/><path d="M${b},210 l-9,-8 m9,8 l2,-12" stroke="#1f5fd6" stroke-width="4" fill="none"/><text x="${(a + b) / 2}" y="${(top + 210) / 2 - 4}" text-anchor="middle" class="m-num m-jump">+${j}</text>`; at += j; });
+    if (!solved) s += `<path d="M${X(pos)},${208} l-10,-18 h20 Z" fill="#1f5fd6" stroke="${OL()}" stroke-width="2"/>`;
+    return svg(1000, 330, s);
+  };
+  D.rows = (p, m, solved) => {
+    const r = p.pic.rows, c = p.pic.cols, extra = solved ? p.pic.add : m.extra, n = r + extra, gx = Math.min(120, 720 / c), size = gx * 0.86, gy = size * 1.02;
+    const w = 1000, h = 30 + n * gy + 20, x0 = (w - c * gx) / 2;
+    let s = `<rect x="0" y="0" width="${w}" height="${h}" fill="#fff8ec"/>`;
+    for (let i = 0; i < n; i++) {
+      const y = 30 + i * gy, ghost = i >= r;
+      s += `<g class="m-hit" data-row="${i}"><rect x="${x0 - 20}" y="${y - 4}" width="${c * gx + 30}" height="${gy}" rx="22" fill="${m.circled.indexOf(i) >= 0 ? '#fff1a8' : 'transparent'}" stroke="${m.circled.indexOf(i) >= 0 ? '#ff8a00' : 'none'}" stroke-width="5"/>`;
+      for (let k = 0; k < c; k++) s += ghost && !solved ? `<g opacity=".6">${emptySeat(x0 + k * gx, y, size)}</g>` : chair(x0 + k * gx, y, size, ghost ? 'vert' : 'bleu', ghost ? 'm-new' : '');
+      s += `</g>`;
+    }
+    return svg(w, h, s);
+  };
+  const sector = (cx, cy, R, a0, a1) => { const p = (a) => [cx + R * Math.cos(a), cy + R * Math.sin(a)].map(v => v.toFixed(1)).join(','); return `M${cx},${cy} L${p(a0)} A${R},${R} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${p(a1)} Z`; };
+  const UNEQ = { 2: [0, 140], 3: [0, 80, 230], 4: [0, 50, 170, 250] };
+  const tart = (cx, cy, R, n, equal, lift, fillA) => {
+    const angs = equal ? Array.from({ length: n }, (_, k) => k * 360 / n) : UNEQ[n];
+    let s = `<circle cx="${cx}" cy="${cy}" r="${R + 10}" fill="#d9a05b" stroke="${OL()}" stroke-width="3"/>`;
+    angs.forEach((a, k) => {
+      const a0 = (a - 90) * Math.PI / 180, a1 = ((angs[k + 1] != null ? angs[k + 1] : 360) - 90) * Math.PI / 180, mid = (a0 + a1) / 2, up = lift === k;
+      s += `<path data-slice="${k}" transform="translate(${up ? (24 * Math.cos(mid)).toFixed(1) : 0} ${up ? (24 * Math.sin(mid)).toFixed(1) : 0})" d="${sector(cx, cy, R, a0, a1)}" fill="${up ? '#ffb3cf' : (fillA || '#e05a7a')}" stroke="${OL()}" stroke-width="${up ? 5 : 3}" stroke-linejoin="round"/>`;
+    });
+    return s;
+  };
+  D.tarts2 = (p, m, solved) => {
+    if (solved) m = Object.assign({}, m, { lift: [0, 0] });
+    let s = `<rect x="0" y="0" width="1000" height="400" fill="#fff8ec"/><ellipse cx="500" cy="370" rx="470" ry="26" fill="#e6cfa6"/>`;
+    s += `<g class="m-hit" data-tart="0">${tart(270, 190, 140, p.pic.a, true, m.lift[0])}</g><g class="m-hit" data-tart="1">${tart(730, 190, 140, p.pic.b, true, m.lift[1])}</g>`;
+    if (solved) s += `<g class="m-new"><rect x="370" y="330" width="260" height="58" rx="14" fill="#fff" stroke="${OL()}" stroke-width="3"/><text x="500" y="370" text-anchor="middle" class="m-num" style="font-size:34px">1/${p.pic.a}  &gt;  1/${p.pic.b}</text></g>`;
+    return svg(1000, 400, s);
+  };
+  D.tarts = (p, m, solved) => {
+    const o = p.opts.find(x => x.ok).tart;
+    let s = `<rect x="0" y="0" width="1000" height="400" fill="#fff8ec"/><rect x="120" y="300" width="760" height="26" rx="10" fill="#c99a5b" stroke="${OL()}" stroke-width="3"/><path d="M180,326 v60 M820,326 v60" stroke="${OL()}" stroke-width="10"/>`;
+    s += solved ? `<g class="m-new">${tart(500, 170, 120, o.n, true, -1)}</g>` + Array.from({ length: o.n }, (_, k) => `<ellipse cx="${500 + (k - (o.n - 1) / 2) * 150}" cy="306" rx="56" ry="12" fill="#fff" stroke="${OL()}" stroke-width="3"/>`).join('')
+      : `<ellipse cx="500" cy="290" rx="150" ry="22" fill="#fff" stroke="${OL()}" stroke-width="3"/><text x="500" y="230" text-anchor="middle" class="m-q" style="fill:#c99a5b">?</text>`;
+    return svg(1000, 400, s);
+  };
+  const SHAPE = {
+    triangle: (cx, cy, k, f) => `<path d="M${cx},${cy - 80 * k} L${cx + 80 * k},${cy + 60 * k} L${cx - 80 * k},${cy + 60 * k} Z" ${f}/>`,
+    carre: (cx, cy, k, f) => `<rect x="${cx - 65 * k}" y="${cy - 65 * k}" width="${130 * k}" height="${130 * k}" ${f}/>`,
+    cercle: (cx, cy, k, f) => `<circle cx="${cx}" cy="${cy}" r="${70 * k}" ${f}/>`,
+    rectangle: (cx, cy, k, f) => `<rect x="${cx - 95 * k}" y="${cy - 50 * k}" width="${190 * k}" height="${100 * k}" ${f}/>`
+  };
+  const SCOL = { triangle: '#fff7c2', carre: '#7fd1ff', cercle: '#fff1a8', rectangle: '#c0392b' };
+  D.shapes = (p, m, solved) => {
+    const t = p.pic.target, f = solved ? `fill="${SCOL[t]}" stroke="${OL()}" stroke-width="4" class="m-new"` : `fill="none" stroke="#7d8696" stroke-width="5" stroke-dasharray="12 9"`;
+    let s = `<rect x="0" y="0" width="1000" height="400" fill="#1f2c45"/><rect x="0" y="320" width="1000" height="80" fill="#b9793f"/><path d="M0,320 H1000" stroke="${OL()}" stroke-width="4"/>`;
+    if (t === 'triangle') s += `<path d="M400,300 L600,300 L575,330 L425,330 Z" fill="#f4e3bd" stroke="${OL()}" stroke-width="3"/><path d="M500,300 V110" stroke="${OL()}" stroke-width="6"/>` + `<path d="M508,${solved ? 118 : 118} L508,290 L640,290 Z" ${f}/>`;
+    else if (t === 'cercle') s += SHAPE.cercle(500, 160, 1, f) + (solved ? '' : '');
+    else s += `<rect x="330" y="90" width="340" height="230" fill="#f4e3bd" stroke="${OL()}" stroke-width="4"/><path d="M310,92 L500,10 L690,92 Z" fill="#c0392b" stroke="${OL()}" stroke-width="4"/>` + (t === 'carre' ? SHAPE.carre(420, 175, 0.55, f) : `<rect x="530" y="170" width="80" height="150" ${f}/>`);
+    if (!solved) s += `<text x="${t === 'triangle' ? 560 : t === 'cercle' ? 500 : t === 'carre' ? 420 : 570}" y="${t === 'triangle' ? 250 : t === 'cercle' ? 178 : t === 'carre' ? 192 : 262}" text-anchor="middle" class="m-q">?</text>`;
+    return svg(1000, 400, s);
+  };
+  const shapePic = (t) => svg(240, 200, SHAPE[t](120, 100, t === 'rectangle' ? 1.05 : 1.05, `fill="${SCOL[t] === '#fff7c2' ? '#ffd21a' : SCOL[t] === '#fff1a8' ? '#ff8a00' : SCOL[t]}" stroke="${OL()}" stroke-width="5" stroke-linejoin="round"`), 'm-opt');
+  const tartPic = (o) => svg(240, 240, tart(120, 120, 95, o.n, o.equal, -1), 'm-opt');
+  ACT._mathDraw = D;
+
+  const blankState = () => ({ on: [], moved: 0, jumps: [], extra: 0, circled: [], lift: [-1, -1] });
+
+  ACT.math = {
+    init(step, api) {
+      const lv = U.clamp(MA.level(api.ctx.numMax) - (api.support ? 1 : 0), 0, 3);
+      const specs = MA.forLevel(step.problems, lv);
+      const ps = specs.map(sp => MA.make(sp, api.rng, { numMax: api.ctx.numMax }));
+      return { ps: ps, i: 0, phase: 'q', m: blankState(), hint: '', numMax: api.ctx.numMax, lv: lv };
+    },
+    render(el, step, st, api) {
+      const p = st.ps[st.i];
+      if (!p) {
+        const last = st.ps[st.ps.length - 1];
+        el.innerHTML = `<div class="math m-done">${last ? D[last.pic.type] ? D[last.pic.type](last, blankState(), true) : '' : ''}<p class="q">${W.words(api.byBand(step.done) || 'Bravo ! Tout est prêt pour le spectacle.')}</p></div>`;
+        W.bindReadText(el); return;
+      }
+      const solved = st.phase !== 'q';
+      const pic = D[p.pic.type] ? D[p.pic.type](p, st.m, solved) : '';
+      const tools = solved ? '' : p.pic.type === 'ribbon' ? `<div class="m-tools">${[1, 2, 5, 10].map(j => `<button class="chip m-j" data-j="${j}">+${j}</button>`).join('')}<button class="chip m-reset" aria-label="Recommencer">↺</button></div>`
+        : p.pic.type === 'rows' ? `<div class="m-tools"><button class="chip m-add">+ une rangée</button><button class="chip m-del" ${st.m.extra ? '' : 'disabled'}>−</button></div>`
+        : p.pic.type === 'stars' || p.pic.type === 'tenframe' ? `<div class="m-tools"><button class="chip m-reset" aria-label="Recommencer">↺</button></div>` : '';
+      const ex = st.phase === 'explain' ? p.explain : null;
+      const cur = ex || p;
+      const tiles = st.phase === 'next' ? '' : (!ex && p.pics) ? W.options(p.opts.map(o => ({ html: o.shape ? shapePic(o.shape) : tartPic(o.tart) })))
+        : `<div class="m-tiles ${cur.opts.some(o => o.t.length > 16) ? 'long' : ''}">${W.options(cur.opts.map(o => o.t), 'text', true)}</div>`;
+      const dots = `<div class="round-dots">${st.ps.map((_, k) => `<span class="${k < st.i ? 'on' : k === st.i ? 'cur' : ''}"></span>`).join('')}</div>`;
+      const isLast = st.i === st.ps.length - 1, freshNext = !isLast && st.ps[st.i + 1].fresh;
+      el.innerHTML = `<div class="math">${dots}<div class="m-stage">${pic}${tools}</div><div class="m-talk">` +
+        (p.fresh && st.phase === 'q' ? `<p class="m-again">${W.words('Encore un, pour t’entraîner !')}</p>` : '') +
+        (solved ? `<p class="m-cons">${W.words(p.cons)}</p>` : `<p class="m-intro">${W.words(p.intro)}</p>`) +
+        (st.phase === 'next' ? (p.frame && st.lv >= 3 ? `<p class="m-say">${W.words('À l’oral :')}</p>` + W.frame(p.frame) : '') + `<button class="btn big m-next">${isLast ? 'Terminé !' : freshNext ? 'Encore un !' : 'Continuer'}</button>`
+          : `<p class="q">${W.words(cur.q)}</p>` + (!ex && p.pics ? '' : `<button class="trad-btn" type="button">🔤 Traduire</button>`) + tiles) +
+        (st.hint ? `<p class="m-hint">💡 ${W.words(st.hint)}</p>` : '') + `</div></div>`;
+      W.bindReadText(el);
+      const box = U.$('.math', el);
+      // ---- working on the picture ----
+      const pic$ = U.$('.m-pic', box);
+      if (pic$ && !solved) pic$.addEventListener('click', (e) => {
+        const g = e.target.closest('.m-hit'); if (!g) return;
+        const m = st.m;
+        if (g.dataset.chair != null) { const i = +g.dataset.chair, k = m.on.indexOf(i); if (k >= 0) m.on.splice(k, 1); else if (m.on.length < p.pic.stars) m.on.push(i); else W.toast(false, 'Il n’y a plus d’étoiles.'); }
+        else if (g.dataset.wait != null) { if (m.moved < p.pic.add) m.moved++; }
+        else if (g.dataset.row != null) { const i = +g.dataset.row, k = m.circled.indexOf(i); if (k >= 0) m.circled.splice(k, 1); else m.circled.push(i); }
+        else if (g.dataset.tart != null) { const sl = e.target.closest('[data-slice]'); if (sl) m.lift[+g.dataset.tart] = +sl.dataset.slice; }
+        api.save(); api.rerender();
+      });
+      U.$$('.m-j', box).forEach(b => b.addEventListener('click', () => { const j = +b.dataset.j, pos = p.pic.have + st.m.jumps.reduce((a, x) => a + x, 0); if (pos + j > p.pic.need) { W.toast(false, 'Trop loin !'); return; } st.m.jumps.push(j); api.save(); api.rerender(); }));
+      U.$$('.m-reset', box).forEach(b => b.addEventListener('click', () => { st.m = blankState(); api.save(); api.rerender(); }));
+      U.$$('.m-add', box).forEach(b => b.addEventListener('click', () => { if (st.m.extra < 3) st.m.extra++; api.save(); api.rerender(); }));
+      U.$$('.m-del', box).forEach(b => b.addEventListener('click', () => { if (st.m.extra > 0) st.m.extra--; st.m.circled = st.m.circled.filter(i => i < p.pic.rows + st.m.extra); api.save(); api.rerender(); }));
+      // ---- answering ----
+      const lock = W.roundLock(), at = st.i + ':' + st.phase;
+      U.$$('.opt', box).forEach(b => b.addEventListener('click', () => {
+        if (lock.done || st.i + ':' + st.phase !== at) return;
+        const o = cur.opts[+b.dataset.i]; if (!o) return;
+        W.track(api, st, 'p' + st.i + (ex ? 'x' : ''), [ex ? 'm:explain' : 'm:' + p.kind], !!o.ok);
+        if (!o.ok) {
+          b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600);
+          if (!ex) p.missed = true;
+          st.hint = o.hint || 'Regarde encore l’image.'; api.save();
+          api.wrong('Lis l’indice.'); api.rerender(); return;
+        }
+        lock.done = true; b.classList.add('right'); W.toast(true); st.hint = '';
+        if (!ex && p.missed && !p.fresh) { const f = MA.make(p.spec, api.rng, { numMax: st.numMax }); f.fresh = true; st.ps.splice(st.i + 1, 0, f); }
+        st.phase = (!ex && p.explain) ? 'explain' : 'next';
+        if (st.phase === 'next' && st.i === st.ps.length - 1) api.complete();
+        api.save(); api.later(() => api.rerender(), 450);
+      }));
+      U.$$('.m-next', box).forEach(b => b.addEventListener('click', () => { st.i++; st.phase = 'q'; st.m = blankState(); st.hint = ''; api.save(); api.rerender(); }));
+      if (st.phase === 'next' && st.i === st.ps.length - 1) api.complete();     // after a tutor « accept »
+    },
+    answers: (step, st) => { const p = st.ps[st.i]; return p ? p.say : []; },
+    text: (step, st) => { const p = st.ps[st.i]; return p ? p.intro + ' ' + p.q : ''; },
+    tutorInfo(step, st) {
+      const p = st.ps[st.i]; if (!p) return '';
+      const okO = p.opts.find(o => o.ok);
+      return `<div class="m-tutor"><p><b>Problem</b> <span class="muted">(${U.esc(p.std)})</span>${p.fresh ? ' · <i>fresh example after a miss</i>' : ''}</p><p>${U.esc(p.en)}</p>` +
+        `<p><b>Answer:</b> ${U.esc(FR.typo(okO.t))}</p><p class="muted">If the child picks…</p><ul>${p.opts.filter(o => !o.ok).map(o => `<li><b>${U.esc(FR.typo(o.t))}</b> → ${U.esc(FR.typo(o.hint || ''))}</li>`).join('')}</ul>` +
+        (p.explain ? `<p class="muted">Then « ${U.esc(FR.typo(p.explain.q))} » — any sound strategy is accepted; you can accept a spoken explanation.</p>` : '') + `</div>`;
+    },
+    tutorButtons(step, st) {
+      const p = st.ps[st.i]; if (!p) return [];
+      const b = [{ id: 'fresh', label: 'New example (same kind)', fn: (s) => { const f = MA.make(p.spec, U.rng((Date.now() >>> 0) || 7), { numMax: s.numMax }); f.fresh = p.fresh; s.ps[s.i] = f; s.phase = 'q'; s.m = blankState(); s.hint = ''; } }];
+      if (st.phase === 'explain') b.push({ id: 'accept', label: 'Accept the spoken explanation', fn: (s) => { s.phase = 'next'; s.hint = ''; } });
+      return b;
+    }
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
 <script>/* js/activities/reading.js */
 /* READING QUESTIONS ON SCREEN — the child reads because there is a question to answer, a clue to solve or something
    to do. No « J’ai lu » button anywhere: a passage always comes with its first question, and answering moves on.
@@ -8202,7 +8709,7 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  const T = `aboie=barks|accroche=hangs up|accrochons=let’s hang up|accueille=welcomes|actions=actions|affaires=things|affiche=poster|aidé=helped|ailes=wings|ajoute=adds|aliments=foods
+  const T = `musicien=musician|tiers=thirds|pareilles=the same|ajouter=to add|celle-là=that one|suffit=is enough|assez=enough|huitièmes=eighths|huitième=eighth|chanteur=singer|sixièmes=sixths|sixième=sixth|entraîner=to practise|carré=square|colle=glues|triangle=triangle|coins=corners|fabrique=makes|forme=shape|découpe=cuts out|rectangle=rectangle|pareils=the same|taille=size|spectateurs=audience members|assoient=sit down|placer=to place|cm=cm (centimetres)|décoration=decoration|morceau=piece|morceaux=pieces|bonds=jumps|coupée=cut|égales=equal|étoile=star|étoiles=stars|places=seats|costumes=costumes|aboie=barks|accroche=hangs up|accrochons=let’s hang up|accueille=welcomes|actions=actions|affaires=things|affiche=poster|aidé=helped|ailes=wings|ajoute=adds|aliments=foods
 allumer=to light|allumée=lit|allumées=lit|animal=animal|anniversaire=birthday|annonce=announces|annonçais=was announcing|applaudissent=clap|apporter=to bring|apportera=will bring|apportez=bring|apporté=brought|apportent=bring
 apprends-moi=teach me|appuyer=to press|arrose=waters|arrêt=stop|article=item|articles=items|assistant=assistant|assistante=assistant|attentifs=paying attention|attentive=paying attention|attrape=catches|attraper=to catch
 aucune=none|automne=autumn|autour=around|autrice=author|badge=badge|bain=bath|bas=bottom|bat=beats|bataille=battle|bec=beak|belle=beautiful|belles=beautiful|beurre=butter|billet=ticket|bonbons=sweets|bonhomme=little man
@@ -10495,6 +11002,13 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
         { q: 'Pourquoi la fille refait la lune à la fin ?', o: ['Pour le petit spectateur.', 'La boîte penche encore.', 'Pour trouver le panier.'], kind: 'inference', say: 'L’enfant cherche sa lune. La fille la fait revenir, puis il applaudit.' },
         { q: 'Que fait l’enfant à la fin ?', o: ['Il applaudit.', 'Il dort.', 'Il pleure.'], say: 'L’enfant applaudit de toutes ses forces.' }] }
   ];
+  // the neighbourhood show (lesson u8l3): Lina runs the hall, the child helps
+  const SHOW = {
+    start: { bg: 'spectacle', svg: X.boat(560, 412, false) + X.box(300, 420, true, -7) + X.lamp(292, 362, -28), people: [{ who: 'lina', x: 150, h: 250, expr: 'inquiet' }, { who: 'self', x: 820, h: 240, expr: 'sourire' }] },
+    lamp: { bg: 'spectacle', svg: X.box(300, 420) + X.lamp(292, 364, 0) + X.boat(600, 412, false), people: [{ who: 'lina', x: 150, h: 250, expr: 'sourire' }] },
+    ceiling: { bg: 'spectacle', svg: X.beam(330, 340, 470, 120, 50) + X.boat(620, 412, false) + X.box(300, 420, true, -7) + X.lamp(292, 362, -28), people: [{ who: 'lina', x: 150, h: 250, expr: 'inquiet' }] },
+    out: { bg: 'spectacle', svg: X.stool(300, 420) + X.beam(342, 344, 600, 338, 40) + X.lamp(292, 358, 0) + X.boat(600, 412, true), people: [{ who: 'lina', x: 150, h: 250, expr: 'joie' }, { who: 'self', x: 840, h: 240, expr: 'joie' }] }
+  };
   const sentCount = (from, lv) => atLevel(ch[from], lv).lines.length;
   const evTexts = (p) => { const o = {}; BANDS.forEach(lv => {
     const first = p * 2;
@@ -10589,7 +11103,79 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
         S('x-relire', 'story', 'Relire les paragraphes 5 à 8', 5, { cap: textBands(4, 8), scene: sc[7], tutor: { en: 'Reread for fluency, then compare the two moons (paragraphs 5 and 8): why is the first one a problem and the second one a gift?' } }),
         S('x-reparer', 'offscreen', 'Apprends-moi la réparation', 8, { icon: 'objets', title: 'Apprends-moi la réparation', student: 'Avec trois objets, montre comment la fille répare la lampe.', tutor: { en: 'Give her three objects (box, torch, book as a stool). She teaches you the repair in French: « D’abord…, puis…, enfin… ».', answers: ['D’abord, je trouve un tabouret. Puis, je pose la lampe. Enfin, je tourne la lampe vers le bateau.'] } })
       ]
-    }, common)
+    }, common),
+    /* LE SPECTACLE DU QUARTIER — math in the neighbourhood. After « La lune en papier », the whole neighbourhood puts on
+       its own show and the child helps Lina get it ready. Every activity solves one piece of her problem (the seats,
+       the decor, the ribbon, the tarts); the exit ticket is a fresh problem of the same kind, done alone. The math level
+       follows the child's number range (Tutor › Levels), the reading follows the reading level. */
+    {
+      id: 'u8l3', purpose: 'math', title: 'Le spectacle du quartier',
+      mission: { fr: 'Ce soir, le quartier fait un spectacle ! Aide Lina à tout préparer.', en: 'Math in the neighbourhood: help Lina get the show ready. K: one star per chair, how many are missing; shapes for the decor. Gr 1: chairs arrive (make ten); shapes by their sides and corners. Gr 2: the missing length of ribbon on a ruler; tarts in equal parts. Gr 3: rows of chairs (arrays); is an eighth bigger than a quarter?' },
+      story: { start: 'Tonight the neighbourhood puts on a show; Lina is in charge of the hall.', problem: 'Nothing is ready: seats are missing, the decor is not finished, the lamp lights the ceiling.', outcome: 'Each solved problem fixes one piece; at the end the audience sits down and the show begins.' },
+      speaking: { en: 'Say how you solved it.', frames: ['Il manque…', 'Il y a ___ chaises maintenant.', 'Il manque ___ cm, parce que…', 'Il faut ajouter ___ parce que ___.'] },
+      reading: 'Band texts: K a two-sentence text with a picture answer and the letter l · Gr 1 two instructions to read and follow · Gr 2 who « elle » and « la » stand for · Gr 3 cause, evidence and a better solution.',
+      featured: { fr: 'Il manque… · en tout · une rangée · des parts égales', en: 'Math words in French' },
+      newWords: ['il manque', 'en tout', 'une rangée', 'une longueur', 'des parts égales'],
+      review: ['counting', 'positions (sur, sous, près de)', 'reading a short text'],
+      endCheck: 'Solves a fresh problem of the same kind alone (exit ticket) and says how they know.',
+      hands: 'Real chairs or cushions and paper stars; a ribbon and a ruler or a tape measure; paper plates cut in equal parts.',
+      outcome: { scene: SHOW.out, cap: { all: ['Tout est prêt. Le spectacle du quartier commence !'] } },
+      steps: [
+        S('warm', 'speak', 'Un spectacle !', 5, { core: true, scene: SHOW.start,
+          frames: { 0: 'Un spectacle !', 1: 'Je vois une scène.', 2: 'Je vois une scène, des chaises et une lampe.', 3: 'Pour un spectacle, il faut des chaises, un décor et de la lumière.' },
+          tutor: { fr: 'Qu’est-ce qu’il faut pour un spectacle ?', en: 'Warm-up: what does a show need? Name things in French with gestures: la scène, les chaises, la lumière, le décor. Accept single words and recast in a sentence.', answers: ['Il faut des chaises.', 'Il faut de la lumière.', 'Il faut un décor.'] } }),
+        S('probleme', 'story', 'Rien n’est prêt !', 5, { core: true, scene: SHOW.start,
+          cap: { k: ['Ce soir, c’est le spectacle du quartier. Lina est inquiète. Rien n’est prêt !'],
+            g1: ['Ce soir, le quartier fait un spectacle. Lina prépare la salle. Mais il manque des chaises et des étoiles !'],
+            g2: ['Ce soir, tout le quartier vient au spectacle. Lina doit préparer la salle, le décor et la lumière. Mais rien n’est prêt, et le spectacle commence bientôt !'],
+            g3: ['Ce soir, tout le quartier vient voir le spectacle. Lina s’occupe de la salle : il faut des places pour tout le monde, un décor et une bonne lumière. Le spectacle commence dans une heure, et rien n’est prêt !'] },
+          ask: { g2: [{ q: 'Pourquoi Lina est-elle pressée ?', o: ['Le spectacle commence bientôt.', 'Elle a perdu sa lampe.', 'Le spectacle est fini.'], ev: [2] }],
+            g3: [{ q: 'Qu’est-ce que Lina doit préparer ?', o: ['Les places, le décor et la lumière.', 'Un gâteau pour la fête.', 'Les costumes des enfants.'], ev: [1] }] },
+          tutor: { fr: 'Quel est le problème de Lina ?', en: 'The opening problem of the lesson: everything the child does next fixes one piece of it. Ask the child to say the problem in their own words.' } }),
+        S('lire', 'questions', 'La liste de Lina', 8, { core: true, skill: 'lecture',
+          texts: {
+            k: { title: 'La lampe', pic: SHOW.lamp, text: 'Lina cherche sa lampe. La lampe est sur la boîte.', qs: [
+              { q: 'Qu’est-ce que Lina cherche ?', pics: ['x:la lampe', 'x:le bateau', 'x:la boîte'], ans: 0, hint: 'Relis : « Lina cherche sa… »', say: 'Lina cherche sa lampe.' },
+              { q: 'Où est la lampe ?', pics: ['x:le panier', 'x:la boîte', 'x:le tabouret'], ans: 1, hint: 'Relis la deuxième phrase : « La lampe est sur… »', say: 'La lampe est sur la boîte.' },
+              { q: 'Touche le mot qui commence par la lettre l.', opts: ['boîte', 'lampe', 'cherche'], ans: 1, hint: 'Cherche le mot qui commence comme « Lina ».', say: 'Lampe commence par la lettre l.' }] },
+            g1: { title: 'La liste de Lina', pic: SHOW.lamp, text: 'Voici la liste de Lina. Pose la lampe sur la boîte. Cherche le panier sous la table.', qs: [
+              { q: 'Où faut-il poser la lampe ?', opts: ['sous la table', 'sur la boîte', 'dans le panier'], ans: 1, hint: 'Relis la phrase avec le mot « lampe ».', say: 'Il faut poser la lampe sur la boîte.' },
+              { q: 'Où est le panier ?', opts: ['sur la boîte', 'sur la chaise', 'sous la table'], ans: 2, hint: 'Relis la phrase avec le mot « panier ».', say: 'Le panier est sous la table.' },
+              { kind: 'evidence', q: 'Montre la phrase qui dit où est le panier.', ev: 2 }] },
+            g2: { title: 'La lampe de Lina', pic: SHOW.lamp, text: 'Lina prend la lampe. Elle la pose près du rideau. Puis, elle appuie sur le bouton.', qs: [
+              { q: 'Dans « Elle la pose », qui est « Elle » ?', opts: ['la lampe', 'Lina', 'le rideau'], ans: 1, hint: '« Elle » remplace une personne. Qui prend la lampe dans la phrase d’avant ?', say: '« Elle », c’est Lina.' },
+              { q: 'Et « la », qu’est-ce que c’est ?', opts: ['la lampe', 'le rideau', 'Lina'], ans: 0, hint: '« la » remplace une chose. Qu’est-ce que Lina prend ?', say: '« la », c’est la lampe.' },
+              { q: 'Où est la lampe maintenant ?', opts: ['sur la scène', 'dans le panier', 'près du rideau'], ans: 2, hint: 'Relis la deuxième phrase.', say: 'La lampe est près du rideau.' },
+              { kind: 'evidence', q: 'Montre la phrase qui le dit.', ev: 1 }] },
+            g3: { title: 'La lumière', pic: SHOW.ceiling, text: 'Lina allume la lampe, mais la lumière tombe sur le plafond. La lampe est posée sur une boîte écrasée, alors elle penche. Lina veut éclairer la voile du bateau, pas le plafond.', qs: [
+              { q: 'Pourquoi la lumière tombe-t-elle sur le plafond ?', opts: ['La lampe est éteinte.', 'La boîte est écrasée.', 'Le rideau est fermé.'], ans: 1, kind: 'inference', hint: 'Cherche la phrase qui parle de la boîte.', say: 'La boîte est écrasée, alors la lampe penche.' },
+              { kind: 'evidence', q: 'Montre la phrase qui le dit.', ev: 1 },
+              { q: 'Comment pourrait-elle éclairer la voile de nouveau ?', opts: ['Allumer une autre lampe.', 'Fermer le rideau.', 'Utiliser un support stable.'], ans: 2, kind: 'inference', hint: 'Le problème, c’est la boîte écrasée. Qu’est-ce qui peut régler ce problème ?', say: 'Elle peut poser la lampe sur un support stable et la tourner vers la voile.' },
+              { q: 'Que veut faire Lina ?', opts: ['Éclairer la voile du bateau.', 'Éteindre la lumière.', 'Ranger les chaises.'], ans: 0, hint: 'Relis la dernière phrase.', say: 'Elle veut éclairer la voile du bateau.' }] } },
+          tutor: { fr: 'Lis le texte. Puis, réponds aux questions.', en: 'Band reading: K picture answers and the letter l · Gr 1 read two instructions and find where things go · Gr 2 trace « elle » and « la » back to what they replace · Gr 3 cause, evidence, a better solution, Lina’s intention. A wrong answer shows a hint about where to look.' } }),
+        S('salle', 'math', 'Préparer la salle', 10, { core: true, problems: { k: ['etoiles'], g1: ['chaises'], g2: ['ruban'], g3: ['rangees'] },
+          goal: 'The main problem at the child’s math level. Work on the picture, choose an answer, then say how you know.',
+          done: 'Bravo ! La salle est prête.',
+          tutor: { hands: 'Act it out: real chairs or cushions with paper stars (K), two rows of ten (Gr 1), a ribbon on a tape measure (Gr 2), rows of cups as chairs (Gr 3).' } }),
+        S('bouge', 'offscreen', 'On bouge !', 4, { icon: 'bouge', title: 'On bouge !', student: 'Fais un saut pour chaque chaise. Puis, assieds-toi comme un spectateur !',
+          tutor: { fr: 'Saute et compte avec moi !', en: 'Movement break with counting: K jump once per chair; Gr 1 jump to 10, then 3 more; Gr 2 hop along a pretend ruler by tens; Gr 3 clap rows: 4 rows of 6 claps.', answers: ['Un, deux, trois…', 'Dix, onze, douze, treize !'] } }),
+        S('decor', 'math', 'Le décor et les tartes', 9, { core: true, problems: { k: ['formes:0'], g1: ['formes:1'], g2: ['parts'], g3: ['tartes'] },
+          goal: 'A second strand: geometry (K–1) or fractions (2–3).', done: 'Bravo ! Le décor est prêt, et les tartes aussi.',
+          tutor: { hands: 'Cut paper shapes (K–1) or paper plates in equal parts (2–3).' } }),
+        S('sortie', 'math', 'Billet de sortie', 5, { core: true, problems: { k: ['etoiles'], g1: ['chaises'], g2: ['ruban'], g3: ['rangees'] },
+          goal: 'Exit ticket: a fresh problem of the same kind as « Préparer la salle », done alone.', done: 'Bravo ! Tu as réussi le billet de sortie.',
+          tutor: { fr: 'À toi, tout·e seul·e !', en: 'Exit ticket: new numbers, same kind of problem. Do not help: watch how the child solves it. A hint on the screen is fine.' } }),
+        S('dire', 'speak', 'Raconte ton problème', 5, { core: true, scene: SHOW.out, bank: ['chaise', 'ruban:violet', 'gateau'],
+          frames: { 0: 'Il manque…', 1: 'Il y a ___ chaises maintenant.', 2: 'Il manquait ___. J’ai trouvé ___ parce que ___.', 3: 'Il faut ajouter ___ parce que ___. D’abord, ___. Puis, ___.' },
+          tutor: { fr: 'Comment as-tu aidé Lina ? Explique.', en: 'Oral explanation with the sentence frame (Gr 2–3: two steps, « parce que »). Then the child writes the sentence on paper or a whiteboard if you like.', answers: ['Il manque une étoile.', 'Il y a 13 chaises maintenant.', 'Il faut ajouter une rangée parce qu’il manque 6 places.'] } })
+      ],
+      short: ['warm', 'probleme', 'salle', 'decor', 'sortie'],
+      extensions: [
+        S('x-math', 'math', 'Encore un problème', 5, { problems: { k: ['etoiles'], g1: ['chaises'], g2: ['ruban'], g3: ['tartes'] }, tutor: { en: 'One more problem for practice.' } }),
+        S('x-salle', 'offscreen', 'Notre salle de spectacle', 8, { icon: 'objets', title: 'Notre salle de spectacle', student: 'Avec des coussins ou des chaises, prépare une salle pour tes peluches !',
+          tutor: { fr: 'Combien de places ? Combien de rangées ?', en: 'Build a real hall with cushions or chairs for stuffed animals. Ask how many seats, how many rows, how many are missing.', answers: ['Il y a deux rangées de trois.', 'Il manque une place.'] } })
+      ]
+    }
   ]);
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -12334,6 +12920,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
     if (step.type === 'pick' && step.gen === 'pickColor') return { kind: 'color', shades: !!(step.opt && step.opt.shades) };
     if (step.type === 'pick' || step.type === 'questions') return { kind: 'read' };
     if (step.type === 'pack' || step.type === 'graph') return { kind: 'num' };
+    if (step.type === 'math') { const p = st && st.ps && (st.ps.find(x => x.missed) || st.ps[0]); return p ? { kind: 'math', spec: p.spec } : { kind: 'num' }; }
     if (step.type === 'sort' || step.type === 'search') return { kind: 'sort' };
     if (step.type === 'dress') return { kind: 'color' };
     return null;
@@ -13221,7 +13808,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
   const ARA = root.ARA;
   const U = ARA.util, ST = ARA.store, CUR = ARA.curriculum, FR = ARA.fr, W = ARA.widgets, A = ARA.art, L = ARA.lex;
   const UI = ARA.ui;
-  const PURPOSE = { discover: 'Discover & sort', task: 'Use language to do a task', read: 'Read to solve a problem', create: 'Create or explain' };
+  const PURPOSE = { discover: 'Discover & sort', task: 'Use language to do a task', read: 'Read to solve a problem', create: 'Create or explain', math: 'Math in the neighbourhood' };
   UI.PURPOSE = PURPOSE;
 
   const seg = (name, vals, cur, labels) => `<div class="seg wide" data-set="${name}">${vals.map((v, i) => `<button class="${String(v) === String(cur) ? 'on' : ''}" data-v="${v}">${U.esc(labels ? labels[i] : v)}</button>`).join('')}</div>`;

@@ -144,6 +144,7 @@
     if (step.type === 'pick' && step.gen === 'pickColor') return { kind: 'color', shades: !!(step.opt && step.opt.shades) };
     if (step.type === 'pick' || step.type === 'questions') return { kind: 'read' };
     if (step.type === 'pack' || step.type === 'graph') return { kind: 'num' };
+    if (step.type === 'math') { const p = st && st.ps && (st.ps.find(x => x.missed) || st.ps[0]); return p ? { kind: 'math', spec: p.spec } : { kind: 'num' }; }
     if (step.type === 'sort' || step.type === 'search') return { kind: 'sort' };
     if (step.type === 'dress') return { kind: 'color' };
     return null;

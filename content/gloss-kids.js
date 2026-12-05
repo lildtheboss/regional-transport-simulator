@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  const T = `aboie=barks|accroche=hangs up|accrochons=let’s hang up|accueille=welcomes|actions=actions|affaires=things|affiche=poster|aidé=helped|ailes=wings|ajoute=adds|aliments=foods
+  const T = `musicien=musician|tiers=thirds|pareilles=the same|ajouter=to add|celle-là=that one|suffit=is enough|assez=enough|huitièmes=eighths|huitième=eighth|chanteur=singer|sixièmes=sixths|sixième=sixth|entraîner=to practise|carré=square|colle=glues|triangle=triangle|coins=corners|fabrique=makes|forme=shape|découpe=cuts out|rectangle=rectangle|pareils=the same|taille=size|spectateurs=audience members|assoient=sit down|placer=to place|cm=cm (centimetres)|décoration=decoration|morceau=piece|morceaux=pieces|bonds=jumps|coupée=cut|égales=equal|étoile=star|étoiles=stars|places=seats|costumes=costumes|aboie=barks|accroche=hangs up|accrochons=let’s hang up|accueille=welcomes|actions=actions|affaires=things|affiche=poster|aidé=helped|ailes=wings|ajoute=adds|aliments=foods
 allumer=to light|allumée=lit|allumées=lit|animal=animal|anniversaire=birthday|annonce=announces|annonçais=was announcing|applaudissent=clap|apporter=to bring|apportera=will bring|apportez=bring|apporté=brought|apportent=bring
 apprends-moi=teach me|appuyer=to press|arrose=waters|arrêt=stop|article=item|articles=items|assistant=assistant|assistante=assistant|attentifs=paying attention|attentive=paying attention|attrape=catches|attraper=to catch
 aucune=none|automne=autumn|autour=around|autrice=author|badge=badge|bain=bath|bas=bottom|bat=beats|bataille=battle|bec=beak|belle=beautiful|belles=beautiful|beurre=butter|billet=ticket|bonbons=sweets|bonhomme=little man

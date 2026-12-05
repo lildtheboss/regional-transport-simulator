@@ -1048,3 +1048,42 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 .sent.ev-on.right { background: #eaffe0; } .sent.ev-on.wrong { background: #ffe0e0; }
 .cmap { width: 100%; border-collapse: collapse; font-size: .9em; } .cmap td, .cmap th { padding: 4px 6px; text-align: left; vertical-align: top; border-bottom: 1px solid #e3e3e3; }
 .trad-btn { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; display: flex; }
+
+/* ---------- MATH in the neighbourhood (js/activities/math.js) ---------- */
+.math { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.math > .round-dots { grid-column: 1 / -1; }
+.m-stage { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.m-pic { width: 100%; height: auto; max-height: 58vh; border-radius: 16px; border: 3px solid var(--ink, #2d2a32); background: #fff8ec; touch-action: manipulation; }
+.m-hit { cursor: pointer; }
+.m-new { animation: m-pop .5s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes m-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+.m-num { font: 700 26px Andika, sans-serif; fill: #2d2a32; }
+.m-lab { font-size: 22px; fill: #fff; paint-order: stroke; stroke: #2d2a32; stroke-width: 4px; }
+.m-jump { fill: #1f5fd6; font-size: 24px; }
+.m-q { font: 700 64px Andika, sans-serif; fill: #ffe680; }
+.m-tools { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.m-tools .chip { font-size: 1.25em; min-width: 64px; min-height: 52px; font-weight: 700; }
+.m-talk { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.m-intro, .m-cons { font-size: 1.3em; line-height: 1.45; margin: 0; }
+.m-cons { background: #e8f7e8; border-radius: 14px; padding: 10px 14px; border: 2px solid var(--green, #43a047); }
+.m-again { margin: 0; font-weight: 700; color: var(--pink, #e05a7a); }
+.math .q { font-size: 1.35em; font-weight: 700; margin: 0; }
+.m-hint { margin: 0; background: #fff4c2; border: 2px solid #ffb300; border-radius: 14px; padding: 10px 14px; font-size: 1.15em; line-height: 1.45; }
+.m-say { margin: 0; font-weight: 700; }
+.m-next { align-self: center; min-width: 200px; }
+.math .opts .opt { min-height: 64px; font-size: 1.25em; }
+.m-opt { width: 100%; height: auto; max-height: 150px; border: 0; background: transparent; }
+.m-done { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.m-done .m-pic { max-width: 760px; }
+.m-tutor ul { margin: 4px 0 8px 18px; padding: 0; }
+@media (max-width: 820px), (orientation: portrait) {
+  .math { grid-template-columns: 1fr; }
+  .m-pic { max-height: 34vh; }
+}
+@media (max-width: 520px) {
+  .m-intro, .m-cons { font-size: 1.15em; }
+  .math .opts { grid-template-columns: repeat(2, 1fr); }
+  .math .opts .opt { min-height: 72px; }
+}
+.m-tiles.long .opts { grid-template-columns: 1fr; }
+.m-tiles.long .opt { min-height: 56px; font-size: 1.15em; text-align: left; justify-content: flex-start; padding: 8px 16px; }

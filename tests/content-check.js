@@ -60,7 +60,7 @@ ARA.atelier.topics.forEach(t => ok(t.intro && t.how, 'atelier topic ' + t.id));
 
 // ---------- 3. Curriculum structure ----------
 eq(CUR.units.length, 8, 'eight units (7: On parle pour de vrai ! · 8: Lire à deux)');
-eq(CUR.lessons.length, 32, '32 lessons');
+eq(CUR.lessons.length, 33, '33 lessons (unit 8 adds « Le spectacle du quartier »)');
 const TYPES = Object.keys(ARA.acts);
 const titles = new Set(), missions = new Set();
 CUR.units.filter(u => u.n <= 6).forEach(u => {
@@ -439,7 +439,7 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
 // ---- « La lune en papier » story mission: four reading levels, a reading step + an activity step per chapter ----
 {
   const LV = ['k', 'g1', 'g2', 'g3'], W = ARA.widgets, PH = ARA.phonics;
-  const lune = ARA.curriculum.lessons.filter(l => /^u8l/.test(l.id));
+  const lune = ARA.curriculum.lessons.filter(l => /^u8l/.test(l.id) && l.purpose === 'read');
   ok(lune.length === 2, 'La lune en papier: two missions');
   const reads = [].concat(...lune.map(l => l.steps.filter(s => s.type === 'lirechap')));
   const chs = [].concat(...lune.map(l => l.steps.filter(s => s.type === 'chapitre')));
@@ -667,6 +667,9 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   Object.keys(RD.THEMES).forEach(th => { for (let r = 0; r < 5; r++) for (let k = 0; k < 30; k++) { const c = RD.make(r, th, rng, { tier: 2 }); texts.push(c.q, c.note, c.text, c.frame, c.evq, c.change && c.change.note); (c.opts || []).concat(c.evp || []).forEach(o => texts.push(o)); } });
   for (let r = 0; r < 5; r++) { const n = RD.moveNote(r, rng); texts.push(n.q, n.a, n.b); }
   V.list.forEach(p => { texts.push(p.phrase, p.findQ); p.yes.concat(p.no).forEach(w => texts.push(w)); });
+  // the math problems: every text a child can tap (story line, question, tiles, hints, consequence, explanation)
+  ['etoiles', 'formes:0', 'formes:1', 'chaises', 'ruban', 'parts', 'rangees', 'tartes'].forEach(sp => [10, 20, 50, 100].forEach(nm => { for (let k = 0; k < 25; k++) { const p = ARA.math.make(sp, rng, { numMax: nm }); texts.push(p.intro, p.q, p.cons, p.frame); p.opts.forEach(o => texts.push(o.t, o.hint)); if (p.explain) { texts.push(p.explain.q); p.explain.opts.forEach(o => texts.push(o.t, o.hint)); } } }));
+  texts.push('Encore un, pour t’entraîner !', 'À l’oral :', 'Bravo ! Tout est prêt pour le spectacle.');
   CUR.lessons.forEach(l => l.steps.forEach(s => { if (s.cap) ['k', 'g1', 'g2', 'g3'].forEach(b => [].concat(U.pickBand(s.cap, b) || []).forEach(t => texts.push(t))); if (s.ask) Object.values(s.ask).forEach(v => [].concat(v).forEach(a => { texts.push(a.q); a.o.forEach(o => texts.push(o)); })); if (s.chapter) ['k', 'g1', 'g2', 'g3'].forEach(b => { const L = s.chapter[b]; if (L && L.lines) L.lines.forEach(t => texts.push(t)); }); }));
   const noCard = {}; let nw = 0;
   texts.filter(Boolean).forEach(t => PH.sentences(FRR.typo(t)).forEach(sn => { const ws = GL.tokens(sn).filter(x => x.w).map(x => x.w); ws.forEach((w, i) => { nw++; const m = GL.meaning(ws, i); if (!m || !m.en) noCard[w.toLowerCase()] = 1; }); }));

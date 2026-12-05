@@ -182,6 +182,7 @@
     ['il y a', 'there is / there are'], ['il n\' y a pas', 'there is no'], ['y a-t-il', 'is there / are there'],
     ['qu\' est-ce que', 'what'], ['qu\' est-ce qu\'', 'what'], ['qu\' est-ce qui', 'what'], ['est-ce que', '(this makes it a question)'], ['est-ce qu\'', '(this makes it a question)'],
     ['qui suis-je', 'who am I?'], ['c\' est', 'it is / this is'], ['s\' il te plaît', 'please'], ['s\' il vous plaît', 'please'],
+    ['côte à côte', 'side by side'], ['manque-t-il', 'is missing? (how many are missing)'], ['il en manque', 'some are missing'], ['il en reste', 'there are some left'], ['en tout', 'in all'], ['des parts égales', 'equal parts'], ['parts égales', 'equal parts'], ['a-t-elle raison', 'is she right?'], ['a raison', 'is right'], ['comme celle-là', 'like that one'], ['plus on', 'the more we'],
     ['à côté de', 'next to'], ['à côté d\'', 'next to'], ['à côté du', 'next to the'], ['en face de', 'opposite'], ['au revoir', 'goodbye'],
     ['parce que', 'because'], ['parce qu\'', 'because'], ['d\' abord', 'first'], ['tout à coup', 'suddenly'], ['tout de suite', 'right away'],
     ['il pleut', 'it is raining'], ['il neige', 'it is snowing'], ['quel temps fait-il', 'what is the weather like?'],
@@ -278,6 +279,7 @@
       if (l === 'portes' && DET.test(prev)) return 'doors';
       return verbEn(l, flat, k) || FIX[l];
     }
+    if (/^rangées?$/.test(l) && (/^\d+$/.test(prev) || (prev === 'a' && prev2 === 'y') || /^(une|la|les|des|de|d'|deux|trois|quatre|cinq|six|seule|chaque|cette)$/.test(prev))) return l === 'rangée' ? 'row' : 'rows';   // « une rangée de chaises » (« la chambre est rangée » = tidy)
     if (l === 'fait' && prev === 'il') return 'it is (weather)';
     if (l === 'va' && autoV[next] && Object.keys(autoV[next]).some(inf => autoV[next][inf].tags.infinitive)) return 'is going to';
     const K = ARA.glossKids || {}; if (K[l]) return K[l];

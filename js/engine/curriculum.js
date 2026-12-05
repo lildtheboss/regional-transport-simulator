@@ -6,7 +6,7 @@
   const CUR = ARA.curriculum = { units: [], lessons: [], byId: {} };
 
   const SKILL = { pick: 'lecture', questions: 'lecture', build: 'lecture', sequence: 'lecture', dress: 'lecture', place: 'lecture', route: 'lecture',
-    lire: 'lecture', voy: 'lecture', speak: 'parole', pack: 'nombres', graph: 'nombres', sort: 'observation', search: 'observation', create: 'creation', story: 'lecture', offscreen: 'mouvement' };
+    lire: 'lecture', voy: 'lecture', speak: 'parole', pack: 'nombres', graph: 'nombres', sort: 'observation', search: 'observation', create: 'creation', story: 'lecture', offscreen: 'mouvement', math: 'nombres' };
   CUR.skillNames = { lecture: 'Lecture', parole: 'Parole', nombres: 'Nombres', observation: 'Observation', creation: 'Création', mouvement: 'Mouvement' };
   const TUTOR = {
     story: { fr: 'Regarde l’image. Qu’est-ce que tu vois ?', en: 'Read the caption with the student (you read, the student points or echoes). Ask what they notice before moving on.', follow: 'Qu’est-ce qui va se passer ?', answers: ['Je vois…', 'Il y a…'] },
@@ -23,6 +23,7 @@
     build: { fr: 'Remets les mots dans l’ordre. Lis ta phrase.', en: 'Tap or drag word groups into the line. The student reads the finished sentence aloud.', follow: 'Est-ce que ta phrase a du sens ?', answers: [] },
     create: { fr: 'À toi ! Qu’est-ce que tu choisis ?', en: 'Open task: every combination is a correct, matching page. Let the student choose freely, then read the creation back to you.', follow: 'Pourquoi as-tu choisi ça ?', answers: [] },
     speak: { fr: 'Dis-moi…', en: 'You listen and decide. Mark Independent / With help / Revisit, or just continue (continuing does not count as independent).', follow: '', answers: [] },
+    math: { fr: 'Lis le problème avec moi. Qu’est-ce qu’on cherche ?', en: 'Read the problem together (reading it to the child is fine: this step records math, not reading). The child can work on the picture first. A wrong tile shows a hint aimed at that mistake: let the child read it and try again. From Grade 1, the child then picks how they know; you can accept a spoken explanation.', follow: 'Comment le sais-tu ?', answers: [] },
     offscreen: { fr: '', en: 'The game is paused. Use the cards/objects; come back to this screen when done.', follow: '', answers: [] }
   };
 
@@ -90,6 +91,7 @@
     if (rv.kind === 'pos') return Object.assign(base, { type: 'place', gen: true, bg: other === 'boutique' ? 'boutique' : 'parc', opt: { landmarks: loc === 'parc' ? ['table', 'chaise', 'panier'] : ['banc', 'arbre', 'boite'] }, skill: 'lecture', tutor: { en: intro, fr: 'Où va l’animal ? Lis avec moi.', follow: 'Il est où maintenant ?' } });
     if (rv.kind === 'color') return Object.assign(base, { type: 'pick', gen: 'pickColor', opt: { rounds: 2, shades: rv.shades, nouns: loc === 'boutique' ? ['ballon', 'crayon', 'livre', 'balle'] : ['pull', 'robe', 'chapeau', 'bonnet'] }, skill: 'lecture', tutor: { en: intro, fr: 'Je cherche… Lis le mot de la couleur.' } });
     if (rv.kind === 'num') return Object.assign(base, { type: 'pack', mode: 'count', opt: { rounds: 2, items: loc === 'marche' ? ['os', 'carotte', 'balle', 'noisette'] : ['pomme', 'crayon', 'fleur', 'ballon'] }, skill: 'nombres', tutor: { en: intro, fr: 'Combien y en a-t-il ? Compte avec ton doigt.' } });
+    if (rv.kind === 'math' && rv.spec) return Object.assign(base, { type: 'math', problems: { all: [rv.spec] }, skill: 'nombres', tutor: { en: intro + ' A fresh problem of the same kind.', fr: 'Lis le problème avec moi. Qu’est-ce qu’on cherche ?' } });
     if (rv.kind === 'read') return Object.assign(base, { type: 'pick', gen: 'pickAnimal', opt: { rounds: 2 }, skill: 'lecture', tutor: { en: intro, fr: 'Lis le petit mot. Quel animal est-ce ?' } });
     if (rv.kind === 'sort') return Object.assign(base, { type: 'search', opt: {}, bg: other, skill: 'observation', tutor: { en: intro, fr: 'Cherche bien !' } });
     if (rv.kind === 'chunk') return Object.assign(base, { type: 'speak', scene: { bg: other, people: [{ who: 'self', x: 330 }, { who: rv.with || 'sami', x: 680 }] }, frames: { all: rv.fr }, skill: 'parole', tutor: { en: intro + ' Use the chunk in this new place.', fr: rv.prompt || 'Dis-moi avec « ' + rv.fr + ' ».', answers: rv.answers || [] } });

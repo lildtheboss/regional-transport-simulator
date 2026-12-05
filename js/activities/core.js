@@ -33,7 +33,7 @@
     t.textContent = FR.typo(msg || (ok ? GOOD[Math.floor(Math.random() * GOOD.length)] : TRY[Math.floor(Math.random() * TRY.length)]));
     t.className = 'toast show ' + (ok ? 'ok' : 'no');
     clearTimeout(W._tt);
-    W._tt = setTimeout(() => { t.className = 'toast'; }, 1600);
+    W._tt = setTimeout(() => { t.className = 'toast'; }, Math.max(1600, 70 * t.textContent.length));   // a hint stays long enough to read
   };
 
   /* Reading text: each sentence is tappable to open the focus reader (tutor phonics tools).

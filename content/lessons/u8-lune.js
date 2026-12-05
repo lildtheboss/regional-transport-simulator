@@ -297,6 +297,13 @@
         { q: 'Pourquoi la fille refait la lune à la fin ?', o: ['Pour le petit spectateur.', 'La boîte penche encore.', 'Pour trouver le panier.'], kind: 'inference', say: 'L’enfant cherche sa lune. La fille la fait revenir, puis il applaudit.' },
         { q: 'Que fait l’enfant à la fin ?', o: ['Il applaudit.', 'Il dort.', 'Il pleure.'], say: 'L’enfant applaudit de toutes ses forces.' }] }
   ];
+  // the neighbourhood show (lesson u8l3): Lina runs the hall, the child helps
+  const SHOW = {
+    start: { bg: 'spectacle', svg: X.boat(560, 412, false) + X.box(300, 420, true, -7) + X.lamp(292, 362, -28), people: [{ who: 'lina', x: 150, h: 250, expr: 'inquiet' }, { who: 'self', x: 820, h: 240, expr: 'sourire' }] },
+    lamp: { bg: 'spectacle', svg: X.box(300, 420) + X.lamp(292, 364, 0) + X.boat(600, 412, false), people: [{ who: 'lina', x: 150, h: 250, expr: 'sourire' }] },
+    ceiling: { bg: 'spectacle', svg: X.beam(330, 340, 470, 120, 50) + X.boat(620, 412, false) + X.box(300, 420, true, -7) + X.lamp(292, 362, -28), people: [{ who: 'lina', x: 150, h: 250, expr: 'inquiet' }] },
+    out: { bg: 'spectacle', svg: X.stool(300, 420) + X.beam(342, 344, 600, 338, 40) + X.lamp(292, 358, 0) + X.boat(600, 412, true), people: [{ who: 'lina', x: 150, h: 250, expr: 'joie' }, { who: 'self', x: 840, h: 240, expr: 'joie' }] }
+  };
   const sentCount = (from, lv) => atLevel(ch[from], lv).lines.length;
   const evTexts = (p) => { const o = {}; BANDS.forEach(lv => {
     const first = p * 2;
@@ -391,6 +398,78 @@
         S('x-relire', 'story', 'Relire les paragraphes 5 à 8', 5, { cap: textBands(4, 8), scene: sc[7], tutor: { en: 'Reread for fluency, then compare the two moons (paragraphs 5 and 8): why is the first one a problem and the second one a gift?' } }),
         S('x-reparer', 'offscreen', 'Apprends-moi la réparation', 8, { icon: 'objets', title: 'Apprends-moi la réparation', student: 'Avec trois objets, montre comment la fille répare la lampe.', tutor: { en: 'Give her three objects (box, torch, book as a stool). She teaches you the repair in French: « D’abord…, puis…, enfin… ».', answers: ['D’abord, je trouve un tabouret. Puis, je pose la lampe. Enfin, je tourne la lampe vers le bateau.'] } })
       ]
-    }, common)
+    }, common),
+    /* LE SPECTACLE DU QUARTIER — math in the neighbourhood. After « La lune en papier », the whole neighbourhood puts on
+       its own show and the child helps Lina get it ready. Every activity solves one piece of her problem (the seats,
+       the decor, the ribbon, the tarts); the exit ticket is a fresh problem of the same kind, done alone. The math level
+       follows the child's number range (Tutor › Levels), the reading follows the reading level. */
+    {
+      id: 'u8l3', purpose: 'math', title: 'Le spectacle du quartier',
+      mission: { fr: 'Ce soir, le quartier fait un spectacle ! Aide Lina à tout préparer.', en: 'Math in the neighbourhood: help Lina get the show ready. K: one star per chair, how many are missing; shapes for the decor. Gr 1: chairs arrive (make ten); shapes by their sides and corners. Gr 2: the missing length of ribbon on a ruler; tarts in equal parts. Gr 3: rows of chairs (arrays); is an eighth bigger than a quarter?' },
+      story: { start: 'Tonight the neighbourhood puts on a show; Lina is in charge of the hall.', problem: 'Nothing is ready: seats are missing, the decor is not finished, the lamp lights the ceiling.', outcome: 'Each solved problem fixes one piece; at the end the audience sits down and the show begins.' },
+      speaking: { en: 'Say how you solved it.', frames: ['Il manque…', 'Il y a ___ chaises maintenant.', 'Il manque ___ cm, parce que…', 'Il faut ajouter ___ parce que ___.'] },
+      reading: 'Band texts: K a two-sentence text with a picture answer and the letter l · Gr 1 two instructions to read and follow · Gr 2 who « elle » and « la » stand for · Gr 3 cause, evidence and a better solution.',
+      featured: { fr: 'Il manque… · en tout · une rangée · des parts égales', en: 'Math words in French' },
+      newWords: ['il manque', 'en tout', 'une rangée', 'une longueur', 'des parts égales'],
+      review: ['counting', 'positions (sur, sous, près de)', 'reading a short text'],
+      endCheck: 'Solves a fresh problem of the same kind alone (exit ticket) and says how they know.',
+      hands: 'Real chairs or cushions and paper stars; a ribbon and a ruler or a tape measure; paper plates cut in equal parts.',
+      outcome: { scene: SHOW.out, cap: { all: ['Tout est prêt. Le spectacle du quartier commence !'] } },
+      steps: [
+        S('warm', 'speak', 'Un spectacle !', 5, { core: true, scene: SHOW.start,
+          frames: { 0: 'Un spectacle !', 1: 'Je vois une scène.', 2: 'Je vois une scène, des chaises et une lampe.', 3: 'Pour un spectacle, il faut des chaises, un décor et de la lumière.' },
+          tutor: { fr: 'Qu’est-ce qu’il faut pour un spectacle ?', en: 'Warm-up: what does a show need? Name things in French with gestures: la scène, les chaises, la lumière, le décor. Accept single words and recast in a sentence.', answers: ['Il faut des chaises.', 'Il faut de la lumière.', 'Il faut un décor.'] } }),
+        S('probleme', 'story', 'Rien n’est prêt !', 5, { core: true, scene: SHOW.start,
+          cap: { k: ['Ce soir, c’est le spectacle du quartier. Lina est inquiète. Rien n’est prêt !'],
+            g1: ['Ce soir, le quartier fait un spectacle. Lina prépare la salle. Mais il manque des chaises et des étoiles !'],
+            g2: ['Ce soir, tout le quartier vient au spectacle. Lina doit préparer la salle, le décor et la lumière. Mais rien n’est prêt, et le spectacle commence bientôt !'],
+            g3: ['Ce soir, tout le quartier vient voir le spectacle. Lina s’occupe de la salle : il faut des places pour tout le monde, un décor et une bonne lumière. Le spectacle commence dans une heure, et rien n’est prêt !'] },
+          ask: { g2: [{ q: 'Pourquoi Lina est-elle pressée ?', o: ['Le spectacle commence bientôt.', 'Elle a perdu sa lampe.', 'Le spectacle est fini.'], ev: [2] }],
+            g3: [{ q: 'Qu’est-ce que Lina doit préparer ?', o: ['Les places, le décor et la lumière.', 'Un gâteau pour la fête.', 'Les costumes des enfants.'], ev: [1] }] },
+          tutor: { fr: 'Quel est le problème de Lina ?', en: 'The opening problem of the lesson: everything the child does next fixes one piece of it. Ask the child to say the problem in their own words.' } }),
+        S('lire', 'questions', 'La liste de Lina', 8, { core: true, skill: 'lecture',
+          texts: {
+            k: { title: 'La lampe', pic: SHOW.lamp, text: 'Lina cherche sa lampe. La lampe est sur la boîte.', qs: [
+              { q: 'Qu’est-ce que Lina cherche ?', pics: ['x:la lampe', 'x:le bateau', 'x:la boîte'], ans: 0, hint: 'Relis : « Lina cherche sa… »', say: 'Lina cherche sa lampe.' },
+              { q: 'Où est la lampe ?', pics: ['x:le panier', 'x:la boîte', 'x:le tabouret'], ans: 1, hint: 'Relis la deuxième phrase : « La lampe est sur… »', say: 'La lampe est sur la boîte.' },
+              { q: 'Touche le mot qui commence par la lettre l.', opts: ['boîte', 'lampe', 'cherche'], ans: 1, hint: 'Cherche le mot qui commence comme « Lina ».', say: 'Lampe commence par la lettre l.' }] },
+            g1: { title: 'La liste de Lina', pic: SHOW.lamp, text: 'Voici la liste de Lina. Pose la lampe sur la boîte. Cherche le panier sous la table.', qs: [
+              { q: 'Où faut-il poser la lampe ?', opts: ['sous la table', 'sur la boîte', 'dans le panier'], ans: 1, hint: 'Relis la phrase avec le mot « lampe ».', say: 'Il faut poser la lampe sur la boîte.' },
+              { q: 'Où est le panier ?', opts: ['sur la boîte', 'sur la chaise', 'sous la table'], ans: 2, hint: 'Relis la phrase avec le mot « panier ».', say: 'Le panier est sous la table.' },
+              { kind: 'evidence', q: 'Montre la phrase qui dit où est le panier.', ev: 2 }] },
+            g2: { title: 'La lampe de Lina', pic: SHOW.lamp, text: 'Lina prend la lampe. Elle la pose près du rideau. Puis, elle appuie sur le bouton.', qs: [
+              { q: 'Dans « Elle la pose », qui est « Elle » ?', opts: ['la lampe', 'Lina', 'le rideau'], ans: 1, hint: '« Elle » remplace une personne. Qui prend la lampe dans la phrase d’avant ?', say: '« Elle », c’est Lina.' },
+              { q: 'Et « la », qu’est-ce que c’est ?', opts: ['la lampe', 'le rideau', 'Lina'], ans: 0, hint: '« la » remplace une chose. Qu’est-ce que Lina prend ?', say: '« la », c’est la lampe.' },
+              { q: 'Où est la lampe maintenant ?', opts: ['sur la scène', 'dans le panier', 'près du rideau'], ans: 2, hint: 'Relis la deuxième phrase.', say: 'La lampe est près du rideau.' },
+              { kind: 'evidence', q: 'Montre la phrase qui le dit.', ev: 1 }] },
+            g3: { title: 'La lumière', pic: SHOW.ceiling, text: 'Lina allume la lampe, mais la lumière tombe sur le plafond. La lampe est posée sur une boîte écrasée, alors elle penche. Lina veut éclairer la voile du bateau, pas le plafond.', qs: [
+              { q: 'Pourquoi la lumière tombe-t-elle sur le plafond ?', opts: ['La lampe est éteinte.', 'La boîte est écrasée.', 'Le rideau est fermé.'], ans: 1, kind: 'inference', hint: 'Cherche la phrase qui parle de la boîte.', say: 'La boîte est écrasée, alors la lampe penche.' },
+              { kind: 'evidence', q: 'Montre la phrase qui le dit.', ev: 1 },
+              { q: 'Comment pourrait-elle éclairer la voile de nouveau ?', opts: ['Allumer une autre lampe.', 'Fermer le rideau.', 'Utiliser un support stable.'], ans: 2, kind: 'inference', hint: 'Le problème, c’est la boîte écrasée. Qu’est-ce qui peut régler ce problème ?', say: 'Elle peut poser la lampe sur un support stable et la tourner vers la voile.' },
+              { q: 'Que veut faire Lina ?', opts: ['Éclairer la voile du bateau.', 'Éteindre la lumière.', 'Ranger les chaises.'], ans: 0, hint: 'Relis la dernière phrase.', say: 'Elle veut éclairer la voile du bateau.' }] } },
+          tutor: { fr: 'Lis le texte. Puis, réponds aux questions.', en: 'Band reading: K picture answers and the letter l · Gr 1 read two instructions and find where things go · Gr 2 trace « elle » and « la » back to what they replace · Gr 3 cause, evidence, a better solution, Lina’s intention. A wrong answer shows a hint about where to look.' } }),
+        S('salle', 'math', 'Préparer la salle', 10, { core: true, problems: { k: ['etoiles'], g1: ['chaises'], g2: ['ruban'], g3: ['rangees'] },
+          goal: 'The main problem at the child’s math level. Work on the picture, choose an answer, then say how you know.',
+          done: 'Bravo ! La salle est prête.',
+          tutor: { hands: 'Act it out: real chairs or cushions with paper stars (K), two rows of ten (Gr 1), a ribbon on a tape measure (Gr 2), rows of cups as chairs (Gr 3).' } }),
+        S('bouge', 'offscreen', 'On bouge !', 4, { icon: 'bouge', title: 'On bouge !', student: 'Fais un saut pour chaque chaise. Puis, assieds-toi comme un spectateur !',
+          tutor: { fr: 'Saute et compte avec moi !', en: 'Movement break with counting: K jump once per chair; Gr 1 jump to 10, then 3 more; Gr 2 hop along a pretend ruler by tens; Gr 3 clap rows: 4 rows of 6 claps.', answers: ['Un, deux, trois…', 'Dix, onze, douze, treize !'] } }),
+        S('decor', 'math', 'Le décor et les tartes', 9, { core: true, problems: { k: ['formes:0'], g1: ['formes:1'], g2: ['parts'], g3: ['tartes'] },
+          goal: 'A second strand: geometry (K–1) or fractions (2–3).', done: 'Bravo ! Le décor est prêt, et les tartes aussi.',
+          tutor: { hands: 'Cut paper shapes (K–1) or paper plates in equal parts (2–3).' } }),
+        S('sortie', 'math', 'Billet de sortie', 5, { core: true, problems: { k: ['etoiles'], g1: ['chaises'], g2: ['ruban'], g3: ['rangees'] },
+          goal: 'Exit ticket: a fresh problem of the same kind as « Préparer la salle », done alone.', done: 'Bravo ! Tu as réussi le billet de sortie.',
+          tutor: { fr: 'À toi, tout·e seul·e !', en: 'Exit ticket: new numbers, same kind of problem. Do not help: watch how the child solves it. A hint on the screen is fine.' } }),
+        S('dire', 'speak', 'Raconte ton problème', 5, { core: true, scene: SHOW.out, bank: ['chaise', 'ruban:violet', 'gateau'],
+          frames: { 0: 'Il manque…', 1: 'Il y a ___ chaises maintenant.', 2: 'Il manquait ___. J’ai trouvé ___ parce que ___.', 3: 'Il faut ajouter ___ parce que ___. D’abord, ___. Puis, ___.' },
+          tutor: { fr: 'Comment as-tu aidé Lina ? Explique.', en: 'Oral explanation with the sentence frame (Gr 2–3: two steps, « parce que »). Then the child writes the sentence on paper or a whiteboard if you like.', answers: ['Il manque une étoile.', 'Il y a 13 chaises maintenant.', 'Il faut ajouter une rangée parce qu’il manque 6 places.'] } })
+      ],
+      short: ['warm', 'probleme', 'salle', 'decor', 'sortie'],
+      extensions: [
+        S('x-math', 'math', 'Encore un problème', 5, { problems: { k: ['etoiles'], g1: ['chaises'], g2: ['ruban'], g3: ['tartes'] }, tutor: { en: 'One more problem for practice.' } }),
+        S('x-salle', 'offscreen', 'Notre salle de spectacle', 8, { icon: 'objets', title: 'Notre salle de spectacle', student: 'Avec des coussins ou des chaises, prépare une salle pour tes peluches !',
+          tutor: { fr: 'Combien de places ? Combien de rangées ?', en: 'Build a real hall with cushions or chairs for stuffed animals. Ask how many seats, how many rows, how many are missing.', answers: ['Il y a deux rangées de trois.', 'Il manque une place.'] } })
+      ]
+    }
   ]);
 })(typeof window !== 'undefined' ? window : globalThis);
