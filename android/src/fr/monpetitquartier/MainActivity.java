@@ -2,9 +2,12 @@ package fr.monpetitquartier;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.view.Window;
@@ -29,6 +32,7 @@ import java.util.Locale;
  * While speaking, Android 8+ reports each word (onRangeStart) → ARA.audio._range(start), then ARA.audio._end(),
  * so the story reader can highlight the word being read.
  *   saveFile(name, text) "save as" dialog for backups
+ *   printPage()         Android print service for the page on screen (the parent page; « Save as PDF » works too)
  * Back button: asks the page (ARA.ui.androidBack) to close a pop-up or go back one screen.
  */
 public class MainActivity extends Activity {
@@ -123,6 +127,15 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void stop() { if (tts != null) tts.stop(); }
+
+        @JavascriptInterface
+        public void printPage() {
+            runOnUiThread(new Runnable() { public void run() {
+                PrintManager pm = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                if (pm == null || web == null) { Toast.makeText(MainActivity.this, "Printing is not available", Toast.LENGTH_LONG).show(); return; }
+                pm.print("Mon petit quartier", web.createPrintDocumentAdapter("mon-petit-quartier"), new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.NA_LETTER).build());
+            } });
+        }
 
         @JavascriptInterface
         public void saveFile(final String name, String text) {

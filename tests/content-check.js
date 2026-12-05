@@ -156,7 +156,7 @@ ok(genRuns === 4 * 3 * 5 * 12, 'generator sweep ran ' + genRuns);
 // ---------- 6. Authored pick rounds: answer index valid; animal clues unique ----------
 CUR.lessons.forEach(l => l.steps.concat(l.extensions).forEach(s => {
   if (s.type === 'pick' && s.rounds) Object.keys(s.rounds).forEach(b => { const v = s.rounds[b]; (Array.isArray(v[0]) ? v.flat() : v).forEach(r => ok(r.ans >= 0 && r.ans < r.opts.length, l.id + '/' + s.id + ' ans index')); });
-  if (s.type === 'questions') Object.keys(s.texts).forEach(b => { const v = s.texts[b]; (Array.isArray(v) ? v : [v]).forEach(t => { const n = PH.sentences(t.text).length; t.qs.forEach(q => { if (q.kind === 'evidence') ok(q.ev < n, l.id + '/' + s.id + '/' + b + ' evidence index ' + q.ev + ' < ' + n); else if (q.kind !== 'vf') ok(q.ans < (q.opts || q.pics).length, l.id + '/' + s.id + ' q ans'); }); }); });
+  if (s.type === 'questions' || s.type === 'histoire') Object.keys(s.texts).forEach(b => { const v = s.texts[b]; (Array.isArray(v) ? v : [v]).forEach(t => { const n = PH.sentences(t.text).length; t.qs.forEach(q => { if (q.kind === 'evidence') ok(q.ev < n, l.id + '/' + s.id + '/' + b + ' evidence index ' + q.ev + ' < ' + n); else if (q.kind !== 'vf') ok(q.ans < (q.opts || q.pics).length, l.id + '/' + s.id + ' q ans'); }); }); });
   if (s.type === 'place' && s.rounds) Object.keys(s.rounds).forEach(b => {
     const v = s.rounds[b];
     (Array.isArray(v) ? v : [v]).forEach(r => r.tasks.forEach(t => {
@@ -677,6 +677,11 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   Object.values(ARA.quests).forEach(q => { if (!q || !q.goal) return; texts.push(...q.goal, q.end, ...Object.values(q.pieces || {}));
     Object.values(q.story || {}).forEach(t => { texts.push(t.text); t.qs.forEach(x => texts.push(x.q, ...(x.opts || []))); }); });
   texts.push('La fin de l’histoire', 'Relis le texte : quelle phrase le dit ?');
+  // speaking and writing: the word banks (every block), the scenes (every line and reply), the prompts
+  Object.values(ARA.expression.banks).forEach(bk => ['who', 'what', 'where', 'why'].forEach(k => texts.push(...bk[k])) || bk.does.forEach(d => texts.push(d.v, d.k)));
+  Object.values(ARA.expression.dialogues).forEach(d => { texts.push(d.title); d.lines.forEach(l => { if (l.fr) texts.push(l.fr); if (l.hint) texts.push(l.hint); (l.kid || []).forEach(o => texts.push(o.fr)); }); });
+  texts.push('Écris une phrase sur l’histoire.', 'Choisis ta réponse, puis dis-la !', 'Bravo ! Vous avez joué la scène.', 'Écoute encore la question.', 'Raconte l’histoire à ton tuteur ou à ta tutrice.', 'Touche chaque image quand tu l’as racontée.', 'Dans ton carnet !', 'Mon carnet de reporter',
+    'D’abord, ___.', 'Ensuite, ___.', 'À la fin, ___.', 'Au début, ___.', 'Le problème, c’est que ___, alors ___.', 'À la fin, ___, parce que ___.', 'Qui ? Fait quoi ? Quoi ? Où ? Pourquoi ?');
   const noCard = {}; let nw = 0;
   texts.filter(Boolean).forEach(t => PH.sentences(FRR.typo(t)).forEach(sn => { const ws = GL.tokens(sn).filter(x => x.w).map(x => x.w); ws.forEach((w, i) => { nw++; const m = GL.meaning(ws, i); if (!m || !m.en) noCard[w.toLowerCase()] = 1; }); }));
   ok(Object.keys(noCard).length === 0, nw + ' tappable words all have an English card' + (Object.keys(noCard).length ? ' (missing: ' + Object.keys(noCard).slice(0, 400).join(', ') + ')' : ''));

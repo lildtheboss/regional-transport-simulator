@@ -328,7 +328,7 @@
     // minutes from the warm-up and the end check, so the session stays 60 minutes
     if (L.unit === 7) [['warm', 1], ['fin', 2]].forEach(([id, d]) => { const s = L.steps.find(x => x.id === id); if (s) s.min -= d; });
     const at = L.steps.findIndex(s => s.id === 'lis2');
-    L.steps.splice(at >= 0 ? at : L.steps.length, 0, { id: Q.STEP, type: 'questions', title: 'La fin de l’histoire', min: min, core: true, skill: 'lecture', texts: texts, story: true,
+    L.steps.splice(at >= 0 ? at : L.steps.length, 0, { id: Q.STEP, type: ARA.acts && ARA.acts.histoire ? 'histoire' : 'questions', title: 'La fin de l’histoire', min: min, core: true, skill: 'lecture', texts: texts, story: true,
       goal: 'The story closes: a recap of this mission, then questions about the story itself (the problem, how it was solved, how it ended; inference and evidence from Grade 2).',
       tutor: { fr: 'Raconte-moi l’histoire. Quel était le problème ? Comment est-ce qu’on l’a réglé ?', en: 'The end of the story. After the questions, ask the child to retell the story in three parts: the problem, what we did, how it ended.', answers: [q.end] } });
     if (L.short && L.short.indexOf(Q.STEP) < 0) { const k = L.short.indexOf('lis2'); L.short.splice(k >= 0 ? k : L.short.length, 0, Q.STEP); }

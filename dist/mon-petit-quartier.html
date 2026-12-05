@@ -1131,6 +1131,43 @@ th.sk-h, td.sk-c { border-left: 2px solid #c9c2d6; }
 .q-list i { font-style: normal; }
 .ico-pic svg { width: 84px; height: 84px; }
 @media (max-width: 600px) { .quest { font-size: 15px; padding: 4px 8px; } }
+/* speaking and writing */
+.ecrire, .dialogue, .retell { max-width: 900px; margin: 0 auto; }
+.wr-pic svg { max-height: 200px; width: 100%; }
+.wr-slots { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin: 10px 0; }
+.wr-slot { min-width: 110px; min-height: 54px; padding: 8px 12px; border: 3px dashed #b9b2c6; border-radius: 14px; background: #fff; font-size: 20px; font-weight: 700; }
+.wr-slot.full { border-style: solid; border-color: #2d2a32; background: #fff7e0; }
+.wr-slot.cur { border-color: var(--green, #2e9b4f); box-shadow: 0 0 0 3px #c9efcf; }
+.wr-lab { color: #8a8296; font-weight: 600; font-size: 17px; }
+.wr-dot { font-size: 30px; font-weight: 800; }
+.wr-bank { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.wr-tile { min-height: 54px; padding: 8px 16px; border: 3px solid #2d2a32; border-radius: 14px; background: #fff; font-size: 20px; font-weight: 700; box-shadow: 0 4px 0 rgba(45, 42, 50, .2); }
+.wr-sent { font-size: 26px; font-weight: 700; text-align: center; margin: 6px 0 12px; }
+.wr-note { text-align: center; color: #5a5466; }
+.dl-title { text-align: center; margin: 4px 0 8px; }
+.dl-log { display: grid; gap: 8px; max-height: 46vh; overflow-y: auto; padding: 4px; }
+.dl-line { display: flex; align-items: flex-end; gap: 8px; }
+.dl-line.kid { flex-direction: row-reverse; }
+.dl-av { width: 56px; height: 56px; flex-shrink: 0; border-radius: 50%; overflow: hidden; background: #f1ecf8; border: 2px solid #2d2a32; }
+.dl-av svg { width: 100%; height: 100%; }
+.dl-bub { background: #fff; border: 3px solid #2d2a32; border-radius: 16px; padding: 8px 14px; font-size: 20px; max-width: 78%; }
+.dl-line.kid .dl-bub { background: #e8f7e8; }
+.dl-opts { display: grid; gap: 8px; grid-template-columns: 1fr; }
+.dl-opt { text-align: left; font-size: 20px; }
+.rt-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0; }
+.rt-card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; border: 3px solid #2d2a32; border-radius: 16px; background: #fff; opacity: .75; }
+.rt-card.on { opacity: 1; background: #e8f7e8; outline: 4px solid var(--green, #2e9b4f); }
+.rt-pic { width: 100%; height: 150px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.rt-pic svg { max-width: 100%; max-height: 150px; }
+.rt-mid { position: relative; height: 150px; display: flex; align-items: center; justify-content: center; }
+.rt-mid svg { height: 140px; width: auto; }
+.rt-pc { position: absolute; right: 0; bottom: 6px; font-size: 34px; }
+.rt-frame { font-size: 18px; font-weight: 700; text-align: center; }
+.rt-frame .blank { display: inline-block; min-width: 56px; border-bottom: 3px dotted var(--violet); margin: 0 2px; }
+.book.carnet { position: relative; outline: 4px solid #ffd21a; }
+.carnet-tag { position: absolute; top: 6px; left: 6px; background: #fff; border: 2px solid #2d2a32; border-radius: 10px; padding: 0 6px; font-weight: 800; z-index: 1; }
+.nb-list li { margin: 2px 0; }
+@media (max-width: 600px) { .rt-cards { grid-template-columns: 1fr; } .rt-pic, .rt-mid { height: 120px; } .wr-slot, .wr-tile { font-size: 18px; } .dl-bub, .dl-opt { font-size: 18px; } }
 
 </style>
 </head>
@@ -1209,9 +1246,16 @@ th.sk-h, td.sk-c { border-left: 2px solid #c9c2d6; }
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.5.0';
+  ARA.VERSION = '2.6.0';
   ARA.RELEASED = '2026-12-05';
   ARA.CHANGELOG = [
+    { v: '2.6.0', date: '2026-12-05',
+      fr: ['J’écris : choisis les mots et écris ta phrase !', 'Ton carnet de reporter garde tes phrases.', 'On joue la scène avec ton tuteur.'],
+      en: ['« J’écris »: in every mission of units 1–6 the child writes a sentence about the story from a word bank. The number of blocks grows with the grade: K who + does (« Inès range »), Grade 1 + what, Grade 2 + where, Grade 3 + why (« … pour la fête. »). Any combination makes a correct sentence, so there is nothing to guess; tapping a block takes it back out. It counts toward Speaking & writing.',
+           '« Mon carnet de reporter »: every sentence the child writes is kept in a notebook, first on the bookshelf (with its page count) and listed in the child’s report (Progress).',
+           '« On joue la scène »: nine short scenes you play with the child (the shop, the market, the invitation and every errand of Mamie Jo’s cabin). You read the character’s lines aloud; the child picks a reply that fits and says it. A reply that does not fit gets a hint; after two misses a fitting reply is shown and the scene goes on. Replies count toward Listening.',
+           '« La fin de l’histoire » now ends with « Raconte l’histoire »: three picture cues (beginning, problem, end) with sentence frames by speaking level (K numbers only · Grade 1 D’abord / Ensuite / À la fin · Grade 2–3 Au début / Le problème, c’est que / À la fin). Record it in the tutor drawer (« Retold it alone » or « Retold it with help »); it counts toward Speaking & writing.',
+           'Missions stay 45–75 minutes: when a scene or the writing step does not fit, it is in Extra challenges. Unit 7 keeps its 60-minute sessions.'] },
     { v: '2.5.0', date: '2026-12-05',
       fr: ['Chaque mission a un but : gagne une pièce du puzzle à chaque activité !', 'À la fin, on raconte l’histoire.'],
       en: ['Stories with a destination: every mission now shows its goal at the top of the screen (a short one in K, e.g. « Chaque animal a sa place ! »), with a puzzle piece for each activity. Finishing an activity pops its piece (« Les animaux sont rangés. ») and lights it up. « Mission accomplie ! » closes the story with its ending line and the pieces earned.',
@@ -6750,6 +6794,7 @@ th.sk-h, td.sk-c { border-left: 2px solid #c9c2d6; }
     const kind = String(key).split(':')[0];
     let k = null;
     if (kind === 'phon') k = 'decodage';
+    else if (kind === 'dlg') k = 'ecoute';                 // a scene the tutor plays: the child understood what was said
     else if (key === 'm:read' || kind === 'q' || kind === 'seq' || kind === 'route' || kind === 'det') k = 'comprehension';
     else if (kind === 'build' || kind === 'create' || kind === 'speak' || kind === 'write' || kind === 'retell') k = 'expression';
     else if (kind === 'm' || kind === 'num' || kind === 'graph') k = 'maths';
@@ -9295,6 +9340,143 @@ th.sk-h, td.sk-c { border-left: 2px solid #c9c2d6; }
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
+<script>/* js/activities/expression.js */
+/* SPEAKING AND WRITING (Phase 5): « J’écris » (a sentence with a word bank), « On joue la scène » (a dialogue the
+   tutor plays), « Raconte l’histoire » (retelling with picture cues, at the end of « La fin de l’histoire ») and
+   « Mon carnet de reporter » (every sentence the child writes, kept on the bookshelf).
+   Content: content/expression.js. Children's side: French only, silent. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA;
+  const U = ARA.util, A = ARA.art, FR = ARA.fr, CUR = ARA.curriculum;
+  const ACT = ARA.acts, W = ARA.widgets;
+  const EX = ARA.expression = ARA.expression || {};
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
+  /* « Mon carnet de reporter »: one book on the shelf; each sentence is a page with the mission's picture. */
+  EX.NOTE_ID = 'carnet';
+  W.saveNote = function (s, page) {
+    s.books = s.books || [];
+    let b = s.books.find(x => x.id === EX.NOTE_ID);
+    if (!b) { b = { id: EX.NOTE_ID, title: 'Mon carnet de reporter', carnet: true, created: new Date().toISOString(), pages: [] }; s.books.push(b); }
+    b.pages.push(Object.assign({ t: new Date().toISOString() }, page));
+    if (b.pages.length > 200) b.pages.shift();
+    b.updated = new Date().toISOString();
+    if (ARA.store) ARA.store.save();
+    return b;
+  };
+
+  // ---------- J’ÉCRIS : a sentence with a word bank ----------
+  ACT.ecrire = {
+    init(step, api) {
+      const L = ARA.ui.context().lesson, bank = EX.banks[L.unit] || EX.banks[1];
+      return { slots: EX.SLOTS[api.band] || EX.SLOTS.g1, picks: {}, cur: null, saved: [], unit: L.unit, order: {
+        who: api.rng.shuffle(bank.who.slice()), does: api.rng.shuffle(bank.does.map(d => api.band === 'k' ? d.k : d.v)),
+        what: api.rng.shuffle(bank.what.slice()), where: api.rng.shuffle(bank.where.slice()), why: api.rng.shuffle(bank.why.slice()) } };
+    },
+    sentence: (st) => cap(st.slots.map(k => st.picks[k]).join(' ')) + '.',
+    render(el, step, st, api) {
+      const c = ARA.ui.context(), L = c.lesson;
+      const full = st.slots.every(k => st.picks[k]);
+      const active = st.cur && !st.picks[st.cur] ? st.cur : st.slots.find(k => !st.picks[k]) || st.cur || st.slots[0];
+      const pic = L.outcome && L.outcome.scene ? `<div class="wr-pic">${W.storyScene(L.outcome.scene, api.student, api.ls)}</div>` : '';
+      el.innerHTML = `<div class="ecrire">${pic}<p class="prompt">${W.words('Écris une phrase sur l’histoire.')}</p>
+        <div class="wr-slots">${st.slots.map(k => `<button class="wr-slot ${st.picks[k] ? 'full' : ''} ${k === active && !full ? 'cur' : ''}" data-k="${k}">${st.picks[k] ? U.esc(FR.typo(st.picks[k])) : `<span class="wr-lab">${U.esc(EX.SLOT_FR[k])}</span>`}</button>`).join('')}<span class="wr-dot">.</span></div>
+        ${full ? `<div class="wr-done"><p class="wr-sent">${W.words(ACT.ecrire.sentence(st))}</p><div class="row center"><button class="btn big" id="wr-save">📋 Dans mon carnet</button><button class="btn ghost" id="wr-redo">↻ Une autre phrase</button></div></div>`
+          : `<div class="wr-bank">${st.order[active].map((t, i) => `<button class="wr-tile" data-t="${i}">${U.esc(FR.typo(t))}</button>`).join('')}</div>`}
+        ${st.saved.length ? `<p class="wr-note">📋 ${st.saved.length} phrase${st.saved.length > 1 ? 's' : ''} dans ton carnet.</p>` : ''}</div>`;
+      U.$$('.wr-slot', el).forEach(b => b.onclick = () => { const k = b.dataset.k; if (st.picks[k]) delete st.picks[k]; st.cur = k; api.save(); api.rerender(); });
+      U.$$('.wr-tile', el).forEach(b => b.onclick = () => { st.picks[active] = st.order[active][+b.dataset.t]; st.cur = null; api.save(); api.rerender(); });
+      const sv = U.$('#wr-save', el); if (sv) sv.onclick = () => {
+        const text = ACT.ecrire.sentence(st);
+        W.saveNote(api.s, { text: text, scene: L.outcome && L.outcome.scene ? L.outcome.scene : null, lessonId: L.id, kind: 'write' });
+        st.saved.push(text); st.picks = {}; st.cur = null;
+        W.track(api, st, 'w' + st.saved.length, ['write'], true);     // writing: a finished sentence counts (Speaking & writing)
+        W.toast(true, 'Dans ton carnet !');
+        api.save(); api.complete({ creative: true }); api.rerender();
+      };
+      const rd = U.$('#wr-redo', el); if (rd) rd.onclick = () => { st.picks = {}; st.cur = null; api.save(); api.rerender(); };
+    },
+    answers: (step, st) => st.saved.slice(-3),
+    tutorInfo: (step, st) => `<p class="small">Blocks: ${st.slots.map(k => EX.SLOT_FR[k]).join(' + ')}. Every combination is correct French. ${st.saved.length ? 'Written so far: ' + st.saved.map(t => '« ' + U.esc(t) + ' »').join(', ') : ''}</p>`
+  };
+
+  // ---------- ON JOUE LA SCÈNE : a dialogue the tutor plays ----------
+  const av = (who) => { const p = who === 'self' ? (ARA.store.active().profile || {}).avatar : ARA.characters[who]; return p ? A.person(p, { vb: '40 0 120 120' }) : ''; };
+  ACT.dialogue = {
+    init: (step, api) => ({ i: 0, said: [] }),
+    next(step, st) { const L = step.dlg.lines; let i = st.i; while (i < L.length && !L[i].kid) i++; return i; },   // the child's next turn
+    render(el, step, st, api) {
+      const D = step.dlg, turn = ACT.dialogue.next(step, st), lines = D.lines;
+      const shown = lines.slice(0, Math.min(turn, lines.length));
+      const bub = (who, text, kid) => `<div class="dl-line ${kid ? 'kid' : ''}"><div class="dl-av">${av(who)}</div><div class="dl-bub">${W.words(text)}</div></div>`;
+      let k = 0;
+      const log = shown.map(l => l.kid ? bub('self', st.said[k++] || '', true) : bub(l.c, l.fr)).join('');
+      const cur = lines[turn];
+      el.innerHTML = `<div class="dialogue"><h3 class="dl-title">${U.esc(FR.typo(D.title))}</h3><div class="dl-log">${log}</div>` +
+        (cur ? `<div class="dl-turn"><p class="prompt">${W.words('Choisis ta réponse, puis dis-la !')}</p><div class="opts dl-opts">${cur.kid.map((o, i) => `<button class="opt dl-opt" data-i="${i}"><span class="opt-text">${U.esc(FR.typo(o.fr))}</span></button>`).join('')}</div>${st.hint ? `<p class="hint">💡 ${W.words(st.hint)}</p>` : ''}</div>`
+          : `<div class="done-panel"><p class="rq">${W.words('Bravo ! Vous avez joué la scène.')}</p></div>`) + `</div>`;
+      const box = U.$('.dl-log', el); if (box) box.scrollTop = box.scrollHeight;
+      if (!cur) return;
+      const lock = W.roundLock(), at = turn;
+      U.$$('.dl-opt', el).forEach(b => b.onclick = () => {
+        if (lock.done || ACT.dialogue.next(step, st) !== at) return;
+        const o = cur.kid[+b.dataset.i];
+        W.track(api, st, 'd' + turn, ['dlg'], o.ok);
+        const go = (shownAns) => {
+          lock.done = true; st.said.push(shownAns || o.fr); st.i = turn + 1; st.hint = '';
+          if (ACT.dialogue.next(step, st) >= lines.length) api.complete();
+          api.save(); api.later(() => api.rerender(), shownAns ? 1900 : 500);
+        };
+        if (o.ok) { b.classList.add('right'); W.toast(true); go(); return; }
+        b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600);
+        st.hint = cur.hint || 'Écoute encore la question.';
+        if (W.spent(st, 'd' + turn)) { const ri = cur.kid.findIndex(x => x.ok); W.showAnswer(U.$('.dl-opt[data-i="' + ri + '"]', el)); api.wrong(st.hint); go(cur.kid[ri].fr); return; }
+        api.save(); api.wrong(st.hint); api.rerender();
+      });
+    },
+    answers: (step, st) => { const cur = step.dlg.lines[ACT.dialogue.next(step, st)]; return cur ? cur.kid.filter(o => o.ok).map(o => o.fr) : []; },
+    tutorInfo: (step, st) => { const D = step.dlg, cur = D.lines[ACT.dialogue.next(step, st)], prev = D.lines.slice(0, ACT.dialogue.next(step, st)).filter(l => !l.kid).pop();
+      return `<div class="say"><span class="lab">Play ${U.esc((ARA.characters[D.c] || {}).name || '')}</span> ${U.esc(FR.typo(prev ? prev.fr : D.lines[0].fr))}</div>` + (cur ? `<p class="small">Then the child answers. Fits: ${cur.kid.filter(o => o.ok).map(o => '« ' + U.esc(FR.typo(o.fr)) + ' »').join(' or ')}. Any other reply that answers the question is fine too: accept it aloud.</p>` : ''); }
+  };
+
+  // ---------- LA FIN DE L’HISTOIRE : the story questions, then « Raconte l’histoire » ----------
+  const FRAMES = [['1', '2', '3'], ['D’abord, ___.', 'Ensuite, ___.', 'À la fin, ___.'], ['Au début, ___.', 'Le problème, c’est que ___.', 'À la fin, ___.'],
+    ['Au début, ___.', 'Le problème, c’est que ___, alors ___.', 'À la fin, ___, parce que ___.']];
+  EX.retellCues = function (L, s) {
+    const intro = CUR.step(L, 'intro') || CUR.step(L, 'probleme'), host = (CUR.unit(L.unit) || {}).host;
+    const sc = (x) => x ? W.storyScene(x, s) : '';
+    return [intro && intro.scene ? sc(intro.scene) : (host ? `<div class="big-pic person-pic">${A.person(ARA.characters[host])}</div>` : ''),
+      `<div class="rt-mid">${host ? A.person(ARA.characters[host], { vb: '-6 -8 212 312' }) : ''}<span class="rt-pc">🧩</span></div>`,
+      L.outcome && L.outcome.scene ? sc(L.outcome.scene) : ''];
+  };
+  ACT.histoire = Object.assign({}, ACT.questions, {
+    init(step, api) { return Object.assign(ACT.questions.init(step, api), { phase: 'q', told: [] }); },
+    render(el, step, st, api) {
+      ACT.histoire._api = api;
+      if (st.phase !== 'retell') {
+        // the questions; when they are done, the retelling follows (the step is complete only after it)
+        const qapi = Object.assign({}, api, { complete: () => { st.phase = 'retell'; api.save(); } });
+        ACT.questions.render(el, step, st, qapi);
+        return;
+      }
+      const c = ARA.ui.context(), L = c.lesson, lv = Math.min(3, api.set.speak || 0), fr = FRAMES[lv], cues = EX.retellCues(L, api.student);
+      el.innerHTML = `<div class="retell"><p class="prompt">${W.words('Raconte l’histoire à ton tuteur ou à ta tutrice.')}</p>
+        <div class="rt-cards">${cues.map((pic, i) => `<button class="rt-card ${st.told.indexOf(i) >= 0 ? 'on' : ''}" data-i="${i}"><div class="rt-pic">${pic}</div><span class="rt-frame">${lv ? U.esc(FR.typo(fr[i])).replace(/___/g, '<span class="blank">&nbsp;</span>') : '<b>' + (i + 1) + '</b>'}</span></button>`).join('')}</div>
+        <p class="hint">${W.words('Touche chaque image quand tu l’as racontée.')}</p>
+        ${st.told.length >= 3 ? `<div class="row center"><button class="btn big" id="rt-done">✓ J’ai raconté !</button></div>` : ''}</div>`;
+      U.$$('.rt-card', el).forEach(b => b.onclick = () => { const i = +b.dataset.i; if (st.told.indexOf(i) < 0) st.told.push(i); else st.told = st.told.filter(x => x !== i); api.save(); api.rerender(); });
+      const d = U.$('#rt-done', el); if (d) d.onclick = () => { W.toast(true, 'Bravo !'); api.complete(); api.rerender(); };
+    },
+    answers: (step, st) => st.phase === 'retell' ? [ARA.ui.context().lesson.quest.end] : ACT.questions.answers(step, st),
+    tutorInfo: (step, st) => st.phase === 'retell' ? `<p><b>Retelling with picture cues.</b> The child tells the story in three parts (beginning, the problem and what we did, the end), touching each picture. Then record how it went: the buttons below count toward Speaking &amp; writing.</p>${st.retold ? `<p class="small">Recorded: ${st.retold === 'alone' ? 'retold alone' : 'retold with help'}.</p>` : ''}` : '',
+    tutorButtons: (step, st) => st.phase !== 'retell' ? [] : [
+      { id: 'rt-alone', label: 'Retold it alone', fn: (s) => { if (!s.retold) { ACT.histoire._api.item('retell', true); } s.retold = 'alone'; } },
+      { id: 'rt-help', label: 'Retold it with help', fn: (s) => { if (!s.retold) { ACT.histoire._api.item('retell', false); } s.retold = 'help'; } }]
+  });
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
 <script>/* js/activities/reading.js */
 /* READING QUESTIONS ON SCREEN — the child reads because there is a question to answer, a clue to solve or something
    to do. No « J’ai lu » button anywhere: a passage always comes with its first question, and answering moves on.
@@ -9881,7 +10063,7 @@ th.sk-h, td.sk-c { border-left: 2px solid #c9c2d6; }
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  const T = `fallait-il=was it necessary|note-t-elle=does she write down|ordinateur=computer|signature=signature|créée=created|créé=created|jeter=to throw away|rejoint=joins|bougent=move|panne=breakdown (en panne: broken down)|maths=math|préparé=prepared|utiliser=to use|mauvais=wrong, bad|fermerait=would close|neigerait=would snow|sent-elle=does she feel|piège=trap|tienne=yours (la tienne)|mienne=mine (la mienne)|nourris=feed|décorer=to decorate|tries=sort|tri=sorting|soupire-t-il=does he sigh|soupire=sighs|sent=smells / feels|vérifies-tu=do you check|vérifies=check|sûr=sure|vider=to empty|complet=complete, full|vide-t-elle=does she empty|retourne-t-elle=does she go back|servi=served|sers=serve|confie-t-il=does he entrust|vacances=holidays|triés=sorted|rempli=filled|différentes=different|habillé=dressed|collé=stuck|collectionne=collects|recettes=recipes|racontent=tell|adresse=address|sieste=nap|inquiet=worried|déplacé=moved|suivre=to follow|mène=leads|suivant=next|visitent=visit|neigeait=was snowing|position=position|inventer=to invent|envoie=sends|dépêcher=to hurry (se dépêcher)|installes=set up|prévu=planned|anglais=English|dessiné=drawn|partagé=shared|réglé=solved|règles-tu=do you solve|règles=solve|repart=leaves again|partages-tu=do you share|partages=share|tromper=to get wrong (se tromper)|poubelle=bin|remettre=to put back|colorier=to colour in|aident=help|dessus=on it, on top|guidé=guided|promène=walks (a dog)|sent-il=does he feel|tranquillement=calmly|proposé=offered|abîmée=damaged|approches=come closer (tu t’approches)|préparez=prepare|rendez=give back|préparons=we prepare|rendons=we give back|reconnaissant=grateful|mènes=lead|tien=yours (le tien)|rendormie=gone back to sleep|déjeune=has breakfast|cloche=bell|interviewé=interviewed|spécial=special|remplit=fills|chapitres=chapters|chapitre=chapter|vérifié=checked|expliqué=explained|clients=customers|courtes=short|demandes=ask|disparaît=disappears|drôles=funny|fatiguée=tired|guides=guide|histoires=stories|indices=clues|laisse=leaves|montre=shows|petites=small|proposes=offer|prépares=prepare|racontes=tell|vraies=real|cubes=cubes|cube=cube|nœud=bow|espace=gap|espaces=gaps|dépasser=to stick out|mesuré=measured|fausse=wrong|différence=difference|ceux=the ones|emmène=takes|pair=even|impair=odd|quantité=amount|étiquette=label|dizaine=ten (a group of ten)|dizaines=tens|vaut=is worth|valeur=value|grosse=big|argentée=silver|somme=sum|rend=gives back|monnaie=change (money)|comptant=counting|horloge=clock|h=o’clock (hours)|aiguille=hand (of a clock)|atteint=reached|suivante=next|min=minutes|minute=minute|ramasse=picks up|feuille=leaf|face=opposite (en face)|barre=bar|barres=bars|sauter=to skip|calcul=calculation|pareil=the same|écartés=spread out|coupé=cut|colonnes=columns|colonne=column|fraction=fraction|musicien=musician|tiers=thirds|pareilles=the same|ajouter=to add|celle-là=that one|suffit=is enough|assez=enough|huitièmes=eighths|huitième=eighth|chanteur=singer|sixièmes=sixths|sixième=sixth|entraîner=to practise|carré=square|colle=glues|triangle=triangle|coins=corners|fabrique=makes|forme=shape|découpe=cuts out|rectangle=rectangle|pareils=the same|taille=size|spectateurs=audience members|assoient=sit down|placer=to place|cm=cm (centimetres)|décoration=decoration|morceau=piece|morceaux=pieces|bonds=jumps|coupée=cut|égales=equal|étoile=star|étoiles=stars|places=seats|costumes=costumes|aboie=barks|accroche=hangs up|accrochons=let’s hang up|accueille=welcomes|actions=actions|affaires=things|affiche=poster|aidé=helped|ailes=wings|ajoute=adds|aliments=foods
+  const T = `fallait-il=was it necessary|note-t-elle=does she write down|ordinateur=computer|signature=signature|créée=created|créé=created|jeter=to throw away|rejoint=joins|bougent=move|panne=breakdown (en panne: broken down)|maths=math|préparé=prepared|utiliser=to use|mauvais=wrong, bad|fermerait=would close|neigerait=would snow|sent-elle=does she feel|piège=trap|tienne=yours (la tienne)|mienne=mine (la mienne)|nourris=feed|décorer=to decorate|tries=sort|tri=sorting|soupire-t-il=does he sigh|soupire=sighs|sent=smells / feels|vérifies-tu=do you check|vérifies=check|sûr=sure|vider=to empty|complet=complete, full|vide-t-elle=does she empty|retourne-t-elle=does she go back|servi=served|sers=serve|confie-t-il=does he entrust|vacances=holidays|triés=sorted|rempli=filled|différentes=different|habillé=dressed|collé=stuck|collectionne=collects|recettes=recipes|racontent=tell|adresse=address|sieste=nap|inquiet=worried|déplacé=moved|suivre=to follow|mène=leads|suivant=next|visitent=visit|neigeait=was snowing|position=position|inventer=to invent|envoie=sends|dépêcher=to hurry (se dépêcher)|installes=set up|prévu=planned|anglais=English|dessiné=drawn|partagé=shared|réglé=solved|règles-tu=do you solve|règles=solve|repart=leaves again|partages-tu=do you share|partages=share|tromper=to get wrong (se tromper)|poubelle=bin|remettre=to put back|colorier=to colour in|aident=help|dessus=on it, on top|guidé=guided|promène=walks (a dog)|sent-il=does he feel|tranquillement=calmly|proposé=offered|abîmée=damaged|approches=come closer (tu t’approches)|préparez=prepare|rendez=give back|préparons=we prepare|rendons=we give back|reconnaissant=grateful|mènes=lead|tien=yours (le tien)|rendormie=gone back to sleep|déjeune=has breakfast|cloche=bell|interviewé=interviewed|spécial=special|remplit=fills|chapitres=chapters|chapitre=chapter|vérifié=checked|expliqué=explained|clients=customers|courtes=short|demandes=ask|disparaît=disappears|drôles=funny|fatiguée=tired|guides=guide|histoires=stories|indices=clues|laisse=leaves|montre=shows|petites=small|proposes=offer|prépares=prepare|racontes=tell|vraies=real|cubes=cubes|cube=cube|nœud=bow|espace=gap|espaces=gaps|dépasser=to stick out|mesuré=measured|fausse=wrong|différence=difference|ceux=the ones|emmène=takes|pair=even|impair=odd|quantité=amount|étiquette=label|dizaine=ten (a group of ten)|dizaines=tens|vaut=is worth|valeur=value|grosse=big|argentée=silver|somme=sum|rend=gives back|monnaie=change (money)|comptant=counting|horloge=clock|h=o’clock (hours)|aiguille=hand (of a clock)|atteint=reached|suivante=next|min=minutes|nourrit=feeds|plaisir=pleasure (avec plaisir: gladly)|tartine=slice of bread and butter|minute=minute|ramasse=picks up|feuille=leaf|face=opposite (en face)|barre=bar|barres=bars|sauter=to skip|calcul=calculation|pareil=the same|écartés=spread out|coupé=cut|colonnes=columns|colonne=column|fraction=fraction|musicien=musician|tiers=thirds|pareilles=the same|ajouter=to add|celle-là=that one|suffit=is enough|assez=enough|huitièmes=eighths|huitième=eighth|chanteur=singer|sixièmes=sixths|sixième=sixth|entraîner=to practise|carré=square|colle=glues|triangle=triangle|coins=corners|fabrique=makes|forme=shape|découpe=cuts out|rectangle=rectangle|pareils=the same|taille=size|spectateurs=audience members|assoient=sit down|placer=to place|cm=cm (centimetres)|décoration=decoration|morceau=piece|morceaux=pieces|bonds=jumps|coupée=cut|égales=equal|étoile=star|étoiles=stars|places=seats|costumes=costumes|aboie=barks|accroche=hangs up|accrochons=let’s hang up|accueille=welcomes|actions=actions|affaires=things|affiche=poster|aidé=helped|ailes=wings|ajoute=adds|aliments=foods
 allumer=to light|allumée=lit|allumées=lit|animal=animal|anniversaire=birthday|annonce=announces|annonçais=was announcing|applaudissent=clap|apporter=to bring|apportera=will bring|apportez=bring|apporté=brought|apportent=bring
 apprends-moi=teach me|appuyer=to press|arrose=waters|arrêt=stop|article=item|articles=items|assistant=assistant|assistante=assistant|attentifs=paying attention|attentive=paying attention|attrape=catches|attraper=to catch
 aucune=none|automne=autumn|autour=around|autrice=author|badge=badge|bain=bath|bas=bottom|bat=beats|bataille=battle|bec=beak|belle=beautiful|belles=beautiful|beurre=butter|billet=ticket|bonbons=sweets|bonhomme=little man
@@ -12704,10 +12886,132 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
     // minutes from the warm-up and the end check, so the session stays 60 minutes
     if (L.unit === 7) [['warm', 1], ['fin', 2]].forEach(([id, d]) => { const s = L.steps.find(x => x.id === id); if (s) s.min -= d; });
     const at = L.steps.findIndex(s => s.id === 'lis2');
-    L.steps.splice(at >= 0 ? at : L.steps.length, 0, { id: Q.STEP, type: 'questions', title: 'La fin de l’histoire', min: min, core: true, skill: 'lecture', texts: texts, story: true,
+    L.steps.splice(at >= 0 ? at : L.steps.length, 0, { id: Q.STEP, type: ARA.acts && ARA.acts.histoire ? 'histoire' : 'questions', title: 'La fin de l’histoire', min: min, core: true, skill: 'lecture', texts: texts, story: true,
       goal: 'The story closes: a recap of this mission, then questions about the story itself (the problem, how it was solved, how it ended; inference and evidence from Grade 2).',
       tutor: { fr: 'Raconte-moi l’histoire. Quel était le problème ? Comment est-ce qu’on l’a réglé ?', en: 'The end of the story. After the questions, ask the child to retell the story in three parts: the problem, what we did, how it ended.', answers: [q.end] } });
     if (L.short && L.short.indexOf(Q.STEP) < 0) { const k = L.short.indexOf('lis2'); L.short.splice(k >= 0 ? k : L.short.length, 0, Q.STEP); }
+  });
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* content/expression.js */
+/* SPEAKING AND WRITING (Phase 5).
+   banks       per unit: the words for « J’écris » (write a sentence with a word bank). Every subject is a third person,
+               every verb fits every object, so any combination is a correct French sentence (silly ones are welcome).
+               K: who + a whole action · Grade 1: who + does + what · Grade 2: + where · Grade 3: + why.
+   dialogues   « On joue la scène » : the tutor plays the character and reads their lines aloud; the child picks a reply
+               that fits, then says it. Every reply marked ok fits; the other one does not answer the question.
+   Placement   (end of file): « J’écris » and the scene go just before « La fin de l’histoire » when the mission has
+               the minutes (45–75 min in all); otherwise they wait in « Extra challenges » in the tutor drawer.
+   The retelling (« Raconte l’histoire ») closes « La fin de l’histoire » (js/activities/expression.js). */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA;
+  const EX = ARA.expression = ARA.expression || {};
+
+  EX.banks = {
+    1: { who: ['Madame Lila', 'Inès', 'Sami'],
+      does: [{ v: 'porte', k: 'porte une robe' }, { v: 'choisit', k: 'choisit un pull' }, { v: 'range', k: 'range les chapeaux' }],
+      what: ['une robe rouge', 'un pull bleu', 'un chapeau vert', 'des bottes noires'],
+      where: ['dans la boutique', 'au défilé', 'sur la place'],
+      why: ['parce que c’est joli', 'parce qu’il fait froid', 'parce que c’est la fête'] },
+    2: { who: ['Léo', 'Inès', 'Mamie Jo'],
+      does: [{ v: 'nourrit', k: 'nourrit le chien' }, { v: 'caresse', k: 'caresse le lapin' }, { v: 'cherche', k: 'cherche le hibou' }],
+      what: ['le petit lapin', 'le chien marron', 'la tortue', 'le hibou'],
+      where: ['au refuge', 'dans la forêt', 'près de la mare'],
+      why: ['parce que c’est l’heure du repas', 'parce que c’est son travail', 'parce que les animaux sont contents'] },
+    3: { who: ['Monsieur Karim', 'Mamie Jo', 'Inès'],
+      does: [{ v: 'achète', k: 'achète des pommes' }, { v: 'vend', k: 'vend des carottes' }, { v: 'compte', k: 'compte les tomates' }],
+      what: ['trois pommes rouges', 'des carottes', 'deux baguettes', 'des fraises'],
+      where: ['au marché', 'sur l’étal', 'dans le camion'],
+      why: ['pour la soupe', 'parce que c’est le jour du marché', 'pour les voisins'] },
+    4: { who: ['Sami', 'Inès', 'Mamie Jo'],
+      does: [{ v: 'met', k: 'met son manteau' }, { v: 'prend', k: 'prend son parapluie' }, { v: 'porte', k: 'porte des bottes' }],
+      what: ['un bonnet', 'son manteau', 'des gants', 'des bottes'],
+      where: ['à la piscine', 'au parc', 'dans la neige'],
+      why: ['parce qu’il pleut', 'parce qu’il fait froid', 'parce qu’il neige'] },
+    5: { who: ['Monsieur Paul', 'Moustache', 'Sami'],
+      does: [{ v: 'cherche', k: 'cherche le chat' }, { v: 'cache', k: 'cache le hérisson' }, { v: 'trouve', k: 'trouve la balle' }],
+      what: ['le hérisson', 'la balle rouge', 'le chat noir', 'le panier'],
+      where: ['sous le banc', 'derrière l’arbre', 'près de la fontaine'],
+      why: ['parce que c’est un jeu', 'parce qu’il fait beau', 'pour la chasse aux indices'] },
+    6: { who: ['Mamie Jo', 'Lina', 'Monsieur Karim'],
+      does: [{ v: 'apporte', k: 'apporte le gâteau' }, { v: 'prépare', k: 'prépare les ballons' }, { v: 'regarde', k: 'regarde les guirlandes' }],
+      what: ['les guirlandes', 'le gâteau', 'les ballons', 'les invitations'],
+      where: ['sur la place', 'sur la table', 'près de la fontaine'],
+      why: ['parce que c’est la fête', 'pour les voisins', 'parce que c’est samedi'] },
+    7: { who: ['Mamie Jo', 'Sami', 'Léo'],
+      does: [{ v: 'cherche', k: 'cherche son manteau' }, { v: 'trouve', k: 'trouve le chien' }, { v: 'regarde', k: 'regarde le chat gris' }],
+      what: ['son manteau rouge', 'le chien perdu', 'le chat gris', 'une pomme'],
+      where: ['dans la cabane', 'au parc', 'au marché'],
+      why: ['parce qu’il neige', 'parce que c’est important', 'pour Mamie Jo'] },
+    8: { who: ['Lina', 'Mamie Jo', 'Sami'],
+      does: [{ v: 'prépare', k: 'prépare les chaises' }, { v: 'regarde', k: 'regarde le spectacle' }, { v: 'accroche', k: 'accroche la lune' }],
+      what: ['la lune en papier', 'les chaises', 'le décor', 'la lampe'],
+      where: ['dans la salle', 'sur la scène', 'à l’école'],
+      why: ['pour le spectacle', 'parce que c’est le soir', 'pour les spectateurs'] }
+  };
+  EX.SLOTS = { k: ['who', 'does'], g1: ['who', 'does', 'what'], g2: ['who', 'does', 'what', 'where'], g3: ['who', 'does', 'what', 'where', 'why'] };
+  EX.SLOT_FR = { who: 'Qui ?', does: 'Fait quoi ?', what: 'Quoi ?', where: 'Où ?', why: 'Pourquoi ?' };
+
+  // a line of the scene: { c: character, fr } said by the tutor, or { kid: [[reply, ok], …], hint } for the child
+  const C = (c, fr) => ({ c, fr });
+  const K = (opts, hint) => ({ kid: opts.map(o => ({ fr: o[0], ok: !!o[1] })), hint: hint || null });
+  EX.dialogues = {
+    u1l2: { title: 'À la boutique', c: 'lila', lines: [
+      C('lila', 'Bonjour ! Qu’est-ce que tu veux ?'), K([['Je voudrais un pull bleu, s’il vous plaît.', 1], ['Je voudrais une robe rouge, s’il vous plaît.', 1], ['Il y a un chat.', 0]]),
+      C('lila', 'Quelle taille ? Petit ou grand ?'), K([['Petit, s’il vous plaît.', 1], ['Grand, s’il vous plaît.', 1], ['Il est huit heures.', 0]], 'Madame Lila demande : petit ou grand ?'),
+      C('lila', 'Voilà ! Autre chose ?'), K([['Non merci, au revoir !', 1], ['Oui, un chapeau vert, s’il vous plaît.', 1], ['Je suis au refuge.', 0]])] },
+    u3l2: { title: 'Au marché', c: 'karim', lines: [
+      C('karim', 'Bonjour ! Qu’est-ce que tu veux ?'), K([['Je voudrais des carottes, s’il vous plaît.', 1], ['Je voudrais des pommes, s’il vous plaît.', 1], ['Je porte un pull.', 0]]),
+      C('karim', 'Tu en veux combien ?'), K([['J’en veux trois.', 1], ['J’en veux cinq, s’il vous plaît.', 1], ['Il est rouge.', 0]], 'Il demande combien : dis un nombre.'),
+      C('karim', 'Voilà ! Bonne journée !'), K([['Merci, au revoir !', 1], ['Merci, bonne journée !', 1], ['Je cherche Moustache.', 0]])] },
+    u6l1: { title: 'L’invitation', c: 'mamiejo', lines: [
+      C('mamiejo', 'Samedi, c’est la fête du quartier. Tu viens ?'), K([['Oui, je viens !', 1], ['Oui, avec plaisir !', 1], ['Il neige au parc.', 0]]),
+      C('mamiejo', 'Super ! Tu apportes quelque chose ?'), K([['J’apporte des fruits.', 1], ['J’apporte un gâteau.', 1], ['Je dors.', 0]], 'Mamie Jo demande ce que tu apportes.'),
+      C('mamiejo', 'La fête commence à midi. À samedi !'), K([['À samedi !', 1], ['Merci, à samedi !', 1], ['Bonne nuit, le lapin.', 0]])] },
+    u7l1: { title: 'Le manteau de Mamie Jo', c: 'mamiejo', lines: [
+      C('mamiejo', 'Oh là là ! Je ne trouve pas mon manteau. Tu peux m’aider ?'), K([['Oui, je peux t’aider !', 1], ['Oui, bien sûr !', 1], ['Il fait chaud.', 0]]),
+      C('mamiejo', 'Est-ce qu’il est sur la chaise ?'), K([['Non, il est sous le chat !', 1], ['Non, il n’est pas sur la chaise.', 1], ['Oui, j’aime les pommes.', 0]], 'Mamie Jo demande où est son manteau.'),
+      C('mamiejo', 'Merci ! Il neige. Qu’est-ce que je mets aussi ?'), K([['Mets ton bonnet et tes gants.', 1], ['Mets ton écharpe.', 1], ['Mets ton maillot.', 0]], 'Il neige : il fait froid !')] },
+    u7l2: { title: 'Biscuit est perdu', c: 'sami', lines: [
+      C('sami', 'Biscuit est perdu ! Tu l’as vu ?'), K([['Oui, il est près de la mare.', 1], ['Non, mais on peut le chercher.', 1], ['Je voudrais une pomme.', 0]]),
+      C('sami', 'Où est la mare ?'), K([['Va tout droit, puis tourne à gauche.', 1], ['C’est à côté du banc.', 1], ['Elle est très jolie.', 0]], 'Sami demande le chemin.'),
+      C('sami', 'Merci ! Tu viens avec moi ?'), K([['Oui, je viens !', 1], ['Oui, d’accord !', 1], ['Il est huit heures.', 0]])] },
+    u7l3: { title: 'J’aide Monsieur Karim', c: 'karim', lines: [
+      C('karim', 'Bonjour ! Tu peux m’aider, s’il te plaît ?'), K([['Oui, avec plaisir !', 1], ['Oui, je peux t’aider.', 1], ['Il pleut.', 0]]),
+      C('karim', 'Tu peux porter le panier ?'), K([['Oui, je le porte.', 1], ['Il est trop lourd pour moi.', 1], ['Je m’appelle Biscuit.', 0]], 'Monsieur Karim parle du panier.'),
+      C('karim', 'Merci beaucoup ! Tu veux une pomme ?'), K([['Oui, merci !', 1], ['Oui, s’il te plaît !', 1], ['Au revoir, le chat !', 0]])] },
+    u7l4: { title: 'Le rapport du détective', c: 'paul', lines: [
+      C('paul', 'Qu’est-ce qui s’est passé au refuge ?'), K([['Le pot de peinture est tombé.', 1], ['Il y a des traces bleues partout.', 1], ['J’aime le gâteau.', 0]]),
+      C('paul', 'Qui a fait ça ?'), K([['C’est le petit chat gris.', 1], ['C’est le chien.', 0]], 'Les traces sont trop petites pour le chien.'),
+      C('paul', 'Comment tu le sais ?'), K([['Il a les pattes bleues.', 1], ['Les traces vont jusqu’au panier des chats.', 1], ['Parce qu’il fait beau.', 0]])] },
+    u7l5: { title: 'Ton matin', c: 'ines', lines: [
+      C('ines', 'Le matin, à quelle heure tu te lèves ?'), K([['Je me lève à sept heures.', 1], ['Je me lève à huit heures.', 1], ['Je mange une pomme.', 0]], 'Inès demande à quelle heure.'),
+      C('ines', 'Qu’est-ce que tu manges le matin ?'), K([['Je mange une tartine.', 1], ['Je bois du lait.', 1], ['Je vais au parc.', 0]]),
+      C('ines', 'Comment tu vas à l’école ?'), K([['Je vais à l’école à pied.', 1], ['Je vais à l’école en voiture.', 1], ['Je suis un chat.', 0]])] },
+    u7l6: { title: 'L’interview', c: 'lila', lines: [
+      C('lila', 'Bonjour ! Tu fais le journal du quartier ?'), K([['Oui ! Je peux te poser une question ?', 1], ['Oui, c’est moi !', 1], ['Il fait froid.', 0]]),
+      C('lila', 'Bien sûr ! Pose ta question.'), K([['Qu’est-ce que tu aimes à la fête ?', 1], ['Pourquoi tu aimes le quartier ?', 1], ['Oui.', 0]], 'Pose une vraie question !'),
+      C('lila', 'J’aime la musique, parce que tout le monde danse !'), K([['Merci ! Et avec qui tu danses ?', 1], ['Merci ! Pourquoi tu aimes danser ?', 1], ['Non.', 0]], 'Pose une autre question pour en savoir plus.')] }
+  };
+
+  /* Placement: before « La fin de l’histoire » when the mission has the minutes, else in Extra challenges. */
+  const CUR = ARA.curriculum;
+  const MAX = 75;
+  CUR.lessons.forEach(L => {
+    const add = (step) => {
+      const at = L.steps.findIndex(s => s.id === 'histoire' || s.id === 'lis2');
+      if (CUR.minutes(L) + step.min <= MAX && L.unit !== 7) L.steps.splice(at >= 0 ? at : L.steps.length, 0, step);
+      else { step.extra = true; L.extensions.push(step); }
+    };
+    const dl = EX.dialogues[L.id];
+    if (dl && !CUR.step(L, 'scene')) add({ id: 'scene', type: 'dialogue', title: 'On joue la scène', min: 4, skill: 'parole', core: false, dlg: dl,
+      goal: 'A short scene: you play the character and read their lines aloud; the child picks a reply that fits, then says it to you.',
+      tutor: { fr: dl.lines[0].fr, en: 'You play ' + (ARA.characters[dl.c] || {}).name + ': read each of their lines aloud, with expression. The child taps a reply that fits, then says it to you. Mark the spoken French below. Picking the reply counts as Listening.' } });
+    if (EX.banks[L.unit] && !CUR.step(L, 'ecris') && L.quest) add({ id: 'ecris', type: 'ecrire', title: 'J’écris', min: 4, skill: 'creation', core: false,
+      goal: 'Write a sentence with a word bank (K: two blocks · Grade 1: who, does, what · Grade 2: + where · Grade 3: + why). Any combination is correct French; it goes into « Mon carnet de reporter ».',
+      tutor: { fr: 'Écris une phrase sur l’histoire. Qui ? Fait quoi ?', en: 'Free writing with a word bank: every combination is correct. Ask the child to read the sentence back to you, then to say a new one without the blocks.' } });
   });
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -14451,7 +14755,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
     if (step.review) return step.review;
     if (step.type === 'place') return { kind: 'pos' };
     if (step.type === 'pick' && step.gen === 'pickColor') return { kind: 'color', shades: !!(step.opt && step.opt.shades) };
-    if (step.type === 'pick' || step.type === 'questions') return { kind: 'read' };
+    if (step.type === 'pick' || step.type === 'questions' || step.type === 'histoire') return { kind: 'read' };
     if (step.type === 'pack' || step.type === 'graph') return { kind: 'num' };
     if (step.type === 'math') { const p = st && st.ps && (st.ps.find(x => x.missed) || st.ps[0]); return p ? { kind: 'math', spec: p.spec } : { kind: 'num' }; }
     if (step.type === 'sort' || step.type === 'search') return { kind: 'sort' };
@@ -15290,7 +15594,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
   UI.screens.books = function (app) {
     const s = ST.active();
     app.innerHTML = `<div class="books"><header class="topbar"><button class="icon-btn" id="b-back">🏠</button><div class="title"><b>Ma bibliothèque</b></div></header>
-      <div class="shelf-wrap">${s.books.length ? s.books.slice().reverse().map(b => `<button class="book" data-id="${b.id}"><div class="book-cover">${pagePic(b.pages[0] || {}, s)}</div><b>${U.esc(b.title)}</b><span class="muted">${U.esc(U.fmtDate(b.created))}</span></button>`).join('') : '<p class="center">Ta bibliothèque est vide. Crée un indice, une liste ou un livre pendant une mission !</p>'}</div></div>`;
+      <div class="shelf-wrap">${s.books.length ? s.books.slice().reverse().sort((a, b) => (b.carnet ? 1 : 0) - (a.carnet ? 1 : 0)).map(b => `<button class="book ${b.carnet ? 'carnet' : ''}" data-id="${b.id}">${b.carnet ? `<span class="carnet-tag">📋 ${b.pages.length}</span>` : ''}<div class="book-cover">${pagePic(b.pages[0] || {}, s)}</div><b>${U.esc(b.title)}</b><span class="muted">${U.esc(U.fmtDate(b.created))}</span></button>`).join('') : '<p class="center">Ta bibliothèque est vide. Crée un indice, une liste ou un livre pendant une mission !</p>'}</div></div>`;
     U.$('#b-back').onclick = () => UI.go('home');
     U.$$('.book').forEach(b => b.onclick = () => UI.go('book', { id: b.dataset.id, page: 0 }));
   };
@@ -15859,6 +16163,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
         <p class="muted">On-screen work: ${scr} activities, ${scr ? pct(first / scr) : '—'} right on the first try. Accuracy counts only the <b>first attempt</b> of each question (last 10 attempts per item). Speaking comes only from your marks. Items move up a box when right the first time and back to box 1 after a miss; box 4–5 = mastered.</p>
         <table class="areas"><tr><th>Area</th><th>Status</th><th>First-try accuracy</th><th>Tries</th><th>Details</th><th>Practise</th></tr>${rep.list.slice().sort((a, b) => rep.order.indexOf(a.status) - rep.order.indexOf(b.status)).map(areaRow).join('')}</table>
         ${skillsBlock(s)}
+        ${notebookBlock(s)}
         ${readingBlock(s)}
         <h3>Stars by skill</h3><p>${Object.keys(CUR.skillNames).map(k => `${CUR.skillNames[k]} ⭐ ${s.stars.bySkill[k] || 0}`).join(' · ')}</p>
       </div></div>`;
@@ -15868,6 +16173,12 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
     U.$$('[data-les]').forEach(b => b.onclick = () => { ST.setActive(s.id); UI.startLesson(b.dataset.les); });
   };
 
+  // « Mon carnet de reporter »: what the child wrote (newest first)
+  function notebookBlock(s) {
+    const b = (s.books || []).find(x => x.carnet); if (!b || !b.pages.length) return '';
+    const FR = ARA.fr;
+    return `<h3>Writing · « Mon carnet de reporter » <span class="muted small">(${b.pages.length} sentence${b.pages.length > 1 ? 's' : ''})</span></h3><ul class="nb-list">${b.pages.slice(-8).reverse().map(pg => `<li>${U.esc(FR.typo(pg.text))} <span class="muted small">· ${U.esc(pg.lessonId && CUR.byId[pg.lessonId] ? CUR.byId[pg.lessonId].title : '')} · ${U.esc(U.fmtDate(pg.t))}</span></li>`).join('')}</ul>`;
+  }
   // the five skill strands, kept apart: decoding, reading comprehension, listening, speaking & writing, math
   function skillsBlock(s) {
     const SK = ARA.skills; if (!SK) return '';
@@ -16384,7 +16695,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
     const rows = K.steps.map(stp => {
       const T = stp.tutor || {};
       const a = t; t += stp.min;
-      const reading = stp.type === 'questions' ? readingBlock(stp) : '';
+      const reading = stp.type === 'questions' || stp.type === 'histoire' ? readingBlock(stp) : '';
       return `<div class="sess-step"><div class="sess-time">${a}–${t}<small>min</small></div><div class="sess-body">
         <b>${fr(stp.title)}</b> <span class="muted small">· ${U.esc(stp.type)}${stp.core ? '' : ' · optional'}</span>
         ${stp.goal ? `<div class="muted small">${U.esc(stp.goal)}</div>` : ''}

@@ -276,7 +276,7 @@
   UI.screens.books = function (app) {
     const s = ST.active();
     app.innerHTML = `<div class="books"><header class="topbar"><button class="icon-btn" id="b-back">🏠</button><div class="title"><b>Ma bibliothèque</b></div></header>
-      <div class="shelf-wrap">${s.books.length ? s.books.slice().reverse().map(b => `<button class="book" data-id="${b.id}"><div class="book-cover">${pagePic(b.pages[0] || {}, s)}</div><b>${U.esc(b.title)}</b><span class="muted">${U.esc(U.fmtDate(b.created))}</span></button>`).join('') : '<p class="center">Ta bibliothèque est vide. Crée un indice, une liste ou un livre pendant une mission !</p>'}</div></div>`;
+      <div class="shelf-wrap">${s.books.length ? s.books.slice().reverse().sort((a, b) => (b.carnet ? 1 : 0) - (a.carnet ? 1 : 0)).map(b => `<button class="book ${b.carnet ? 'carnet' : ''}" data-id="${b.id}">${b.carnet ? `<span class="carnet-tag">📋 ${b.pages.length}</span>` : ''}<div class="book-cover">${pagePic(b.pages[0] || {}, s)}</div><b>${U.esc(b.title)}</b><span class="muted">${U.esc(U.fmtDate(b.created))}</span></button>`).join('') : '<p class="center">Ta bibliothèque est vide. Crée un indice, une liste ou un livre pendant une mission !</p>'}</div></div>`;
     U.$('#b-back').onclick = () => UI.go('home');
     U.$$('.book').forEach(b => b.onclick = () => UI.go('book', { id: b.dataset.id, page: 0 }));
   };

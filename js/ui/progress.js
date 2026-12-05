@@ -30,6 +30,7 @@
         <p class="muted">On-screen work: ${scr} activities, ${scr ? pct(first / scr) : '—'} right on the first try. Accuracy counts only the <b>first attempt</b> of each question (last 10 attempts per item). Speaking comes only from your marks. Items move up a box when right the first time and back to box 1 after a miss; box 4–5 = mastered.</p>
         <table class="areas"><tr><th>Area</th><th>Status</th><th>First-try accuracy</th><th>Tries</th><th>Details</th><th>Practise</th></tr>${rep.list.slice().sort((a, b) => rep.order.indexOf(a.status) - rep.order.indexOf(b.status)).map(areaRow).join('')}</table>
         ${skillsBlock(s)}
+        ${notebookBlock(s)}
         ${readingBlock(s)}
         <h3>Stars by skill</h3><p>${Object.keys(CUR.skillNames).map(k => `${CUR.skillNames[k]} ⭐ ${s.stars.bySkill[k] || 0}`).join(' · ')}</p>
       </div></div>`;
@@ -39,6 +40,12 @@
     U.$$('[data-les]').forEach(b => b.onclick = () => { ST.setActive(s.id); UI.startLesson(b.dataset.les); });
   };
 
+  // « Mon carnet de reporter »: what the child wrote (newest first)
+  function notebookBlock(s) {
+    const b = (s.books || []).find(x => x.carnet); if (!b || !b.pages.length) return '';
+    const FR = ARA.fr;
+    return `<h3>Writing · « Mon carnet de reporter » <span class="muted small">(${b.pages.length} sentence${b.pages.length > 1 ? 's' : ''})</span></h3><ul class="nb-list">${b.pages.slice(-8).reverse().map(pg => `<li>${U.esc(FR.typo(pg.text))} <span class="muted small">· ${U.esc(pg.lessonId && CUR.byId[pg.lessonId] ? CUR.byId[pg.lessonId].title : '')} · ${U.esc(U.fmtDate(pg.t))}</span></li>`).join('')}</ul>`;
+  }
   // the five skill strands, kept apart: decoding, reading comprehension, listening, speaking & writing, math
   function skillsBlock(s) {
     const SK = ARA.skills; if (!SK) return '';

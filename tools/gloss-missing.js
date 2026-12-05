@@ -31,7 +31,7 @@ function direTexts(l) {
   const K = ARA.curriculum.byId[l.kids];
   o.push(K.title, ...K.speaking.frames); (K.wordBank || []).forEach(w => o.push(w.fr));
   K.steps.forEach(st => { const T = st.tutor || {}; o.push(st.title); if (T.fr) o.push(T.fr); if (T.follow) o.push(T.follow); (T.answers || []).forEach(a => o.push(a));
-    if (st.type === 'questions') Object.values(st.texts).forEach(v => (Array.isArray(v) ? v : [v]).forEach(t => { o.push(t.text); t.qs.forEach(q => { o.push(q.q); (q.opts || []).forEach(x => o.push(x)); }); })); });
+    if (st.type === 'questions' || st.type === 'histoire') Object.values(st.texts).forEach(v => (Array.isArray(v) ? v : [v]).forEach(t => { o.push(t.text); t.qs.forEach(q => { o.push(q.q); (q.opts || []).forEach(x => o.push(x)); }); })); });
   (ARA.tycoon.stations[l.place] || []).forEach(x => o.push(x.fr));
   return o;
 }

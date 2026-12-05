@@ -165,7 +165,7 @@
     const rows = K.steps.map(stp => {
       const T = stp.tutor || {};
       const a = t; t += stp.min;
-      const reading = stp.type === 'questions' ? readingBlock(stp) : '';
+      const reading = stp.type === 'questions' || stp.type === 'histoire' ? readingBlock(stp) : '';
       return `<div class="sess-step"><div class="sess-time">${a}–${t}<small>min</small></div><div class="sess-body">
         <b>${fr(stp.title)}</b> <span class="muted small">· ${U.esc(stp.type)}${stp.core ? '' : ' · optional'}</span>
         ${stp.goal ? `<div class="muted small">${U.esc(stp.goal)}</div>` : ''}

@@ -65,7 +65,10 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
   await p.click('.questions .opt[data-i="' + st.qs[0].ans + '"]'); await p.waitForTimeout(700);
   st = await p.evaluate(() => ARA.ui.context().holder.stepState.histoire.t);
   await p.click('.questions .opt[data-i="' + st.qs[1].ans + '"]'); await p.waitForTimeout(700);
-  ok(await p.evaluate(() => !!ARA.ui.context().holder.stepState.histoire._done), 'K: both story questions answered → the story step is done');
+  ok(await p.$('.retell') && !(await p.evaluate(() => !!ARA.ui.context().holder.stepState.histoire._done)), 'K: both story questions answered → « Raconte l’histoire » (picture cues)');
+  for (let i = 0; i < 3; i++) { await p.click('.rt-card[data-i="' + i + '"]'); await p.waitForTimeout(80); }
+  await p.click('#rt-done'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => !!ARA.ui.context().holder.stepState.histoire._done), 'K: « J’ai raconté ! » → the story step is done');
 
   // Grade 3: inference and evidence (the proving sentence)
   await start('G3', 'u7l4', 'histoire'); await p.waitForTimeout(150);

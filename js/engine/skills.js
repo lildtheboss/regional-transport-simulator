@@ -33,6 +33,7 @@
     const kind = String(key).split(':')[0];
     let k = null;
     if (kind === 'phon') k = 'decodage';
+    else if (kind === 'dlg') k = 'ecoute';                 // a scene the tutor plays: the child understood what was said
     else if (key === 'm:read' || kind === 'q' || kind === 'seq' || kind === 'route' || kind === 'det') k = 'comprehension';
     else if (kind === 'build' || kind === 'create' || kind === 'speak' || kind === 'write' || kind === 'retell') k = 'expression';
     else if (kind === 'm' || kind === 'num' || kind === 'graph') k = 'maths';

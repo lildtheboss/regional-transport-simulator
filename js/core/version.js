@@ -4,9 +4,16 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.5.0';
+  ARA.VERSION = '2.6.0';
   ARA.RELEASED = '2026-12-05';
   ARA.CHANGELOG = [
+    { v: '2.6.0', date: '2026-12-05',
+      fr: ['J’écris : choisis les mots et écris ta phrase !', 'Ton carnet de reporter garde tes phrases.', 'On joue la scène avec ton tuteur.'],
+      en: ['« J’écris »: in every mission of units 1–6 the child writes a sentence about the story from a word bank. The number of blocks grows with the grade: K who + does (« Inès range »), Grade 1 + what, Grade 2 + where, Grade 3 + why (« … pour la fête. »). Any combination makes a correct sentence, so there is nothing to guess; tapping a block takes it back out. It counts toward Speaking & writing.',
+           '« Mon carnet de reporter »: every sentence the child writes is kept in a notebook, first on the bookshelf (with its page count) and listed in the child’s report (Progress).',
+           '« On joue la scène »: nine short scenes you play with the child (the shop, the market, the invitation and every errand of Mamie Jo’s cabin). You read the character’s lines aloud; the child picks a reply that fits and says it. A reply that does not fit gets a hint; after two misses a fitting reply is shown and the scene goes on. Replies count toward Listening.',
+           '« La fin de l’histoire » now ends with « Raconte l’histoire »: three picture cues (beginning, problem, end) with sentence frames by speaking level (K numbers only · Grade 1 D’abord / Ensuite / À la fin · Grade 2–3 Au début / Le problème, c’est que / À la fin). Record it in the tutor drawer (« Retold it alone » or « Retold it with help »); it counts toward Speaking & writing.',
+           'Missions stay 45–75 minutes: when a scene or the writing step does not fit, it is in Extra challenges. Unit 7 keeps its 60-minute sessions.'] },
     { v: '2.5.0', date: '2026-12-05',
       fr: ['Chaque mission a un but : gagne une pièce du puzzle à chaque activité !', 'À la fin, on raconte l’histoire.'],
       en: ['Stories with a destination: every mission now shows its goal at the top of the screen (a short one in K, e.g. « Chaque animal a sa place ! »), with a puzzle piece for each activity. Finishing an activity pops its piece (« Les animaux sont rangés. ») and lights it up. « Mission accomplie ! » closes the story with its ending line and the pieces earned.',
