@@ -4,9 +4,14 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.6.0';
+  ARA.VERSION = '2.7.0';
   ARA.RELEASED = '2026-12-05';
   ARA.CHANGELOG = [
+    { v: '2.7.0', date: '2026-12-05',
+      fr: ['Où en étions-nous ? On se souvient de la dernière fois, puis on découvre la suite !', 'Sur la carte, les lieux terminés brillent.'],
+      en: ['« Où en étions-nous ? »: when a new session starts (more than 3 hours since the last activity), ▶ Jouer first shows « La dernière fois » (the ending picture and line of the last mission, or the goal and the pieces already earned when a mission is in progress), then one question about that story at the child’s level (K pictures; two tries, then the answer; the first try counts toward Reading comprehension), then « Et maintenant… », a cliffhanger written for the next mission (« Dring ! Dring ! Le téléphone de la boutique sonne sans arrêt. Qui appelle ? »). Once a day. Turn it off in Tutor › Levels.',
+           'The map lights up: a place whose missions are all finished glows with a gold star, and each place shows how many of its missions are done (★ 3 / 4). On phones the places are now big buttons under the map, so the names no longer overlap.',
+           'Parent page: Progress › 🖨 Parent page is one printable page about the child’s week, in English with the French to try: the missions worked on, the French phrases and new words, the five skills in plain words, what the child wrote in « Mon carnet de reporter », « Try it at home » questions with a possible answer, the next mission, and lines for your notes. In the Android app it opens Android’s print service (« Save as PDF » works too).'] },
     { v: '2.6.0', date: '2026-12-05',
       fr: ['J’écris : choisis les mots et écris ta phrase !', 'Ton carnet de reporter garde tes phrases.', 'On joue la scène avec ton tuteur.'],
       en: ['« J’écris »: in every mission of units 1–6 the child writes a sentence about the story from a word bank. The number of blocks grows with the grade: K who + does (« Inès range »), Grade 1 + what, Grade 2 + where, Grade 3 + why (« … pour la fête. »). Any combination makes a correct sentence, so there is nothing to guess; tapping a block takes it back out. It counts toward Speaking & writing.',

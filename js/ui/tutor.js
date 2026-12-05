@@ -95,6 +95,7 @@
       <label class="inline"><input type="checkbox" id="lv-quizsounds" ${set.quizSounds ? 'checked' : ''}> 🎨 Sound colours in quizzes (the La course / Le grand quiz questions). Off by default: plain black text, so the child reads the question without the colour layer. In lessons the text is plain too; the colours are in the sentence view.</label>
       <div class="row"><label class="inline"><input type="radio" name="scope" value="today"> Just for today</label><label class="inline"><input type="radio" name="scope" value="profile" checked> Save to profile</label></div>
       <hr><label class="inline big"><input type="checkbox" id="lv-teach" ${db.tutor.teachAll ? 'checked' : ''}> Teaching override: open every location and activity</label>
+      <label class="inline big"><input type="checkbox" id="lv-recap" ${db.tutor.noRecap ? '' : 'checked'}> « Où en étions-nous ? » at the start of each new session (last time, one question about it, then what comes next)</label>
       <label class="inline big"><input type="checkbox" id="lv-ws" ${db.tutor.showWorkshop ? 'checked' : ''}> Show the Atelier du tuteur (my own grammar practice)</label></div>`;
     const scope = () => (U.$('input[name=scope]:checked', el) || {}).value || 'profile';
     U.$$('.seg[data-set] button', el).forEach(b => b.onclick = () => { ST.applySettings(s, { [b.parentElement.dataset.set]: +b.dataset.v }, scope()); UI.go('tutor', { tab: 'levels' }); });
@@ -105,6 +106,7 @@
     U.$$('[data-preset]', el).forEach(b => b.onclick = () => { const p = ST.presets[b.dataset.preset]; ST.applySettings(s, { read: p.read, speak: p.speak, vocab: p.vocab, numMax: p.numMax }, scope()); UI.go('tutor', { tab: 'levels' }); });
     const c = U.$('#lv-clear', el); if (c) c.onclick = () => { s.progress.current.today = null; ST.save(); UI.go('tutor', { tab: 'levels' }); };
     U.$('#lv-teach', el).onchange = (e) => { db.tutor.teachAll = e.target.checked; ST.save(); };
+    U.$('#lv-recap', el).onchange = (e) => { db.tutor.noRecap = !e.target.checked; ST.save(); };
     U.$('#lv-ws', el).onchange = (e) => { db.tutor.showWorkshop = e.target.checked; ST.save(); UI.go('tutor', { tab: 'levels' }); };
   }
 

@@ -127,6 +127,10 @@
   };
   FR.animalOrNP = (s) => { s = A.parse(s); return s.acc ? FR.animal(s, 'le') : FR.np(s, { det: 'le' }); };
 
+  // a picture choice of an authored question: an icon (i:…), a character id, or an item spec
+  W.qPic = (p) => (typeof p === 'string' && /^i:/.test(p)) ? { html: `<span class="ch-pic ico-pic">${A.icon(p.slice(2))}</span>` }
+    : (typeof p === 'string' && /^x:/.test(p)) ? { html: `<span class="ch-pic">${W.storyIcon(W.storyKey(p.slice(2)))}</span><span class="who">${U.esc(FR.typo(p.slice(2)))}</span>` }
+    : (typeof p === 'string' && ARA.characters[p]) ? { html: A.person(ARA.characters[p]) + `<span class="who">${U.esc(ARA.characters[p].name)}</span>` } : A.parse(p);
   // ---------- QUESTIONS (comprehension: literal, inference, evidence, vrai/faux, qui ?) ----------
   ACT.questions = {
     init(step, api) {
@@ -149,8 +153,7 @@
       let qhtml = '';
       if (q) {
         if (q.kind === 'evidence') qhtml = `<p class="q">${W.words(q.q)}</p><button class="trad-btn" type="button">🔤 Traduire</button><p class="hint">Touche la phrase qui le dit.</p>`;
-        else if (q.pics) qhtml = `<p class="q">${W.words(q.q)}</p>` + W.options(q.pics.map(p => (typeof p === 'string' && /^i:/.test(p)) ? { html: `<span class="ch-pic ico-pic">${A.icon(p.slice(2))}</span>` } : (typeof p === 'string' && /^x:/.test(p)) ? { html: `<span class="ch-pic">${W.storyIcon(W.storyKey(p.slice(2)))}</span><span class="who">${U.esc(FR.typo(p.slice(2)))}</span>` }
-          : (typeof p === 'string' && ARA.characters[p]) ? { html: A.person(ARA.characters[p]) + `<span class="who">${U.esc(ARA.characters[p].name)}</span>` } : A.parse(p)));
+        else if (q.pics) qhtml = `<p class="q">${W.words(q.q)}</p>` + W.options(q.pics.map(W.qPic));
         else qhtml = `<p class="q">${W.words(q.q)}</p><button class="trad-btn" type="button">🔤 Traduire</button>` + W.options(q.kind === 'vf' ? ['Vrai', 'Faux'] : q.opts, 'text', true);
       } else qhtml = `<p class="q">Bravo ! Tu as répondu à toutes les questions.</p>`;
       const sents = ARA.phonics.sentences(t.text);

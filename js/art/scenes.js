@@ -344,7 +344,12 @@
     Object.keys(A.mapLocations).forEach(k => {
       const L = A.mapLocations[k];
       const locked = opts.locked && opts.locked.indexOf(k) >= 0;
-      s += `<g class="maploc${locked ? ' locked' : ''}" data-loc="${k}" transform="translate(${L.x} ${L.y})">` + (BUILD[k] || BUILD.cabane)(L);
+      const lt = opts.lit && opts.lit[k], allDone = !!(lt && lt.of && lt.done >= lt.of);
+      s += `<g class="maploc${locked ? ' locked' : ''}${allDone ? ' lit' : ''}" data-loc="${k}" transform="translate(${L.x} ${L.y})">`;
+      // every mission here finished: the place lights up (sun rays behind it, a gold star on top)
+      if (allDone) s += `<g class="lit-rays"><circle r="118" fill="#fff3bf" opacity=".75"/>` + Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, b = a + 0.13; return `<path d="M0,0 L${Math.round(150 * Math.cos(a - .13))},${Math.round(150 * Math.sin(a - .13))} L${Math.round(150 * Math.cos(b))},${Math.round(150 * Math.sin(b))} Z" fill="#ffe066" opacity=".55"/>`; }).join('') + `</g>`;
+      s += (BUILD[k] || BUILD.cabane)(L);
+      if (allDone) s += `<path transform="translate(78 -92)" d="M0,-24 L7,-8 L24,-7 L11,4 L15,21 L0,12 L-15,21 L-11,4 L-24,-7 L-7,-8 Z" fill="#ffd21a" stroke="${A.OL}" stroke-width="4" stroke-linejoin="round"/>`;
       if (locked) s += `<g><circle cx="0" cy="0" r="32" fill="#fff" stroke="${A.OL}" stroke-width="4"/><rect x="-13" y="-4" width="26" height="20" rx="4" fill="#ffd21a" stroke="${A.OL}" stroke-width="3"/><path d="M-8,-4 L-8,-12 Q0,-23 8,-12 L8,-4" fill="none" stroke="${A.OL}" stroke-width="4"/><circle cx="0" cy="5" r="3" fill="${A.OL}"/></g>`;
       s += `</g>`;
     });

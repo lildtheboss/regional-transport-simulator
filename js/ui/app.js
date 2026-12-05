@@ -86,6 +86,7 @@
       const s2 = ST.active();
       const fresh = !s2.placement.done && !Object.keys(s2.progress.lessons).length;
       if (fresh) UI.go('placement', { then: 'start' });
+      else if (UI.recapDue && UI.recapDue(s2)) UI.go('recap');   // a new session: « Où en étions-nous ? » first
       else UI.startLesson(CUR.nextLesson(s2));
     };
     const hc = U.$('#h-collect'); if (hc) hc.onclick = () => { const c = PR.collect(s); UI.coinPop({ coins: c, xp: 0 }, 'Recettes du quartier'); UI.go('home'); };
@@ -137,9 +138,12 @@
     const open = CUR.unlockedUnits(s);
     // a place is locked only when none of its units is open (the story cabin hosts units 6 and 7)
     const locked = U.uniq(CUR.units.map(u => u.loc)).filter(loc => !CUR.units.some(u => u.loc === loc && open.indexOf(u.n) >= 0));
-    const svg = A.map({ locked: locked }); // rewards live in the child's own place (Mon personnage › Mon coin)
+    // how many missions are finished at each place: a place lights up when all of them are
+    const lit = {}; U.uniq(CUR.units.map(u => u.loc)).forEach(loc => { const ids = [].concat(...CUR.units.filter(u => u.loc === loc).map(u => u.lessons)); lit[loc] = { done: ids.filter(id => s.progress.lessons[id] && s.progress.lessons[id].completedAt).length, of: ids.length }; });
+    const svg = A.map({ locked: locked, lit: lit }); // rewards live in the child's own place (Mon personnage › Mon coin)
     app.innerHTML = `<div class="mapscreen"><header class="topbar"><button class="icon-btn" id="m-home">🏠</button><div class="title"><b>Le quartier</b></div><div class="hud">${UI.hudHtml(s)}</div></header>
-      <div class="map-wrap">${svg}${Object.keys(A.mapLocations).map(k => { const Lc = A.mapLocations[k]; const u = CUR.units.find(x => x.loc === k); const lab = u ? u.place : L.places[k].label; const lv = ARA.progress.locLevels(s, k); return `<button class="map-label ${locked.indexOf(k) >= 0 ? 'locked' : ''}" style="left:${Lc.x / 10}%;top:${(Lc.y + 70) / 6.4}%" data-loc="${k}">${U.esc(lab)}${lv ? ` <span class="badge-lv">Niv. ${lv}</span>` : ''}</button>`; }).join('')}</div>
+      <div class="map-wrap">${svg}${Object.keys(A.mapLocations).map(k => { const Lc = A.mapLocations[k]; const u = CUR.units.find(x => x.loc === k); const lab = u ? u.place : L.places[k].label; const lv = ARA.progress.locLevels(s, k); return `<button class="map-label ${locked.indexOf(k) >= 0 ? 'locked' : ''} ${Lc.x < 300 ? 'al-l' : Lc.x > 700 ? 'al-r' : ''}" style="left:${Lc.x / 10}%;top:${(Lc.y + 70) / 6.4}%" data-loc="${k}">${U.esc(lab)}${lv ? ` <span class="badge-lv">Niv. ${lv}</span>` : ''}${lit[k] && lit[k].done ? ` <span class="badge-done ${lit[k].done === lit[k].of ? 'all' : ''}">★ ${lit[k].done} / ${lit[k].of}</span>` : ''}</button>`; }).join('')}</div>
+      <div class="map-list">${Object.keys(A.mapLocations).map(k => { const u = CUR.units.find(x => x.loc === k); const lab = u ? u.place : L.places[k].label; const lt = lit[k]; return `<button class="map-tile ${locked.indexOf(k) >= 0 ? 'locked' : ''} ${lt && lt.of && lt.done >= lt.of ? 'lit' : ''}" data-loc="${k}"><b>${U.esc(lab)}</b>${locked.indexOf(k) >= 0 ? '<span class="mt-lock">🔒</span>' : lt && lt.done ? `<span class="badge-done ${lt.done >= lt.of ? 'all' : ''}">★ ${lt.done} / ${lt.of}</span>` : ''}</button>`; }).join('')}</div>
       ${ST.db().tutor.teachAll ? '<p class="muted center">Teaching mode: every location is open.</p>' : ''}</div>`;
     U.$('#m-home').onclick = () => UI.go('home');
     const goLoc = (k) => {
@@ -147,7 +151,7 @@
       if (locked.indexOf(k) >= 0) { W.toast(false, 'Bientôt ! Termine des missions pour ouvrir.'); return; }
       UI.go('location', { loc: k });
     };
-    U.$$('.map-label').forEach(b => b.onclick = () => goLoc(b.dataset.loc));
+    U.$$('.map-label, .map-tile').forEach(b => b.onclick = () => goLoc(b.dataset.loc));
     U.$$('.maploc').forEach(g => g.addEventListener('click', () => goLoc(g.dataset.loc)));
   };
 

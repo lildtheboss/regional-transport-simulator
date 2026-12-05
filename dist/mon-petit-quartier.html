@@ -1169,6 +1169,55 @@ th.sk-h, td.sk-c { border-left: 2px solid #c9c2d6; }
 .nb-list li { margin: 2px 0; }
 @media (max-width: 600px) { .rt-cards { grid-template-columns: 1fr; } .rt-pic, .rt-mid { height: 120px; } .wr-slot, .wr-tile { font-size: 18px; } .dl-bub, .dl-opt { font-size: 18px; } }
 
+/* ---------- Phase 6: « Où en étions-nous ? » ---------- */
+.recap .rc-body { max-width: 760px; margin: 0 auto; padding: 12px 16px 28px; display: flex; flex-direction: column; gap: 14px; }
+.rc-card { background: #fff; border: 3px solid #2d2a32; border-radius: 20px; padding: 14px 16px; text-align: center; box-shadow: 0 5px 0 rgba(45, 42, 50, .15); }
+.rc-card h2 { margin: 0 0 8px; font-size: 24px; color: var(--violet, #8b3dd9); }
+.rc-pic { max-width: 480px; margin: 0 auto; border-radius: 14px; overflow: hidden; }
+.rc-pic svg { width: 100%; height: auto; display: block; }
+.rc-line, .rc-tease { font-size: 24px; font-weight: 700; margin: 10px 0 6px; line-height: 1.35; }
+.rc-pieces { display: inline-flex; gap: 6px; font-size: 26px; }
+.rc-q .q { font-size: 22px; font-weight: 700; }
+.rc-next .btn.huge { margin-top: 8px; }
+@media (max-width: 600px) { .rc-line, .rc-tease { font-size: 20px; } .rc-card h2 { font-size: 21px; } }
+
+/* ---------- Phase 6: the map lights up finished places ---------- */
+.badge-done { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 10px; background: #fff3bf; font-size: .85em; }
+.badge-done.all { background: #ffd21a; }
+
+/* ---------- Phase 6: the parent page (screen and print) ---------- */
+.parent-page { max-width: 820px; margin: 14px auto 30px; padding: 22px 26px; background: #fff; border: 2px solid #d8d2de; border-radius: 12px; color: #222; line-height: 1.45; }
+.parent-page h1 { font-size: 26px; margin: 0; }
+.parent-page h2 { font-size: 18px; margin: 18px 0 6px; padding-bottom: 3px; border-bottom: 2px solid #eee6f5; color: #5a2a96; }
+.pp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.pp-stat { text-align: right; font-size: 14px; white-space: nowrap; }
+.pp-lessons, .pp-home, .pp-wrote { padding-left: 20px; margin: 6px 0; }
+.pp-lessons li, .pp-home li { margin-bottom: 6px; }
+.pp-done { color: #2b8a3e; font-weight: 700; font-size: 13px; }
+.pp-cont { color: #a15c00; font-size: 13px; }
+.pp-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.pp-tbl th, .pp-tbl td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+.pp-st { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #eee; font-size: 13px; }
+.pp-st.solid { background: #d3f9d8; } .pp-st.progress { background: #fff3bf; } .pp-st.work { background: #ffe3e3; }
+.pp-line { border-bottom: 1px solid #bbb; height: 26px; }
+@media (max-width: 600px) { .parent-page { padding: 14px; margin: 8px; } .pp-head { flex-direction: column; } .pp-stat { text-align: left; } .pp-tbl { font-size: 13px; } }
+@media print {
+  body { background: #fff !important; }
+  .no-print, .topbar, #drawer, #modal, #focus, #voy, .toast, .wordcard, #glosspop { display: none !important; }
+  .tutorscreen { padding: 0 !important; background: #fff !important; }
+  .parent-page { border: none; margin: 0; padding: 0; max-width: none; font-size: 12pt; }
+  .parent-page section { break-inside: avoid; }
+}
+/* phones: the map is too small for floating labels; big place buttons under it instead */
+.map-list { display: none; }
+@media (max-width: 600px) {
+  .map-label { display: none; }
+  .map-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 16px 24px; }
+  .map-tile { min-height: 72px; padding: 10px; border: 3px solid var(--ink); border-radius: 18px; background: #fff; box-shadow: var(--shadow); font-size: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
+  .map-tile.lit { background: #fff3bf; }
+  .map-tile.locked { background: #eee; color: var(--muted); }
+}
+
 </style>
 </head>
 <body>
@@ -1246,9 +1295,14 @@ th.sk-h, td.sk-c { border-left: 2px solid #c9c2d6; }
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.6.0';
+  ARA.VERSION = '2.7.0';
   ARA.RELEASED = '2026-12-05';
   ARA.CHANGELOG = [
+    { v: '2.7.0', date: '2026-12-05',
+      fr: ['Où en étions-nous ? On se souvient de la dernière fois, puis on découvre la suite !', 'Sur la carte, les lieux terminés brillent.'],
+      en: ['« Où en étions-nous ? »: when a new session starts (more than 3 hours since the last activity), ▶ Jouer first shows « La dernière fois » (the ending picture and line of the last mission, or the goal and the pieces already earned when a mission is in progress), then one question about that story at the child’s level (K pictures; two tries, then the answer; the first try counts toward Reading comprehension), then « Et maintenant… », a cliffhanger written for the next mission (« Dring ! Dring ! Le téléphone de la boutique sonne sans arrêt. Qui appelle ? »). Once a day. Turn it off in Tutor › Levels.',
+           'The map lights up: a place whose missions are all finished glows with a gold star, and each place shows how many of its missions are done (★ 3 / 4). On phones the places are now big buttons under the map, so the names no longer overlap.',
+           'Parent page: Progress › 🖨 Parent page is one printable page about the child’s week, in English with the French to try: the missions worked on, the French phrases and new words, the five skills in plain words, what the child wrote in « Mon carnet de reporter », « Try it at home » questions with a possible answer, the next mission, and lines for your notes. In the Android app it opens Android’s print service (« Save as PDF » works too).'] },
     { v: '2.6.0', date: '2026-12-05',
       fr: ['J’écris : choisis les mots et écris ta phrase !', 'Ton carnet de reporter garde tes phrases.', 'On joue la scène avec ton tuteur.'],
       en: ['« J’écris »: in every mission of units 1–6 the child writes a sentence about the story from a word bank. The number of blocks grows with the grade: K who + does (« Inès range »), Grade 1 + what, Grade 2 + where, Grade 3 + why (« … pour la fête. »). Any combination makes a correct sentence, so there is nothing to guess; tapping a block takes it back out. It counts toward Speaking & writing.',
@@ -4447,7 +4501,12 @@ th.sk-h, td.sk-c { border-left: 2px solid #c9c2d6; }
     Object.keys(A.mapLocations).forEach(k => {
       const L = A.mapLocations[k];
       const locked = opts.locked && opts.locked.indexOf(k) >= 0;
-      s += `<g class="maploc${locked ? ' locked' : ''}" data-loc="${k}" transform="translate(${L.x} ${L.y})">` + (BUILD[k] || BUILD.cabane)(L);
+      const lt = opts.lit && opts.lit[k], allDone = !!(lt && lt.of && lt.done >= lt.of);
+      s += `<g class="maploc${locked ? ' locked' : ''}${allDone ? ' lit' : ''}" data-loc="${k}" transform="translate(${L.x} ${L.y})">`;
+      // every mission here finished: the place lights up (sun rays behind it, a gold star on top)
+      if (allDone) s += `<g class="lit-rays"><circle r="118" fill="#fff3bf" opacity=".75"/>` + Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, b = a + 0.13; return `<path d="M0,0 L${Math.round(150 * Math.cos(a - .13))},${Math.round(150 * Math.sin(a - .13))} L${Math.round(150 * Math.cos(b))},${Math.round(150 * Math.sin(b))} Z" fill="#ffe066" opacity=".55"/>`; }).join('') + `</g>`;
+      s += (BUILD[k] || BUILD.cabane)(L);
+      if (allDone) s += `<path transform="translate(78 -92)" d="M0,-24 L7,-8 L24,-7 L11,4 L15,21 L0,12 L-15,21 L-11,4 L-24,-7 L-7,-8 Z" fill="#ffd21a" stroke="${A.OL}" stroke-width="4" stroke-linejoin="round"/>`;
       if (locked) s += `<g><circle cx="0" cy="0" r="32" fill="#fff" stroke="${A.OL}" stroke-width="4"/><rect x="-13" y="-4" width="26" height="20" rx="4" fill="#ffd21a" stroke="${A.OL}" stroke-width="3"/><path d="M-8,-4 L-8,-12 Q0,-23 8,-12 L8,-4" fill="none" stroke="${A.OL}" stroke-width="4"/><circle cx="0" cy="5" r="3" fill="${A.OL}"/></g>`;
       s += `</g>`;
     });
@@ -7772,6 +7831,10 @@ th.sk-h, td.sk-c { border-left: 2px solid #c9c2d6; }
   };
   FR.animalOrNP = (s) => { s = A.parse(s); return s.acc ? FR.animal(s, 'le') : FR.np(s, { det: 'le' }); };
 
+  // a picture choice of an authored question: an icon (i:…), a character id, or an item spec
+  W.qPic = (p) => (typeof p === 'string' && /^i:/.test(p)) ? { html: `<span class="ch-pic ico-pic">${A.icon(p.slice(2))}</span>` }
+    : (typeof p === 'string' && /^x:/.test(p)) ? { html: `<span class="ch-pic">${W.storyIcon(W.storyKey(p.slice(2)))}</span><span class="who">${U.esc(FR.typo(p.slice(2)))}</span>` }
+    : (typeof p === 'string' && ARA.characters[p]) ? { html: A.person(ARA.characters[p]) + `<span class="who">${U.esc(ARA.characters[p].name)}</span>` } : A.parse(p);
   // ---------- QUESTIONS (comprehension: literal, inference, evidence, vrai/faux, qui ?) ----------
   ACT.questions = {
     init(step, api) {
@@ -7794,8 +7857,7 @@ th.sk-h, td.sk-c { border-left: 2px solid #c9c2d6; }
       let qhtml = '';
       if (q) {
         if (q.kind === 'evidence') qhtml = `<p class="q">${W.words(q.q)}</p><button class="trad-btn" type="button">🔤 Traduire</button><p class="hint">Touche la phrase qui le dit.</p>`;
-        else if (q.pics) qhtml = `<p class="q">${W.words(q.q)}</p>` + W.options(q.pics.map(p => (typeof p === 'string' && /^i:/.test(p)) ? { html: `<span class="ch-pic ico-pic">${A.icon(p.slice(2))}</span>` } : (typeof p === 'string' && /^x:/.test(p)) ? { html: `<span class="ch-pic">${W.storyIcon(W.storyKey(p.slice(2)))}</span><span class="who">${U.esc(FR.typo(p.slice(2)))}</span>` }
-          : (typeof p === 'string' && ARA.characters[p]) ? { html: A.person(ARA.characters[p]) + `<span class="who">${U.esc(ARA.characters[p].name)}</span>` } : A.parse(p)));
+        else if (q.pics) qhtml = `<p class="q">${W.words(q.q)}</p>` + W.options(q.pics.map(W.qPic));
         else qhtml = `<p class="q">${W.words(q.q)}</p><button class="trad-btn" type="button">🔤 Traduire</button>` + W.options(q.kind === 'vf' ? ['Vrai', 'Faux'] : q.opts, 'text', true);
       } else qhtml = `<p class="q">Bravo ! Tu as répondu à toutes les questions.</p>`;
       const sents = ARA.phonics.sentences(t.text);
@@ -10083,7 +10145,7 @@ jeudi=Thursday|joie=joy|joli=pretty|joyeuse=joyful|laine=wool|laissent=leave|lai
 là-bas=over there|légume=vegetable|air=air|objet=object|objets=objects|étagère=shelf|étal=market stall|instant=moment|intérieur=inside|expérience=experiment|hiver=winter|magique=magic|magnifique=magnificent
 maillot=swimsuit|maman=mum|manche=sleeve|mannequin=model|mannequins=models|marquant=marking|masculin=masculine|matinée=morning|meilleure=best|mercredi=Wednesday|mesurer=to measure|miam=yum|miaou=meow|miaule=meows
 miaule-t-il=is he meowing|milieu=middle|miroir=mirror|mission=mission|moitié=half|montagne=mountain|moto=motorbike|mouiller=to get wet|mouillé=wet|mouillés=wet|muet=silent|muette=silent|mur=wall|mystère=mystery
-mère=mother|mélange=mixes|mélangent=mix|mélanges=mix|mélangé=mixed up|mélangée=mixed up|mélangées=mixed up|mélangés=mixed up|narrateur=narrator|neigera=will snow|nettoie=cleans|ni=nor|nid=nest|nombre=number
+mère=mother|mélange=mixes|mélanger=to mix up|mélangent=mix|mélanges=mix|mélangé=mixed up|mélangée=mixed up|mélangées=mixed up|mélangés=mixed up|narrateur=narrator|neigera=will snow|nettoie=cleans|ni=nor|nid=nest|nombre=number
 nombres=numbers|note=note|nouveau=new|nouvel=new|oublie=forgets|oublié=forgotten|ouvre=opens|page=page|paille=straw|pain=bread|pancarte=sign|papiers=papers|paquets=parcels|paragraphes=paragraphs|partage=shares
 partenaire=partner|passage=passage|peau=skin|peindre=to paint|penchant=leaning|pencher=to lean|pensionnaires=residents|petits-enfants=grandchildren|pied=foot|pierre=stone|pile=pile|piquants=spikes|pique-nique=picnic
 piste=trail|placés=placed|plaf=splat!|pleure=cries|pleuvra=will rain|plumes=feathers|poche=pocket|poignet=wrist|poing=fist|pompon=pompom|ponds=lay (eggs)|postale=postcard|postales=postcards|pouces=thumbs|presque=almost
@@ -13016,6 +13078,73 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
+<script>/* content/continuity.js */
+/* CONTINUITY BETWEEN SESSIONS (Phase 6).
+     tease  { lessonId: [K, Grade 1+] }  the cliffhanger shown on « Où en étions-nous ? » just before that mission
+     home   { unit: [{ fr, en, say }] }  « Try it at home » on the printable parent page (adult-facing: English + French)
+   Child-facing French only in tease; every line works for any child (no adjective agrees with « tu »). */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA;
+  const CT = ARA.continuity = {};
+
+  CT.tease = {
+    u1l1: ['Boum ! Une boîte tombe.', 'Boum ! Une grande boîte tombe à la boutique. Qu’est-ce qu’il y a dedans ?'],
+    u1l2: ['Dring ! Le téléphone sonne.', 'Dring ! Dring ! Le téléphone de la boutique sonne sans arrêt. Qui appelle ?'],
+    u1l3: ['Une lettre arrive !', 'Une lettre glisse sous la porte. Mais il n’y a pas de nom… Qui l’a écrite ?'],
+    u1l4: ['Madame Lila a une idée !', 'Madame Lila a une grande idée pour la place. Mais il faut des tenues !'],
+    u2l1: ['Un camion arrive au refuge !', 'Un camion arrive au refuge de Léo. Quels animaux sont dedans ?'],
+    u2l2: ['Les animaux ont faim !', 'Miaou ! Ouaf ! C’est l’heure du repas, mais Léo a mal au poignet…'],
+    u2l3: ['Un petit mot arrive.', 'Inès a écrit un petit mot. Son lapin est au refuge… mais lequel ?'],
+    u2l4: ['Devine mon animal !', 'Des visiteurs arrivent au refuge. Ils veulent jouer aux devinettes !'],
+    u3l1: ['Le marché va ouvrir !', 'Monsieur Karim arrive au marché. Tout est en désordre, et le marché ouvre bientôt !'],
+    u3l2: ['Mamie Jo a une liste.', 'Mamie Jo veut faire une soupe. Elle a une liste… mais son panier est vide !'],
+    u3l3: ['Il manque quelque chose !', 'Inès regarde son panier, puis sa liste. Oh non ! Il manque quelque chose…'],
+    u3l4: ['C’est toi qui vends !', 'Monsieur Karim doit partir. Qui va vendre au marché ? C’est toi !'],
+    u4l1: ['Quel temps fait-il ?', 'Aujourd’hui, il fait beau. Mais demain ? Sami ne sait pas quoi porter !'],
+    u4l2: ['Sami oublie tout !', 'Les amis partent bientôt. Mais Sami ne trouve pas ses affaires…'],
+    u4l3: ['Inès sort aujourd’hui.', 'Inès a un grand programme aujourd’hui. Mais quel temps va-t-il faire ?'],
+    u4l4: ['Il y a une place vide.', 'Mamie Jo a un mur de cartes postales. Il y a une place vide… pour ta carte !'],
+    u5l1: ['Où est Moustache ?', 'Moustache n’est pas à la maison. Il se cache quelque part dans le parc…'],
+    u5l2: ['Le vent souffle !', 'Cette nuit, le vent a soufflé très fort. Le parc est tout en désordre !'],
+    u5l3: ['Une surprise !', 'Monsieur Paul a caché une surprise dans le parc. Les indices sont prêts !'],
+    u5l4: ['Une nouvelle chasse !', 'Les petits-enfants de Monsieur Paul arrivent. Ils veulent une nouvelle chasse aux indices !'],
+    u6l1: ['Samedi, c’est la fête !', 'Samedi, c’est la fête du quartier ! Mais personne n’est encore invité…'],
+    u6l2: ['La place est toute grise.', 'La fête arrive, mais la place est toute grise. Mamie Jo a un plan !'],
+    u6l3: ['La fête commence !', 'La fête commence… mais attention, tout va se mélanger !'],
+    u6l4: ['Les photos sont mélangées !', 'Mamie Jo a pris des photos de la fête. Oh non, elles sont toutes mélangées !'],
+    u7l1: ['Il neige !', 'Il neige sur le quartier ! Mamie Jo veut sortir… mais où est son manteau ?'],
+    u7l2: ['Biscuit est perdu !', 'Sami appelle : « Biscuit ! Biscuit ! » Mais le chien ne vient pas…'],
+    u7l3: ['Le marché est plein !', 'Aujourd’hui, il y a beaucoup de clients au marché. Monsieur Karim a besoin d’aide !'],
+    u7l4: ['Il y a de la peinture partout !', 'Au refuge, il y a de la peinture partout ! Qui a fait ça ?'],
+    u7l5: ['Le réveil sonne !', 'Le réveil sonne. Inès dort encore… et l’école commence bientôt !'],
+    u7l6: ['Le journal a besoin de toi !', 'Le journal du quartier cherche un reporter. Prends ton micro !'],
+    u8l1: ['Mamie Jo ouvre un livre.', 'Mamie Jo ouvre un nouveau livre : « La lune en papier ». Qu’est-ce qui va se passer ?'],
+    u8l2: ['La suite de l’histoire !', 'La dernière fois, l’histoire s’est arrêtée… Lis la suite de « La lune en papier » !'],
+    u8l3: ['Ce soir, c’est le spectacle !', 'Ce soir, c’est le spectacle du quartier. Mais rien n’est prêt !']
+  };
+
+  CT.home = {
+    1: [{ fr: 'Qu’est-ce que tu portes aujourd’hui ?', en: 'What are you wearing today?', say: 'Je porte un pull bleu.' },
+        { fr: 'De quelle couleur est ton t-shirt ?', en: 'What colour is your T-shirt?', say: 'Il est rouge.' }],
+    2: [{ fr: 'Quel est ton animal préféré ?', en: 'What is your favourite animal?', say: 'J’aime le lapin. Il saute.' },
+        { fr: 'Comment bouge le poisson ?', en: 'How does a fish move? (try a bird, a frog, a dog…)', say: 'Il nage.' }],
+    3: [{ fr: 'Qu’est-ce qu’on achète au marché ?', en: 'What do we buy at the market? (at the grocery store, name what goes in the cart)', say: 'Des pommes et des carottes.' },
+        { fr: 'Combien de pommes il y a ?', en: 'How many apples are there? (count real fruit together)', say: 'Il y a cinq pommes.' }],
+    4: [{ fr: 'Quel temps fait-il ?', en: 'What is the weather like? (look out of the window together)', say: 'Il fait beau. / Il pleut. / Il fait froid.' },
+        { fr: 'Qu’est-ce qu’on porte quand il pleut ?', en: 'What do we wear when it rains?', say: 'Un imperméable et des bottes.' }],
+    5: [{ fr: 'Où est le nounours ?', en: 'Where is the teddy bear? (hide a toy, then ask)', say: 'Il est sous la table. / Il est derrière le canapé.' },
+        { fr: 'Tourne à gauche ! Va tout droit !', en: 'Turn left! Go straight ahead! (give directions to a toy, or to each other)', say: '' }],
+    6: [{ fr: 'Qu’est-ce que tu aimes à une fête ?', en: 'What do you like at a party?', say: 'J’aime la musique et le gâteau.' },
+        { fr: 'Qu’est-ce que tu as fait aujourd’hui ?', en: 'What did you do today? (first, next, at the end)', say: 'D’abord… Ensuite… À la fin…' }],
+    7: [{ fr: 'Tu peux m’aider, s’il te plaît ?', en: 'Can you help me, please? (ask for small help around the house in French)', say: 'Oui, bien sûr !' },
+        { fr: 'Qu’est-ce qui s’est passé ?', en: 'What happened? (after a small event at home)', say: 'Le chat a fait tomber le verre.' }],
+    8: [{ fr: 'Qu’est-ce qui se passe dans l’histoire ?', en: 'What happens in the story? (a picture book in French, or one from « Mes livres »)', say: 'Au début… À la fin…' },
+        { fr: 'Tu me lis une page ?', en: 'Will you read me a page? (from « Mes livres » in the app)', say: '' }]
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
 <script>/* content/grammar-atelier.js */
 /* ATELIER DU TUTEUR — the tutor's own grammar practice (hidden behind Tutor settings → Levels).
    Explanations are short and written for an adult learner. Practice questions are generated
@@ -15404,6 +15533,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
       const s2 = ST.active();
       const fresh = !s2.placement.done && !Object.keys(s2.progress.lessons).length;
       if (fresh) UI.go('placement', { then: 'start' });
+      else if (UI.recapDue && UI.recapDue(s2)) UI.go('recap');   // a new session: « Où en étions-nous ? » first
       else UI.startLesson(CUR.nextLesson(s2));
     };
     const hc = U.$('#h-collect'); if (hc) hc.onclick = () => { const c = PR.collect(s); UI.coinPop({ coins: c, xp: 0 }, 'Recettes du quartier'); UI.go('home'); };
@@ -15455,9 +15585,12 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
     const open = CUR.unlockedUnits(s);
     // a place is locked only when none of its units is open (the story cabin hosts units 6 and 7)
     const locked = U.uniq(CUR.units.map(u => u.loc)).filter(loc => !CUR.units.some(u => u.loc === loc && open.indexOf(u.n) >= 0));
-    const svg = A.map({ locked: locked }); // rewards live in the child's own place (Mon personnage › Mon coin)
+    // how many missions are finished at each place: a place lights up when all of them are
+    const lit = {}; U.uniq(CUR.units.map(u => u.loc)).forEach(loc => { const ids = [].concat(...CUR.units.filter(u => u.loc === loc).map(u => u.lessons)); lit[loc] = { done: ids.filter(id => s.progress.lessons[id] && s.progress.lessons[id].completedAt).length, of: ids.length }; });
+    const svg = A.map({ locked: locked, lit: lit }); // rewards live in the child's own place (Mon personnage › Mon coin)
     app.innerHTML = `<div class="mapscreen"><header class="topbar"><button class="icon-btn" id="m-home">🏠</button><div class="title"><b>Le quartier</b></div><div class="hud">${UI.hudHtml(s)}</div></header>
-      <div class="map-wrap">${svg}${Object.keys(A.mapLocations).map(k => { const Lc = A.mapLocations[k]; const u = CUR.units.find(x => x.loc === k); const lab = u ? u.place : L.places[k].label; const lv = ARA.progress.locLevels(s, k); return `<button class="map-label ${locked.indexOf(k) >= 0 ? 'locked' : ''}" style="left:${Lc.x / 10}%;top:${(Lc.y + 70) / 6.4}%" data-loc="${k}">${U.esc(lab)}${lv ? ` <span class="badge-lv">Niv. ${lv}</span>` : ''}</button>`; }).join('')}</div>
+      <div class="map-wrap">${svg}${Object.keys(A.mapLocations).map(k => { const Lc = A.mapLocations[k]; const u = CUR.units.find(x => x.loc === k); const lab = u ? u.place : L.places[k].label; const lv = ARA.progress.locLevels(s, k); return `<button class="map-label ${locked.indexOf(k) >= 0 ? 'locked' : ''} ${Lc.x < 300 ? 'al-l' : Lc.x > 700 ? 'al-r' : ''}" style="left:${Lc.x / 10}%;top:${(Lc.y + 70) / 6.4}%" data-loc="${k}">${U.esc(lab)}${lv ? ` <span class="badge-lv">Niv. ${lv}</span>` : ''}${lit[k] && lit[k].done ? ` <span class="badge-done ${lit[k].done === lit[k].of ? 'all' : ''}">★ ${lit[k].done} / ${lit[k].of}</span>` : ''}</button>`; }).join('')}</div>
+      <div class="map-list">${Object.keys(A.mapLocations).map(k => { const u = CUR.units.find(x => x.loc === k); const lab = u ? u.place : L.places[k].label; const lt = lit[k]; return `<button class="map-tile ${locked.indexOf(k) >= 0 ? 'locked' : ''} ${lt && lt.of && lt.done >= lt.of ? 'lit' : ''}" data-loc="${k}"><b>${U.esc(lab)}</b>${locked.indexOf(k) >= 0 ? '<span class="mt-lock">🔒</span>' : lt && lt.done ? `<span class="badge-done ${lt.done >= lt.of ? 'all' : ''}">★ ${lt.done} / ${lt.of}</span>` : ''}</button>`; }).join('')}</div>
       ${ST.db().tutor.teachAll ? '<p class="muted center">Teaching mode: every location is open.</p>' : ''}</div>`;
     U.$('#m-home').onclick = () => UI.go('home');
     const goLoc = (k) => {
@@ -15465,7 +15598,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
       if (locked.indexOf(k) >= 0) { W.toast(false, 'Bientôt ! Termine des missions pour ouvrir.'); return; }
       UI.go('location', { loc: k });
     };
-    U.$$('.map-label').forEach(b => b.onclick = () => goLoc(b.dataset.loc));
+    U.$$('.map-label, .map-tile').forEach(b => b.onclick = () => goLoc(b.dataset.loc));
     U.$$('.maploc').forEach(g => g.addEventListener('click', () => goLoc(g.dataset.loc)));
   };
 
@@ -15772,6 +15905,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
       <label class="inline"><input type="checkbox" id="lv-quizsounds" ${set.quizSounds ? 'checked' : ''}> 🎨 Sound colours in quizzes (the La course / Le grand quiz questions). Off by default: plain black text, so the child reads the question without the colour layer. In lessons the text is plain too; the colours are in the sentence view.</label>
       <div class="row"><label class="inline"><input type="radio" name="scope" value="today"> Just for today</label><label class="inline"><input type="radio" name="scope" value="profile" checked> Save to profile</label></div>
       <hr><label class="inline big"><input type="checkbox" id="lv-teach" ${db.tutor.teachAll ? 'checked' : ''}> Teaching override: open every location and activity</label>
+      <label class="inline big"><input type="checkbox" id="lv-recap" ${db.tutor.noRecap ? '' : 'checked'}> « Où en étions-nous ? » at the start of each new session (last time, one question about it, then what comes next)</label>
       <label class="inline big"><input type="checkbox" id="lv-ws" ${db.tutor.showWorkshop ? 'checked' : ''}> Show the Atelier du tuteur (my own grammar practice)</label></div>`;
     const scope = () => (U.$('input[name=scope]:checked', el) || {}).value || 'profile';
     U.$$('.seg[data-set] button', el).forEach(b => b.onclick = () => { ST.applySettings(s, { [b.parentElement.dataset.set]: +b.dataset.v }, scope()); UI.go('tutor', { tab: 'levels' }); });
@@ -15782,6 +15916,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
     U.$$('[data-preset]', el).forEach(b => b.onclick = () => { const p = ST.presets[b.dataset.preset]; ST.applySettings(s, { read: p.read, speak: p.speak, vocab: p.vocab, numMax: p.numMax }, scope()); UI.go('tutor', { tab: 'levels' }); });
     const c = U.$('#lv-clear', el); if (c) c.onclick = () => { s.progress.current.today = null; ST.save(); UI.go('tutor', { tab: 'levels' }); };
     U.$('#lv-teach', el).onchange = (e) => { db.tutor.teachAll = e.target.checked; ST.save(); };
+    U.$('#lv-recap', el).onchange = (e) => { db.tutor.noRecap = !e.target.checked; ST.save(); };
     U.$('#lv-ws', el).onchange = (e) => { db.tutor.showWorkshop = e.target.checked; ST.save(); UI.go('tutor', { tab: 'levels' }); };
   }
 
@@ -16152,7 +16287,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
       <td class="small">${a.detail ? U.esc(a.detail) : ''}${a.weak && a.weak.length ? '<b>Needs work:</b> ' + a.weak.slice(0, 6).map(i => U.esc(i.label)).join(', ') : ''}${a.strong && a.strong.length ? `${a.weak && a.weak.length ? '<br>' : ''}<span class="muted">Mastered: ${a.strong.slice(0, 6).map(i => U.esc(i.label)).join(', ')}</span>` : ''}</td>
       <td>${a.id !== 'parole' && ARA.review.REVIEWABLE.some(k => Object.keys(s.items).some(x => x.indexOf(k + ':') === 0 && PR.areaOf(x) === a.id)) ? `<button class="btn small" data-rev="${a.id}">Review</button>` : ''}${(a.lessons || []).slice(0, 1).map(id => `<button class="btn small ghost" data-les="${id}">${U.esc(CUR.byId[id].title)}</button>`).join('')}</td></tr>`;
     const need = rep.needs.slice(0, 3);
-    app.innerHTML = `<div class="tutorscreen"><header class="topbar"><button class="icon-btn" id="p-back">←</button><div class="title"><b>Progress · ${U.esc(s.profile.name)}</b><span class="loc">Level ${s.level} · 🪙 ${s.coins} · ⭐ ${s.stars.total} · ${done}/24 missions · ${rep.due} items due for review</span></div></header>
+    app.innerHTML = `<div class="tutorscreen"><header class="topbar"><button class="icon-btn" id="p-back">←</button><div class="title"><b>Progress · ${U.esc(s.profile.name)}</b><span class="loc">Level ${s.level} · 🪙 ${s.coins} · ⭐ ${s.stars.total} · ${done}/${CUR.lessons.length} missions · ${rep.due} items due for review</span></div><button class="btn" id="p-parent">🖨 Parent page</button></header>
       <div class="report">
         <div class="cards3">
           <div class="rcard work"><h3>Needs work</h3>${need.length ? '<ul>' + need.map(a => `<li><b>${U.esc(a.en)}</b> ${pill(a.status)}${a.weak && a.weak.length ? '<br><span class="small">' + a.weak.slice(0, 4).map(i => U.esc(i.label)).join(', ') + '</span>' : ''}</li>`).join('') + '</ul>' : '<p class="muted">Nothing flagged yet. Play a few missions to collect data.</p>'}</div>
@@ -16168,6 +16303,7 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
         <h3>Stars by skill</h3><p>${Object.keys(CUR.skillNames).map(k => `${CUR.skillNames[k]} ⭐ ${s.stars.bySkill[k] || 0}`).join(' · ')}</p>
       </div></div>`;
     U.$('#p-back').onclick = () => UI.go('classProgress');
+    U.$('#p-parent').onclick = () => UI.go('parent', { id: s.id });
     U.$('#p-rev').onclick = () => { ST.setActive(s.id); UI.startReview(); };
     U.$$('[data-rev]').forEach(b => b.onclick = () => { ST.setActive(s.id); UI.startReview(b.dataset.rev); });
     U.$$('[data-les]').forEach(b => b.onclick = () => { ST.setActive(s.id); UI.startLesson(b.dataset.les); });
@@ -16241,6 +16377,202 @@ lettres=letters|u=the letter u|o=the letter o|er=the letters “er”|son=sound|
     U.$('#m-back').onclick = () => p && p.from === 'parcours' ? UI.go('p_progres') : UI.go('atelier');
     U.$('#m-smart').onclick = () => UI.go('atelierTopic', { id: '_smart' });
     U.$$('[data-t]').forEach(b => b.onclick = () => UI.go('atelierTopic', { id: b.dataset.t }));
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* js/ui/recap.js */
+/* « Où en étions-nous ? » (Phase 6): the first screen of a new session, between ▶ Jouer and the mission.
+     1. La dernière fois : the ending picture and line of the last mission (or the goal and pieces of the one in progress)
+     2. Tu te souviens ? one story question about the last mission finished, two tries then the answer (Reading comprehension)
+     3. Et maintenant… : the cliffhanger of the next mission (content/continuity.js), then « On y va ! »
+   Shown once a day, only when a new session starts (more than 3 hours since the last activity) and there is a
+   « last time ». The tutor can turn it off (Tutor › Settings). Silent and French-only like every child screen. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA;
+  const U = ARA.util, ST = ARA.store, CUR = ARA.curriculum, FR = ARA.fr, W = ARA.widgets, A = ARA.art;
+  const UI = ARA.ui = ARA.ui || {};
+  const GAP = 3 * 3600 * 1000;
+
+  // the mission finished most recently
+  UI.lastDone = function (s) {
+    let best = null;
+    Object.keys(s.progress.lessons || {}).forEach(id => { const lp = s.progress.lessons[id]; if (lp && lp.completedAt && CUR.byId[id] && (!best || lp.completedAt > best.at)) best = { id: id, at: lp.completedAt }; });
+    return best ? best.id : null;
+  };
+  const inProgress = (s) => { const c = s.progress.current; return c && c.lessonId && !c.finished && ((c.idx || 0) > 0 || Object.keys(c.stepState || {}).some(k => (c.stepState[k] || {})._done)) ? c : null; };
+
+  UI.recapDue = function (s) {
+    if (!s || ST.db().tutor.noRecap) return false;
+    if (s.recap && s.recap.date === U.today()) return false;
+    if (!UI.lastDone(s) && !inProgress(s)) return false;
+    const last = s.sessions[s.sessions.length - 1];
+    return !(last && !last.ended && last.lastAt && Date.now() - new Date(last.lastAt).getTime() < GAP);
+  };
+
+  // everything the screen shows, worked out once (pure: the tests read it)
+  UI.recapData = function (s, rng) {
+    rng = rng || U.rng(Date.now() % 100000);
+    const set = ST.effective(s), b = ST.band(set), k = b === 'k';
+    const cur = inProgress(s), lastId = UI.lastDone(s), nextId = CUR.nextLesson(s);
+    const d = { band: b, nextId: nextId };
+    if (cur) {
+      const L = CUR.byId[cur.lessonId], steps = CUR.routeSteps(L, cur);
+      const ids = Object.keys((L.quest && L.quest.pieces) || {}).filter(id => steps.some(x => x.id === id));
+      d.mode = 'continue'; d.lessonId = L.id;
+      d.line = L.quest ? L.quest.goal[k ? 0 : 1] : L.title;
+      d.pieces = { got: ids.filter(id => (cur.stepState[id] || {})._done).length, of: ids.length };
+      d.scene = { bg: (ARA.lex.places[L.loc] || {}).bg || L.loc, people: [{ who: 'self', x: 330, expr: 'joie' }, { who: (CUR.units.find(u => u.n === L.unit) || {}).host || 'mamiejo', x: 660 }] };
+    } else {
+      const L = CUR.byId[lastId];
+      d.mode = 'next'; d.lessonId = L.id;
+      d.line = L.quest ? L.quest.end : L.title;
+      d.pieces = L.quest ? { got: Object.keys(L.quest.pieces).length, of: Object.keys(L.quest.pieces).length } : null;
+      d.scene = L.outcome && L.outcome.scene;
+    }
+    // the question: about the last mission finished (its own story, at the child's level)
+    const Q = lastId && CUR.byId[lastId].quest, story = Q && Q.story && Q.story[b];
+    const pool = story ? story.qs.filter(q => q.kind !== 'evidence') : [];
+    if (pool.length) {
+      const q = pool[Math.floor(rng() * pool.length)], key = q.pics ? 'pics' : q.opts && q.kind !== 'vf' ? 'opts' : null;
+      if (key) { const ord = rng.shuffle(q[key].map((_, i) => i)); d.q = Object.assign({}, q, { [key]: ord.map(i => q[key][i]), ans: ord.indexOf(q.ans) }); }
+      else d.q = Object.assign({}, q);
+      d.qFrom = lastId;
+    }
+    // the cliffhanger: the next mission (when one is in progress, its goal keeps the thread)
+    const T = (ARA.continuity && ARA.continuity.tease) || {};
+    const NL = CUR.byId[nextId];
+    d.tease = d.mode === 'continue' ? (k ? 'On continue la mission !' : 'On continue la mission : ' + d.line) : (T[nextId] ? T[nextId][k ? 0 : 1] : NL.quest ? NL.quest.goal[k ? 0 : 1] : NL.title);
+    d.nextScene = { bg: (ARA.lex.places[NL.loc] || {}).bg || NL.loc, people: [{ who: (CUR.units.find(u => u.n === NL.unit) || {}).host || 'mamiejo', x: 500, expr: 'surprise' }] };
+    return d;
+  };
+
+  UI.screens.recap = function (app) {
+    const s = ST.active();
+    if (!s) { UI.go('welcome'); return; }
+    const d = UI.recapShown = UI.recapData(s);
+    const st = { phase: d.q ? 'q' : 'next', tries: 0, first: null };
+    s.recap = { date: U.today(), lessonId: d.lessonId }; ST.save();
+    const pieces = (p) => p && p.of ? `<span class="q-pieces rc-pieces" aria-label="${p.got} / ${p.of}">${Array.from({ length: p.of }, (_, i) => `<i class="q-pc ${i < p.got ? 'on' : ''}">🧩</i>`).join('')}</span>` : '';
+    const draw = () => {
+      let body;
+      if (st.phase === 'q') {
+        const q = d.q;
+        const opts = q.kind === 'vf' ? W.options(['Vrai', 'Faux'], 'text', true) : q.pics ? W.options(q.pics.map(W.qPic)) : W.options(q.opts, 'text', true);
+        body = `<section class="rc-card rc-last"><h2>La dernière fois</h2>${d.scene ? `<div class="rc-pic">${W.storyScene(d.scene, s)}</div>` : ''}<p class="rc-line">${W.words(d.line)}</p>${pieces(d.pieces)}</section>
+          <section class="rc-card rc-q"><h2>Tu te souviens ?</h2><p class="q">${W.words(q.q)}</p>${opts}</section>`;
+      } else {
+        body = `<section class="rc-card rc-next"><h2>Et maintenant…</h2><div class="rc-pic">${W.storyScene(d.nextScene, s)}</div><p class="rc-tease">${W.words(d.tease)}</p>
+          <button class="btn huge" id="rc-go"><span>On y va ! ▶</span></button></section>`;
+      }
+      app.innerHTML = `<div class="recap"><header class="topbar"><button class="icon-btn" id="rc-home" aria-label="Accueil">🏠</button><div class="title"><b>Où en étions-nous ?</b></div><div class="hud">${UI.hudHtml(s)}</div></header><div class="rc-body">${body}</div></div>`;
+      U.$('#rc-home').onclick = () => UI.go('home');
+      const go = U.$('#rc-go'); if (go) go.onclick = () => UI.startLesson(CUR.nextLesson(ST.active()));
+      if (st.phase !== 'q') return;
+      const q = d.q, lock = W.roundLock(), gen = UI.viewGen;
+      const later = (ms) => setTimeout(() => { if (UI.viewGen === gen) { st.phase = 'next'; draw(); } }, ms);
+      U.$$('.rc-q .opt').forEach(b => b.addEventListener('click', () => {
+        if (lock.done) return;
+        const i = +b.dataset.i, ok = q.kind === 'vf' ? (i === 0) === !!q.ans : i === q.ans;
+        if (st.first == null) {   // first try only, like every other item
+          st.first = ok;
+          if (ARA.skills) ARA.skills.item(s, 'q:recap', ok);
+          s.recap.ok = ok; ST.save();
+        }
+        if (ok) { lock.done = true; b.classList.add('right'); W.toast(true); later(900); return; }
+        b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600);
+        if (++st.tries >= W.TRIES) {
+          lock.done = true;
+          const ri = q.kind === 'vf' ? (q.ans ? 0 : 1) : q.ans;
+          U.$$('.rc-q .opt').forEach(x => { x.disabled = true; });
+          W.showAnswer(U.$('.rc-q .opt[data-i="' + ri + '"]'));
+          later(2000);
+        } else W.toast(false, 'Essaie encore !');
+      }));
+    };
+    draw();
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* js/ui/parent.js */
+/* PARENT PAGE (Phase 6, adult-facing, English with the French to try): one printable page about the child's week.
+   Reached from the child's Progress report (« 🖨 Parent page »). Prints with the browser, or with Android's print
+   service inside the app (« Save as PDF » works there too). Nothing leaves the device. */
+(function (root) {
+  'use strict';
+  const ARA = root.ARA;
+  const U = ARA.util, ST = ARA.store, CUR = ARA.curriculum, FR = ARA.fr;
+  const UI = ARA.ui = ARA.ui || {};
+  const DAY = 864e5;
+
+  const PLAIN = {
+    decodage: 'Reading French words',
+    comprehension: 'Understanding what they read',
+    ecoute: 'Understanding spoken French',
+    expression: 'Speaking and writing in French',
+    maths: 'Math (taught in French)'
+  };
+  const STATUS = { new: 'Just starting', work: 'Practising', progress: 'Growing', solid: 'Strong' };
+
+  /* The week in data (the tests read it). Falls back to the most recent work when nothing happened this week. */
+  UI.parentData = function (s, now) {
+    now = now || Date.now();
+    const since = now - 7 * DAY, sinceDay = new Date(since).toISOString().slice(0, 10);
+    let sess = s.sessions.filter(x => new Date(x.lastAt || x.start).getTime() >= since);
+    const recent = !sess.length;
+    if (recent) sess = s.sessions.slice(-2);
+    const ids = U.uniq([].concat(...sess.map(x => x.lessons || []))).filter(id => CUR.byId[id]);
+    const minutes = Math.round(sess.reduce((a, x) => a + Math.max(0, Math.min(150, (new Date(x.lastAt || x.start) - new Date(x.start)) / 60000)), 0));
+    const lessons = ids.map(id => { const L = CUR.byId[id], lp = s.progress.lessons[id] || {}; return { id, title: L.title, place: (CUR.units.find(u => u.n === L.unit) || {}).place, en: L.mission.en, done: !!lp.completedAt, featured: L.featured, newWords: L.newWords || [], unit: L.unit }; });
+    const skills = ARA.skills ? ARA.skills.report(s).map(r => {
+      const wk = ARA.skills.report(s, { since: sinceDay }).find(x => x.id === r.id);
+      return { id: r.id, label: PLAIN[r.id], status: STATUS[r.status] || r.status, cls: r.status, week: wk ? { right: wk.right, n: wk.n } : { right: 0, n: 0 } };
+    }) : [];
+    const book = (s.books || []).find(b => b.carnet);
+    const wrote = book ? book.pages.slice(-6).map(p => p.text) : [];
+    const units = U.uniq(lessons.map(l => l.unit)).slice(-2);
+    const home = [].concat(...units.map(n => (ARA.continuity && ARA.continuity.home[n]) || []));
+    const nextId = CUR.nextLesson(s), NL = CUR.byId[nextId];
+    return { name: s.profile.name, grade: s.profile.grade, from: new Date(since), to: new Date(now), recent, sessions: sess.length, minutes, lessons, skills, wrote, home,
+      next: { id: nextId, title: NL.title, goal: NL.quest ? NL.quest.goal[1] : '', en: NL.mission.en } };
+  };
+
+  UI.printPage = function () {
+    if (window.AndroidBridge && window.AndroidBridge.printPage) { window.AndroidBridge.printPage(); return; }
+    window.print();
+  };
+
+  UI.screens.parent = function (app, p) {
+    const s = (p && p.id && ST.db().students[p.id]) || ST.active();
+    const d = UI.parentData(s);
+    const e = (t) => U.esc(FR.typo(String(t == null ? '' : t)));
+    const fmt = (dt) => dt.toLocaleDateString('en-CA', { month: 'long', day: 'numeric' });
+    const gradeName = { K: 'Kindergarten', G1: 'Grade 1', G2: 'Grade 2', G3: 'Grade 3' }[d.grade] || '';
+    app.innerHTML = `<div class="tutorscreen parentscreen"><header class="topbar no-print"><button class="icon-btn" id="pp-back">←</button><div class="title"><b>Parent page · ${e(d.name)}</b><span class="loc">One page to print or save as PDF</span></div><button class="btn" id="pp-print">🖨 Print</button></header>
+      <article class="parent-page">
+        <header class="pp-head"><div><h1>${e(d.name)}’s French ${d.recent ? 'lately' : 'this week'}</h1><p class="muted">${e(gradeName)} · Mon petit quartier · ${d.recent ? 'most recent sessions' : fmt(d.from) + ' – ' + fmt(d.to)}</p></div>
+          <div class="pp-stat"><b>${d.sessions}</b> session${d.sessions === 1 ? '' : 's'}${d.minutes ? `<br><b>${d.minutes}</b> min` : ''}</div></header>
+
+        <section><h2>What we did</h2>${d.lessons.length ? `<ul class="pp-lessons">${d.lessons.map(l => `<li><b>${e(l.title)}</b> <span class="muted">· ${e(l.place)}</span> ${l.done ? '<span class="pp-done">✓ finished</span>' : '<span class="pp-cont">in progress</span>'}<br><span class="small">${e(l.en)}</span></li>`).join('')}</ul>` : '<p class="muted">No missions yet.</p>'}</section>
+
+        ${d.lessons.length ? `<section><h2>French we practised</h2><table class="pp-tbl"><tr><th>French</th><th>English</th></tr>${d.lessons.filter(l => l.featured).map(l => `<tr><td lang="fr">${e(l.featured.fr)}</td><td>${e(l.featured.en)}</td></tr>`).join('')}</table>
+          <p class="small"><b>New words:</b> <span lang="fr">${e(U.uniq([].concat(...d.lessons.map(l => l.newWords))).join(' · '))}</span></p></section>` : ''}
+
+        <section><h2>How ${e(d.name)} is doing</h2><table class="pp-tbl pp-skills"><tr><th>Skill</th><th>Where things are</th><th>${d.recent ? 'Recently' : 'This week'}</th></tr>${d.skills.map(k => `<tr><td>${e(k.label)}</td><td><span class="pp-st ${k.cls}">${e(k.status)}</span></td><td>${k.week.n ? Math.round(k.week.right * 10) / 10 + ' / ' + k.week.n + ' right the first time' : '—'}</td></tr>`).join('')}</table></section>
+
+        ${d.wrote.length ? `<section><h2>${e(d.name)} wrote</h2><ul class="pp-wrote" lang="fr">${d.wrote.map(t => `<li>« ${e(t)} »</li>`).join('')}</ul><p class="small muted">From « Mon carnet de reporter », the notebook in the app’s bookshelf.</p></section>` : ''}
+
+        ${d.home.length ? `<section><h2>Try it at home</h2><p class="small">Ask in French. One word back is a great answer; French and English mixed is fine. No need to correct, just say it back the right way.</p>
+          <ul class="pp-home">${d.home.map(h => `<li><b lang="fr">« ${e(h.fr)} »</b><br><span class="small">${e(h.en)}</span>${h.say ? `<br><span class="small">A possible answer: <i lang="fr">${e(h.say)}</i></span>` : ''}</li>`).join('')}</ul></section>` : ''}
+
+        <section><h2>Next time</h2><p><b>${e(d.next.title)}</b>${d.next.goal ? ` · <i lang="fr">${e(d.next.goal)}</i>` : ''}<br><span class="small">${e(d.next.en)}</span></p></section>
+
+        <section class="pp-notes"><h2>Notes</h2><div class="pp-line"></div><div class="pp-line"></div><div class="pp-line"></div></section>
+      </article></div>`;
+    U.$('#pp-back').onclick = () => UI.go('progress', { id: s.id });
+    U.$('#pp-print').onclick = () => UI.printPage();
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 

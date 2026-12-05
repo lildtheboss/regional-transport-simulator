@@ -19,7 +19,7 @@
       <td class="small">${a.detail ? U.esc(a.detail) : ''}${a.weak && a.weak.length ? '<b>Needs work:</b> ' + a.weak.slice(0, 6).map(i => U.esc(i.label)).join(', ') : ''}${a.strong && a.strong.length ? `${a.weak && a.weak.length ? '<br>' : ''}<span class="muted">Mastered: ${a.strong.slice(0, 6).map(i => U.esc(i.label)).join(', ')}</span>` : ''}</td>
       <td>${a.id !== 'parole' && ARA.review.REVIEWABLE.some(k => Object.keys(s.items).some(x => x.indexOf(k + ':') === 0 && PR.areaOf(x) === a.id)) ? `<button class="btn small" data-rev="${a.id}">Review</button>` : ''}${(a.lessons || []).slice(0, 1).map(id => `<button class="btn small ghost" data-les="${id}">${U.esc(CUR.byId[id].title)}</button>`).join('')}</td></tr>`;
     const need = rep.needs.slice(0, 3);
-    app.innerHTML = `<div class="tutorscreen"><header class="topbar"><button class="icon-btn" id="p-back">←</button><div class="title"><b>Progress · ${U.esc(s.profile.name)}</b><span class="loc">Level ${s.level} · 🪙 ${s.coins} · ⭐ ${s.stars.total} · ${done}/24 missions · ${rep.due} items due for review</span></div></header>
+    app.innerHTML = `<div class="tutorscreen"><header class="topbar"><button class="icon-btn" id="p-back">←</button><div class="title"><b>Progress · ${U.esc(s.profile.name)}</b><span class="loc">Level ${s.level} · 🪙 ${s.coins} · ⭐ ${s.stars.total} · ${done}/${CUR.lessons.length} missions · ${rep.due} items due for review</span></div><button class="btn" id="p-parent">🖨 Parent page</button></header>
       <div class="report">
         <div class="cards3">
           <div class="rcard work"><h3>Needs work</h3>${need.length ? '<ul>' + need.map(a => `<li><b>${U.esc(a.en)}</b> ${pill(a.status)}${a.weak && a.weak.length ? '<br><span class="small">' + a.weak.slice(0, 4).map(i => U.esc(i.label)).join(', ') + '</span>' : ''}</li>`).join('') + '</ul>' : '<p class="muted">Nothing flagged yet. Play a few missions to collect data.</p>'}</div>
@@ -35,6 +35,7 @@
         <h3>Stars by skill</h3><p>${Object.keys(CUR.skillNames).map(k => `${CUR.skillNames[k]} ⭐ ${s.stars.bySkill[k] || 0}`).join(' · ')}</p>
       </div></div>`;
     U.$('#p-back').onclick = () => UI.go('classProgress');
+    U.$('#p-parent').onclick = () => UI.go('parent', { id: s.id });
     U.$('#p-rev').onclick = () => { ST.setActive(s.id); UI.startReview(); };
     U.$$('[data-rev]').forEach(b => b.onclick = () => { ST.setActive(s.id); UI.startReview(b.dataset.rev); });
     U.$$('[data-les]').forEach(b => b.onclick = () => { ST.setActive(s.id); UI.startLesson(b.dataset.les); });

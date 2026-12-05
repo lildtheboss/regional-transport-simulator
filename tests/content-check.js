@@ -682,6 +682,10 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   Object.values(ARA.expression.dialogues).forEach(d => { texts.push(d.title); d.lines.forEach(l => { if (l.fr) texts.push(l.fr); if (l.hint) texts.push(l.hint); (l.kid || []).forEach(o => texts.push(o.fr)); }); });
   texts.push('Écris une phrase sur l’histoire.', 'Choisis ta réponse, puis dis-la !', 'Bravo ! Vous avez joué la scène.', 'Écoute encore la question.', 'Raconte l’histoire à ton tuteur ou à ta tutrice.', 'Touche chaque image quand tu l’as racontée.', 'Dans ton carnet !', 'Mon carnet de reporter',
     'D’abord, ___.', 'Ensuite, ___.', 'À la fin, ___.', 'Au début, ___.', 'Le problème, c’est que ___, alors ___.', 'À la fin, ___, parce que ___.', 'Qui ? Fait quoi ? Quoi ? Où ? Pourquoi ?');
+  // continuity: the cliffhangers and « Où en étions-nous ? »
+  Object.values(ARA.continuity.tease).forEach(t => texts.push(...t));
+  texts.push('Où en étions-nous ?', 'La dernière fois', 'Tu te souviens ?', 'Et maintenant…', 'On y va !', 'On continue la mission !', 'Essaie encore !', 'Vrai', 'Faux');
+  CUR.lessons.forEach(l => { if (l.quest) texts.push('On continue la mission : ' + l.quest.goal[1]); });
   const noCard = {}; let nw = 0;
   texts.filter(Boolean).forEach(t => PH.sentences(FRR.typo(t)).forEach(sn => { const ws = GL.tokens(sn).filter(x => x.w).map(x => x.w); ws.forEach((w, i) => { nw++; const m = GL.meaning(ws, i); if (!m || !m.en) noCard[w.toLowerCase()] = 1; }); }));
   ok(Object.keys(noCard).length === 0, nw + ' tappable words all have an English card' + (Object.keys(noCard).length ? ' (missing: ' + Object.keys(noCard).slice(0, 400).join(', ') + ')' : ''));

@@ -114,6 +114,10 @@ const MONITOR = () => {
   await p.evaluate(() => sessionStorage.clear()); await p.reload();
   ok((await p.locator('#h-continue').innerText()).indexOf('Continuer') >= 0, 'home offers “Continuer la leçon” for Léa');
   await p.click('#h-continue'); await p.waitForTimeout(200);
+  // a new session: « Où en étions-nous ? » comes first (answer its question, then « On y va ! »)
+  ok(await p.$('.recap'), 'a new session opens on « Où en étions-nous ? »');
+  if (await p.$('.rc-q')) { await p.evaluate(() => { const q = ARA.ui.recapShown.q; document.querySelectorAll('.rc-q .opt')[q.kind === 'vf' ? (q.ans ? 0 : 1) : q.ans].click(); }); await p.waitForTimeout(1200); }
+  await p.click('#rc-go'); await p.waitForTimeout(200);
   c = await cur();
   ok(c.side === true && c.step === '_review', 'a Rappel review opens first (' + c.type + ')');
   const rv = await p.evaluate(() => { const c = ARA.ui.context(); return c.steps[0].tutor.en; });
