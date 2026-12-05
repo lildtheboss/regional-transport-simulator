@@ -65,6 +65,8 @@
       const gl = parts.map(p => G[p] || auto[p]);
       if (gl.every(Boolean)) return parts.map((p, i) => p + ' = ' + gl[i]).join(' · ');
     }
+    const K = ARA.glossKids || {};          // the children's word cards (their lessons also appear in the tutor's plans)
+    if (K[w]) return K[w];
     return null;
   };
   // Split a text into word tokens; elided prefixes (l’, j’, qu’…) become their own tappable word

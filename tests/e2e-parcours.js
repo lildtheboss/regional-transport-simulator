@@ -205,14 +205,14 @@ const MONITOR = () => {
   fb = await answer('Porter et pour s’habiller et mettre c’est pour des objets');
   ok(/objects/.test(fb) && /GET dressed/.test(fb) && /A model explanation/.test(fb), 'explaining in my own words: the misconception is caught and a model is shown');
   await p.click('#dq-next', { force: true }); await p.waitForTimeout(100); await dismiss();
-  ok(await p.locator('.sess-step').count() === 10 && /60/.test(await p.locator('.sess-step .sess-time').last().textContent()), 'finishing the practice opens the 60-minute session plan (7 steps + the three reading moments, still 60 minutes)');
+  ok(await p.locator('.sess-step').count() === 11 && /60/.test(await p.locator('.sess-step .sess-time').last().textContent()), 'finishing the practice opens the 60-minute session plan (7 steps + the three reading moments + the story ending, still 60 minutes)');
   const sess = await p.locator('.session').innerText();
-  ok(/Word bank/.test(sess) && /Easier:/.test(sess) && /If a child asks/.test(sess) && await p.locator('.reading-all').count() === 1, 'session: word bank, easier / harder, “why?” answers, reading at every level');
+  ok(/Word bank/.test(sess) && /Easier:/.test(sess) && /If a child asks/.test(sess) && await p.locator('.reading-all').count() === 2, 'session: word bank, easier / harder, “why?” answers, reading at every level (the reading text and the story ending)');
   await p.screenshot({ path: OUT + '/pc-dire-session.png' });
   await p.evaluate(() => { window.__media = []; });
   await p.locator('[data-teach]').first().click(); await p.waitForTimeout(300);
   ok(await p.evaluate(() => ARA.ui.context() && ARA.ui.context().lesson.id === 'u7l1'), '“Teach it now” opens the children’s mission (unit 7)');
-  ok(await p.locator('#app .w, #app .sayb').count() === 0 && await media() === 0, 'the children’s mission stays French-only and silent');
+  ok(await p.evaluate(() => [...document.querySelectorAll('#app .w, #app .sayb')].filter(e => !e.closest('.quest')).length) === 0 && await media() === 0, 'the children’s mission stays French-only and silent (apart from the goal bar’s words, which open the usual word cards)');
   await p.evaluate(() => ARA.ui.go('p_dire', { id: 'd2', tab: 'revient' }));
   fb = await answer('Mets ton bonnet et tes gants !');
   ok(/Mets — mettre keeps its s/.test(fb), 'lesson 2 brings porter / mettre back on a new topic');

@@ -25,3 +25,4 @@ node tests/e2e-math.js
 node tests/e2e-tries.js
 node tests/e2e-math-units.js
 node tests/e2e-skills.js
+node tests/e2e-quests.js

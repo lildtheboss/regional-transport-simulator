@@ -205,7 +205,7 @@
     if (q.kind === 'vf') return q.ans ? 'Vrai' : 'Faux';
     if (q.kind === 'evidence') return 'sentence: « ' + (ARA.phonics.sentences(text)[q.ev] || '') + ' »';
     if (q.opts) return q.opts[q.ans];
-    if (q.pics) { const p = q.pics[q.ans]; return ARA.characters[p] ? ARA.characters[p].name : FR.animalOrNP ? FR.animalOrNP(p) : p; }
+    if (q.pics) { const p = q.pics[q.ans]; if (/^i:/.test(p)) return 'the picture of a ' + p.slice(2); return ARA.characters[p] ? ARA.characters[p].name : FR.animalOrNP ? FR.animalOrNP(p) : p; }
     return '';
   }
 

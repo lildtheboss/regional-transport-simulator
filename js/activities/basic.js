@@ -131,7 +131,16 @@
   ACT.questions = {
     init(step, api) {
       const v = api.byBand(step.texts);
-      const t = Array.isArray(v) ? v[api.ver % v.length] : v;
+      const t0 = Array.isArray(v) ? v[api.ver % v.length] : v;
+      // authored answers are often written first: shuffle the choices (the answer moves with them), so the place of a
+      // tile never gives the answer away
+      const mixQ = (q) => {
+        const key = q.pics ? 'pics' : q.opts && q.kind !== 'vf' && q.kind !== 'evidence' ? 'opts' : null; if (!key) return q;
+        const ord = api.rng.shuffle(q[key].map((_, i) => i));
+        const ans = Array.isArray(q.ans) ? q.ans.map(a => ord.indexOf(a)) : ord.indexOf(q.ans);
+        return Object.assign({}, q, { [key]: ord.map(i => q[key][i]), ans: ans });
+      };
+      const t = Object.assign({}, t0, { qs: (t0.qs || []).map(mixQ) });
       return { t: t, i: 0, showText: true };
     },
     render(el, step, st, api) {
@@ -140,7 +149,7 @@
       let qhtml = '';
       if (q) {
         if (q.kind === 'evidence') qhtml = `<p class="q">${W.words(q.q)}</p><button class="trad-btn" type="button">🔤 Traduire</button><p class="hint">Touche la phrase qui le dit.</p>`;
-        else if (q.pics) qhtml = `<p class="q">${W.words(q.q)}</p>` + W.options(q.pics.map(p => (typeof p === 'string' && /^x:/.test(p)) ? { html: `<span class="ch-pic">${W.storyIcon(W.storyKey(p.slice(2)))}</span><span class="who">${U.esc(FR.typo(p.slice(2)))}</span>` }
+        else if (q.pics) qhtml = `<p class="q">${W.words(q.q)}</p>` + W.options(q.pics.map(p => (typeof p === 'string' && /^i:/.test(p)) ? { html: `<span class="ch-pic ico-pic">${A.icon(p.slice(2))}</span>` } : (typeof p === 'string' && /^x:/.test(p)) ? { html: `<span class="ch-pic">${W.storyIcon(W.storyKey(p.slice(2)))}</span><span class="who">${U.esc(FR.typo(p.slice(2)))}</span>` }
           : (typeof p === 'string' && ARA.characters[p]) ? { html: A.person(ARA.characters[p]) + `<span class="who">${U.esc(ARA.characters[p].name)}</span>` } : A.parse(p)));
         else qhtml = `<p class="q">${W.words(q.q)}</p><button class="trad-btn" type="button">🔤 Traduire</button>` + W.options(q.kind === 'vf' ? ['Vrai', 'Faux'] : q.opts, 'text', true);
       } else qhtml = `<p class="q">Bravo ! Tu as répondu à toutes les questions.</p>`;

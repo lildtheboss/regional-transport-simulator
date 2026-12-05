@@ -164,8 +164,26 @@
     }
     UI.coinPop(ARA.progress.rewardActivity(c.s, c.lesson.id + ':' + step.id, c.side && c.side.from === 'revision' ? 'cabane' : c.lesson.loc, result === 'first' || !!o.creative, set.read));
     UI.flagSupport(false);
+    const Q = !c.side && c.lesson.quest;
+    if (Q && Q.pieces && Q.pieces[step.id]) UI.piecePop(c, step);
     UI.renderNav();
   }
+  /* STORY WITH A DESTINATION (content/quests.js): the goal stays in view, each activity earns a piece of the solution. */
+  const questPieces = (c) => { const Q = c.lesson.quest; return Object.keys(Q.pieces || {}).filter(id => c.steps.some(s => s.id === id)); };
+  UI.questGoal = (c) => { const g = c.lesson.quest.goal; return ST.band(ST.effective(c.s)) === 'k' ? g[0] : g[1]; };
+  UI.questBar = function (c) {
+    const ids = questPieces(c), got = ids.filter(id => (c.holder.stepState[id] || {})._done).length;
+    return `<div class="quest" role="status"><span class="q-goal"><span class="q-ico">🎯</span> ${W.words(UI.questGoal(c))}</span>` +
+      (ids.length ? `<span class="q-pieces" aria-label="${got} / ${ids.length}">${ids.map(id => `<i class="q-pc ${(c.holder.stepState[id] || {})._done ? 'on' : ''}" title="${U.esc(c.lesson.quest.pieces[id])}">🧩</i>`).join('')}</span>` : '') + `</div>`;
+  };
+  UI.piecePop = function (c, step) {
+    const ids = questPieces(c), got = ids.filter(id => (c.holder.stepState[id] || {})._done).length;
+    const el = U.h(`<div class="piece-pop" role="status"><span class="pp-ico">🧩</span><b>${got} / ${ids.length}</b><span>${U.esc(FR.typo(c.lesson.quest.pieces[step.id]))}</span></div>`);
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2600);
+    const bar = U.$('.quest'); if (bar) bar.outerHTML = UI.questBar(c);
+  };
+  UI.completeStep = function (id) { const c = context(); if (!c) return; const step = c.steps.find(x => x.id === id); if (!step) return; c.holder.stepState[id] = c.holder.stepState[id] || {}; completeStep(c, step, {}); };
   function lastSession(s) { const l = s.sessions[s.sessions.length - 1]; return l ? l.id : null; }
 
   UI.starBurst = function (skill) {
@@ -245,6 +263,7 @@
     if (UI.closeWordCard) UI.closeWordCard();
     if (c.cur && c.cur.finished && !c.side) { UI.renderFinish(stage, c); }
     else {
+      if (!c.side && c.lesson.quest) stage.appendChild(U.h(UI.questBar(c)));
       const el = document.createElement('div'); el.className = 'act';
       stage.appendChild(el);
       try { act.render(el, step, st, api); } catch (e) { console.error(e); el.innerHTML = '<p class="error">Oups — this activity could not be drawn. Use the tutor drawer to skip it.</p>'; }
@@ -302,7 +321,9 @@
     const L = c.lesson;
     const scene = L.outcome && L.outcome.scene ? W.storyScene(L.outcome.scene, c.s, c.cur.ls) : '';
     const cap = L.outcome ? (U.pickBand(L.outcome.cap, ST.band(ST.effective(c.s))) || '') : '';
-    stage.innerHTML = `<div class="finish">${scene}<h2>Mission accomplie !</h2>${cap ? W.readText(Array.isArray(cap) ? cap[0] : cap, 'big') : ''}
+    const Q = L.quest, pcs = Q ? questPieces(c) : [];
+    const closing = Q ? `<div class="q-end"><p class="q-endline">${W.words(Q.end)}</p>${pcs.length ? `<ul class="q-list">${pcs.map(id => `<li class="${(c.holder.stepState[id] || {})._done ? 'on' : ''}"><i>🧩</i> ${U.esc(FR.typo(Q.pieces[id]))}</li>`).join('')}</ul>` : ''}</div>` : '';
+    stage.innerHTML = `<div class="finish">${scene}<h2>Mission accomplie !</h2>${cap ? W.readText(Array.isArray(cap) ? cap[0] : cap, 'big') : ''}${closing}
       <p class="stars-line">⭐ ${c.s.stars.total} — ${ST.available(c.s)} à dépenser · 🎟 +1 ticket ${ARA.race ? ARA.race.label(c.s).ticket : 'pour la course'} !</p>
       <div class="finish-btns"><button class="btn big race-btn" id="f-race">${ARA.race ? ARA.race.label(c.s).icon + ' ' + ARA.race.label(c.s).name : '🏁 La course'} !</button><button class="btn big" id="f-rew">Choisir une récompense</button><button class="btn big ghost" id="f-map">La carte</button><button class="btn big ghost" id="f-books">Ma bibliothèque</button></div></div>`;
     W.bindReadText(stage);

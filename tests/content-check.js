@@ -103,6 +103,7 @@ const walk = (o, p) => {
 CUR.lessons.forEach(l => walk(l, l.id));
 let bad = 0;
 specs.forEach(([s, where]) => {
+  if (/^i:/.test(s)) { ok(!!A.icon(s.slice(2)), 'icon picture ' + s + ' @ ' + where); return; }   // the game's own icons
   if (/^x:/.test(s)) { ok(ARA.widgets.storyKey(s.slice(2)), 'story picture ' + s + ' @ ' + where); return; }   // La lune story pictures
   if (ARA.characters[s] || ['fontaine', 'arbre', 'mare', 'panier', 'invitation'].indexOf(s) >= 0 && L.nouns[s]) { if (ARA.characters[s]) return; }
   const p = A.parse(s);
@@ -672,6 +673,10 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   texts.push('Encore un, pour t’entraîner !', 'À l’oral :', 'Bravo ! Tout est prêt pour le spectacle.', 'La réponse : 4', 'Voici la bonne réponse.', 'Voici la phrase.', 'Voici la phrase. Lis-la avec ton tuteur.', 'Il n’y en a plus.');
   CUR.lessons.forEach(l => l.steps.forEach(s => { if (s.type === 'math') ['k', 'g1', 'g2', 'g3'].forEach(b => texts.push(U.pickBand(s.done, b))); }));
   CUR.lessons.forEach(l => l.steps.forEach(s => { if (s.cap) ['k', 'g1', 'g2', 'g3'].forEach(b => [].concat(U.pickBand(s.cap, b) || []).forEach(t => texts.push(t))); if (s.ask) Object.values(s.ask).forEach(v => [].concat(v).forEach(a => { texts.push(a.q); a.o.forEach(o => texts.push(o)); })); if (s.chapter) ['k', 'g1', 'g2', 'g3'].forEach(b => { const L = s.chapter[b]; if (L && L.lines) L.lines.forEach(t => texts.push(t)); }); }));
+  // the stories with a destination: the goal, the pieces, the ending, the closing story and its questions
+  Object.values(ARA.quests).forEach(q => { if (!q || !q.goal) return; texts.push(...q.goal, q.end, ...Object.values(q.pieces || {}));
+    Object.values(q.story || {}).forEach(t => { texts.push(t.text); t.qs.forEach(x => texts.push(x.q, ...(x.opts || []))); }); });
+  texts.push('La fin de l’histoire', 'Relis le texte : quelle phrase le dit ?');
   const noCard = {}; let nw = 0;
   texts.filter(Boolean).forEach(t => PH.sentences(FRR.typo(t)).forEach(sn => { const ws = GL.tokens(sn).filter(x => x.w).map(x => x.w); ws.forEach((w, i) => { nw++; const m = GL.meaning(ws, i); if (!m || !m.en) noCard[w.toLowerCase()] = 1; }); }));
   ok(Object.keys(noCard).length === 0, nw + ' tappable words all have an English card' + (Object.keys(noCard).length ? ' (missing: ' + Object.keys(noCard).slice(0, 400).join(', ') + ')' : ''));

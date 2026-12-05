@@ -4,9 +4,14 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.4.0';
+  ARA.VERSION = '2.5.0';
   ARA.RELEASED = '2026-12-05';
   ARA.CHANGELOG = [
+    { v: '2.5.0', date: '2026-12-05',
+      fr: ['Chaque mission a un but : gagne une pièce du puzzle à chaque activité !', 'À la fin, on raconte l’histoire.'],
+      en: ['Stories with a destination: every mission now shows its goal at the top of the screen (a short one in K, e.g. « Chaque animal a sa place ! »), with a puzzle piece for each activity. Finishing an activity pops its piece (« Les animaux sont rangés. ») and lights it up. « Mission accomplie ! » closes the story with its ending line and the pieces earned.',
+           'New closing step in every mission of units 1–7, « La fin de l’histoire » (2–3 min, just before the exit reading check, also in the short route): a recap of this story at the child’s reading level, on the mission’s ending picture, then authored questions about the story itself. K: two picture questions (who, what). Grade 1: one literal question and one true-or-false. Grade 2: the problem and one inference. Grade 3: literal, inference and « show the sentence that proves it ». They count toward Reading comprehension.',
+           'Fairer questions everywhere: the choices of written questions are now shuffled, so the right answer is no longer always in the same place.'] },
     { v: '2.4.0', date: '2026-12-05',
       fr: ['Ton tuteur peut te lire les questions.'],
       en: ['Five skills tracked apart, so one does not hide another: Decoding (reading the words), Reading comprehension, Listening, Speaking & writing, and Math. Each has its own status, first-try accuracy, the last 10 first tries and the last 7 days in the child’s report (Progress), a column in the all-students table, and a « Skills today » line in the tutor drawer. Existing history is folded in, nothing is lost.',

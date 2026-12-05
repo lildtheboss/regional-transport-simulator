@@ -1101,3 +1101,24 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 .sk-dots i.y { background: #3a9d3a; } .sk-dots i.h { background: #e0b400; } .sk-dots i.n { background: #d9534f; }
 th.sk-h, td.sk-c { border-left: 2px solid #c9c2d6; }
 @media (max-width: 700px) { .report table.areas { display: block; max-width: 100%; overflow-x: auto; } }
+/* story with a destination: the goal and the pieces earned */
+.quest { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: space-between; margin: 0 auto 8px; max-width: 980px; padding: 6px 12px;
+  background: #fff7e0; border: 3px solid #2d2a32; border-radius: 14px; font-weight: 700; font-size: 17px; }
+.q-goal { display: block; min-width: 0; flex: 1 1 220px; line-height: 1.35; }
+.q-goal .q-ico { margin-right: 4px; }
+.q-ico .ico, .q-pc .ico { width: 1.3em; height: 1.3em; }
+.q-pieces { display: flex; gap: 3px; flex-shrink: 0; }
+.q-pc { font-style: normal; opacity: .25; filter: none; transition: opacity .3s, transform .3s; }
+.q-pc.on { opacity: 1; transform: scale(1.1); }
+.piece-pop { position: fixed; left: 50%; top: 22%; pointer-events: none; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  background: #fff; border: 4px solid #2d2a32; border-radius: 18px; padding: 14px 22px; box-shadow: 0 8px 0 rgba(45, 42, 50, .25); font-size: 20px; text-align: center; max-width: 86vw;
+  animation: pp-in .35s ease-out; }
+.piece-pop .pp-ico { font-size: 44px; line-height: 1; } .piece-pop .pp-ico .ico { width: 56px; height: 56px; }
+@keyframes pp-in { from { transform: translate(-50%, 20px) scale(.7); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+.q-end { margin: 6px auto 10px; max-width: 640px; }
+.q-endline { font-size: 24px; font-weight: 800; margin: 4px 0 8px; }
+.q-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; text-align: left; }
+.q-list li { opacity: .45; font-size: 17px; } .q-list li.on { opacity: 1; }
+.q-list i { font-style: normal; }
+.ico-pic svg { width: 84px; height: 84px; }
+@media (max-width: 600px) { .quest { font-size: 15px; padding: 4px 8px; } }
