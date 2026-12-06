@@ -1,7 +1,7 @@
 """Build one self-contained HTML file: python3 tools/build-single.py
 Inlines the stylesheet, fonts (base64), icon and every script. Output: dist/mon-petit-quartier.html
 Open it by double-clicking; progress is saved in that browser (localStorage)."""
-import base64, os, re
+import base64, hashlib, os, re
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 def read(p): return open(os.path.join(ROOT, p), encoding='utf-8').read()
 html = read('index.html')
@@ -20,6 +20,13 @@ def inline(m):
 html = re.sub(r'<script src="([^"]+)"></script>', inline, html)
 # no service worker in the single-file version (it is already fully offline)
 html = re.sub(r"\n  if \('serviceWorker' in navigator.*?\n  }\n", "\n", html, flags=re.S)
+# Content-Security-Policy: every script is inline here, so allow exactly these scripts by their hash. Anything
+# injected later (an onerror attribute, a new <script>) has no matching hash and does not run.
+hashes = ["'sha256-" + base64.b64encode(hashlib.sha256(m.group(1).encode('utf-8')).digest()).decode() + "'"
+          for m in re.finditer(r'<script>(.*?)</script>', html, flags=re.S)]
+assert "script-src 'self';" in html and hashes, 'CSP meta missing from index.html'
+html = html.replace("script-src 'self';", 'script-src ' + ' '.join(hashes) + ';', 1)
+html = html.replace(" manifest-src 'self';", '', 1)
 os.makedirs(os.path.join(ROOT, 'dist'), exist_ok=True)
 out = os.path.join(ROOT, 'dist', 'mon-petit-quartier.html')
 open(out, 'w', encoding='utf-8').write(html)

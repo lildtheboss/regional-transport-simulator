@@ -56,16 +56,20 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);          // localStorage: profiles and progress
         s.setDatabaseEnabled(true);
-        s.setAllowFileAccess(true);
+        s.setAllowFileAccess(true);           // the game itself is file:///android_asset/index.html
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
+        s.setAllowContentAccess(false);
+        s.setGeolocationEnabled(false);
+        s.setSaveFormData(false);
         s.setTextZoom(100);
         s.setMediaPlaybackRequiresUserGesture(true);
 
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                if (url.startsWith("file:")) return false;
-                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (ActivityNotFoundException e) { /* ignore */ }
-                return true;
+                // Only the game's own pages load. Nothing else opens: no browser, no other app, no other file.
+                return !url.startsWith("file:///android_asset/");
             }
         });
         web.setWebChromeClient(new WebChromeClient() {

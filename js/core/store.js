@@ -64,7 +64,15 @@
     if (stamp && raw) ST.save(); // remember right away that this version has opened the data (the note shows once)
     return db;
   };
-  ST.save = function () { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { console.warn('save failed', e); } U.emit('saved'); };
+  /* One tab at a time: the newest tab (or window) that opens the game takes over; an older one stops saving (so the two
+     never write over each other's progress) and offers « Jouer ici », which reloads it with the latest progress. */
+  const TAB = KEY + ':tab', tabId = U.uid('tab');
+  ST.paused = false;
+  ST.claimTab = function () { ST.paused = false; try { localStorage.setItem(TAB, tabId + '|' + Date.now()); } catch (e) { /* private mode */ } };
+  if (root.addEventListener) root.addEventListener('storage', (e) => {
+    if (e.key === TAB && e.newValue && e.newValue.split('|')[0] !== tabId && !ST.paused) { ST.paused = true; U.emit('tab-elsewhere'); }
+  });
+  ST.save = function () { if (ST.paused) return; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { console.warn('save failed', e); } U.emit('saved'); };
   ST.db = () => db;
   ST.active = () => db.students[db.activeId];
   ST.setActive = (id) => { if (db.students[id]) { db.activeId = id; ST.save(); } };
@@ -138,10 +146,34 @@
     out.app = 'Mon petit quartier';
     return JSON.stringify(out, null, 1);
   };
+  /* A backup file is the only data that comes from outside the app, so it is checked before anything is kept:
+     size, shape, ids (the app makes them from letters, digits and - _ . : only), no « __proto__ » keys, and no
+     < or > in any text (they become ‹ ›: nothing in a backup can become markup on screen). */
+  ST.MAX_IMPORT = 25e6;
+  const SAFE_ID = /^[A-Za-z0-9_.:-]{1,100}$/;
+  const BAD_KEYS = { __proto__: 1, constructor: 1, prototype: 1 };
+  const clean = (o, depth) => {
+    if (depth > 60) throw new Error('This file is not a Petit monde backup (too deeply nested).');
+    if (typeof o === 'string') return o.replace(/</g, '‹').replace(/>/g, '›');
+    if (Array.isArray(o)) return o.map(x => clean(x, depth + 1));
+    if (o && typeof o === 'object') { const n = {}; Object.keys(o).forEach(k => { if (!BAD_KEYS[k]) n[clean(k, depth)] = clean(o[k], depth + 1); }); return n; }
+    return o;
+  };
   ST.validateImport = function (text) {
-    const d = JSON.parse(text);
-    if (!d || typeof d !== 'object' || !d.students || !Array.isArray(d.order)) throw new Error('This file is not a Petit monde backup.');
-    d.order.forEach(id => { const s = d.students[id]; if (!s || !s.profile || !s.progress) throw new Error('Student record ' + id + ' is incomplete.'); });
+    if (typeof text !== 'string' || text.length > ST.MAX_IMPORT) throw new Error('This file is too large to be a Petit monde backup.');
+    const d = clean(JSON.parse(text, (k, v) => BAD_KEYS[k] ? undefined : v), 0);
+    if (!d || typeof d !== 'object' || Array.isArray(d) || !d.students || typeof d.students !== 'object' || !Array.isArray(d.order)) throw new Error('This file is not a Petit monde backup.');
+    const badId = (id) => typeof id !== 'string' || !SAFE_ID.test(id);
+    Object.keys(d.students).concat(d.order, d.activeId != null ? [d.activeId] : []).forEach(id => { if (badId(id)) throw new Error('This backup has an invalid student id.'); });
+    d.order.forEach(id => {
+      const s = d.students[id];
+      if (!s || typeof s !== 'object' || !s.profile || typeof s.profile !== 'object' || !s.progress) throw new Error('Student record ' + id + ' is incomplete.');
+      if (s.id != null && s.id !== id) throw new Error('Student record ' + id + ' has a different id inside.');
+      if (s.books != null && !Array.isArray(s.books)) throw new Error('Student record ' + id + ' is incomplete.');
+      (s.books || []).forEach(b => { if (!b || typeof b !== 'object' || badId(b.id) || !Array.isArray(b.pages)) throw new Error('A book in student record ' + id + ' is damaged.'); });
+      const av = s.profile.avatar;
+      if (av && typeof av === 'object') ['skin', 'hairColor'].forEach(k => { if (av[k] != null && !/^#[0-9A-Fa-f]{3,8}$/.test(av[k])) throw new Error('Student record ' + id + ' has an invalid colour.'); });
+    });
     return d;
   };
   // mode: 'merge' (add / replace matching students) or 'replace' (everything)

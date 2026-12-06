@@ -4,9 +4,12 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.8.2';
+  ARA.VERSION = '2.8.3';
   ARA.RELEASED = '2026-12-05';
   ARA.CHANGELOG = [
+    { v: '2.8.3', date: '2026-12-06',
+      fr: ['Le jeu est plus sûr.'],
+      en: ['Safeguards. The app has no server, logins, database, payments or AI, so most web-app attacks cannot apply; what comes from outside is a backup file, and that is now locked down: a backup is refused if it is over 25 MB, is not a backup, or has a bad id or colour; any « < » or « > » in its text becomes « ‹ › »; « __proto__ » keys are dropped. (Before, a doctored backup could run its own code on some screens.) A Content-Security-Policy refuses every script that is not part of the app (injected handlers, javascript: links) and every request to another site. The app will not show inside another site’s frame. Open in two tabs, the older one stops saving and offers « Jouer ici », so progress is never overwritten. Android: the app opens nothing but its own pages.'] },
     { v: '2.8.2', date: '2026-12-05',
       fr: ['Petites corrections pour le tuteur.'],
       en: ['Checked against the PGCPS French immersion expectations (Maya Angelou, Dora Kennedy): every math problem’s standard was checked against the grade and the numbers it uses. One label fixed: Grade 3 « ribbon pieces for the presents » is 3.OA.A.3 (multiplication with measurement quantities), not 3.MD.A. Tutor › Missions › Curriculum map now notes that the codes are Maryland’s 2010 codes and that the revised 2025 standards keep the same K–3 content under new codes.'] },

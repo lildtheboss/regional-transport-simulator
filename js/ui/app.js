@@ -8,6 +8,14 @@
   let current = 'home', params = {};
 
   UI.viewGen = 0;   // bumped on every screen / step change: a delayed « next question » from an older view is ignored
+  // another tab took over (ARA.store.claimTab): this one stops saving and says so, in French, with a way back
+  U.on('tab-elsewhere', () => {
+    if (document.getElementById('tab-lock')) return;
+    const d = document.createElement('div'); d.id = 'tab-lock'; d.className = 'tab-lock'; d.setAttribute('role', 'alertdialog');
+    d.innerHTML = '<div class="tab-lock-box"><p><b>Le jeu est ouvert dans une autre fenêtre.</b></p><button class="btn primary big" id="tab-here">Jouer ici</button></div>';
+    document.body.appendChild(d);
+    d.querySelector('#tab-here').onclick = () => location.reload();
+  });
   UI.go = function (screen, p) {
     UI.viewGen++;
     current = screen; params = p || {};

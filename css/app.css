@@ -1241,3 +1241,7 @@ th.sk-h, td.sk-c { border-left: 2px solid #c9c2d6; }
   .rt-card { min-height: 64px; }
   .move-cmd { font-size: 1.6em; }
 }
+
+/* another tab took over: this one is paused (js/core/store.js claimTab) */
+.tab-lock { position: fixed; inset: 0; z-index: 400; background: rgba(45, 42, 50, .7); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.tab-lock-box { background: var(--card, #fff); border-radius: 18px; padding: 24px; max-width: 420px; text-align: center; box-shadow: 0 10px 40px rgba(0, 0, 0, .3); }

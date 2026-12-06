@@ -1,6 +1,7 @@
 /* Offline cache: after the first visit over http(s), the whole app works without internet. */
-const CACHE = 'petit-quartier-v29';
+const CACHE = 'petit-quartier-v30';
 const FILES = [
+  'js/boot.js',
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icon.svg',
   'fonts/andika-latin-400-normal.woff2', 'fonts/andika-latin-700-normal.woff2',
   'js/core/util.js', 'js/core/french.js', 'js/core/phonics.js', 'js/core/store.js', 'js/core/conjugate.js',
@@ -17,6 +18,6 @@ self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then(c 
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 // Network first (so edits to lessons show up), cache as fallback when offline.
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;   // only the app's own files
   e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; }).catch(() => caches.match(e.request, { ignoreSearch: true })));
 });
