@@ -66,7 +66,7 @@
       u5l1: 'ou', u5l2: 'y', u5l3: 'in', u5l4: 'oi',
       u6l1: 'on', u6l2: 'e_aigu', u6l3: 'an', u6l4: 'e_circ',
       u7l1: 'ou', u7l2: 'u', u7l3: 'er', u7l4: 'e_aigu', u7l5: 'i', u7l6: 'on',
-      u8l1: 'u', u8l2: 'oi'
+      u8l1: 'u', u8l2: 'oi', u8l3: 'ai'
     }
   };
   P.forEach(p => { ARA.voyelles.byId[p.id] = p; });

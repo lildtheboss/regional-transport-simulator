@@ -593,20 +593,31 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
     ok(l.steps.filter(s => s.type === 'offscreen').every(s => s.readNote), l.id + ': the movement break has a note to read');
     ok(V.byId[l.steps.find(s => s.id === 'voy').pat], l.id + ': its vowel pattern exists');
     ok(RD.THEMES[RD.themeOf(l)], l.id + ': has a reading theme');
+    // tied to the lesson, never a formula: each lesson names its own sound (a word of that lesson)
+    ok(V.forLesson[l.id] && V.byId[V.forLesson[l.id]], l.id + ': « Le son du jour » is chosen for this lesson (content/voyelles.js forLesson)');
   });
+  // unit 7 visits the places: its reading questions come from the place of each story
+  [['u7l1', 'vet'], ['u7l2', 'ani'], ['u7l3', 'nour'], ['u7l4', 'ani'], ['u7l6', 'fete']].forEach(([id, th]) => ok(RD.themeOf(CUR.byId[id]) === th, id + ': reading questions about its own place (' + th + '), got ' + RD.themeOf(CUR.byId[id])));
   ok(RD.startRung(0) === 0 && RD.startRung(3) >= 2 && RD.RUNGS.length === 5, 'five rungs; a new child starts from their reading level');
   // the generators: every theme × rung gives a well-formed question, and a miss always has an easier bridge
-  const rng = U.rng(2026); let made = 0;
+  const rng = U.rng(2026); let made = 0, tied = 0;
   Object.keys(RD.THEMES).forEach(th => { for (let r = 0; r < 5; r++) for (let k = 0; k < 40; k++) {
     const c = RD.make(r, th, rng, { tier: k % 3, colour: k % 4 === 1, change: k % 4 === 2 }); made++;
     const n = (c.opts || c.pics || c.tray || []).length;
     const fine = c.q && c.rung === r && (c.kind === 'act' ? (n === 2 && c.obj >= 0 && c.goal >= 0 && c.note) : (n >= 2 && n <= 4 && c.ans >= 0 && c.ans < n)) && !/undefined|NaN|\[object/.test(JSON.stringify(c));
     if (!fine) ok(false, 'reading question ' + th + ' ★' + (r + 1) + ': ' + JSON.stringify(c).slice(0, 160));
     if (c.opts) ok(U.uniq(c.opts).length === c.opts.length, 'choices differ: ' + c.opts.join(' / '));
+    // the right choice is the one the question is about: the picture's own word, the picture that matches the words
+    const nm = (t) => { const nn = ARA.lex.nouns[t]; return nn.plOnly || nn.pair ? nn.pl : nn.sg; };
+    if (c.kind === 'words' && typeof c.pic === 'string') { tied++; if (c.opts[c.ans] !== nm(c.pic)) ok(false, th + ' ★' + (r + 1) + ': the picture is « ' + c.pic + ' » but the right word is « ' + c.opts[c.ans] + ' »'); }
+    if (c.kind === 'pics' && c.part && c.part.c != null) { tied++; if (c.pics[c.ans].c !== c.part.c) ok(false, th + ': the colour asked (' + c.part.c + ') is not the right picture'); }
+    if (c.kind === 'pics' && c.part && c.part.spot) { tied++; const o = c.pics[c.ans].scene.objects[0]; if (o.pos !== c.part.spot[0] || o.land !== c.part.spot[1]) ok(false, th + ': the place asked is not the right picture'); }
+    if (c.kind === 'pics' && r === 0 && typeof c.pics[c.ans] === 'string') { tied++; if (c.pics[c.ans] !== c.words[0]) ok(false, th + ': the word asked is not the right picture'); }
     if (/^Où (va|est) les |^Où (vont|sont) (le|la) /.test(c.q)) ok(false, 'agreement in « ' + c.q + ' »');
     if (r > 0) { const b = RD.bridge(c, th, rng, 0); if (!(b && b.bridge && b.rung < r)) ok(false, 'no easier bridge for ' + th + ' ★' + (r + 1) + ' ' + c.kind); }
   } });
   ok(made === 1200, made + ' generated reading questions are well-formed, each with an easier bridge');
+  ok(tied > 300, tied + ' picture questions: the right choice always matches the words or the picture asked about');
   // the ladder rules
   const kid = { settings: { read: 0 } }; RD.ensure(kid);
   const rec = (rung, ok2, o) => RD.record(kid, Object.assign({}, o || {}, { ch: Object.assign({ id: 'x' + Math.random(), rung: rung, kind: 'words', q: 'q' }, (o || {}).ch || {}), ok: ok2, tries: ok2 ? 0 : 1 }));

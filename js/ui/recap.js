@@ -55,6 +55,15 @@
       if (key) { const ord = rng.shuffle(q[key].map((_, i) => i)); d.q = Object.assign({}, q, { [key]: ord.map(i => q[key][i]), ans: ord.indexOf(q.ans) }); }
       else d.q = Object.assign({}, q);
       d.qFrom = lastId;
+      // the « La dernière fois » card shows the mission the question is about (not the one still in progress,
+      // which comes next: « On continue la mission… »)
+      if (cur && lastId !== cur.lessonId) {
+        const LL = CUR.byId[lastId];
+        d.nowPieces = d.pieces;                           // the mission in progress keeps its pieces, on « Et maintenant… »
+        d.line = LL.quest ? LL.quest.end : LL.title;
+        d.pieces = LL.quest ? { got: Object.keys(LL.quest.pieces).length, of: Object.keys(LL.quest.pieces).length } : null;
+        d.scene = LL.outcome && LL.outcome.scene;
+      }
     }
     // the cliffhanger: the next mission (when one is in progress, its goal keeps the thread)
     const T = (ARA.continuity && ARA.continuity.tease) || {};
@@ -79,7 +88,7 @@
         body = `<section class="rc-card rc-last"><h2>La dernière fois</h2>${d.scene ? `<div class="rc-pic">${W.storyScene(d.scene, s)}</div>` : ''}<p class="rc-line">${W.words(d.line)}</p>${pieces(d.pieces)}</section>
           <section class="rc-card rc-q"><h2>Tu te souviens ?</h2><p class="q">${W.words(q.q)}</p>${opts}</section>`;
       } else {
-        body = `<section class="rc-card rc-next"><h2>Et maintenant…</h2><div class="rc-pic">${W.storyScene(d.nextScene, s)}</div><p class="rc-tease">${W.words(d.tease)}</p>
+        body = `<section class="rc-card rc-next"><h2>Et maintenant…</h2><div class="rc-pic">${W.storyScene(d.nextScene, s)}</div><p class="rc-tease">${W.words(d.tease)}</p>${pieces(d.nowPieces)}
           <button class="btn huge" id="rc-go"><span>On y va ! ▶</span></button></section>`;
       }
       app.innerHTML = `<div class="recap"><header class="topbar"><button class="icon-btn" id="rc-home" aria-label="Accueil">🏠</button><div class="title"><b>Où en étions-nous ?</b></div><div class="hud">${UI.hudHtml(s)}</div></header><div class="rc-body">${body}</div></div>`;

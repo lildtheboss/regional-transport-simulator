@@ -63,11 +63,11 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
   await make('K', 'inprogress');
   await p.evaluate(() => ARA.ui.go('recap')); await p.waitForTimeout(300);
   const d = await p.evaluate(() => ARA.ui.recapShown);
-  ok(d.mode === 'continue' && /Trouve les commandes/.test(await p.textContent('.rc-last')) && await p.$$eval('.rc-pieces .q-pc.on', e => e.length) === 1, 'in progress: the K goal « Trouve les commandes ! » and 1 piece earned');
+  ok(d.mode === 'continue' && d.qFrom === 'u1l1' && /boutique est ouverte/.test(await p.textContent('.rc-last')), 'in progress: « La dernière fois » shows the mission the question is about (« La boutique est ouverte ! », u1l1), not the one still going');
   ok(d.q && d.q.pics, 'K: the question about last time is a picture question');
   for (let i = 0; i < 2; i++) { const el = await p.$('.rc-q .opt:not(.wrong):not([disabled])'); if (!el || await p.$('.rc-q .opt.right')) break; await el.click(); await p.waitForTimeout(250); }
   await p.waitForTimeout(2300);
-  ok(/On continue la mission/.test(await p.textContent('.rc-tease')), 'then « On continue la mission ! »');
+  ok(/On continue la mission/.test(await p.textContent('.rc-tease')) && await p.$$eval('.rc-next .rc-pieces .q-pc.on', e => e.length) === 1, 'then « On continue la mission ! » with the 1 piece already earned');
 
   // the map lights up finished places
   await p.evaluate(() => { const s = ARA.store.active(); ['u1l1', 'u1l2', 'u1l3', 'u1l4'].forEach(id => { s.progress.lessons[id] = { runs: 1, completedAt: new Date().toISOString() }; }); s.progress.lessons.u2l1 = { runs: 1, completedAt: new Date().toISOString() }; ARA.store.save(); ARA.ui.go('map'); });

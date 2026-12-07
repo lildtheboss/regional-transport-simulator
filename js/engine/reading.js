@@ -128,7 +128,8 @@
     fete: { nouns: ['cadeau', 'ballon', 'bougie', 'gateau', 'fleur', 'livre', 'tasse', 'assiette', 'drapeau', 'crayon'], num: true, col: C4, room: 'home', carry: ['cadeau', 'ballon', 'livre', 'tasse', 'crayon', 'bougie', 'fleur'] }
   };
   const UNIT_THEME = { 1: 'vet', 2: 'ani', 3: 'nour', 4: 'meteo', 5: 'parc', 6: 'fete', 8: 'fete' };
-  const LESSON_THEME = { u7l1: 'vet', u7l2: 'ani', u7l3: 'fete', u7l4: 'parc', u7l5: 'meteo', u7l6: 'nour' };
+  // unit 7 visits every place: each lesson reads about its own (the market, the shelter, the party…)
+  const LESSON_THEME = { u7l1: 'vet', u7l2: 'ani', u7l3: 'nour', u7l4: 'ani', u7l5: 'meteo', u7l6: 'fete' };
   RD.themeOf = (lesson) => (lesson && (LESSON_THEME[lesson.id] || UNIT_THEME[lesson.unit])) || 'vet';
   const ROOMS = {
     home: { bg: 'cabane', lands: [{ id: 'L0', t: 'table', c: 'marron', x: 200 }, { id: 'L1', t: 'chaise', c: 'bleu', x: 510 }, { id: 'L2', t: 'panier', x: 810 }], spots: [['sur', 'L0'], ['sous', 'L0'], ['sur', 'L1'], ['sous', 'L1'], ['dans', 'L2']] },

@@ -4,9 +4,12 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.8.4';
+  ARA.VERSION = '2.8.5';
   ARA.RELEASED = '2026-12-05';
   ARA.CHANGELOG = [
+    { v: '2.8.5', date: '2026-12-07',
+      fr: ['Chaque question va avec sa mission.'],
+      en: ['A sweep of everything chosen at random, to check it always goes with what is asked. Fixed: « Où en étions-nous ? » with a mission still in progress showed that mission on the « La dernière fois » card but asked about the mission before it; the card now shows the mission the question is about, and the one in progress (with its pieces) comes next. Unit 7 reading questions now come from each story’s own place: « Tu peux m’aider ? » (the market) reads about food, not party things; « Qu’est-ce qui s’est passé ? » (the shelter) about animals, not the park; « Le reporter du quartier » (the party) about the party, not food. « Le spectacle du quartier » now has its own sound of the day (« ai », as in « chaise ») instead of one picked by a formula. Checked and fine: the generated questions (every picture question’s right choice matches what it asks), the review rounds, the race, the dressing-up and graph activities.'] },
     { v: '2.8.4', date: '2026-12-07',
       fr: ['Les voyelles : l’image va avec le son.'],
       en: ['Les voyelles: in « Trouve », « Quel mot va avec l’image ? » now always shows the word WITH the sound (a cat for « a »: chat or chien?). Before, it could show the other word (a dog, « chien », on the « a » page), which had nothing to do with the sound. The line under the letter now says what to do on that step (« Trouve « a » dans les mots. ») instead of « Écoute… Puis dis le son. », which belonged to the earlier steps with the tutor.'] },
