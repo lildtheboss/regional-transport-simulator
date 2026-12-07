@@ -4,9 +4,12 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.8.3';
+  ARA.VERSION = '2.8.4';
   ARA.RELEASED = '2026-12-05';
   ARA.CHANGELOG = [
+    { v: '2.8.4', date: '2026-12-07',
+      fr: ['Les voyelles : l’image va avec le son.'],
+      en: ['Les voyelles: in « Trouve », « Quel mot va avec l’image ? » now always shows the word WITH the sound (a cat for « a »: chat or chien?). Before, it could show the other word (a dog, « chien », on the « a » page), which had nothing to do with the sound. The line under the letter now says what to do on that step (« Trouve « a » dans les mots. ») instead of « Écoute… Puis dis le son. », which belonged to the earlier steps with the tutor.'] },
     { v: '2.8.3', date: '2026-12-06',
       fr: ['Le jeu est plus sûr.'],
       en: ['Safeguards. The app has no server, logins, database, payments or AI, so most web-app attacks cannot apply; what comes from outside is a backup file, and that is now locked down: a backup is refused if it is over 25 MB, is not a backup, or has a bad id or colour; any « < » or « > » in its text becomes « ‹ › »; « __proto__ » keys are dropped. (Before, a doctored backup could run its own code on some screens.) A Content-Security-Policy refuses every script that is not part of the app (injected handlers, javascript: links) and every request to another site. The app will not show inside another site’s frame. Open in two tabs, the older one stops saving and offers « Jouer ici », so progress is never overwritten. Android: the app opens nothing but its own pages.'] },

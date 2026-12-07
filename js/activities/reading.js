@@ -255,7 +255,9 @@
     const yes = rng.shuffle(p.yes.filter(w => w.length > 1)), no = rng.shuffle(p.no), qs = [];
     const two = (a, b) => { const flip = rng() < 0.5; return { opts: flip ? [b, a] : [a, b], ans: flip ? 1 : 0 }; };
     qs.push(Object.assign({ q: p.findQ || 'Où vois-tu ' + spellings(p) + ' ?', show: yes[0] }, two(yes[0], no[0])));
-    if (p.pair) { const k = rng() < 0.5 ? 0 : 1, nm = (id) => ARA.lex.nouns[id].sg; qs.push(Object.assign({ q: 'Quel mot va avec l’image ?', pic: p.pair[k], show: nm(p.pair[k]) }, two(nm(p.pair[k]), nm(p.pair[1 - k])))); }
+    // the picture is always the word WITH the sound (pair[0]): the look-alike word without it is the other choice,
+    // so the child tells them apart by that sound (a cat for « a »: chat or chien?)
+    if (p.pair) { const nm = (id) => ARA.lex.nouns[id].sg; qs.push(Object.assign({ q: 'Quel mot va avec l’image ?', pic: p.pair[0], show: nm(p.pair[0]) }, two(nm(p.pair[0]), nm(p.pair[1])))); }
     qs.push(Object.assign({ q: 'Quel mot a le même son que « ' + yes[1] + ' » ?', show: yes[2] || yes[0] }, two(yes[2] || yes[0], no[1] || no[0])));
     return { pat: p.id, qs: qs, i: 0, tries: 0 };
   };
@@ -266,7 +268,7 @@
     let body;
     if (!done) body = `<div class="qbox"><p class="rq">${W.words(q.q)}</p>${q.pic ? `<div class="rd-pic">${W.pic(q.pic)}</div>` : ''}${W.textOpts(q.opts)}</div>`;
     else body = `<div class="qbox voy-phrase"><p class="rq">${W.words('Lis avec ton tuteur ou ta tutrice.')}</p><div class="readtext big rt-sons">${W.soundLine(p.phrase)}</div>${p.pic ? `<div class="rd-pic">${W.pic(p.pic)}</div>` : ''}</div>`;
-    el.innerHTML = `<div class="voy" style="--son:${ink(p)}"><div class="voy-strip">${strip}</div><div class="voy-head"><div class="voy-sp">${U.esc(p.sp)}</div><p class="voy-say">${W.words('Écoute ton tuteur ou ta tutrice. Puis dis le son.')}</p></div>${body}</div>`;
+    el.innerHTML = `<div class="voy" style="--son:${ink(p)}"><div class="voy-strip">${strip}</div><div class="voy-head"><div class="voy-sp">${U.esc(p.sp)}</div>${done ? '' : `<p class="voy-say">${W.words('Trouve ' + spellings(p) + ' dans les mots.')}</p>`}</div>${body}</div>`;
     if (done) return;
     const lock = W.roundLock();
     U.$$('.opt', el).forEach(b0 => b0.addEventListener('click', () => {

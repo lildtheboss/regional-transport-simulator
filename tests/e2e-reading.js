@@ -116,6 +116,7 @@ const goStep = (p, id) => p.evaluate((id) => { const c = ARA.ui.context(); ARA.u
     // the vowel of the day, inside the lesson
     await goStep(p, 'voy');
     const v0 = await S(p, () => ({ sp: document.querySelector('.voy-sp').textContent, q: document.querySelector('.voy .rq').textContent, opts: Array.from(document.querySelectorAll('.voy .opt-text')).map(x => x.textContent) }));
+    ok(/^Trouve « .+ » dans les mots\.$/.test((await p.locator('.voy .voy-say').textContent()).replace(/\s+/g, ' ').trim()), prof.key + ': under the letter, the line says what to do now: « ' + (await p.locator('.voy .voy-say').textContent()).replace(/\s+/g, ' ').trim() + ' »');
     ok(v0.sp === 'ou' && /ou/.test(v0.q) && v0.opts.length === 2, prof.key + ': « Le son du jour » (ou): ' + v0.q + ' ' + v0.opts.join(' / '));
     for (let k = 0; k < 4; k++) { const a = await S(p, () => { const c = ARA.ui.context(), st = c.holder.stepState.voy; return st.i < st.qs.length ? st.qs[st.i].ans : -1; }); if (a < 0) break; await click(p, `.voy .opt[data-i="${a}"]`); await p.waitForTimeout(1000); }
     si = await stepInfo(p);
@@ -305,6 +306,12 @@ const goStep = (p, id) => p.evaluate((id) => { const c = ARA.ui.context(); ARA.u
     await p.waitForTimeout(1000);
   }
   ok(sawPair, '« pull » and « poule » are matched to the sweater or the hen picture');
+  // every sound, many times: the picture is always the word WITH the sound (never the dog for « a »)
+  const pairs = await S(p, () => { const bad = []; let n = 0;
+    ARA.voyelles.list.forEach(v => { if (!v.pair) return; for (let r = 0; r < 12; r++) { const st = ARA.widgets.voyInit(v, ARA.util.rng(r * 7 + 1)); const q = st.qs.find(x => x.pic); n++;
+      if (!q || q.pic !== v.pair[0] || q.opts[q.ans] !== ARA.lex.nouns[v.pair[0]].sg) bad.push(v.id + ':' + (q && q.pic)); } });
+    return { n, bad }; });
+  ok(pairs.n > 100 && pairs.bad.length === 0, '« Quel mot va avec l’image ? » always shows the word with the sound (a cat for « a », not a dog), ' + pairs.n + ' draws' + (pairs.bad.length ? ': ' + pairs.bad.slice(0, 5).join(' ') : ''));
   ok(/jupe et un pull/.test(await p.locator('#voy .voy-phrase').textContent()) && await p.locator('#voy #v-again').count() === 1, 'then a phrase to read together (« une jupe et un pull »), « Encore ! » or another sound');
   await p.locator('#voy .voy-phrase .w[data-w]').first().click();
   ok(await S(p, () => document.querySelector('#wordcard').classList.contains('show')), 'words can be looked up in Les voyelles too');
