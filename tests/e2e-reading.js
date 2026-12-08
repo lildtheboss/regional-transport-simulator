@@ -39,7 +39,7 @@ const S = (p, fn, arg) => p.evaluate(fn, arg);
 const cur = (p) => p.evaluate(() => {
   const c = ARA.reading.current; if (!c) return null; const ch = c.ch, cs = c.cs;
   return { id: ch.id, kind: ch.kind, q: ch.q, rung: ch.rung, phase: cs.phase || 'q', ans: ch.ans, hasOpts: !!ch.opts, n: (ch.opts || ch.pics || []).length, obj: ch.obj, goal: ch.goal, cgoal: ch.change ? ch.change.goal : null,
-    evp: ch.evp || null, evOk: ch.evOk || null, ev: ch.ev || null, bridge: !!ch.bridge, review: !!ch.review, fresh: !!ch.fresh, pinned: !!ch.pinned, onText: !!ch.onText, text: ch.text || ch.note || '', note: ch.note || '', opts: ch.opts || null, tutorOnly: !!c.tutorOnly };
+    evp: ch.evp || null, evOk: ch.evOk || null, ev: ch.ev || null, bridge: !!ch.bridge, review: !!ch.review, fresh: !!ch.fresh, pinned: !!ch.pinned, bank: ch.bank || null, g: ch.g, onText: !!ch.onText, text: ch.text || ch.note || '', note: ch.note || '', opts: ch.opts || null, tutorOnly: !!c.tutorOnly };
 });
 const stepInfo = (p) => p.evaluate(() => { const c = ARA.ui.context(), st = c.steps[c.idx], ss = c.holder.stepState[st.id] || {}; return { id: st.id, type: st.type, done: !!ss._done, next: !document.querySelector('#btn-next').disabled, idx: c.idx, n: c.steps.length }; });
 const ladder = (p) => p.evaluate(() => { const s = ARA.store.active(), R = ARA.reading.ensure(s), S2 = ARA.reading.state(s); return { rung: S2.rung, saved: R.rung, streak: S2.streak, misses: S2.misses, n: R.log.length, owed: R.owed.length, coins: s.coins, xp: s.xp, level: s.level, last: R.log[R.log.length - 1] || null, known: R.known.slice() }; });
@@ -161,9 +161,10 @@ const goStep = (p, id) => p.evaluate((id) => { const c = ARA.ui.context(); ARA.u
       ok(e2.rung === e1.rung && e2.streak === e1.streak && e2.misses === e1.misses, 'speaker: the easier question is practice: it does not move the ladder');
     } else {
       q = await answer(p); seen.push(q);
-      ok(/Mamie Jo cherche son manteau rouge\. Dans l’armoire, il y a seulement un manteau bleu\. Sur le lit, une manche rouge dépasse de la couverture\./.test(q.text) && /Où Mamie Jo devrait-elle chercher son manteau/.test(q.q) && q.evp && q.evp.indexOf('Sur le lit') >= 0 && q.evp.indexOf('une manche rouge') >= 0, 'decoder: ★★★★★ exit clue: the Mamie Jo passage, « ' + q.q + ' », then the words that helped');
+      const g3 = await S(p, () => ARA.readingBank.vet.filter(x => x.g === 3).map(x => x.id));
+      ok(q.rung === 4 && q.bank && g3.indexOf(q.bank) >= 0 && (q.evp || q.ev), 'decoder: ★★★★★ exit clue is a Grade 3 passage of its own (« ' + q.q + ' »), then the words that helped');
       const last = await cur(p);
-      ok(last && !last.bridge && last.kind === 'act' && last.note === 'Le bonnet va dans le panier.' && /Où vas-tu mettre le bonnet/.test(last.q), 'decoder: after a right answer the next clue is NOT an easier one: « ' + (last && last.note) + ' »');
+      ok(last && !last.bridge && last.rung === 4 && last.bank !== q.bank && g3.indexOf(last.bank) >= 0, 'decoder: after a right answer the next clue is NOT an easier one: another Grade 3 passage (« ' + (last && last.q) + ' »)');
       seen.push(await answer(p));
       }
     si = await stepInfo(p);
@@ -251,7 +252,7 @@ const goStep = (p, id) => p.evaluate((id) => { const c = ARA.ui.context(); ARA.u
     const s9 = await S(p, () => { const c = ARA.ui.context(); const st = c.holder.stepState.intro; return { done: !!(st && st._done), log: ARA.store.active().reading.log.length }; });
     ok(s9.done && s9.log === s8.log, dev.label + ': still saved once after closing and reopening the app');
     // the exit clue with real taps: read, take the thing, put it in its place
-    await S(p, () => { const s = ARA.store.active(); ARA.reading.setRung(s, 2, 'today'); const c = ARA.ui.context(); delete c.holder.stepState.lis2; ARA.ui.jump(c.steps.findIndex(x => x.id === 'lis2')); });
+    await S(p, () => { const s = ARA.store.active(); ARA.store.applySettings(s, { read: 0 }, 'today'); ARA.reading.setRung(s, 2, 'today'); const c = ARA.ui.context(); delete c.holder.stepState.lis2; ARA.ui.jump(c.steps.findIndex(x => x.id === 'lis2')); });   // Kindergarten: the lesson's last clue is read and acted on
     await answer(p);
     const ex = await cur(p);
     ok(ex && ex.kind === 'act' && ex.note === 'Le bonnet va dans le panier.', dev.label + ': exit check: « ' + (ex && ex.q) + ' » — « ' + (ex && ex.note) + ' »');
@@ -365,8 +366,8 @@ const goStep = (p, id) => p.evaluate((id) => { const c = ARA.ui.context(); ARA.u
   await answer(p, { wrongFirst: true }); // miss 2
   const t6 = await ladder(p);
   ok(t6.rung === 0 && t6.last.move === -1, 'two misses at the current rung ease back one rung (2★ → 1★)');
-  // a looked-up answer word on a word-recognition question: no miss, same reward, but not « read alone »
-  await S(p, () => { const c = ARA.ui.context(); delete c.holder.stepState.lis1; ARA.ui.renderLessonBody(); });
+  // a looked-up answer word on a word-recognition question (Kindergarten ★): no miss, same reward, but not « read alone »
+  await S(p, () => { ARA.store.applySettings(ARA.store.active(), { read: 0 }, 'today'); const c = ARA.ui.context(); delete c.holder.stepState.lis1; ARA.ui.renderLessonBody(); });
   await answer(p);
   const g0 = await ladder(p), gq = await cur(p);
   if (gq.hasOpts) {
@@ -375,6 +376,7 @@ const goStep = (p, id) => p.evaluate((id) => { const c = ARA.ui.context(); ARA.u
     const g1 = await ladder(p);
     ok(g1.last.res === 'indep' && g1.last.gave && g1.streak === g0.streak && g1.misses === g0.misses && g1.coins - g0.coins >= 2, 'looking up the answer word at ★ costs nothing (same coins, no miss) but does not count toward moving up');
   } else ok(true, '(this ★ question had the word in the note)');
+  await S(p, () => ARA.store.applySettings(ARA.store.active(), { read: 3 }, 'today'));
   // the report keeps the two kinds of help apart
   await S(p, () => ARA.ui.go('progress', { id: ARA.store.active().id }));
   const rep = await p.locator('.report').textContent();

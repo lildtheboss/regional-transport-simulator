@@ -561,9 +561,11 @@
     const s = c.s, R = RD.ensure(s), S = RD.state(s), cur = RD.current, last = RD.lastDone, rep = RD.report(s, U.today());
     const helpBtns = (attr, on) => `<div class="marks rd-marks">${['', 'words', 'sense'].map(h => `<button class="mark ${on === h ? 'on' : ''}" ${attr}="${h}">${HELP_EN[h]}</button>`).join('')}</div>`;
     const li = (arr) => arr.map(e => `<li>${RD.stars(e.rung)} ${U.esc(FR.typo(e.text || e.q || ''))}${e.look && e.look.length ? ` <span class="muted">(looked up: ${U.esc(e.look.join(', '))})</span>` : ''}</li>`).join('');
-    return `<section class="rd-sec ${cur ? 'hl' : ''}"><h4>Reading ladder <span class="muted">· ${RD.stars(S.rung)} ${U.esc(RD.RUNGS[S.rung].en)}</span></h4>
+    const G = RD.gradeOf(s), RG = RD.rungsFor(G);
+    return `<section class="rd-sec ${cur ? 'hl' : ''}"><h4>Reading ladder <span class="muted">· ${U.esc(RD.GRADES[G])} ${RD.stars(S.rung)} ${U.esc(RG[S.rung].en)}</span></h4>
         <p class="muted small">${RD.isToday(s) ? `Today only (saved rung: ${RD.stars(R.rung)}). ` : 'Saved in the profile. '}${S.streak}/${RD.UP} independent first-try answers in a row to move up · ${S.misses}/${RD.DOWN} misses to ease back one rung. A word looked up is help, never a miss.</p>
-        <div class="seg" id="d-rung">${[0, 1, 2, 3, 4].map(r => `<button class="${r === S.rung ? 'on' : ''}" data-r="${r}" title="${U.esc(RD.RUNGS[r].en)}">${r + 1}★</button>`).join('')}</div>
+        <div class="seg" id="d-rung">${[0, 1, 2, 3, 4].map(r => `<button class="${r === S.rung ? 'on' : ''}" data-r="${r}" title="${U.esc(RG[r].en)}">${r + 1}★</button>`).join('')}</div>
+        <p class="muted small">Each grade has its own five rungs (the Reading level in Levels picks the grade). ${U.esc(RD.GRADES[G])}: ${RG.map((x, r) => (r + 1) + '★ ' + U.esc(x.en)).join(' · ')}.</p>
         <div class="row"><label class="inline"><input type="radio" name="rscope" value="today" checked> Just for today</label><label class="inline"><input type="radio" name="rscope" value="profile"> Save to profile</label></div>
         ${cur ? `<label>This question${cur.cs.look && cur.cs.look.length ? ` <span class="muted">· looked up: ${U.esc(cur.cs.look.join(', '))}</span>` : ''}</label>${helpBtns('data-rh', cur.cs.help || '')}
           ${cur.tutorOnly ? '<p class="muted small">The child acts in the room: tap what happened to record it (once).</p>' : '<button class="btn small block" id="d-accept">Accept a spoken answer / a clue they pointed to</button><p class="muted small">Mark it before the child answers. Any defensible answer counts: accept it here.</p>'}` : ''}

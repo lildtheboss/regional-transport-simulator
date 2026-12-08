@@ -66,7 +66,7 @@
     const RD = ARA.reading; if (!RD) return '';
     const r = RD.report(s), FR = ARA.fr;
     const li = (arr) => arr.length ? '<ul>' + arr.map(e => `<li>${RD.stars(e.rung)} ${U.esc(FR.typo(e.text || e.q || ''))}${e.tutor ? ' <span class="muted">(your mark)</span>' : ''}${e.look && e.look.length ? ` <span class="muted">· looked up: ${U.esc(e.look.join(', '))}</span>` : ''}</li>`).join('') + '</ul>' : '<p class="muted">Nothing yet.</p>';
-    return `<h3 id="rd-report">Reading ladder · ${RD.stars(r.saved)} <span class="muted small">${U.esc(RD.RUNGS[r.saved].en)}${r.today ? ' · today: ' + RD.stars(r.rung) : ''}</span></h3>
+    return `<h3 id="rd-report">Reading ladder · ${RD.stars(r.saved)} <span class="muted small">${U.esc(RD.GRADES[RD.gradeOf(s)])} · ${U.esc(RD.rungsFor(RD.gradeOf(s))[r.saved].en)}${r.today ? ' · today: ' + RD.stars(r.rung) : ''}</span></h3>
         <p class="muted">${r.n} reading question(s) answered, ${r.indep} read alone on the first try${r.byRung.some(Boolean) ? ' (' + r.byRung.map((n, k) => n ? (k + 1) + '★ × ' + n : '').filter(Boolean).join(', ') + ')' : ''}. Two independent first-try answers in a row move up one rung; two misses ease back one. Supported reading keeps its practice credit and brings a fresh example later. A word looked up is help and never costs anything.</p>
         <div class="cards3">
           <div class="rcard solid"><h3>Read alone</h3>${li(r.readAlone)}</div>

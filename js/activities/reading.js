@@ -149,23 +149,24 @@
     W.readDone(api, o.step, ch, { tries: ok ? 0 : 1, look: RD.takeLooks() }, ok);
   };
   const kindEn = { words: 'match a word to a picture', pics: 'read a word or phrase, pick the picture', act: 'read and act', text: 'read and answer' };
-  const chInfo = W.chInfo = (ch) => `<p><b>${RD.stars(ch.rung)}</b> ${U.esc(RD.RUNGS[ch.rung].en)} · ${kindEn[ch.kind] || ''}${ch.review ? ' · <b>familiar review</b> (does not move the ladder)' : ''}${ch.bridge ? ' · <b>one demand taken away</b> after the last miss (does not move the ladder)' : ''}${ch.fresh ? ' · fresh example of the same skill' : ''}</p>` +
-    `<p>Answer: <b>${U.esc(FR.typo(RD.answerOf(ch)))}</b></p>${ch.why ? `<p class="muted">Then ask: ${U.esc(FR.typo(ch.why))}</p>` : ''}`;
+  const chInfo = W.chInfo = (ch) => { const fm = ch.form && RD.LADDERS[ch.g || 0].find(x => x[0] === ch.form); return `<p><b>${RD.stars(ch.rung)}</b> ${U.esc(RD.GRADES[ch.g || 0])} · ${U.esc(fm ? fm[1] : (RD.rungsFor(ch.g)[ch.rung] || {}).en || '')} · ${kindEn[ch.kind] || ''}${ch.review ? ' · <b>familiar review</b> (does not move the ladder)' : ''}${ch.bridge ? ' · <b>one demand taken away</b> after the last miss (does not move the ladder)' : ''}${ch.callback ? ' · <b>callback</b> to an earlier grade' : ''}${ch.fresh ? ' · fresh example of the same skill' : ''}</p>` +
+    `<p>Answer: <b>${U.esc(FR.typo(RD.answerOf(ch)))}</b></p>${ch.why ? `<p class="muted">Then ask: ${U.esc(FR.typo(ch.why))}</p>` : ''}`; };
 
   // ---------- LIRE: the warm-up and exit-check reading moments ----------
   ACT.lire = {
     init: () => ({ n: 2, k: 0, cur: null, cs: null, hist: [], usedPin: false, last: null }),
     render(el, step, st, api) {
       const s = api.s, c = ARA.ui.context(), theme = step.theme || RD.themeOf(c.lesson), tier = api.set.vocab || 0;
+      const g = api.b != null ? api.b : RD.gradeOf(s);      // the ladder of the child's reading level (one lower with « Simpler version »)
       const pins = (RD.PINS[c.lesson.id] || {})[step.slot] || null;
       if (!st.cur && st.k < st.n) {
         const rng = U.rng((Date.now() + st.k * 7919) >>> 0), R = RD.ensure(s);
         const missed = !!(st.last && st.last.miss);
         // a new lesson opens with a familiar review question (it never moves the ladder), then resumes at the saved rung
-        if (step.slot === 'warm' && st.k === 0) st.cur = pins && pins.review ? Object.assign(RD.make(0, theme, rng, Object.assign({ tier }, pins.review)), { review: true }) : RD.review(s, theme, rng, tier);
-        // the last clue of the lesson is read and acted on (from ★★★); after a miss the easier bridge comes first
-        else if (step.slot === 'exit' && st.k === st.n - 1 && pins && pins.last && !missed && RD.rung(s) >= 2) st.cur = Object.assign(RD.make(2, theme, rng, Object.assign({ tier }, pins.last)), { pinned: true });
-        else { st.cur = RD.next(s, { rng, theme, tier, slot: step.slot, last: st.last, pins: st.usedPin ? null : pins }); if (st.cur.pinned) st.usedPin = true; }
+        if (step.slot === 'warm' && st.k === 0) st.cur = pins && pins.review ? Object.assign(RD.form('word', theme, rng, Object.assign({ tier }, pins.review)), { review: true, callback: g > 0 }) : RD.review(s, theme, rng, tier);
+        // Kindergarten: the last clue of the lesson is read and acted on (from ★★★); after a miss the easier bridge comes first
+        else if (step.slot === 'exit' && st.k === st.n - 1 && pins && pins.last && !missed && g === 0 && RD.rung(s) >= 2) st.cur = Object.assign(RD.form('act', theme, rng, Object.assign({ tier }, pins.last)), { pinned: true });
+        else { st.cur = RD.next(s, { rng, theme, tier, g, slot: step.slot, last: st.last, pins: st.usedPin ? null : pins }); if (st.cur.pinned) st.usedPin = true; }
         st.cs = {}; api.save();
       }
       const dots = `<div class="round-dots">${Array.from({ length: st.n }, (_, i) => `<span class="${i < st.k ? 'on' : i === st.k ? 'cur' : ''}"></span>`).join('')}</div>`;

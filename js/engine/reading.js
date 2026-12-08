@@ -1,10 +1,17 @@
 /* THE READING LADDER — questions drive the reading.
-   Five rungs, like the five stars of La course, with one saved level per child:
-     ★      recognise one familiar written word                 (a hat: « bonnet » or « manteau » ?)
-     ★★     notice one meaningful detail in a phrase             (« le bonnet rouge »: the red hat, not the blue one)
-     ★★★    use a full sentence to choose or to act              (« Mets le bonnet sous la chaise. »)
-     ★★★★   connect information across sentences                 (« … Puis elle donne le panier à Sami. » Qui a le panier ?)
-     ★★★★★  make an inference and support it with evidence       (where should Mamie Jo look? which words helped?)
+   Five rungs, like the five stars of La course, with one saved level per child — and EACH GRADE HAS ITS OWN FIVE
+   (RD.LADDERS: the reading level in the child's settings picks the grade). A grade never reuses a question form of an
+   earlier grade, except as a CALLBACK: the familiar review question that opens a lesson, and the easier question
+   after a miss (« one demand taken away »); both are marked as callbacks and never move the ladder.
+     K   ★ one word · ★★ one detail (colour or number) · ★★★ where it is · ★★★★ read a sentence and act · ★★★★★ a riddle
+     G1  ★ two details in one phrase · ★★ a sentence with a detail, act · ★★★ one word changed, act again ·
+         ★★★★ two people, two sentences: who? · ★★★★★ infer from two sentences, show the words
+     G2  ★ find the wrong word · ★★ read past « ne… pas » · ★★★ three events in order · ★★★★ who has it at the end /
+         what « le / la » stands for · ★★★★★ infer from a short passage, show the words
+     G3  ★ the one true sentence (the others mix up the details) · ★★ a quantity that changes across sentences ·
+         ★★★ « il » or « elle » between two people · ★★★★ an object passed through three people ·
+         ★★★★★ infer (motive, cause, elimination) and prove it
+   The ★★★★★ passages are hand-written (content/reading-bank.js), each one for ONE grade.
    Two independent first-try successes in a row move up; two misses at the current rung ease back one rung.
    After a miss the next question changes ONE demand (RD.bridge), then a fresh example checks the same skill again.
    « Read together » (the tutor supplied the words or the meaning) is practice: it never climbs, never counts as a
@@ -17,15 +24,24 @@
   const RD = ARA.reading = {};
   const LX = () => ARA.lex;
 
-  RD.RUNGS = [
-    { fr: 'Je reconnais un mot', en: 'Recognise one familiar written word' },
-    { fr: 'Je lis un détail', en: 'Notice one meaningful detail in a phrase' },
-    { fr: 'Je lis une phrase et j’agis', en: 'Use a full sentence to choose or act' },
-    { fr: 'Je relie deux phrases', en: 'Connect information across sentences' },
-    { fr: 'Je devine et je le prouve', en: 'Infer, and support it with evidence' }];
+  // each grade's own five rungs: [form, English description for the tutor]
+  RD.LADDERS = [
+    [['word', 'Recognise one familiar written word'], ['detail', 'Read one detail in a phrase (a colour or a number)'], ['place', 'Read where something is'], ['act', 'Read one sentence and act on it'], ['riddle', 'Solve a riddle from two clues and show the clue']],
+    [['detail2', 'Read two details in one phrase'], ['actcol', 'Read a sentence with a detail and act on it'], ['change', 'Act, then notice the one word that changed and act again'], ['who', 'Connect two sentences about two people: who?'], ['infer', 'Infer from two sentences and show the words that say so']],
+    [['fix', 'Find the wrong word in a caption'], ['neg', 'Read past « ne… pas » to what really happens'], ['order3', 'Follow three events in order'], ['link2', 'Connect sentences: who has it at the end, what « le / la » stands for'], ['infer', 'Infer from a short passage and show the words that say so']],
+    [['truth', 'Pick the one true sentence (the others mix up the details)'], ['count', 'Follow a quantity that changes across sentences'], ['pron2', 'Follow « il » or « elle » between two people'], ['give3', 'Follow an object passed through three people'], ['infer', 'Infer a motive, a cause or by elimination, and prove it']]];
+  RD.GRADES = ['K', 'Grade 1', 'Grade 2', 'Grade 3'];
+  RD.rungsFor = (g) => RD.LADDERS[U.clamp(g || 0, 0, 3)].map(x => ({ form: x[0], en: x[1] }));
+  RD.formAt = (g, r) => RD.LADDERS[U.clamp(g || 0, 0, 3)][U.clamp(r, 0, 4)][0];
+  // which grade's ladder a child reads on: the reading level of their settings (today's, when the tutor set one)
+  RD.gradeOf = function (s) {
+    let set = (s && s.settings) || {};
+    try { if (ARA.store && s && s.progress) set = ARA.store.effective(s); } catch (e) { /* a bare record */ }
+    return U.clamp(set.read || 0, 0, 3);
+  };
   RD.UP = 2; RD.DOWN = 2;
   RD.stars = (r) => '★'.repeat(r + 1) + '☆'.repeat(4 - r);
-  RD.startRung = (read) => [0, 1, 2, 2][U.clamp(read || 0, 0, 3)];
+  RD.startRung = () => 0;       // every grade starts at its own ★ (already the level of that grade)
 
   // ---------- the child's saved ladder ----------
   RD.ensure = function (s) {
@@ -62,13 +78,13 @@
      o: { ch, ok (right at the first try), tries, help: null | 'words' | 'sense', look: [words looked up], lessonId, stepId } */
   RD.record = function (s, o) {
     const R = RD.ensure(s), S = RD.state(s), ch = o.ch;
-    const e = { t: new Date().toISOString(), date: U.today(), lessonId: o.lessonId || null, stepId: o.stepId || null, cid: ch.id, rung: ch.rung, at: S.rung,
+    const e = { t: new Date().toISOString(), date: U.today(), lessonId: o.lessonId || null, stepId: o.stepId || null, cid: ch.id, rung: ch.rung, g: ch.g || 0, form: ch.form || null, at: S.rung,
       kind: ch.kind, q: ch.q || '', text: ch.text || ch.note || '', res: o.help ? 'together' : o.ok ? 'indep' : 'miss', help: o.help || null, tries: o.tries || 0,
       look: (o.look || []).slice(0, 8), w: (ch.words || [])[0] || null, bank: ch.bank || null, bridge: !!ch.bridge, review: !!ch.review, by: o.by || 'app', aloud: o.aloud ? 1 : 0,
       snap: { rung: S.rung, streak: S.streak, misses: S.misses, today: RD.isToday(s) } };
-    // ★ / ★★ ask the child to recognise a written word: if the meaning of an answer word was looked up, the answer is
+    // K ★ / ★★ ask the child to recognise a written word: if the meaning of an answer word was looked up, the answer is
     // good practice (same reward, never a miss) but it does not count toward moving up
-    const keyW = ch.rung <= 1 ? (ch.opts || []).concat(ch.note && ch.kind === 'pics' ? [ch.note] : []).join(' ').toLowerCase().split(/[^a-zà-ÿœ]+/).filter(w => w.length > 2) : [];
+    const keyW = ch.rung <= 1 && !(ch.g > 0) ? (ch.opts || []).concat(ch.note && ch.kind === 'pics' ? [ch.note] : []).join(' ').toLowerCase().split(/[^a-zà-ÿœ]+/).filter(w => w.length > 2) : [];
     e.gave = e.look.some(w => keyW.indexOf(String(w).toLowerCase()) >= 0);
     e.move = apply(S, e);
     R.log.push(e); if (R.log.length > 400) R.log.shift();
@@ -212,13 +228,15 @@
     const T = RD.THEMES[theme] || RD.THEMES.vet, room = o.room || T.room, R = ROOMS[room], C = pool(theme, o.tier, 'carry');
     const t = o.word || rng.pick(C.filter(x => (o.avoid || []).indexOf(x) < 0).concat(C));
     const spot = o.spot || rng.pick(R.spots), gi = R.spots.findIndex(s2 => s2[0] === spot[0] && s2[1] === spot[1]);
-    const withCol = !!o.colour && T.col && RD.colourable(t);
+    const withCol = !!o.colour && T.col && RD.colourable(t), withNum = !withCol && !!o.count && !plural(t) && noun(t).cat !== 'ani';
     let tray, spec;
     if (withCol) { const cs = rng.sample(colsFor(theme, t), 2); spec = { t: t, c: cs[0] }; tray = [spec, { t: t, c: cs[1] }]; }
+    else if (withNum) { const n = rng.int(2, 3); spec = { t: t, n: n }; tray = [spec, { t: t, n: n === 2 ? 3 : 2 }]; }
     else { spec = { t: t }; tray = [spec, { t: pick2(rng, C, [t])[0] || (t === 'livre' ? 'ballon' : 'livre') }]; }
     const a = shuffleAns(rng, tray);
-    const sentence = (sp) => T.animal || (noun(t).cat === 'ani') ? Cap(le(spec)) + ' va ' + where(room, sp) + '.' : (o.verb || 'Mets') + ' ' + le(spec) + ' ' + where(room, sp) + '.';
-    const ch = mk(2, 'act', { q: (plural(t) ? 'Où vont ' : 'Où va ') + le({ t: t }) + ' ?', note: sentence(spot), room: room, tray: a.list, obj: a.ans, goal: gi, words: [t], text: sentence(spot), part: { spot: spot, word: t } });
+    const np = (sp) => withNum ? FR.np(sp, { det: 'num' }) : le(sp);
+    const sentence = (sp) => T.animal || (noun(t).cat === 'ani') ? Cap(np(spec)) + ' va ' + where(room, sp) + '.' : (o.verb || 'Mets') + ' ' + np(spec) + ' ' + where(room, sp) + '.';
+    const ch = mk(2, 'act', { q: withNum ? 'Où vont les ' + noun(t).pl + ' ?' : (plural(t) ? 'Où vont ' : 'Où va ') + le({ t: t }) + ' ?', note: sentence(spot), room: room, tray: a.list, obj: a.ans, goal: gi, words: [t], text: sentence(spot), part: { spot: spot, word: t } });
     if (o.q) ch.q = o.q;
     if (o.noteText) ch.note = ch.text = o.noteText;
     if (o.change) {   // spot the changed word: the same note again with ONE word different
@@ -236,7 +254,7 @@
     const caption = Cap(le({ t: t })) + (plural(t) ? ' sont ' : ' est ') + where(room, lie) + '.';
     const fix = (p) => LX().positions[p].fr;
     const a = shuffleAns(rng, [fix(truth[0]), fix(third)]);
-    return mk(2, 'words', { q: 'Il y a une erreur. Quel mot faut-il à la place de « ' + fix(lie[0]) + ' » ?', pic: { scene: { bg: R.bg, landmarks: [Object.assign({}, land, { x: 500 })], objects: [{ id: 'o', spec: { t: t }, pos: truth[0], land: land.id }] } }, note: caption, opts: a.list, ans: a.ans, words: [t], text: caption });
+    return mk(2, 'words', { q: 'Il y a une erreur. Quel mot faut-il à la place de « ' + fix(lie[0]) + ' » ?', pic: { scene: { bg: R.bg, landmarks: [Object.assign({}, land, { x: 500 })], objects: [{ id: 'o', spec: { t: t }, pos: truth[0], land: land.id }] } }, note: caption, opts: a.list, ans: a.ans, words: [t], text: caption, room: room, part: { spot: truth, word: t } });
   }
 
   // ---------- ★★★★ two sentences that must be connected ----------
@@ -257,15 +275,16 @@
       return { text, q: `Dans la deuxième phrase, « ${pro(t)} », c’est…`, opts: a.list, ans: a.ans, words: [t], say: `« ${Cap(pro(t))} », ${plural(t) ? 'ce sont' : 'c’est'} ${le({ t })}.`,
         lit: { text: `${A.n} met ${le({ t })} dans ${le({ t: box })}.`, q: `${plural(t) ? 'Où sont' : 'Où est'} ${le({ t })} ?`, opts: ['dans ' + le({ t: box }), 'sous la chaise'] } };
     },
-    // the order of two events
-    order(theme, rng, o) {
-      const A = rng.pick(WHO), two = rng.sample(pool(theme, o.tier, 'carry'), 2), first = rng() < 0.5;
+    // the order of three events (Grade 2): every object is in the text, only the order tells which one
+    order3(theme, rng, o) {
+      const A = rng.pick(WHO), three = rng.sample(pool(theme, o.tier, 'carry'), 3), k = rng.int(0, 2);
       const verb = (RD.THEMES[theme] || {}).animal ? 'caresse' : theme === 'nour' ? 'prend' : theme === 'vet' || theme === 'meteo' ? 'met' : 'range';
       const np = (t) => verb === 'met' ? son({ t }) : le({ t });
-      const text = `D’abord, ${A.n} ${verb} ${np(two[0])}. Ensuite, ${il(A.g)} ${verb} ${np(two[1])}.`;
-      const a = shuffleAns(rng, first ? [two[0], two[1]] : [two[1], two[0]]);
-      return { text, q: `Qu’est-ce ${que(A.n)} ${verb} ${first ? 'en premier' : 'en dernier'} ?`, pics: a.list, ans: a.ans, words: two, say: `${first ? 'En premier' : 'En dernier'}, ${il(A.g)} ${verb} ${np(first ? two[0] : two[1])}.`,
-        lit: { text: `${A.n} ${verb} ${np(two[0])}.`, q: `Qu’est-ce ${que(A.n)} ${verb} ?`, pics: [two[0], two[1]] } };
+      const s1 = `D’abord, ${A.n} ${verb} ${np(three[0])}.`, s2 = `Ensuite, ${il(A.g)} ${verb} ${np(three[1])}.`;
+      const text = `${s1} ${s2} Enfin, ${il(A.g)} ${verb} ${np(three[2])}.`, when = ['en premier', 'en deuxième', 'en dernier'][k];
+      const a = shuffleAns(rng, [three[k]].concat(three.filter((_, i) => i !== k)));
+      return { text, q: `Qu’est-ce ${que(A.n)} ${verb} ${when} ?`, pics: a.list, ans: a.ans, words: three, say: `${Cap(when)}, ${il(A.g)} ${verb} ${np(three[k])}.`,
+        lit: { text: `${s1} ${s2}`, q: `Qu’est-ce ${que(A.n)} ${verb} en premier ?`, pics: [three[0], three[1]] } };
     },
     // not this one: that one
     neg(theme, rng, o) {
@@ -296,18 +315,84 @@
         lit: { text: `${[A, B][k].n} ${verb} ${un({ t: two[k] })}.`, q: `Qu’est-ce ${que([A, B][k].n)} ${verb} ?`, pics: [two[k], two[1 - k]] } };
     }
   };
-  function linkQ(theme, rng, o) {
-    const kinds = Object.keys(LINKS), k = o.link && LINKS[o.link] ? o.link : rng.pick(kinds.filter(x => x !== o.notLink));
+  // ---------- Grade 3: every choice is made of words of the passage, so only reading the whole thing works ----------
+  const NUMF = (n, g) => n === 1 ? (g === 'f' ? 'une' : 'un') : ['', '', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept'][n];
+  const de = (w) => /^[aeiouyhàâéèêëîïôöûüœ]/i.test(w) ? 'd’' + w : 'de ' + w;
+  Object.assign(LINKS, {
+    // three people, three things: which sentence is true? (the wrong ones swap the details between them)
+    truth(theme, rng, o) {
+      const T = RD.THEMES[theme] || RD.THEMES.vet, P = pool(theme, o.tier, 'carry'), cn = T.col ? P.filter(RD.colourable) : [];
+      const people = rng.sample(WHO, 3), verb = theme === 'vet' || theme === 'meteo' ? 'porte' : 'a';
+      let specs;
+      if (cn.length >= 3) { const ts = rng.sample(cn, 3), used = []; specs = ts.map(t => { const c = rng.pick(colsFor(theme, t).filter(x => used.indexOf(x) < 0)); used.push(c); return { t, c }; }); }
+      else { const ts = rng.sample(P.filter(x => !plural(x)), 3), ns = rng.shuffle([2, 3, 4]); specs = ts.map((t, i) => ({ t, n: ns[i] })); }
+      const np = (sp) => sp.n ? FR.np(sp, { det: 'num' }) : un(sp);
+      const sent = (w, sp) => `${w.n} ${verb} ${np(sp)}.`;
+      const k = rng.int(0, 2), j = (k + 1 + rng.int(0, 1)) % 3, A = people[k], mine = specs[k], other = specs[j];
+      const mixed = other.c ? (colsFor(theme, mine.t).indexOf(other.c) >= 0 ? sent(A, { t: mine.t, c: other.c }) : sent(people[j], mine)) : sent(A, { t: mine.t, n: other.n });
+      const a = shuffleAns(rng, [sent(A, mine), sent(A, other), mixed]);
+      return { text: people.map((w, i) => sent(w, specs[i])).join(' '), q: 'Quelle phrase est vraie ?', opts: a.list, ans: a.ans, words: specs.map(x => x.t), say: sent(A, mine),
+        lit: { text: sent(A, mine), q: `Qu’est-ce ${que(A.n)} ${verb} ?`, pics: [mine, other] } };
+    },
+    // a quantity that changes: « en donne une », « lui donne deux »
+    count(theme, rng, o) {
+      const P = pool(theme, o.tier, 'carry').filter(x => !plural(x)), t = rng.pick(P.length ? P : ['livre', 'balle']), N = noun(t);
+      const [A, B] = rng.sample(WHO, 2), give = rng() < 0.5;
+      let n, k, res;
+      if (give) { n = rng.int(3, 5); k = rng.int(1, 2); if (n - k === k) k = 1; res = n - k; }
+      else { k = rng.int(1, 2); n = rng.int(2, 4); if (n === k) n++; res = n + k; }
+      const s1 = `${A.n} a ${NUMF(n, N.g)} ${N.pl}.`;
+      const s2 = give ? `${Cap(il(A.g))} en donne ${NUMF(k, N.g)} à ${B.n}.` : `${B.n} lui donne ${NUMF(k, N.g)} ${k === 1 ? N.sg : N.pl}.`;
+      const a = shuffleAns(rng, [NUMF(res, N.g), NUMF(n, N.g), NUMF(k, N.g)]);
+      return { text: `${s1} ${s2}`, q: `Combien ${de(N.pl)} ${A.n} a-t-${il(A.g)} maintenant ?`, opts: a.list, ans: a.ans, words: [t], say: `${A.n} a ${NUMF(res, N.g)} ${res === 1 ? N.sg : N.pl}.`,
+        lit: { text: s1, q: `Combien ${de(N.pl)} ${A.n} a-t-${il(A.g)} ?`, opts: [NUMF(n, N.g), NUMF(res, N.g)] } };
+    },
+    // « il » or « elle »: two people named together, then only pronouns
+    pron2(theme, rng, o) {
+      const T = RD.THEMES[theme] || RD.THEMES.vet, A = rng.pick(WHO.filter(w => w.g === 'f')), B = rng.pick(WHO.filter(w => w.g === 'm'));
+      const C = rng.pick(WHO.filter(w => w !== A && w !== B)), named = rng() < 0.5 ? [A, B] : [B, A], acts = rng() < 0.5 ? [A, B] : [B, A];
+      const two = rng.sample(pool(theme, o.tier, 'carry'), 2), verb = T.animal ? 'caresse' : 'prend', k = rng.int(0, 1), who = acts[k];
+      const where2 = T.animal ? 'sont au parc' : theme === 'parc' ? 'jouent au parc' : 'rangent la cabane';
+      const text = `${named[0].n} et ${named[1].n} ${where2}. ${Cap(il(acts[0].g))} ${verb} ${le({ t: two[0] })}. ${Cap(il(acts[1].g))} ${verb} ${le({ t: two[1] })}.`;
+      const a = shuffleAns(rng, [{ who: who.id }, { who: acts[1 - k].id }, { who: C.id }]);
+      return { text, q: `Qui ${verb} ${le({ t: two[k] })} ?`, pics: a.list, ans: a.ans, words: two, say: `C’est ${who.n} : « ${il(who.g)} », c’est ${who.n}.`,
+        lit: { text: `${who.n} ${verb} ${le({ t: two[k] })}.`, q: `Qu’est-ce ${que(who.n)} ${verb} ?`, pics: [two[k], two[1 - k]] } };
+    },
+    // an object passed through three people
+    give3(theme, rng, o) {
+      const [A, B, C] = rng.sample(WHO, 3), t = rng.pick(things(pool(theme, o.tier, 'carry'))), box = rng.pick(['panier', 'boite']), end = rng() < 0.6;
+      const text = `${A.n} met ${son({ t })} dans ${le({ t: box })}. Puis ${il(A.g)} donne ${le({ t: box })} à ${B.n}. Enfin, ${B.n} ${pro(box)} donne à ${C.n}.`;
+      const a = shuffleAns(rng, end ? [{ who: C.id }, { who: B.id }, { who: A.id }] : [{ who: B.id }, { who: A.id }, { who: C.id }]);
+      return { text, q: end ? `Qui a ${le({ t: box })} à la fin ?` : `Qui donne ${le({ t: box })} à ${C.n} ?`, pics: a.list, ans: a.ans, words: [t, box], say: end ? `${C.n} a ${le({ t: box })}.` : `C’est ${B.n}.`,
+        lit: { text: `${B.n} donne ${le({ t: box })} à ${C.n}.`, q: `Qui a ${le({ t: box })} ?`, pics: [{ who: C.id }, { who: B.id }] } };
+    }
+  });
+  function linkQ(theme, rng, o, allowed) {
+    const kinds = allowed || ['give', 'pron'], k = o.link && kinds.indexOf(o.link) >= 0 ? o.link : rng.pick(kinds.filter(x => x !== o.notLink).length ? kinds.filter(x => x !== o.notLink) : kinds);
     const d = LINKS[k](theme, rng, o);
     return mk(3, 'text', Object.assign(d, { link: k }));
+  }
+  // ---------- Grade 1 ★: two details in one phrase (a colour or a number, and a place); each wrong picture gets one wrong ----------
+  function detail2Q(theme, rng, o) {
+    const T = RD.THEMES[theme] || RD.THEMES.vet, room = o.room || T.room, R = ROOMS[room], C = pool(theme, o.tier, 'carry'), cn = T.col ? C.filter(RD.colourable) : [];
+    const spot = rng.pick(R.spots), near = R.spots.filter(s2 => s2[1] === spot[1] && s2[0] !== spot[0]);
+    const spot2 = near.length ? rng.pick(near) : rng.pick(R.spots.filter(s2 => s2[0] !== spot[0] || s2[1] !== spot[1]));
+    let t, a1, a2;
+    if (cn.length) { t = o.word && cn.indexOf(o.word) >= 0 ? o.word : rng.pick(cn); const cs = rng.sample(colsFor(theme, t), 2); a1 = { t, c: cs[0] }; a2 = { t, c: cs[1] }; }
+    else { const P = C.filter(x => !plural(x)); t = o.word && P.indexOf(o.word) >= 0 ? o.word : rng.pick(P); const n = rng.int(2, 3); a1 = { t, n }; a2 = { t, n: n === 2 ? 3 : 2 }; }
+    const sc = (spec, sp) => ({ scene: { bg: R.bg, landmarks: R.lands.filter(l => l.id === spot[1] || l.id === spot2[1]).map(l => Object.assign({}, l)), objects: [{ id: 'o', spec: spec, pos: sp[0], land: sp[1] }] } });
+    const a = shuffleAns(rng, [sc(a1, spot), sc(a2, spot), sc(a1, spot2)]);
+    const note = (a1.n ? FR.np(a1, { det: 'num' }) : le(a1)) + ' ' + where(room, spot);
+    return mk(0, 'pics', { q: 'Quelle image va avec les mots ?', note: note, pics: a.list, ans: a.ans, words: [t], text: note, part: { spot: spot, spec: a1 } });
   }
 
   // ---------- ★★★★★ inference + evidence (hand-written, content/reading-bank.js) ----------
   function inferQ(theme, rng, o) {
-    const B = (ARA.readingBank || {})[theme] || (ARA.readingBank || {}).vet || [];
+    const g = o.g || 0, all = (ARA.readingBank || {})[theme] || (ARA.readingBank || {}).vet || [];
+    const B = all.filter(x => (x.g || 0) === g);                        // each passage belongs to ONE grade
     const fresh = B.filter(x => (o.seen || []).indexOf(x.id) < 0);
     const it = (o.pin && B.find(x => x.id === o.pin)) || rng.pick(fresh.length ? fresh : B);
-    if (!it) return linkQ(theme, rng, o);
+    if (!it) return linkQ(theme, rng, o, ['who']);
     const a = shuffleAns(rng, it.pics || it.o);
     const ch = mk(4, 'text', { bank: it.id, text: it.t, q: it.q, ans: a.ans, words: it.words || [], say: it.say || '', why: it.why || '', lit: it.lit ? { text: it.t, q: it.lit.q, opts: it.lit.o, pics: it.lit.pics } : null });
     if (it.pics) ch.pics = a.list; else ch.opts = a.list;
@@ -317,51 +402,87 @@
     return ch;
   }
 
-  const MAKE = [wordQ, detailQ, (theme, rng, o) => (o.fix || (!o.noFix && !o.word && !o.spot && !o.change && !o.colour && rng() < 0.2)) ? fixQ(theme, rng, o) : actQ(theme, rng, o), linkQ, inferQ];
-  /* One fresh challenge at a rung. o: { tier, avoid, seen, pin, word, spot, colour, change … } */
-  RD.make = function (rung, theme, rng, o) { rung = U.clamp(rung, 0, 4); return MAKE[rung](theme, rng, o || {}); };
+  // ---------- every form, and the ladder of each grade ----------
+  const detailMode = (theme, rng, o) => { const T = RD.THEMES[theme] || RD.THEMES.vet, m = []; if (T.col && pool(theme, o.tier).some(RD.colourable)) m.push('col'); if (T.num) m.push('num'); return o.mode && o.mode !== 'pos' ? o.mode : m.length ? rng.pick(m) : 'pos'; };
+  const FORMS = {
+    word: (th, rng, o) => wordQ(th, rng, o),
+    detail: (th, rng, o) => detailQ(th, rng, Object.assign({}, o, { mode: detailMode(th, rng, o) })),
+    place: (th, rng, o) => detailQ(th, rng, Object.assign({}, o, { mode: 'pos' })),
+    act: (th, rng, o) => actQ(th, rng, Object.assign({}, o, { colour: false, change: false })),
+    riddle: (th, rng, o) => inferQ(th, rng, Object.assign({}, o, { g: 0 })),
+    detail2: detail2Q,
+    actcol: (th, rng, o) => { const T = RD.THEMES[th] || RD.THEMES.vet, C = pool(th, o.tier, 'carry').filter(RD.colourable); return T.col && C.length ? actQ(th, rng, Object.assign({}, o, { colour: true, change: false, word: o.word && C.indexOf(o.word) >= 0 ? o.word : rng.pick(C) })) : actQ(th, rng, Object.assign({}, o, { count: true, change: false, word: o.word || rng.pick(pool(th, o.tier, 'carry').filter(x => !plural(x))) })); },
+    change: (th, rng, o) => actQ(th, rng, Object.assign({}, o, { colour: false, change: true })),
+    who: (th, rng, o) => linkQ(th, rng, o, ['who']),
+    infer: (th, rng, o) => inferQ(th, rng, o),
+    fix: fixQ,
+    neg: (th, rng, o) => linkQ(th, rng, o, ['neg']),
+    order3: (th, rng, o) => linkQ(th, rng, o, ['order3']),
+    link2: (th, rng, o) => linkQ(th, rng, o, ['give', 'pron']),
+    truth: (th, rng, o) => linkQ(th, rng, o, ['truth']),
+    count: (th, rng, o) => linkQ(th, rng, o, ['count']),
+    pron2: (th, rng, o) => linkQ(th, rng, o, ['pron2']),
+    give3: (th, rng, o) => linkQ(th, rng, o, ['give3'])
+  };
+  const HOME = {};      // the grade and rung where each form lives (infer: one per grade, from its own passages)
+  RD.LADDERS.forEach((L, g) => L.forEach(([f], r) => { if (!HOME[f]) HOME[f] = { g, r }; }));
+  /* One question of a named form. o.g = the grade of the child (the ★★★★★ passages are per grade). */
+  RD.form = function (name, theme, rng, o) {
+    o = o || {};
+    const home = HOME[name] || { g: 0, r: 0 }, g = name === 'infer' ? U.clamp(o.g || 1, 1, 3) : home.g;
+    const ch = FORMS[name](theme, rng, Object.assign({}, o, { g: g }));
+    ch.form = name; ch.g = g; ch.rung = home.r;
+    return ch;
+  };
+  /* One fresh challenge at a rung of the child's own grade. o: { g, tier, avoid, seen, pin, word, spot … } */
+  RD.make = function (rung, theme, rng, o) {
+    o = o || {}; rung = U.clamp(rung, 0, 4);
+    const g = U.clamp(o.g || 0, 0, 3), ch = RD.form(RD.formAt(g, rung), theme, rng, Object.assign({}, o, { g: g }));
+    ch.rung = rung; ch.g = g;
+    return ch;
+  };
 
-  /* After a miss: the same reading with ONE demand taken away (it never moves the ladder). */
+  /* After a miss: the same reading with ONE demand taken away (it never moves the ladder). When that easier question is a
+     form of an earlier grade, it is a CALLBACK (marked so for the tutor). */
   RD.bridge = function (ch, theme, rng, tier) {
-    let b = null; const o = { tier: tier };
+    let b = null; const o = { tier: tier }, g = ch.g || 0;
     const w = (ch.words || [])[0];
-    if (ch.kind === 'act') b = detailQ(theme, rng, Object.assign(o, { mode: 'pos', room: ch.room, spot: ch.part && ch.part.spot, word: w }));          // just the place phrase, two places
-    else if (ch.rung >= 3 && ch.lit) { const L2 = ch.lit, list = L2.pics || L2.opts, a = shuffleAns(rng, list); b = mk(2, 'text', { text: L2.text, q: L2.q, ans: a.ans, words: ch.words || [] }); if (L2.pics) b.pics = a.list; else b.opts = a.list; }   // one sentence, a direct question
-    else if (ch.rung === 1 && w) b = wordQ(theme, rng, Object.assign(o, { word: w }));                                                               // just the word
-    else if (ch.rung >= 1) b = RD.make(ch.rung - 1, theme, rng, o);
+    if (ch.lit) { const L2 = ch.lit, list = L2.pics || L2.opts, a = shuffleAns(rng, list); b = mk(Math.max(0, ch.rung - 1), 'text', { text: L2.text, q: L2.q, ans: a.ans, words: ch.words || [] }); if (L2.pics) b.pics = a.list; else b.opts = a.list; b.form = 'lit'; b.g = g; }   // the same passage, one direct question
+    else if (ch.kind === 'act') b = RD.form('place', theme, rng, Object.assign(o, { room: ch.room, spot: ch.part && ch.part.spot, word: w }));     // just the place phrase, two places
+    else if (ch.form === 'fix') b = RD.form('place', theme, rng, Object.assign(o, { room: ch.room, spot: ch.part.spot, word: w }));              // where it really is
+    else if (ch.form === 'detail2') b = RD.form('detail', theme, rng, Object.assign(o, ch.part.spec.c ? { mode: 'col', word: w, c: ch.part.spec.c } : { mode: 'num', word: w }));   // one detail, not two
+    else if ((ch.form === 'detail' || ch.form === 'place') && w) b = RD.form('word', theme, rng, Object.assign(o, { word: w }));                // just the word
     if (!b) return null;
-    b.bridge = true; b.of = ch.rung; b.ofKind = ch.kind;
+    b.bridge = true; b.of = ch.rung; b.ofKind = ch.kind; b.ofForm = ch.form; b.rung = Math.max(0, ch.rung - 1);
+    if ((b.g || 0) < g) b.callback = true;
     return b;
   };
-  /* The quick familiar question that opens a lesson: a word the child has already read alone, one rung of effort. */
+  /* The quick familiar question that opens a lesson: a word the child has already read alone, one rung of effort.
+     It is a CALLBACK (a Kindergarten form with a known word, for every grade) and never moves the ladder. */
   RD.review = function (s, theme, rng, tier) {
     const R = RD.ensure(s), P = (RD.THEMES[theme] || RD.THEMES.vet).nouns, known = R.known.filter(w => noun(w));
     const w = known.length ? rng.pick(known.slice(-12)) : P[0];
     const inTheme = P.indexOf(w) >= 0 ? theme : Object.keys(RD.THEMES).find(k => RD.THEMES[k].nouns.indexOf(w) >= 0) || theme;
-    const ch = (RD.rung(s) >= 2 && RD.colourable(w)) ? detailQ(inTheme, rng, { tier: tier, mode: 'col', word: w }) : wordQ(inTheme, rng, { tier: tier, word: w });
-    ch.review = true;
+    const ch = (RD.rung(s) >= 2 && RD.colourable(w)) ? RD.form('detail', inTheme, rng, { tier: tier, mode: 'col', word: w }) : RD.form('word', inTheme, rng, { tier: tier, word: w });
+    ch.review = true; ch.callback = RD.gradeOf(s) > 0;
     return ch;
   };
 
   /* The next challenge for a child, in a lesson. slot: 'warm' | 'exit'; k = how many were done in this step;
      last = the challenge just finished + how it went. Order: bridge after a miss → an owed fresh example → the rung. */
   RD.next = function (s, o) {
-    const rng = o.rng, theme = o.theme, tier = o.tier || 0, R = RD.ensure(s), rung = RD.rung(s);
+    const rng = o.rng, theme = o.theme, tier = o.tier || 0, R = RD.ensure(s), rung = RD.rung(s), g = o.g != null ? U.clamp(o.g, 0, 3) : RD.gradeOf(s);
     if (o.last && o.last.miss && !o.last.ch.bridge && !o.last.ch.review) { const b = RD.bridge(o.last.ch, theme, rng, tier); if (b) return b; }
     const seen = R.log.map(e => e.bank).filter(Boolean);
-    const base = { tier: tier, seen: seen, avoid: R.log.slice(-4).map(e => e.w).filter(Boolean) };
-    const pin = (o.pins || {})[rung];
+    const base = { g: g, tier: tier, seen: seen, avoid: R.log.slice(-4).map(e => e.w).filter(Boolean) };
+    const pin = (o.pins || {})[RD.formAt(g, rung)];      // a lesson's own example for the form at this rung of this grade
     if (pin && !o.usedPin) { const ch = RD.make(rung, theme, rng, Object.assign(base, pin)); ch.pinned = true; return ch; }
     const owed = RD.takeOwed(s, rung);
     if (owed) {   // the same skill, a fresh example, a familiar thing
       const ch = RD.make(rung, theme, rng, Object.assign(base, rung === 3 && o.last && o.last.ch.link ? { link: o.last.ch.link } : {}));
       ch.fresh = true; return ch;
     }
-    const S = RD.state(s);
-    // inside a rung the second question in a row asks a little more (a colour too, or a changed word) — one demand at a time
-    const extra = rung === 2 && S.streak >= 1 ? (rng() < 0.5 ? { colour: true } : { change: true }) : {};
-    if (o.slot === 'exit') extra.noFix = true;      // the exit check is an action: read the clue, put the thing in its place
-    return RD.make(rung, theme, rng, Object.assign(base, extra, o.last && o.last.ch.link ? { notLink: o.last.ch.link } : {}));
+    return RD.make(rung, theme, rng, Object.assign(base, o.last && o.last.ch.link ? { notLink: o.last.ch.link } : {}));
   };
 
   // ---------- questions made from a passage that is already on the screen (stories) ----------
@@ -498,8 +619,9 @@
   RD.PINS = {   // the lesson a tutor can open to try the whole flow: the examples of the brief, exactly
     // warm-up: the hat and its two word cards, then « le bonnet rouge ». Movement: « Regarde sous la chaise. » (then « sur »).
     // exit check: a new note, « Le bonnet va dans le panier. »: putting the hat in the basket completes the check.
-    u7l1: { warm: { review: { word: 'bonnet', other: 'manteau', flip: false }, 1: { mode: 'col', word: 'bonnet', c: 'rouge' } },
-      exit: { 1: { mode: 'pos', word: 'bonnet', spot: ['dans', 'L2'] }, 4: { pin: 'v1' },
+    // pins are keyed by FORM: they apply when the child's own ladder reaches that form (a passage pin: only in its grade)
+    u7l1: { warm: { review: { word: 'bonnet', other: 'manteau', flip: false }, detail: { mode: 'col', word: 'bonnet', c: 'rouge' } },
+      exit: { place: { word: 'bonnet', spot: ['dans', 'L2'] }, infer: { pin: 'v1' },
         last: { word: 'bonnet', spot: ['dans', 'L2'], q: 'Où vas-tu mettre le bonnet ?', noteText: 'Le bonnet va dans le panier.' } },
       note: ['sous', 'la chaise'] }
   };

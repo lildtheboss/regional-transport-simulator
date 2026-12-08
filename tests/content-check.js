@@ -598,11 +598,18 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   });
   // unit 7 visits the places: its reading questions come from the place of each story
   [['u7l1', 'vet'], ['u7l2', 'ani'], ['u7l3', 'nour'], ['u7l4', 'ani'], ['u7l6', 'fete']].forEach(([id, th]) => ok(RD.themeOf(CUR.byId[id]) === th, id + ': reading questions about its own place (' + th + '), got ' + RD.themeOf(CUR.byId[id])));
-  ok(RD.startRung(0) === 0 && RD.startRung(3) >= 2 && RD.RUNGS.length === 5, 'five rungs; a new child starts from their reading level');
-  // the generators: every theme × rung gives a well-formed question, and a miss always has an easier bridge
+  // each grade has its own five rungs; no grade reuses a form of an earlier grade (the ★★★★★ passages are per grade)
+  ok(RD.LADDERS.length === 4 && RD.LADDERS.every(L => L.length === 5) && RD.startRung(3) === 0, 'four grades, five rungs each; every child starts at the ★ of their own grade');
+  const formsSeen = {}; RD.LADDERS.forEach((L, g) => L.forEach(([f]) => { if (f !== 'infer') { ok(!formsSeen[f], 'grade ' + g + ': the form « ' + f + ' » is not reused from an earlier grade'); formsSeen[f] = 1; } }));
+  ok(Object.keys(formsSeen).length === 17, Object.keys(formsSeen).length + ' different question forms across the four ladders, plus one ★★★★★ passage set per grade');
+  Object.keys(RD.THEMES).forEach(th => [0, 1, 2, 3].forEach(g => ok((ARA.readingBank[th] || []).filter(x => x.g === g).length >= 2, th + ': at least two ★★★★★ passages of their own for grade ' + g)));
+  Object.keys(ARA.readingBank).filter(th => Array.isArray(ARA.readingBank[th])).forEach(th => ARA.readingBank[th].forEach(it => ok([0, 1, 2, 3].indexOf(it.g) >= 0 && it.lit, it.id + ': belongs to one grade, and has a direct question for after a miss')));
+  // the generators: every grade × theme × rung gives a well-formed question of that grade, and a miss always has an easier bridge
   const rng = U.rng(2026); let made = 0, tied = 0;
-  Object.keys(RD.THEMES).forEach(th => { for (let r = 0; r < 5; r++) for (let k = 0; k < 40; k++) {
-    const c = RD.make(r, th, rng, { tier: k % 3, colour: k % 4 === 1, change: k % 4 === 2 }); made++;
+  [0, 1, 2, 3].forEach(g => Object.keys(RD.THEMES).forEach(th => { for (let r = 0; r < 5; r++) for (let k = 0; k < 12; k++) {
+    const c = RD.make(r, th, rng, { g: g, tier: k % 3 }); made++;
+    if (c.g !== g || c.form !== RD.formAt(g, r)) ok(false, 'grade ' + g + ' ★' + (r + 1) + ' made a « ' + c.form + ' » question of grade ' + c.g);
+    if (c.bank && (ARA.readingBank[th] || []).find(x => x.id === c.bank).g !== g) ok(false, 'grade ' + g + ' met the passage ' + c.bank + ' of another grade');
     const n = (c.opts || c.pics || c.tray || []).length;
     const fine = c.q && c.rung === r && (c.kind === 'act' ? (n === 2 && c.obj >= 0 && c.goal >= 0 && c.note) : (n >= 2 && n <= 4 && c.ans >= 0 && c.ans < n)) && !/undefined|NaN|\[object/.test(JSON.stringify(c));
     if (!fine) ok(false, 'reading question ' + th + ' ★' + (r + 1) + ': ' + JSON.stringify(c).slice(0, 160));
@@ -612,12 +619,21 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
     if (c.kind === 'words' && typeof c.pic === 'string') { tied++; if (c.opts[c.ans] !== nm(c.pic)) ok(false, th + ' ★' + (r + 1) + ': the picture is « ' + c.pic + ' » but the right word is « ' + c.opts[c.ans] + ' »'); }
     if (c.kind === 'pics' && c.part && c.part.c != null) { tied++; if (c.pics[c.ans].c !== c.part.c) ok(false, th + ': the colour asked (' + c.part.c + ') is not the right picture'); }
     if (c.kind === 'pics' && c.part && c.part.spot) { tied++; const o = c.pics[c.ans].scene.objects[0]; if (o.pos !== c.part.spot[0] || o.land !== c.part.spot[1]) ok(false, th + ': the place asked is not the right picture'); }
-    if (c.kind === 'pics' && r === 0 && typeof c.pics[c.ans] === 'string') { tied++; if (c.pics[c.ans] !== c.words[0]) ok(false, th + ': the word asked is not the right picture'); }
+    if (c.kind === 'pics' && c.part && c.part.spec) { tied++; const sp = c.pics[c.ans].scene.objects[0].spec; if (sp.c !== c.part.spec.c || sp.n !== c.part.spec.n) ok(false, th + ': the colour or number asked is not the right picture'); }
+    if (c.kind === 'pics' && c.form === 'word' && typeof c.pics[c.ans] === 'string') { tied++; if (c.pics[c.ans] !== c.words[0]) ok(false, th + ': the word asked is not the right picture'); }
     if (/^Où (va|est) les |^Où (vont|sont) (le|la) /.test(c.q)) ok(false, 'agreement in « ' + c.q + ' »');
-    if (r > 0) { const b = RD.bridge(c, th, rng, 0); if (!(b && b.bridge && b.rung < r)) ok(false, 'no easier bridge for ' + th + ' ★' + (r + 1) + ' ' + c.kind); }
-  } });
-  ok(made === 1200, made + ' generated reading questions are well-formed, each with an easier bridge');
+    if (r > 0) { const b = RD.bridge(c, th, rng, 0); if (!(b && b.bridge && b.rung < r)) ok(false, 'no easier bridge for grade ' + g + ' ' + th + ' ★' + (r + 1) + ' ' + c.form); else if ((b.g || 0) < g && !b.callback) ok(false, 'an earlier-grade bridge is not marked as a callback: ' + b.form); }
+    // Grade 2–3 connecting questions: every choice is made of words of the passage (a word-spotter is led to a wrong one)
+    const stem = (w) => w.replace(/ches?$/, 'c').replace(/[es]+$/, ''), inT = (o) => { const T = c.text.toLowerCase().split(/[\s.,]+/).map(stem); return o.toLowerCase().replace(/\.$/, '').split(' ').every(w => T.indexOf(stem(w)) >= 0); };
+    if (c.form === 'truth' && !c.opts.every(inT)) ok(false, 'grade 3 ★1: a choice is not made of the passage words: ' + c.opts.join(' / ') + ' — ' + c.text);
+    if (c.form === 'count' && c.opts.filter((o, i) => i !== c.ans && inT(o)).length !== 2) ok(false, 'grade 3 ★2: both numbers of the passage are wrong choices: ' + c.opts.join(' / ') + ' — ' + c.text);
+  } }));
+  ok(made === 1440, made + ' generated reading questions (4 grades) are well-formed, each with an easier bridge');
   ok(tied > 300, tied + ' picture questions: the right choice always matches the words or the picture asked about');
+  // a lesson's pinned example follows the form, and a passage pin only reaches its own grade (v1 is Grade 2)
+  const pinKid = (g) => { const k = { settings: { read: g } }; RD.ensure(k); k.reading.rung = 4; return RD.next(k, { rng: U.rng(5), theme: 'vet', g: g, pins: RD.PINS.u7l1.exit }); };
+  ok(pinKid(2).bank === 'v1' && pinKid(2).pinned, 'u7l1: a Grade 2 child at ★★★★★ meets the lesson’s own passage (Mamie Jo’s coat)');
+  ok(pinKid(3).bank !== 'v1' && ARA.readingBank.vet.find(x => x.id === pinKid(3).bank).g === 3 && pinKid(1).bank !== 'v1', 'u7l1: Grade 1 and Grade 3 children meet a passage of their own grade instead');
   // the ladder rules
   const kid = { settings: { read: 0 } }; RD.ensure(kid);
   const rec = (rung, ok2, o) => RD.record(kid, Object.assign({}, o || {}, { ch: Object.assign({ id: 'x' + Math.random(), rung: rung, kind: 'words', q: 'q' }, (o || {}).ch || {}), ok: ok2, tries: ok2 ? 0 : 1 }));
@@ -676,7 +692,7 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   ok(mean('Mets le bonnet dans le panier.', 'Mets') === 'put' && mean('Mamie Jo cherche son manteau.', 'Jo') === 'Grandma Jo (a name)', 'put / Grandma Jo (a name)');
   // every word a child can tap has a card: the woven questions, the bank, the captions, the chapters, the vowel screen
   const texts = [];
-  Object.keys(RD.THEMES).forEach(th => { for (let r = 0; r < 5; r++) for (let k = 0; k < 30; k++) { const c = RD.make(r, th, rng, { tier: 2 }); texts.push(c.q, c.note, c.text, c.frame, c.evq, c.change && c.change.note); (c.opts || []).concat(c.evp || []).forEach(o => texts.push(o)); } });
+  Object.keys(RD.THEMES).forEach(th => { for (let r = 0; r < 5; r++) for (let k = 0; k < 32; k++) { const c = RD.make(r, th, rng, { tier: 2, g: k % 4 }); texts.push(c.q, c.note, c.text, c.frame, c.evq, c.change && c.change.note); (c.opts || []).concat(c.evp || []).forEach(o => texts.push(o)); } });
   for (let r = 0; r < 5; r++) { const n = RD.moveNote(r, rng); texts.push(n.q, n.a, n.b); }
   V.list.forEach(p => { texts.push(p.phrase, p.findQ); p.yes.concat(p.no).forEach(w => texts.push(w)); });
   // the math problems: every text a child can tap (story line, question, tiles, hints, consequence, explanation)
@@ -734,7 +750,7 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   };
   const scanCh = (ch) => { if (!ch) return; ['q', 'note', 'text', 'say', 'evq', 'frame'].forEach(k => scan(ch[k])); (ch.opts || []).forEach(scan); if (ch.lit) { scan(ch.lit.text); scan(ch.lit.q); } if (ch.change) scan(ch.change.note); };
   let ng = 0;
-  Object.keys(RDg.THEMES).forEach(th => { for (let i = 0; i < 300; i++) for (let r = 0; r <= 4; r++) { const ch = RDg.make(r, th, U.rng(i * 7 + r + 1), [{}, { colour: true }, { change: true }, { fix: true }][i % 4]); scanCh(ch); scanCh(RDg.bridge(ch, th, U.rng(i + 3), 0)); ng++;
+  Object.keys(RDg.THEMES).forEach(th => { for (let i = 0; i < 300; i++) for (let r = 0; r <= 4; r++) { const ch = RDg.make(r, th, U.rng(i * 7 + r + 1), { g: i % 4 }); scanCh(ch); scanCh(RDg.bridge(ch, th, U.rng(i + 3), 0)); ng++;
     if (r === 0 && /^(botte|gant|lunette|chaussette|chaussure|sandale)$/.test(ch.text)) flag('a pair named in the singular', ch.text); } });
   CUR.lessons.forEach(l => (l.steps || []).forEach(s => { if (s.type === 'story' && s.cap) Object.keys(s.cap).forEach(g => (s.cap[g] || []).forEach((t, vi) => { for (let k = 0; k < 4; k++) (RDg.storyQs(t, 2, U.rng(k + vi * 9 + 1), null) || []).forEach(scanCh); })); }));
   ok(RDg.storyQs('Le bateau est dans le noir. La voile reste noire.', 2, U.rng(5), null).every(q => !/dans le (?!noir)/.test(q.frame || '')), 'vrai ou faux never swaps « noir » in « dans le noir » (a noun, not a colour)');

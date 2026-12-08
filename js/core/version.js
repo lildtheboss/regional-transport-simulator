@@ -4,9 +4,12 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.8.6';
+  ARA.VERSION = '2.9.0';
   ARA.RELEASED = '2026-12-05';
   ARA.CHANGELOG = [
+    { v: '2.9.0', date: '2026-12-08',
+      fr: ['Chaque année a ses propres étoiles de lecture.'],
+      en: ['Each grade now has its own reading ladder, ★ to ★★★★★, and never reuses a question form of an earlier grade. K: one word · one detail · where it is · read a sentence and act · a riddle. Grade 1: two details in one phrase · a sentence with a detail, act · one word changed, act again · two people: who? · infer from two sentences. Grade 2: find the wrong word · read past « ne… pas » · three events in order · who has it at the end / what « le, la » stands for · infer from a short passage. Grade 3 (new): the one true sentence among sentences that mix up the details · a quantity that changes (« en donne une ») · « il » or « elle » between two people · an object passed through three people · infer a motive or cause and prove it. The ★★★★★ passages are now split by grade, with 20 new ones so every place has at least two per grade. The Reading level in Levels picks the ladder. Earlier-grade questions come back only as callbacks (the familiar review that opens a lesson, and the easier question after a miss), marked as such for the tutor. Every child starts at the ★ of their own grade. Also: one Grade 3 story answer no longer reads « Je lis… ».'] },
     { v: '2.8.6', date: '2026-12-08',
       fr: ['Lire, pas seulement repérer un mot.'],
       en: ['Reading questions can no longer be answered by spotting a word from the passage. Four of the hand-written ★★★★★ questions had only the right answer sharing a word with the text (the coat on the bed, the paw prints, Moustache and the bird, the party, the chocolate cake); each passage or set of choices now also names a wrong answer (the blue coat in the wardrobe, the cat asleep on the chair, Moustache on the bench, « le retour de Mamie Jo », Sami and Inès playing outside), so a child who matches words is led to it and has to read for meaning. A new check keeps every inference question that way.'] },
