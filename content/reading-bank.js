@@ -14,9 +14,9 @@
   const ARA = root.ARA = root.ARA || {};
   ARA.readingBank = {
     vet: [
-      { id: 'v1', t: 'Mamie Jo cherche son manteau rouge. Sur le lit, une manche rouge dépasse de la couverture.', q: 'Où Mamie Jo devrait-elle chercher son manteau ?', o: ['sur le lit', 'dans l’armoire', 'sous la chaise'],
-        evp: [['Sur le lit', 1], ['une manche rouge', 1], ['Mamie Jo cherche', 0]], lit: { q: 'De quelle couleur est le manteau ?', o: ['rouge', 'bleu', 'vert'] },
-        say: 'Sur le lit : on voit une manche rouge.', why: 'Pourquoi est-ce que c’est peut-être son manteau ?', words: ['manteau'] },
+      { id: 'v1', t: 'Mamie Jo cherche son manteau rouge. Dans l’armoire, il y a seulement un manteau bleu. Sur le lit, une manche rouge dépasse de la couverture.', q: 'Où Mamie Jo devrait-elle chercher son manteau ?', o: ['sur le lit', 'dans l’armoire', 'sous la chaise'],
+        evp: [['Sur le lit', 1], ['une manche rouge', 1], ['Mamie Jo cherche', 0]], lit: { q: 'Qu’est-ce qu’il y a dans l’armoire ?', o: ['un manteau bleu', 'un manteau rouge', 'une couverture'] },
+        say: 'Sur le lit : on voit une manche rouge, et le manteau de l’armoire est bleu.', why: 'Pourquoi est-ce que c’est peut-être son manteau ?', words: ['manteau'] },
       { id: 'v2', t: 'Sami a très froid aux mains. Sur la table, il y a un bonnet, une écharpe et des gants.', q: 'Qu’est-ce que Sami va prendre ?', pics: ['gants:noir', 'bonnet:bleu', 'echarpe:vert'],
         evp: [['froid aux mains', 1], ['des gants', 1], ['Sur la table', 0]], lit: { q: 'Où sont les gants ?', o: ['sur la table', 'dans le panier', 'sous le lit'] },
         say: 'Les gants, parce qu’il a froid aux mains.', why: 'Et s’il avait froid à la tête ?', words: ['gants'] },
@@ -30,7 +30,7 @@
     ani: [
       { id: 'a1', t: 'Il fait beau ce matin. Le bol du chat est vide. Moustache miaule devant la porte de la cuisine.', q: 'Que veut Moustache ?', o: ['manger', 'dormir', 'jouer dehors'],
         ev: [1, 2], lit: { q: 'Où est Moustache ?', o: ['devant la porte de la cuisine', 'sur le lit', 'dans le jardin'] }, say: 'Il veut manger : son bol est vide.', why: 'Pourquoi miaule-t-il devant la cuisine ?', words: ['chat'] },
-      { id: 'a2', t: 'Il y a des traces de pattes sur le tapis. Elles vont jusqu’au panier du chien.', q: 'Qui a marché sur le tapis ?', pics: ['chien:marron', 'chat:noir', 'poisson:rouge'],
+      { id: 'a2', t: 'Il y a des traces de pattes sur le tapis. Le chat dort sur la chaise. Les traces vont jusqu’au panier du chien.', q: 'Qui a marché sur le tapis ?', pics: ['chien:marron', 'chat:noir', 'poisson:rouge'],
         evp: [['des traces de pattes', 1], ['jusqu’au panier du chien', 1], ['sur le tapis', 0]], lit: { q: 'Où vont les traces ?', o: ['jusqu’au panier du chien', 'jusqu’à la porte', 'jusqu’au jardin'] }, say: 'Le chien : les traces vont jusqu’à son panier.', why: 'Le chat a des pattes aussi. Quel indice change tout ?', words: ['chien'] },
       { id: 'a3', t: 'Qui suis-je ? J’ai de longues oreilles. J’adore les carottes.', q: 'Qui suis-je ?', pics: ['lapin:blanc', 'chat:noir', 'poule'],
         evp: [['de longues oreilles', 1], ['J’adore les carottes', 1], ['Qui suis-je', 0]], lit: { q: 'Qu’est-ce que cet animal adore ?', pics: ['carotte', 'fromage', 'poisson:rouge'] }, say: 'Un lapin : de longues oreilles et des carottes.', why: 'Quel indice t’aide le plus ?', words: ['lapin'] },
@@ -70,7 +70,7 @@
         ev: [1, 2], lit: { q: 'Qui cache le ballon ?', o: ['Léo', 'Sami', 'Inès'] }, say: 'Dans le buisson : c’est le seul endroit qui reste.', why: 'Comment as-tu éliminé les autres endroits ?', words: ['ballon'] },
       { id: 'p2', t: 'Le toboggan est tout mouillé. Inès veut garder sa robe sèche.', q: 'Est-ce qu’Inès va glisser sur le toboggan ?', o: ['Non, pas maintenant.', 'Oui, tout de suite.'],
         evp: [['tout mouillé', 1], ['garder sa robe sèche', 1], ['Le toboggan', 0]], lit: { q: 'Comment est le toboggan ?', o: ['mouillé', 'sec', 'cassé'] }, say: 'Non : le toboggan est mouillé et elle veut rester sèche.', why: 'Que peut-elle faire à la place ?', words: ['toboggan', 'robe'] },
-      { id: 'p3', t: 'C’est l’après-midi au parc. Moustache voit un oiseau dans l’arbre. Il ne bouge plus et regarde vers le haut.', q: 'Que veut faire Moustache ?', o: ['attraper l’oiseau', 'dormir sur le banc', 'boire à la fontaine'],
+      { id: 'p3', t: 'C’est l’après-midi au parc. Sur le banc, Moustache voit un oiseau dans l’arbre. Il ne bouge plus et regarde vers le haut.', q: 'Que veut faire Moustache ?', o: ['attraper l’oiseau', 'dormir sur le banc', 'boire à la fontaine'],
         ev: [1, 2], lit: { q: 'Où est l’oiseau ?', o: ['dans l’arbre', 'sur le banc', 'dans la fontaine'] }, say: 'Il veut attraper l’oiseau : il le regarde sans bouger.', why: 'Pourquoi est-ce qu’il ne bouge plus ?', words: ['oiseau'] },
       { id: 'p4', t: 'L’indice dit : cherche là où les oiseaux font leur nid. Dans le parc, il y a un banc, un arbre et une fontaine.', q: 'Où faut-il chercher ?', o: ['dans l’arbre', 'sous le banc', 'dans la fontaine'],
         evp: [['les oiseaux font leur nid', 1], ['un arbre', 1], ['un banc', 0]], lit: { q: 'Qu’est-ce qu’il y a dans le parc ?', o: ['un banc, un arbre et une fontaine', 'une école', 'une piscine'] }, say: 'Dans l’arbre : les oiseaux y font leur nid.', why: 'Où est-ce que les oiseaux font leur nid ?', words: ['arbre'] }
@@ -80,9 +80,9 @@
         evp: [['huit invités', 1], ['six assiettes', 1], ['Sur la table', 0]], lit: { q: 'Qui compte les assiettes ?', o: ['Léo', 'Sami', 'Mamie Jo'] }, say: 'Il en manque deux : huit moins six.', why: 'Pourquoi faut-il huit assiettes ?', words: ['assiette'] },
       { id: 'f2', t: 'Inès cache quelque chose derrière son dos. Elle dit à Sami de fermer les yeux et de tendre les mains.', q: 'Qu’est-ce qu’Inès a pour Sami ?', o: ['une surprise', 'rien du tout', 'une question'],
         evp: [['cache quelque chose', 1], ['fermer les yeux', 1], ['Elle dit à Sami', 0]], lit: { q: 'Où Inès cache-t-elle quelque chose ?', o: ['derrière son dos', 'sous la table', 'dans le panier'] }, say: 'Une surprise : elle la cache et il ferme les yeux.', why: 'Pourquoi Sami doit-il tendre les mains ?', words: ['cadeau'] },
-      { id: 'f3', t: 'La cabane est décorée. Toutes les bougies sont allumées. Tout le monde chante pour Mamie Jo.', q: 'Qu’est-ce qu’on fête ?', o: ['l’anniversaire de Mamie Jo', 'la rentrée des classes', 'la fin de l’hiver'],
+      { id: 'f3', t: 'La cabane est décorée. Toutes les bougies sont allumées. Tout le monde chante pour Mamie Jo.', q: 'Qu’est-ce qu’on fête ?', o: ['l’anniversaire de Mamie Jo', 'le retour de Mamie Jo', 'la nouvelle cabane'],
         ev: [1, 2], lit: { q: 'Comment sont les bougies ?', o: ['allumées', 'cassées', 'cachées'] }, say: 'Son anniversaire : il y a des bougies et on chante pour elle.', why: 'Quand est-ce qu’on allume des bougies ?', words: ['bougie'] },
-      { id: 'f4', t: 'Mamie Jo a fait un gâteau au chocolat. Il y a du chocolat autour de la bouche de Léo.', q: 'Qui a goûté le gâteau ?', pics: [{ who: 'leo' }, { who: 'sami' }, { who: 'ines' }],
+      { id: 'f4', t: 'Mamie Jo a fait un gâteau au chocolat. Sami et Inès jouent dehors. Il y a du chocolat autour de la bouche de Léo.', q: 'Qui a goûté le gâteau ?', pics: [{ who: 'leo' }, { who: 'sami' }, { who: 'ines' }],
         evp: [['du chocolat autour de la bouche de Léo', 1], ['un gâteau au chocolat', 1], ['Mamie Jo a fait', 0]], lit: { q: 'Qui a fait le gâteau ?', o: ['Mamie Jo', 'Léo', 'Sami'] }, say: 'Léo : il a du chocolat autour de la bouche.', why: 'Comment le sais-tu ?', words: ['gateau'] }
     ],
     /* La lune en papier, Grade 3 text of each chapter (by step id): a question that needs the MEANING of the chapter

@@ -161,7 +161,7 @@ const goStep = (p, id) => p.evaluate((id) => { const c = ARA.ui.context(); ARA.u
       ok(e2.rung === e1.rung && e2.streak === e1.streak && e2.misses === e1.misses, 'speaker: the easier question is practice: it does not move the ladder');
     } else {
       q = await answer(p); seen.push(q);
-      ok(/Mamie Jo cherche son manteau rouge\. Sur le lit, une manche rouge dépasse de la couverture\./.test(q.text) && /Où Mamie Jo devrait-elle chercher son manteau/.test(q.q) && q.evp && q.evp.indexOf('Sur le lit') >= 0 && q.evp.indexOf('une manche rouge') >= 0, 'decoder: ★★★★★ exit clue: the Mamie Jo passage, « ' + q.q + ' », then the words that helped');
+      ok(/Mamie Jo cherche son manteau rouge\. Dans l’armoire, il y a seulement un manteau bleu\. Sur le lit, une manche rouge dépasse de la couverture\./.test(q.text) && /Où Mamie Jo devrait-elle chercher son manteau/.test(q.q) && q.evp && q.evp.indexOf('Sur le lit') >= 0 && q.evp.indexOf('une manche rouge') >= 0, 'decoder: ★★★★★ exit clue: the Mamie Jo passage, « ' + q.q + ' », then the words that helped');
       const last = await cur(p);
       ok(last && !last.bridge && last.kind === 'act' && last.note === 'Le bonnet va dans le panier.' && /Où vas-tu mettre le bonnet/.test(last.q), 'decoder: after a right answer the next clue is NOT an easier one: « ' + (last && last.note) + ' »');
       seen.push(await answer(p));

@@ -4,9 +4,12 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.8.5';
+  ARA.VERSION = '2.8.6';
   ARA.RELEASED = '2026-12-05';
   ARA.CHANGELOG = [
+    { v: '2.8.6', date: '2026-12-08',
+      fr: ['Lire, pas seulement repérer un mot.'],
+      en: ['Reading questions can no longer be answered by spotting a word from the passage. Four of the hand-written ★★★★★ questions had only the right answer sharing a word with the text (the coat on the bed, the paw prints, Moustache and the bird, the party, the chocolate cake); each passage or set of choices now also names a wrong answer (the blue coat in the wardrobe, the cat asleep on the chair, Moustache on the bench, « le retour de Mamie Jo », Sami and Inès playing outside), so a child who matches words is led to it and has to read for meaning. A new check keeps every inference question that way.'] },
     { v: '2.8.5', date: '2026-12-07',
       fr: ['Chaque question va avec sa mission.'],
       en: ['A sweep of everything chosen at random, to check it always goes with what is asked. Fixed: « Où en étions-nous ? » with a mission still in progress showed that mission on the « La dernière fois » card but asked about the mission before it; the card now shows the mission the question is about, and the one in progress (with its pieces) comes next. Unit 7 reading questions now come from each story’s own place: « Tu peux m’aider ? » (the market) reads about food, not party things; « Qu’est-ce qui s’est passé ? » (the shelter) about animals, not the park; « Le reporter du quartier » (the party) about the party, not food. « Le spectacle du quartier » now has its own sound of the day (« ai », as in « chaise ») instead of one picked by a formula. Checked and fine: the generated questions (every picture question’s right choice matches what it asks), the review rounds, the race, the dressing-up and graph activities.'] },

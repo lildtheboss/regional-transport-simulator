@@ -641,7 +641,7 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
     if (it.evp) { ok(it.evp.some(e => e[1]) && it.evp.some(e => !e[1]), it.id + ': evidence has right and wrong phrases'); it.evp.forEach(e => ok(FRR.typo(it.t).toLowerCase().indexOf(FRR.typo(e[0]).toLowerCase()) >= 0, it.id + ': « ' + e[0] + ' » is written in the passage')); }
     else ok(it.ev && it.ev.every(k => k >= 0 && k < sents.length), it.id + ': evidence sentences exist');
   }));
-  ok(nb >= 25 && ARA.readingBank.vet[0].t === 'Mamie Jo cherche son manteau rouge. Sur le lit, une manche rouge dépasse de la couverture.', nb + ' inference passages; the Mamie Jo passage is the first');
+  ok(nb >= 25 && ARA.readingBank.vet[0].t === 'Mamie Jo cherche son manteau rouge. Dans l’armoire, il y a seulement un manteau bleu. Sur le lit, une manche rouge dépasse de la couverture.', nb + ' inference passages; the Mamie Jo passage is the first');
   // a question for every text a child meets in a story or chapter, at every rung, about that exact text
   let nq = 0;
   CUR.lessons.forEach(l => l.steps.forEach(s => {
@@ -764,6 +764,21 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
     ok(!/^Quel mot manque/.test(a.q), s.id + ': not a missing-word question');
   }));
   ok(nl === 8, nl + ' La lune chapters');
+}
+/* ★★★★★ inference questions can't be answered by spotting a word: when the right answer shares a word with the
+   passage, at least one wrong answer does too (a child who only matches words is led to the wrong one). */
+{
+  const B = ARA.readingBank, LXN = ARA.lex.nouns;
+  const STOP = new Set('le la les un une des de du d l a au aux et est il elle ils elles on se sa son ses ce c qu que qui en pour par sur sous dans pas ne n y tres plus avec mais'.split(' '));
+  const toks = (s) => String(s).toLowerCase().replace(/[’']/g, ' ').normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-zœ]+/).filter(w => w.length > 1 && !STOP.has(w)).map(w => w.replace(/(es|s|x)$/, ''));
+  const name = (p) => { if (typeof p !== 'string') return p && p.who ? ARA.characters[p.who].name : ''; const n = LXN[p.split(':')[0]]; return n ? n.sg + ' ' + (n.pl || '') : p; };
+  const share = (text, o) => { const T = new Set(toks(text)); return toks(o).some(w => T.has(w)); };
+  let nb = 0;
+  Object.keys(B).filter(th => Array.isArray(B[th])).forEach(th => B[th].forEach(it => {
+    const ch = (it.pics || it.o).map(name); nb++;
+    ok(!share(it.t, ch[0]) || ch.slice(1).some(o => share(it.t, o)), th + ':' + it.id + ': not answerable by spotting a word of the passage (' + ch.join(' / ') + ')');
+  }));
+  ok(nb >= 29, nb + ' inference questions checked for word-spotting');
 }
 
 // Seasonal mini-adventures: outside the mission path, every step well formed, every picture drawable, seasons valid
