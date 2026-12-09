@@ -126,4 +126,71 @@
     const hero = o.avatar ? `<svg x="${500 - 300 * 0.33}" y="${520 - 300}" width="${300 * 0.66}" height="300" viewBox="-6 -8 212 312">${A.person(Object.assign({}, o.avatar, { expr: 'joie' }), { raw: true })}</svg>` : '';
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" class="home-scene" role="img" aria-label="${ARA.util.esc(T.fr)}">${back}${deco}${frames}${spots}${hero}${animals}</svg>`;
   };
+
+  /* ---------- A PLACE THAT GROWS BETTER (the 🪙 upgrades of a location) ----------
+     Each of the four stations has its own display at the front of the scene, and each level makes it visibly nicer:
+     1–3 a plain table (outdoors: a patch of grass) with one more thing on it per level · 4–6 a cloth in the station's
+     colour and a riser with a second row · 7–9 a striped awning · 10 gold trim and a star.
+     The whole place also brightens with its total level: bunting, glowing lights, a carpet, sparkles, a gold banner. */
+  const UPC = ['#e53935', '#1f5fd6', '#2e9e44', '#8a3fd1'];
+  const OUT = { place: 1, parc: 1, jardin: 1 };   // the market keeps tables: it is a market
+  const ZONES = [115, 305, 695, 885];
+  A.upgradeTier = (lv) => lv >= 10 ? 4 : lv >= 7 ? 3 : lv >= 4 ? 2 : lv >= 1 ? 1 : 0;
+  function upItem(sp, cx, bottom, w) {
+    const p = A.parse(sp);
+    if (p.n != null && p.n > 1) { const g = A.groupInner(p), sc = w * 1.3 / g.w; return `<g transform="translate(${cx - w * 0.65} ${bottom - g.h * sc}) scale(${sc})">${g.svg}</g>`; }
+    return A.place(p, cx - w / 2, bottom - w, w);
+  }
+  function upDisplay(stn, lv, i, outdoor) {
+    const t = A.upgradeTier(lv); if (!t) return '';
+    const cx = ZONES[i], c = UPC[i % 4], gold = '#ffd21a', W2 = 90, top = 470, OLc = A.OL;
+    const items = Array.from({ length: Math.min(lv, t >= 2 ? 6 : 3) }, (_, k) => stn.deco[k % stn.deco.length]);
+    const front = items.slice(0, 3), backRow = items.slice(3);
+    let g = `<g class="up-display" data-st="${stn.id}" data-tier="${t}">`;
+    if (t >= 3) {   // the awning on two poles
+      g += `<path d="M${cx - W2 + 6},${top} L${cx - W2 + 6},${top - 130} M${cx + W2 - 6},${top} L${cx + W2 - 6},${top - 130}" stroke="${OLc}" stroke-width="9"/><path d="M${cx - W2 + 6},${top} L${cx - W2 + 6},${top - 130} M${cx + W2 - 6},${top} L${cx + W2 - 6},${top - 130}" stroke="${t >= 4 ? gold : '#8d5a3b'}" stroke-width="5"/>`;
+      g += `<path d="M${cx - W2 - 8},${top - 160} L${cx + W2 + 8},${top - 160} L${cx + W2 + 8},${top - 132} L${cx - W2 - 8},${top - 132} Z" ${A.st(c)}/>`;
+      for (let k = 0; k < 6; k++) { const x0 = cx - W2 - 8 + k * (W2 * 2 + 16) / 6; if (k % 2) g += `<rect x="${x0}" y="${top - 160}" width="${(W2 * 2 + 16) / 6}" height="28" fill="#fff" opacity=".85"/>`; }
+      g += Array.from({ length: 6 }, (_, k) => { const x0 = cx - W2 - 8 + k * (W2 * 2 + 16) / 6, w = (W2 * 2 + 16) / 6; return `<path d="M${x0},${top - 132} Q${x0 + w / 2},${top - 114} ${x0 + w},${top - 132}" ${A.st(k % 2 ? '#fff' : c)}/>`; }).join('');
+      if (t >= 4) g += `<path d="M${cx},${top - 196} l8,16 18,2 -13,12 4,18 -17,-9 -17,9 4,-18 -13,-12 18,-2 Z" ${A.st(gold)}/>`;
+    }
+    if (outdoor) {   // a patch of grass, then a border of stones, then flowers
+      g += `<ellipse cx="${cx}" cy="${top + 18}" rx="${W2 + 6}" ry="22" ${A.st(t >= 2 ? '#7bd36b' : '#a8d68e')}/>`;
+      if (t >= 2) g += Array.from({ length: 9 }, (_, k) => { const a = Math.PI * (0.1 + 0.8 * k / 8); return `<ellipse cx="${cx - Math.cos(a) * (W2 + 2)}" cy="${top + 18 + Math.sin(a) * 20}" rx="9" ry="6" ${A.st(t >= 4 ? gold : '#c9c4b8')}/>`; }).join('');
+      if (t >= 3) g += [-1, 1].map(k => `<circle cx="${cx + k * (W2 - 14)}" cy="${top + 8}" r="7" ${A.st(['#ff7eb9', '#ffd21a'][k > 0 ? 1 : 0])}/><circle cx="${cx + k * (W2 - 14)}" cy="${top + 8}" r="2.5" fill="#fff"/>`).join('');
+      backRow.forEach((sp, k) => { g += upItem(sp, cx - 54 + k * 54, top + 2, 52); });
+      front.forEach((sp, k) => { g += upItem(sp, cx - 56 + k * 56, top + 26, 58); });
+    } else {
+      if (t >= 2) g += `<rect x="${cx - W2 + 14}" y="${top - 44}" width="${W2 * 2 - 28}" height="44" rx="4" ${A.st(t >= 4 ? gold : '#c98b52')}/>`;   // the riser
+      backRow.forEach((sp, k) => { g += upItem(sp, cx - 54 + k * 54, top - 44, 50); });
+      g += `<path d="M${cx - W2 + 12},${top} L${cx - W2 + 16},${top + 70} M${cx + W2 - 12},${top} L${cx + W2 - 16},${top + 70}" stroke="${OLc}" stroke-width="10" stroke-linecap="round"/><path d="M${cx - W2 + 12},${top} L${cx - W2 + 16},${top + 70} M${cx + W2 - 12},${top} L${cx + W2 - 16},${top + 70}" stroke="#a86b3c" stroke-width="6" stroke-linecap="round"/>`;
+      g += `<rect x="${cx - W2}" y="${top}" width="${W2 * 2}" height="14" rx="4" ${A.st('#c98b52')}/>`;
+      if (t >= 2) {   // a cloth in the station's colour, scalloped
+        g += `<path d="M${cx - W2 - 4},${top - 2} L${cx + W2 + 4},${top - 2} L${cx + W2 + 4},${top + 30} ` + Array.from({ length: 6 }, (_, k) => { const x1 = cx + W2 + 4 - (k + 1) * (W2 * 2 + 8) / 6; return `Q${x1 + (W2 * 2 + 8) / 12},${top + 44} ${x1},${top + 30}`; }).join(' ') + ` Z" ${A.st(c)}/>`;
+        g += `<path d="M${cx - W2},${top + 22} L${cx + W2},${top + 22}" stroke="${t >= 4 ? gold : '#fff'}" stroke-width="4" stroke-dasharray="8 6"/>`;
+      }
+      front.forEach((sp, k) => { g += upItem(sp, cx - 56 + k * 56, top + 2, 56); });
+    }
+    return g + '</g>';
+  }
+  A.upgrades = function (loc, stations, lvls) {
+    lvls = lvls || {};
+    const outdoor = !!OUT[loc], total = (stations || []).reduce((a, st) => a + Math.min(10, lvls[st.id] || 0), 0);
+    let back = '', front = '';
+    const garland = (y, sag) => `M-40,${y} Q500,${y + sag} 1040,${y}`;
+    if (total >= 2) {   // bunting
+      back += `<path d="${garland(18, 60)}" fill="none" stroke="${A.OL}" stroke-width="3"/>` +
+        Array.from({ length: 13 }, (_, k) => { const x = 20 + k * 80, tt = (x + 40) / 1080, y = (1 - tt) * (1 - tt) * 18 + 2 * (1 - tt) * tt * 78 + tt * tt * 18; return `<path d="M${x - 16},${y - 2} L${x + 16},${y - 2} L${x},${y + 30} Z" ${A.st(UPC[k % 4])}/>`; }).join('');
+    }
+    if (total >= 10) {   // lights that glow
+      back += `<path d="${garland(60, 50)}" fill="none" stroke="${A.OL}" stroke-width="2.5"/>` +
+        Array.from({ length: 16 }, (_, k) => { const x = 15 + k * 64, tt = (x + 40) / 1080, y = (1 - tt) * (1 - tt) * 60 + 2 * (1 - tt) * tt * 110 + tt * tt * 60 + 8; return `<circle cx="${x}" cy="${y}" r="14" fill="#fff3a0" opacity=".45"/><ellipse cx="${x}" cy="${y}" rx="6" ry="8" ${A.st(['#ffd21a', '#ff7eb9', '#8fc8ff', '#9fe07a'][k % 4])}/>`; }).join('');
+    }
+    if (total >= 18) back += `<path d="M440,560 L470,452 L530,452 L560,560 Z" fill="#d63a3a" stroke="${A.OL}" stroke-width="3"/><path d="M452,560 L478,458 M548,560 L522,458" stroke="#ffd21a" stroke-width="4"/>`;   // a red carpet to the host
+    if (total >= 26) back += [[90, 120], [250, 210], [760, 190], [930, 110], [610, 120], [380, 150]].map(([x, y]) => `<path d="M${x},${y - 14} Q${x + 2},${y - 2} ${x + 14},${y} Q${x + 2},${y + 2} ${x},${y + 14} Q${x - 2},${y + 2} ${x - 14},${y} Q${x - 2},${y - 2} ${x},${y - 14} Z" fill="#ffd21a" stroke="${A.OL}" stroke-width="2"/>`).join('');
+    if (total >= 34) back += `<g class="up-banner"><path d="M380,96 L620,96 L606,118 L620,140 L380,140 L394,118 Z" ${A.st('#ffd21a')}/>` + [460, 500, 540].map(x => `<path d="M${x},${104} l5,10 11,1 -8,8 2,11 -10,-6 -10,6 2,-11 -8,-8 11,-1 Z" ${A.st('#fff')}/>`).join('') + '</g>';
+    if (total >= 40) front += Array.from({ length: 18 }, (_, k) => `<rect x="${(k * 137) % 1000}" y="${(k * 71) % 300 + 20}" width="9" height="5" rx="1" transform="rotate(${(k * 47) % 180} ${(k * 137) % 1000} ${(k * 71) % 300 + 20})" fill="${UPC[k % 4]}"/>`).join('');
+    (stations || []).forEach((st, i) => { front += upDisplay(st, Math.min(10, lvls[st.id] || 0), i, outdoor); });
+    return { back: back, front: front, total: total };
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

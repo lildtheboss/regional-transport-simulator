@@ -65,9 +65,9 @@ const MONITOR = () => {
   ok(obs === 1, 'spoken observation recorded separately');
   await p.click('#d-close');
   ok((await p.$eval('#btn-next', e => e.disabled)) === false, 'speaking step never blocks Continue (and Continue is not logged as independent)');
-  // the warm-up reading question, the story with its question and the sound of the day are answered, not skipped
+  // the warm-up reading question and the story with its question are answered, not skipped (sounds have their own path now)
   await next(); c = await cur(); ok(c.type === 'lire' && (await p.$eval('#btn-next', e => e.disabled)) === true, 'the warm-up has a reading question to answer (' + c.step + ')');
-  await solveReading(p); await next(); await solveReading(p); await next(); await solveReading(p); await next();
+  for (let k = 0; k < 3 && (await cur()).type !== 'pick'; k++) { await solveReading(p); await next(); }
   c = await cur(); ok(c.type === 'pick', 'reached the reading exercise (' + c.step + ')');
 
   console.log('4. Complete a reading exercise (one wrong try first)');
@@ -82,6 +82,7 @@ const MONITOR = () => {
   ok((await p.$eval('#btn-next', e => e.disabled)) === false, 'Next unlocked after completion');
 
   console.log('5. Switch to a harder number range just for today');
+  if (await p.$('#modal:not(.hidden) #lv-ok')) await p.click('#lv-ok');   // a level-up can land here: the child closes it
   await p.click('#btn-tutor');
   const before = await cur();
   await p.click('.seg[data-set="numMax"] button[data-v="50"]');
@@ -161,8 +162,12 @@ const MONITOR = () => {
   const eco = await p.evaluate(() => { const s = ARA.store.active(); return { coins: s.coins, xp: s.xp, level: s.level }; });
   ok(eco.coins > 0 && (eco.xp > 0 || eco.level > 1), 'activities earned coins and XP (' + eco.coins + ' coins, level ' + eco.level + ')');
   await p.evaluate(() => { const s = ARA.store.active(); s.coins += 200; ARA.store.save(); ARA.ui.go('location', { loc: 'boutique' }); });
+  ok(!(await p.$('.loc-bg .up-display')), 'before any upgrade the shop has no displays');
   await p.click('[data-up="etageres"]'); await p.waitForTimeout(200);
   ok(await p.evaluate(() => ARA.store.active().stations.boutique.etageres) === 1, 'a shop station was upgraded');
+  ok(await p.$('.loc-bg .up-display[data-st="etageres"][data-tier="1"]'), 'the upgrade shows in the place: the shelves get their own display table');
+  const tiers = await p.evaluate(() => [0, 1, 4, 7, 10].map(lv => { const A = ARA.art, st = ARA.tycoon.stations.boutique, u = A.upgrades('boutique', st, Object.fromEntries(st.map(x => [x.id, lv]))); return { t: A.upgradeTier(lv), len: u.front.length + u.back.length, banner: /up-banner/.test(u.back) }; }));
+  ok(tiers.every((x, i) => i === 0 || x.len > tiers[i - 1].len) && tiers[4].banner && !tiers[2].banner && tiers.map(x => x.t).join() === '0,1,2,3,4', 'every few levels the place looks better: table → cloth and riser → awning → gold, and a banner at the top');
   ok(await p.evaluate(() => ARA.progress.multiplier(ARA.store.active(), 'boutique') > 1), 'upgrades raise the coin multiplier for that place');
   const cap = await p.evaluate(() => ARA.progress.maxStation(ARA.store.active(), 'refuge'));
   ok(cap === 3, 'upgrades are capped until lessons in that unit are completed (cap ' + cap + ')');

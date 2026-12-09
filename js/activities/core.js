@@ -280,6 +280,7 @@
         else s += A.place(p, (it.x || 500) + k * ((it.w || 110) + 8), it.y || 360, it.w || 110);
       });
     });
+    if (sc.front) s += sc.front;   // raw props drawn in front of everyone (the upgraded displays of a place)
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" class="scene" preserveAspectRatio="xMidYMid meet">${s}</svg>`;
   };
 })(typeof window !== 'undefined' ? window : globalThis);

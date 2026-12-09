@@ -175,15 +175,14 @@
     const stations = (ARA.tycoon.stations[p.loc] || []);
     const lvls = s.stations[p.loc] || {};
     const maxLv = PR.maxStation(s, p.loc);
-    // shop scene: every upgrade adds pictures and customers
-    const deco = [];
-    stations.forEach((stn, si) => { const n = Math.min(lvls[stn.id] || 0, 10); for (let i = 0; i < n; i++) { const sp = stn.deco[i % stn.deco.length]; deco.push({ spec: sp, x: 40 + ((si * 260 + i * 70) % 920), y: 120 + si * 70 + (i % 2) * 20, w: 64 }); } });
+    // the place grows better: each station's own display improves with its level, the whole place with the total
+    const up = A.upgrades(p.loc, stations, lvls);
     const total = PR.locLevels(s, p.loc);
-    const crowd = ['ines', 'sami', 'lila', 'karim', 'paul', 'leo'].slice(0, Math.min(6, Math.floor(total / 4)));
-    const people = (units[0] && units[0].host ? [{ who: units[0].host, x: 500, h: 300 }] : []).concat(crowd.filter(w => !units[0] || w !== units[0].host).map((w, i) => ({ who: w, x: 110 + i * 170, y: 540, h: 200 })));
+    const crowd = ['ines', 'sami', 'lila', 'karim', 'paul', 'leo'].filter(w => !units[0] || w !== units[0].host).slice(0, Math.min(4, Math.floor(total / 6)));
+    const people = crowd.map((w, i) => ({ who: w, x: [210, 790, 360, 640][i], y: 462, h: 190 })).concat(units[0] && units[0].host ? [{ who: units[0].host, x: 500, h: 300 }] : []);   // customers behind, the host in front
     const extra = p.loc === 'cabane' ? `<button class="btn big" id="l-books">📚 Ma bibliothèque</button>` : '';
     app.innerHTML = `<div class="locscreen"><header class="topbar"><button class="icon-btn" id="l-back">←</button><div class="title"><b>${U.esc(units[0] ? units[0].place : L.places[p.loc].label)}</b><span class="loc">Niveau du lieu : ${total} · gains ×${PR.multiplier(s, p.loc).toFixed(2)}</span></div><div class="hud">${UI.hudHtml(s)}</div></header>
-      <div class="loc-bg">${W.storyScene({ bg: L.places[p.loc] ? L.places[p.loc].bg : p.loc, people: people, items: deco }, s)}</div>
+      <div class="loc-bg">${W.storyScene({ bg: L.places[p.loc] ? L.places[p.loc].bg : p.loc, svg: up.back, people: people, front: up.front }, s)}</div>
       <h2 class="unit-h">Améliore ce lieu !</h2>
       <div class="stations">${stations.map(stn => { const lv = lvls[stn.id] || 0; const cost = PR.cost(lv); const capped = lv >= maxLv; return `<div class="station"><div class="st-icon">${stn.icon}</div><b>${U.esc(stn.fr)}</b><div class="pips">${Array.from({ length: 10 }, (_, i) => `<i class="${i < lv ? 'on' : i < maxLv ? '' : 'lock'}"></i>`).join('')}</div>
         ${lv >= 10 ? '<span class="muted">Niveau max ★</span>' : capped ? `<span class="muted small">🔒 Termine une mission ici pour monter plus haut</span>` : `<button class="btn small" data-up="${stn.id}" ${s.coins >= cost ? '' : 'disabled'}>Améliorer 🪙 ${cost}</button>`}</div>`; }).join('')}</div>
