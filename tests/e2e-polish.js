@@ -36,7 +36,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
   await p.evaluate(() => ARA.ui.jump(3)); await p.waitForTimeout(300);
   const t = await p.evaluate(() => ARA.ui.context().holder.stepState.lecture.t);
   const q0 = t.qs[0], wrong = [0, 1, 2].find(i => i !== q0.ans);
-  await p.click('.questions .opt[data-i="' + wrong + '"]'); await p.waitForTimeout(250);
+  await p.click('.questions .opt[data-i="' + wrong + '"]'); await p.waitForTimeout(550);
   const other = [0, 1, 2].find(i => i !== q0.ans && i !== wrong);
   await p.click('.questions .opt[data-i="' + other + '"]'); await p.waitForTimeout(300);
   ok(await p.$('.questions .opt.shown'), 'two misses: the right answer is shown (no third guess)');

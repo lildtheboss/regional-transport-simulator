@@ -35,7 +35,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
   ok(s1.i === 2 && s1.trk.length === 2 && s1.tries === 0, 'right picture then another picture: next question, one answer recorded, no wrong answer counted');
   // a wrong answer still allows the retry
   k = await rightIdx();
-  await p.click(`.pick .opt[data-i="${(k + 1) % (await p.$$('.pick .opt')).length}"]`); await p.waitForTimeout(200);
+  await p.click(`.pick .opt[data-i="${(k + 1) % (await p.$$('.pick .opt')).length}"]`); await p.waitForTimeout(550);   // a wrong answer holds the choices for 0.45 s
   s1 = await st();
   ok(s1.i === 2 && s1.tries === 1, 'a wrong answer keeps the question for a retry');
   const logBefore = await p.evaluate(() => ARA.store.active().screen.length);

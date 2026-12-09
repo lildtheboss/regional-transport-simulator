@@ -27,8 +27,10 @@
     `<path d="M67,190 L133,190" stroke="${A.shade(c, -0.25)}" stroke-width="3"/>` +
     `<path d="M70,195 L130,195" stroke="${A.shade(c, -0.25)}" stroke-width="2"/>` +
     `<path d="M86,108 Q100,124 114,108" fill="none" stroke="${A.shade(c, -0.3)}" stroke-width="5"/>` +
-    `<circle cx="55" cy="192" r="1" fill="none"/>` +
-    limb(56, 188, 55, 193, 20, A.shade(c, -0.2)) + limb(144, 188, 145, 193, 20, A.shade(c, -0.2)) };
+    // ribbed cuffs, the width of the sleeve (no round balls over the hands)
+    [[57.1, 182, 55, 192, 1], [142.9, 182, 145, 192, -1]].map(([x1, y1, x2, y2, k]) =>
+      `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${A.shade(c, -0.2)}" stroke-width="19" stroke-linecap="round"/>` +
+      `<path d="M${x1 - 0.5 * k - 7.8},${y1 + 3 - 1.9 * k} l15.6,${3.8 * k}" stroke="${A.OL}" stroke-width="2"/>`).join('') };   // the rib line across the sleeve
   G.chemise = { bbox: '36 96 128 114', draw: (c) => sleeves(c, true) +
     `<path d="M64,112 Q100,102 136,112 L134,200 L66,200 Z" ${A.st(c)}/>` +
     `<path d="M100,112 L100,200" stroke="${A.OL}" stroke-width="2"/>` +

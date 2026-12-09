@@ -28,7 +28,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
   let where = await open('G1', 'pick'); await p.waitForTimeout(250);
   let st = await state(), r = st.rounds[0];
   const wrongPick = r.opts.findIndex((_, i) => i !== r.ans);
-  await p.click('.pick .opt[data-i="' + wrongPick + '"]'); await p.waitForTimeout(200);
+  await p.click('.pick .opt[data-i="' + wrongPick + '"]'); await p.waitForTimeout(550);   // a wrong answer holds the choices for 0.45 s
   ok((await state()).i === 0 && !(await p.$('.opt.shown')), where + ' pick: first miss → still the same round, no answer shown');
   await p.click('.pick .opt[data-i="' + wrongPick + '"]'); await p.waitForTimeout(250);
   st = await state();
@@ -43,7 +43,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
   else {
     const right = q.kind === 'vf' ? (q.ans ? 0 : 1) : Array.isArray(q.ans) ? q.ans[0] : q.ans;
     const n = await p.$$eval('.qbox .opt', xs => xs.length), wq = [...Array(n).keys()].find(i => i !== right && !(Array.isArray(q.ans) && q.ans.includes(i)));
-    await p.click('.qbox .opt[data-i="' + wq + '"]'); await p.waitForTimeout(200);
+    await p.click('.qbox .opt[data-i="' + wq + '"]'); await p.waitForTimeout(550);
     ok((await state()).i === 0, where + ' questions: first miss → same question, hint');
     await p.click('.qbox .opt[data-i="' + wq + '"]'); await p.waitForTimeout(250);
     ok((await state()).i === 1 && await p.$('.qbox .opt.shown[data-i="' + right + '"]'), 'questions: second miss → the answer is shown, next question');
@@ -71,7 +71,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
   st = await state();
   let pr = st.ps[0];
   const wm = pr.opts.findIndex(o => !o.ok), rm = pr.opts.findIndex(o => o.ok);
-  await p.click('.math .opt[data-i="' + wm + '"]'); await p.waitForTimeout(250);
+  await p.click('.math .opt[data-i="' + wm + '"]'); await p.waitForTimeout(550);
   ok((await state()).phase === 'q' && await p.$('.m-hint'), where + ' math: first miss → the hint for that mistake, try again');
   const wm2 = pr.opts.findIndex((o, i) => !o.ok && i !== wm);
   await p.click('.math .opt[data-i="' + (wm2 >= 0 ? wm2 : wm) + '"]'); await p.waitForTimeout(300);

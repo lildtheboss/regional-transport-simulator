@@ -90,7 +90,8 @@
      second picture) do nothing until the next round is drawn. A wrong answer leaves it open for the retry.
      Usage: const lock = W.roundLock(); … if (lock.done) return; … if (right) lock.done = true; */
   /* busy(): the round is answered, or a miss was just counted (a rapid double tap on a wrong answer is ONE miss) */
-  W.roundLock = () => ({ done: false, until: 0, hold() { this.until = Date.now() + 450; }, busy() { return this.done || Date.now() < this.until; } });
+  const mono = () => (root.performance && root.performance.now ? root.performance.now() : Date.now());   // not moved by the device clock
+  W.roundLock = () => ({ done: false, until: 0, hold() { this.until = mono() + 450; }, busy() { return this.done || mono() < this.until; } });
   /* TWO TRIES. A child may miss a question once (a hint helps); the second miss on the same question shows the right
      answer and moves on, with no credit (the first attempt is already recorded as a miss). Tapping every choice until
      one works is not possible. W.spent(st, key) counts a miss and says whether the tries are used up. */

@@ -46,7 +46,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
   const n = await p.$$eval('.rc-q .opt', e => e.length);
   let shown = false, tries = 0;
   for (let i = 0; i < n && !shown; i++) {
-    await p.click('.rc-q .opt[data-i="' + i + '"]'); tries++; await p.waitForTimeout(250);
+    await p.click('.rc-q .opt[data-i="' + i + '"]'); tries++; await p.waitForTimeout(550);   // a wrong answer holds the choices for 0.45 s
     shown = !!(await p.$('.rc-q .opt.shown')) || !!(await p.$('.rc-q .opt.right'));
   }
   ok(tries <= 2, 'no guessing until it works: at most two taps (' + tries + ')');
@@ -65,7 +65,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
   const d = await p.evaluate(() => ARA.ui.recapShown);
   ok(d.mode === 'continue' && d.qFrom === 'u1l1' && /boutique est ouverte/.test(await p.textContent('.rc-last')), 'in progress: « La dernière fois » shows the mission the question is about (« La boutique est ouverte ! », u1l1), not the one still going');
   ok(d.q && d.q.pics, 'K: the question about last time is a picture question');
-  for (let i = 0; i < 2; i++) { const el = await p.$('.rc-q .opt:not(.wrong):not([disabled])'); if (!el || await p.$('.rc-q .opt.right')) break; await el.click(); await p.waitForTimeout(250); }
+  for (let i = 0; i < 2; i++) { const el = await p.$('.rc-q .opt:not(.wrong):not([disabled])'); if (!el || await p.$('.rc-q .opt.right')) break; await el.click(); await p.waitForTimeout(550); }
   await p.waitForTimeout(2300);
   ok(/On continue la mission/.test(await p.textContent('.rc-tease')) && await p.$$eval('.rc-next .rc-pieces .q-pc.on', e => e.length) === 1, 'then « On continue la mission ! » with the 1 piece already earned');
 

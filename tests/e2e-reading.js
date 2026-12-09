@@ -303,7 +303,7 @@ const goStep = (p, id) => p.evaluate((id) => { const c = ARA.ui.context(); ARA.u
     if (!st.opts.length) break;
     if (st.pic && st.opts.indexOf('pull') >= 0 && st.opts.indexOf('poule') >= 0) sawPair = true;
     // the right one: try each ✓ until the question changes (the screen keeps no answer key in the page)
-    for (let i = 0; i < st.opts.length; i++) { await click(p, `#voy .opt[data-i="${i}"]`); await p.waitForTimeout(250); if (await p.locator('#voy .opt.right').count()) break; }
+    for (let i = 0; i < st.opts.length; i++) { await click(p, `#voy .opt[data-i="${i}"]`); await p.waitForTimeout(550); if (await p.locator('#voy .opt.right').count()) break; }
     await p.waitForTimeout(1000);
   }
   ok(sawPair, '« pull » and « poule » are matched to the sweater or the hen picture');

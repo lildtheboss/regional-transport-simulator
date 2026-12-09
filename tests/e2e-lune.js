@@ -54,7 +54,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } };
     if (did) await did.click();
     else {
       // a wrong answer first, then the right one (option 0 is always the right one)
-      const wrong = await p.$('.ch-opt:not([data-opt="0"])'); if (wrong) await wrong.click();
+      const wrong = await p.$('.ch-opt:not([data-opt="0"])'); if (wrong) { await wrong.click(); await p.waitForTimeout(500); }   // a wrong answer holds the choices for 0.45 s
       await p.click('[data-opt="0"]');
     }
     await p.waitForTimeout(150);
