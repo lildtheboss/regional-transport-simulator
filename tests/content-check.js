@@ -883,6 +883,12 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   ok(viaLesson === built && built > 300, built + ' quiz questions about a covered thing (every noun, colour, place, number and habitat, steps 1, 3, 5): each asks about that thing and its picture draws');
 }
 
+// every story-order step, the extras included, gives the recall routine a prompt and two or more cards in every grade
+ARA.curriculum.lessons.forEach(L => (L.steps || []).concat(L.extensions || []).filter(st => st.type === 'sequence').forEach(st => ['k', 'g1', 'g2', 'g3'].forEach(b => [0, 1, 2].forEach(vi => {
+  const R = ARA.widgets.recallPick(st.events, b, vi);
+  ok(R && R.p && Array.isArray(R.cards) && R.cards.length >= 2 && R.cards.every(c => c.cap), L.id + '/' + st.id + ' ' + b + ': the story order has a prompt and its cards');
+}))));
+
 // « La fin de l’histoire », Kindergarten: the picture that answers each question is named in the story itself
 // (a story that never says Biscuit is a dog can't ask « Qui est Biscuit ? »)
 {

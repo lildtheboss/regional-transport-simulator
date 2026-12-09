@@ -331,7 +331,11 @@
       (rc ? `<p>${rc.res ? '<b>' + RES[rc.res] + '</b>' : rc.reread ? 'The child has reopened the story.' : 'Passage hidden: recalling from memory.'}${rc.whyShown ? ' The follow-up answer was shown.' : ''}</p>` : '');
   };
   /* the recall data of one band: one R, or one per version of the text (alternate paths) */
-  W.recallPick = function (src, band, vi) { const v = src && (src[band] || src.all); if (!v) return null; return Array.isArray(v) ? v[(vi || 0) % v.length] || null : v; };
+  W.recallPick = function (src, band, vi) {
+    const v = src && (src[band] || src.all); if (!v) return null;
+    if (Array.isArray(v) && v[0] && v[0].cap) return { p: 'Remets l’histoire dans l’ordre.', cards: v };     // the extras: one list of cards for every grade
+    return Array.isArray(v) ? v[(vi || 0) % v.length] || null : v;
+  };
   W.recallHk = function (api, st, extra) {
     return Object.assign({ b: api.b, save: api.save, rerender: api.rerender, wrong: (m) => api.wrong(m || 'Pas encore.'),
       track: (ok) => W.track(api, st, 'recall', ['seq:recall'], ok), scene: (sc) => W.storyScene(api.resolveScene(sc), api.student, api.ls) }, extra || {});
