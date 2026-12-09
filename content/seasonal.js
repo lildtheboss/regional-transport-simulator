@@ -16,7 +16,7 @@
   const T = A.thingDefs;
 
   // ---------- new pictures (viewBox 0 0 60 60, the same ink as every other object) ----------
-  const noun = (id, sg, pl, g, en, colors) => { LX.nouns[id] = { id, sg, pl, g, cat: 'saison', group: 'saison', tier: 9, en, colors: colors || [] }; };
+  const noun = (id, sg, pl, g, en, colors) => { const was = LX.nouns[id]; LX.nouns[id] = Object.assign({ id, sg, pl, g, cat: 'saison', group: 'saison', tier: 9, en, colors: colors || [] }, was && was.slot ? { slot: was.slot } : {}); };   // a crown can still be worn
   noun('citrouille', 'citrouille', 'citrouilles', 'f', 'pumpkin');
   noun('bonhomme', 'bonhomme de neige', 'bonshommes de neige', 'm', 'snowman');
   noun('bonbon', 'bonbon', 'bonbons', 'm', 'candy', ['rouge', 'bleu', 'jaune', 'vert', 'rose', 'violet']);

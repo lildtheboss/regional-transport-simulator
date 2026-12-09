@@ -75,6 +75,14 @@
   n('maillot', 'maillot de bain', 'maillots de bain', 'm', { cat: 'vet', slot: 'full', tier: 1, en: 'swimsuit', weather: ['chaud'] });
   n('sacados', 'sac à dos', 'sacs à dos', 'm', { cat: 'vet', slot: 'back', tier: 1, en: 'backpack' });
   n('parapluie', 'parapluie', 'parapluies', 'm', { cat: 'vet', slot: 'hand', tier: 1, en: 'umbrella', weather: ['pluie'] });
+  // the shop's clothes (tier 2: words to meet on the character, not lesson targets)
+  n('salopette', 'salopette', 'salopettes', 'f', { cat: 'vet', slot: 'bottom', tier: 2, en: 'overalls' });
+  n('capuche', 'pull à capuche', 'pulls à capuche', 'm', { cat: 'vet', slot: 'top', tier: 2, en: 'hoodie', weather: ['frais'] });
+  n('gilet', 'gilet', 'gilets', 'm', { cat: 'vet', slot: 'outer', tier: 2, en: 'cardigan', weather: ['frais'] });
+  n('couronne', 'couronne', 'couronnes', 'f', { cat: 'vet', slot: 'head', tier: 2, en: 'crown' });   // also a seasonal picture (content/seasonal.js keeps the slot)
+  n('noeud', 'nœud', 'nœuds', 'm', { cat: 'vet', slot: 'head', tier: 2, en: 'hair bow' });
+  n('baskets', 'basket', 'baskets', 'f', { cat: 'vet', slot: 'feet', pair: true, tier: 2, en: 'sneakers', weather: ['frais', 'soleil'] });
+  n('cape', 'cape', 'capes', 'f', { cat: 'vet', slot: 'back', tier: 2, en: 'cape' });
 
   n('_paire', 'paire', 'paires', 'f', { cat: 'gram', tier: 0, en: 'pair' });
   // Animal accessories

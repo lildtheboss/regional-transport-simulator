@@ -513,6 +513,14 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   const A = ARA.art;
   ok(A.homeOrder.length === 8 && A.homeOrder.every(t => A.homes[t] && A.homes[t].fr && A.homes[t].icon), 'eight place styles, each with a name and an icon');
   ok(ARA.rewards.list.filter(r => r.kind !== 'outfit').every(r => A.homeSpots[r.id]), 'every animal, decoration and picture reward has a set spot');
+  // every piece of clothing in the shop is drawn on the body (so it fits every character) and named as it is drawn
+  ARA.rewards.list.filter(r => r.kind === 'outfit').forEach(r => {
+    const w = A.parse(r.spec), nn = ARA.lex.nouns[w.t], art = nn && (nn.pair || nn.plOnly ? 'des ' : nn.g === 'f' ? 'une ' : 'un ');
+    ok(nn && nn.slot && A.garments[w.t] && r.fr === art + ARA.fr.np(w, { det: 'indef' }), 'shop: ' + r.id + ' is worn in its slot and called « ' + r.fr + ' »');
+    const svg = A.person({ outfit: [r.spec] });
+    ok(/^<svg/.test(svg) && !/undefined|NaN/.test(svg) && A.clothingIcon(r.spec).length > 100, 'shop: ' + r.id + ' draws on the character and as a picture');
+  });
+  ok(ARA.rewards.list.filter(r => r.kind === 'outfit').length >= 24, 'the shop has plenty of clothes (' + ARA.rewards.list.filter(r => r.kind === 'outfit').length + ')');
   const all = ARA.rewards.list.map(r => r.id);
   A.homeOrder.forEach(t => {
     const full = A.home(t, { owned: all, name: 'Test', interactive: true }), empty = A.home(t, { owned: [], interactive: true });

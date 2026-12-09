@@ -29,7 +29,7 @@
     `<path d="M86,108 Q100,124 114,108" fill="none" stroke="${A.shade(c, -0.3)}" stroke-width="5"/>` +
     // ribbed cuffs, the width of the sleeve (no round balls over the hands)
     [[57.1, 182, 55, 192, 1], [142.9, 182, 145, 192, -1]].map(([x1, y1, x2, y2, k]) =>
-      `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${A.shade(c, -0.2)}" stroke-width="19" stroke-linecap="round"/>` +
+      `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${A.shade(c, -0.2)}" stroke-width="19" stroke-linecap="butt"/>` +
       `<path d="M${x1 - 0.5 * k - 7.8},${y1 + 3 - 1.9 * k} l15.6,${3.8 * k}" stroke="${A.OL}" stroke-width="2"/>`).join('') };   // the rib line across the sleeve
   G.chemise = { bbox: '36 96 128 114', draw: (c) => sleeves(c, true) +
     `<path d="M64,112 Q100,102 136,112 L134,200 L66,200 Z" ${A.st(c)}/>` +
@@ -61,7 +61,7 @@
     [140, 172, 204, 232].map(y => `<circle cx="108" cy="${y}" r="3.5" ${A.st(A.shade(c, -0.35))}/>`).join('') +
     `<path d="M84,104 L100,128 L88,136 L74,110 Z" ${A.st(A.shade(c, -0.15))}/><path d="M116,104 L100,128 L112,136 L126,110 Z" ${A.st(A.shade(c, -0.15))}/>` +
     `<path d="M66,190 L86,190 M114,190 L134,190" stroke="${A.shade(c, -0.3)}" stroke-width="3"/>` };
-  G.impermeable = { bbox: '34 22 132 228', back: (c) =>
+  G.impermeable = { bbox: '34 22 132 228', hood: true, back: (c) =>
     `<path d="M58,92 Q52,24 100,22 Q148,24 142,92 Z" ${A.st(A.shade(c, -0.1))}/>`,
     draw: (c) => sleeves(c, true, true) +
     `<path d="M60,110 Q100,98 140,110 L146,244 L54,244 Z" ${A.st(c)}/>` +
@@ -90,10 +90,10 @@
     `<path d="M66,54 Q64,16 100,16 Q136,16 134,54 Z" ${A.st(c)}/>` +
     `<rect x="64" y="44" width="72" height="14" rx="6" ${A.st(A.shade(c, -0.2))}/>` +
     [74, 84, 94, 104, 114, 124].map(x => `<path d="M${x},46 L${x},56" stroke="${A.shade(c, -0.45)}" stroke-width="2"/>`).join('') };
-  G.casquette = { bbox: '60 14 80 58', draw: (c) =>
+  G.casquette = { bbox: '60 3 80 54', draw: (c) => '<g transform="translate(0 -11)">' +
     `<path d="M68,52 Q66,18 100,18 Q134,18 132,52 Z" ${A.st(c)}/>` +
-    `<path d="M66,52 Q100,62 134,52 L138,60 Q100,74 62,60 Z" ${A.st(A.shade(c, -0.25))}/>` +
-    `<circle cx="100" cy="20" r="4" ${A.st(A.shade(c, -0.3))}/>` };
+    `<path d="M66,52 Q100,62 134,52 L138,60 Q100,72 62,60 Z" ${A.st(A.shade(c, -0.25))}/>` +
+    `<circle cx="100" cy="20" r="4" ${A.st(A.shade(c, -0.3))}/></g>` };
   G.echarpe = { bbox: '76 94 50 66', draw: (c) =>
     `<rect x="80" y="98" width="42" height="16" rx="8" ${A.st(c)}/>` +
     `<path d="M104,108 L118,108 L120,152 L106,152 Z" ${A.st(c)}/>` +
@@ -115,8 +115,57 @@
     `<path d="M104,44 Q150,-6 196,44 Q184,36 173,44 Q161,36 150,44 Q139,36 127,44 Q116,36 104,44 Z" ${A.st(c)}/>` +
     `<path d="M150,6 L150,44 M127,44 Q134,16 150,6 M173,44 Q166,16 150,6" fill="none" stroke="${A.shade(c, -0.3)}" stroke-width="2"/>` };
 
+  // ---------- more clothes (the shop) — drawn on the same body, so they fit every character ----------
+  // dungarees: the bib and straps go OVER the top (over: true), the legs like trousers, with turned-up hems
+  G.salopette = { bbox: '62 104 76 186', over: true, draw: (c) =>
+    `<path d="M68,176 L132,176 L132,192 L127,286 L103,286 L100,198 L97,286 L73,286 L68,192 Z" ${A.st(c)}/>` +
+    `<path d="M74,276 L98,276 M102,276 L126,276" stroke="${A.shade(c, -0.3)}" stroke-width="4"/>` +
+    `<path d="M76,130 L124,130 L128,182 L72,182 Z" ${A.st(c)}/>` +
+    `<rect x="89" y="140" width="22" height="16" rx="3" ${A.st(A.shade(c, -0.12))}/>` +
+    `<path d="M78,132 L72,110 M122,132 L128,110" stroke="${A.OL}" stroke-width="10" stroke-linecap="round"/><path d="M78,132 L72,110 M122,132 L128,110" stroke="${c}" stroke-width="6" stroke-linecap="round"/>` +
+    `<circle cx="79" cy="136" r="3.5" ${A.st('#ffd21a')}/><circle cx="121" cy="136" r="3.5" ${A.st('#ffd21a')}/>` };
+  // a hoodie: the hood lies behind the shoulders, a front pocket, two drawstrings
+  G.capuche = { bbox: '36 86 128 124', back: (c) => `<path d="M62,120 Q56,88 100,86 Q144,88 138,120 Z" ${A.st(A.shade(c, -0.18))}/>`,
+    draw: (c) => sleeves(c, true) +
+    `<path d="M64,112 Q100,102 136,112 L134,200 L66,200 Z" ${A.st(c)}/>` +
+    `<path d="M67,190 L133,190" stroke="${A.shade(c, -0.25)}" stroke-width="3"/>` +
+    `<path d="M80,160 L120,160 L126,188 L74,188 Z" ${A.st(A.shade(c, -0.1))}/>` +
+    `<path d="M86,108 Q100,122 114,108" fill="none" stroke="${A.shade(c, -0.3)}" stroke-width="5"/>` +
+    `<path d="M94,114 L92,138 M106,114 L108,138" stroke="${A.shade(c, 0.55)}" stroke-width="3" stroke-linecap="round"/>` +
+    [[57.1, 182, 55, 192, 1], [142.9, 182, 145, 192, -1]].map(([x1, y1, x2, y2]) =>
+      `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${A.shade(c, -0.2)}" stroke-width="19" stroke-linecap="butt"/>`).join('') };
+  // a cardigan, open on the front: the top shows between the two sides
+  G.gilet = { bbox: '36 96 128 114', draw: (c) => sleeves(c, true) +
+    `<path d="M62,112 Q78,104 92,106 L90,202 L64,202 Z" ${A.st(c)}/><path d="M138,112 Q122,104 108,106 L110,202 L136,202 Z" ${A.st(c)}/>` +
+    `<path d="M66,194 L89,194 M111,194 L134,194" stroke="${A.shade(c, -0.25)}" stroke-width="3"/>` +
+    [130, 152, 174].map(y => `<circle cx="86" cy="${y}" r="3" ${A.st(A.shade(c, 0.5))}/>`).join('') +
+    `<rect x="70" y="160" width="14" height="12" rx="2" fill="none" stroke="${A.shade(c, -0.3)}" stroke-width="2.5"/>` };
+  // head things are drawn in head coordinates (the head is 100,66 and its top about y 30)
+  G.couronne = { bbox: '64 2 72 44', draw: (c) =>
+    `<path d="M70,42 L70,18 L82,28 L91,8 L100,24 L109,8 L118,28 L130,18 L130,42 Z" ${A.st(c)}/>` +
+    `<rect x="70" y="33" width="60" height="9" ${A.st(A.shade(c, -0.2))}/>` +
+    `<circle cx="100" cy="37.5" r="3.5" fill="#e53935" stroke="${A.OL}" stroke-width="1.5"/><circle cx="84" cy="37.5" r="3" fill="#1f5fd6" stroke="${A.OL}" stroke-width="1.5"/><circle cx="116" cy="37.5" r="3" fill="#2e9e44" stroke="${A.OL}" stroke-width="1.5"/>` +
+    `<circle cx="91" cy="9" r="2.5" ${A.st('#fff')}/><circle cx="109" cy="9" r="2.5" ${A.st('#fff')}/>` };
+  G.noeud = { bbox: '98 14 50 40', draw: (c) =>
+    `<path d="M123,34 Q110,14 102,24 Q96,40 123,34 Z" ${A.st(c)}/><path d="M123,34 Q136,14 144,24 Q150,40 123,34 Z" ${A.st(c)}/>` +
+    `<path d="M112,26 Q116,30 118,32 M134,26 Q130,30 128,32" stroke="${A.shade(c, -0.3)}" stroke-width="2" fill="none"/>` +
+    `<circle cx="123" cy="33" r="5.5" ${A.st(A.shade(c, -0.15))}/>` };
+  // sneakers: a high white sole, a stripe and laces
+  const sneaker = (x, c, flip) => { const f = flip ? -1 : 1, X = (v) => x + f * v;
+    const light = /^#[0-9a-f]{6}$/i.test(c) && [1, 3, 5].reduce((t, i) => t + parseInt(c.substr(i, 2), 16), 0) > 600, stripe = light ? '#1f5fd6' : '#fbfbf7';
+    return `<path d="M${X(-1)},291 L${X(-1)},278 Q${X(1)},269 ${X(10)},269 L${X(17)},269 Q${X(21)},276 ${X(27)},279 Q${X(37)},281 ${X(37)},289 L${X(37)},291 Z" ${A.st(c)}/>` +
+      `<path d="M${X(-1)},290 L${X(38)},290 L${X(38)},297 L${X(-1)},297 Z" ${A.st('#fbfbf7')}/>` +
+      `<path d="M${X(4)},284 Q${X(16)},280 ${X(26)},286" stroke="${stripe}" stroke-width="3.5" fill="none"/>` +
+      `<path d="M${X(12)},272 L${X(19)},276 M${X(10)},276 L${X(17)},280" stroke="${light ? A.OL : A.shade(c, 0.6)}" stroke-width="2"/>`; };
+  G.baskets = { bbox: '60 266 80 34', draw: (c, single) => sneaker(64, c, false) + (single ? '' : sneaker(136, c, true)) };
+  // a cape: behind the whole body, tied at the neck
+  G.cape = { bbox: '40 98 120 184', back: (c) =>
+    `<path d="M68,108 Q100,100 132,108 L160,268 Q100,282 40,268 Z" ${A.st(c)}/><path d="M76,116 L60,262 M124,116 L140,262" stroke="${A.shade(c, -0.2)}" stroke-width="3" fill="none"/>`,
+    draw: (c) => `<path d="M80,106 Q100,118 120,106" stroke="${A.OL}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M80,106 Q100,118 120,106" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/>` +
+    `<circle cx="100" cy="113" r="5" ${A.st('#ffd21a')}/>` };
+
   // Default colours when a garment has no colour in the data (never used for colour tasks)
-  A.defaultColor = { impermeable: 'jaune', parapluie: 'rouge', sacados: 'bleu', lunettes: 'noir', maillot: 'bleu', chaussettes: 'blanc' };
+  A.defaultColor = { couronne: 'jaune', impermeable: 'jaune', parapluie: 'rouge', sacados: 'bleu', lunettes: 'noir', maillot: 'bleu', chaussettes: 'blanc' };
 
   // ---------- hair ----------
   function hair(style, col, layer) {
@@ -221,7 +270,7 @@
         `<circle cx="158" cy="236" r="44" fill="none" stroke="${A.OL}" stroke-width="9"/><circle cx="158" cy="236" r="44" fill="none" stroke="#9aa0a6" stroke-width="5"/>` +
         `<rect x="56" y="100" width="88" height="110" rx="10" ${A.st('#4c6ef5')}/>`;
     }
-    if (slots.back && G.sacados.back) back += G.sacados.back(col(slots.back));
+    ['back', 'top', 'outer'].forEach(sl => { const s2 = slots[sl], g = s2 && G[s2.t]; if (g && g.back && !g.hood) back += g.back(col(s2)); });
     let backHead = '';
     if (slots.outer && slots.outer.t === 'impermeable') backHead += G.impermeable.back(col(slots.outer));   // the hood
     backHead += hair(p.hair, p.hairColor, 'back');
@@ -257,8 +306,10 @@
       const skirt = (slots.full && slots.full.t !== 'maillot') || (slots.bottom && slots.bottom.t === 'jupe');
       clothes += draw('socks');
       if (skirt) clothes += draw('feet');
-      clothes += draw('bottom');
+      const over = slots.bottom && G[slots.bottom.t] && G[slots.bottom.t].over;
+      if (!over) clothes += draw('bottom');
       if (slots.full) clothes += draw('full'); else clothes += draw('top');
+      if (over) clothes += draw('bottom');
       if (!skirt) clothes += draw('feet');
     }
     clothes += draw('outer');
