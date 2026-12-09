@@ -194,11 +194,11 @@
           `<div class="round-dots">${d.rounds.map((_, i) => `<span class="${i < st.i ? 'on' : i === st.i ? 'cur' : ''}"></span>`).join('')}</div>` + W.options(r.labels, 'text') + `</div>`;
         const lock = W.roundLock(), round = st.i;
         U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
-          if (lock.done || st.i !== round) return;
+          if (lock.busy() || st.i !== round) return;
           W.track(api, st, 'c' + st.i, ['num:' + ARA.progress.numBucket(r.spec.n), 'n:' + r.spec.t], +b.dataset.i === r.ans);
-          if (+b.dataset.i === r.ans) { lock.done = true; b.classList.add('right'); W.toast(true); st.i++; api.save(); if (st.i >= d.rounds.length) api.complete(); api.later(() => api.rerender(), 600); }
+          if (+b.dataset.i === r.ans) { lock.done = true; b.classList.add('right'); W.toast(true, W.praise(String(r.spec.n))); st.i++; api.save(); if (st.i >= d.rounds.length) api.complete(); api.next(900); }
           else {
-            b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Compte encore. Touche chaque objet avec ton doigt.');
+            lock.hold(); b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Compte encore. Touche chaque objet avec ton doigt.');
             if (W.spent(st, 'c' + st.i)) { lock.done = true; U.$$('.opt', el).forEach(x => { x.disabled = true; }); W.showAnswer(U.$('.opt[data-i="' + r.ans + '"]', el)); st.i++; api.save(); if (st.i >= d.rounds.length) api.complete(); api.later(() => api.rerender(), 1900); }
           }
         }));
@@ -212,18 +212,18 @@
         U.$$('.shoplist .sent', el).forEach(s => s.addEventListener('click', () => ARA.ui.openFocus(s.dataset.sent)));
         const lockM = W.roundLock(), stage = st.pickT;
         U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
-          if (lockM.done || st.pickT !== stage || st._done) return;
+          if (lockM.busy() || st.pickT !== stage || st._done) return;
           const i = +b.dataset.i;
           if (!st.pickT ? d.itemOpts[i] === d.miss : d.nOpts[i] === d.missingN) lockM.done = true;
           if (!st.pickT) W.track(api, st, 'mi', ['n:' + d.miss, 'det:compare'], d.itemOpts[i] === d.miss);
           else W.track(api, st, 'mn', ['num:' + ARA.progress.numBucket(d.missingN)], d.nOpts[i] === d.missingN);
           if (!st.pickT) {
             if (d.itemOpts[i] === d.miss) { st.pickT = d.miss; W.toast(true, 'Oui ! Combien ?'); api.save(); api.rerender(); }
-            else { api.wrong('Compare la liste et le panier.'); if (W.spent(st, 'mi')) { lockM.done = true; W.showAnswer(U.$('.opt[data-i="' + d.itemOpts.indexOf(d.miss) + '"]', el)); st.pickT = d.miss; api.save(); api.later(() => api.rerender(), 1900); } }
+            else { lockM.hold(); api.wrong('Compare la liste et le panier.'); if (W.spent(st, 'mi')) { lockM.done = true; W.showAnswer(U.$('.opt[data-i="' + d.itemOpts.indexOf(d.miss) + '"]', el)); st.pickT = d.miss; api.save(); api.later(() => api.rerender(), 1900); } }
           }
           else {
             if (d.nOpts[i] === d.missingN) { W.toast(true, FR.cap(d.say)); api.complete(); api.rerender(); }
-            else { api.wrong('Compte encore.'); if (W.spent(st, 'mn')) { lockM.done = true; W.showAnswer(U.$('.opt[data-i="' + d.nOpts.indexOf(d.missingN) + '"]', el), FR.cap(d.say)); api.complete(); } }
+            else { lockM.hold(); api.wrong('Compte encore.'); if (W.spent(st, 'mn')) { lockM.done = true; W.showAnswer(U.$('.opt[data-i="' + d.nOpts.indexOf(d.missingN) + '"]', el), FR.cap(d.say)); api.complete(); } }
           }
         }));
         return;

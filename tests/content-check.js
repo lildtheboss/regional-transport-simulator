@@ -609,7 +609,7 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   [0, 1, 2, 3].forEach(g => Object.keys(RD.THEMES).forEach(th => { for (let r = 0; r < 5; r++) for (let k = 0; k < 12; k++) {
     const c = RD.make(r, th, rng, { g: g, tier: k % 3 }); made++;
     if (c.g !== g || c.form !== RD.formAt(g, r)) ok(false, 'grade ' + g + ' ★' + (r + 1) + ' made a « ' + c.form + ' » question of grade ' + c.g);
-    if (c.bank && (ARA.readingBank[th] || []).find(x => x.id === c.bank).g !== g) ok(false, 'grade ' + g + ' met the passage ' + c.bank + ' of another grade');
+    if (c.bank && !/^s:/.test(c.bank) && (ARA.readingBank[th] || []).find(x => x.id === c.bank).g !== g) ok(false, 'grade ' + g + ' met the passage ' + c.bank + ' of another grade');
     const n = (c.opts || c.pics || c.tray || []).length;
     const fine = c.q && c.rung === r && (c.kind === 'act' ? (n === 2 && c.obj >= 0 && c.goal >= 0 && c.note) : (n >= 2 && n <= 4 && c.ans >= 0 && c.ans < n)) && !/undefined|NaN|\[object/.test(JSON.stringify(c));
     if (!fine) ok(false, 'reading question ' + th + ' ★' + (r + 1) + ': ' + JSON.stringify(c).slice(0, 160));
@@ -629,6 +629,46 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
     if (c.form === 'count' && c.opts.filter((o, i) => i !== c.ans && inT(o)).length !== 2) ok(false, 'grade 3 ★2: both numbers of the passage are wrong choices: ' + c.opts.join(' / ') + ' — ' + c.text);
   } }));
   ok(made === 1440, made + ' generated reading questions (4 grades) are well-formed, each with an easier bridge');
+  // Grade 3 takes turns with a short story at every rung (content/reading-g3.js): five more kinds of reading
+  {
+    const SB = ARA.storyBank, KINDS = ['event', 'meaning', 'cause', 'support', 'decide'];
+    ok(RD.ALTS[3].map(x => x[0]).join() === KINDS.join() && !RD.ALTS[0] && !RD.ALTS[1] && !RD.ALTS[2], 'Grade 3 only: event · meaning · cause · support · decide, one per rung');
+    KINDS.forEach(k => ok(!RD.LADDERS.some(L => L.some(([f]) => f === k)), 'the story form « ' + k + ' » is not a form of any ladder (no reuse)'));
+    let ns = 0, two = 0;
+    Object.keys(RD.THEMES).forEach(th => {
+      ok((SB[th] || []).length >= 2, th + ': at least two Grade 3 short stories');
+      (SB[th] || []).forEach(it => { ns++;
+        const T = FRR.typo(it.t), sents = PH.sentences(T).map(x => x.trim()), low = T.toLowerCase();
+        ok(sents.length >= 4 && sents.length <= 5, it.id + ': a short story of 4–5 sentences (' + sents.length + ')');
+        ok(it.lit && it.lit.q && it.lit.o.length === 3 && U.uniq(it.lit.o).length === 3, it.id + ': a direct question for after a miss');
+        KINDS.forEach(k => { const Q = it.qs[k];
+          ok(Q && Q.q && /\?$|…$/.test(Q.q) && Q.o.length === 3 && U.uniq(Q.o).length === 3, it.id + '/' + k + ': a question and three different choices');
+          if (!Q) return;
+          if (k === 'support') Q.o.forEach(o => ok(sents.indexOf(FRR.typo(o)) >= 0, it.id + '/support: « ' + o + ' » is a sentence of the story'));
+          if (k === 'decide') { two++; ok(Q.evp && Q.evp.some(e => e[1]) && Q.evp.some(e => !e[1]), it.id + '/decide: the two-step evidence has right and wrong phrases'); }
+          if (Q.evp) Q.evp.forEach(e => ok(low.indexOf(FRR.typo(e[0]).toLowerCase()) >= 0, it.id + '/' + k + ': « ' + e[0] + ' » is written in the story'));
+          if (Q.ev) { two++; ok(Q.ev.every(i => i >= 0 && i < sents.length), it.id + '/' + k + ': the sentence to show exists'); }
+          // a buzzword-spotter is not led to the answer: if the right choice uses words of the story, a wrong one does too
+          const st = (x) => FRR.typo(x).toLowerCase().replace(/[’']/g, ' ').split(/[^a-zà-ÿœ]+/).filter(w => w.length > 3);
+          const W0 = new Set(st(it.t)), uses = (o) => st(o).some(w => W0.has(w));
+          ok(!uses(Q.o[0]) || Q.o.slice(1).some(uses), it.id + '/' + k + ': a wrong choice also uses words of the story');
+        });
+      });
+    });
+    ok(ns >= 12 && two >= 18, ns + ' Grade 3 short stories; ' + two + ' two-step questions (every decision, some causes)');
+    const rg = U.rng(33); let na = 0;
+    Object.keys(RD.THEMES).forEach(th => { for (let r = 0; r < 5; r++) for (let k = 0; k < 6; k++) {
+      const c = RD.make(r, th, rg, { g: 3, alt: true }); na++;
+      ok(c.form === RD.altAt(3, r) && c.g === 3 && c.rung === r && c.opts.length === 3 && c.opts[c.ans] === c.say && /^s:/.test(c.bank), 'G3 ★' + (r + 1) + ' story question ' + th + ': ' + c.form);
+      if (r > 0) { const b = RD.bridge(c, th, rg, 0); ok(b && b.bridge && b.rung < r && b.text === c.text, 'G3 story ★' + (r + 1) + ': a miss → a direct question on the same story'); }
+      if (c.form === 'decide') ok(c.evq === 'Quels mots t’aident à comprendre ?' && c.evp.length === 3, 'decide: the second step « Quels mots t’aident à comprendre ? »');
+    } });
+    // the ladder takes turns: story, generated, story … at the same rung; the first is a story
+    const kid3 = { settings: { read: 3 } }; RD.ensure(kid3); kid3.reading.rung = 2; const forms = [];
+    for (let i = 0; i < 4; i++) { const c = RD.next(kid3, { rng: U.rng(40 + i), theme: 'parc', g: 3 }); forms.push(c.form); RD.record(kid3, { ch: c, ok: i % 2 === 0, tries: 0 }); if (RD.rung(kid3) !== 2) kid3.reading.rung = 2; kid3.reading.owed = []; }
+    ok(forms.join() === 'cause,pron2,cause,pron2', 'Grade 3 ★★★ takes turns: ' + forms.join(' → '));
+    ok(RD.rungsFor(3)[4].en.indexOf('in turn with') > 0 && RD.formLabel(3, 'decide').indexOf('decision') >= 0, 'the tutor sees both forms of each Grade 3 rung');
+  }
   ok(tied > 300, tied + ' picture questions: the right choice always matches the words or the picture asked about');
   // a lesson's pinned example follows the form, and a passage pin only reaches its own grade (v1 is Grade 2)
   const pinKid = (g) => { const k = { settings: { read: g } }; RD.ensure(k); k.reading.rung = 4; return RD.next(k, { rng: U.rng(5), theme: 'vet', g: g, pins: RD.PINS.u7l1.exit }); };
@@ -704,6 +744,15 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   Object.values(ARA.quests).forEach(q => { if (!q || !q.goal) return; texts.push(...q.goal, q.end, ...Object.values(q.pieces || {}));
     Object.values(q.story || {}).forEach(t => { texts.push(t.text); t.qs.forEach(x => texts.push(x.q, ...(x.opts || []))); }); });
   texts.push('La fin de l’histoire', 'Relis le texte : quelle phrase le dit ?');
+  // story recall (2.10): every prompt, card, Grade 3 follow-up, and the praise and cues made from them
+  Object.values(ARA.recallData).forEach(byB => Object.values(byB).forEach(v => [].concat(v).forEach(r => { if (!r || !r.cards) return;
+    texts.push(r.p, ...r.cards.map(c => c.cap), ARA.widgets.recallPraise(r), ARA.widgets.recallFirst(r)); if (r.why) texts.push(r.why.q); })));
+  texts.push('Touche les images dans l’ordre de l’histoire.', 'Touche les cartes dans l’ordre de l’histoire.', 'Vérifie', 'Place toutes les cartes.', 'Relire l’histoire', 'Cacher l’histoire',
+    'Pas encore. La carte 1 est à sa place. Qu’est-ce qui arrive ensuite ?', 'Pas encore. Les cartes 1 à 2 sont à leur place. Qu’est-ce qui arrive ensuite ?', 'Pas encore. Les cartes 1 à 3 sont à leur place. Qu’est-ce qui arrive ensuite ?',
+    'Voici l’ordre de l’histoire. Raconte-la avec ton tuteur ou ta tutrice.', 'Merci ! Tu as raconté l’histoire.', 'Oui ! Ces mots le disent.', 'Oui ! Tu as vu le mot qui a changé.', 'Oui ! C’est la bonne place.', 'Oui ! Cette phrase le dit.', 'Tu as fini les questions.', 'Bravo ! Tu as trouvé dans le texte.');
+  // the Grade 3 short stories of the reading ladder
+  Object.keys(ARA.storyBank).forEach(th => ARA.storyBank[th].forEach(it => { texts.push(it.t, it.lit.q, ...it.lit.o, 'Quels mots t’aident à comprendre ?', 'Montre la phrase qui le dit.');
+    Object.values(it.qs).forEach(Q => { texts.push(Q.q, ...Q.o, ...(Q.evp || []).map(e => e[0])); }); }));
   // speaking and writing: the word banks (every block), the scenes (every line and reply), the prompts
   Object.values(ARA.expression.banks).forEach(bk => ['who', 'what', 'where', 'why'].forEach(k => texts.push(...bk[k])) || bk.does.forEach(d => texts.push(d.v, d.k)));
   Object.values(ARA.expression.dialogues).forEach(d => { texts.push(d.title); d.lines.forEach(l => { if (l.fr) texts.push(l.fr); if (l.hint) texts.push(l.hint); (l.kid || []).forEach(o => texts.push(o.fr)); }); });
@@ -723,6 +772,8 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   // DUMP_TEXTS=file: every child-facing text, one per line (for a LanguageTool pass), plus every « J’écris » sentence
   if (process.env.DUMP_TEXTS) {
     const out = texts.filter(Boolean).map(t => FRR.typo(String(t)).replace(/\s+/g, ' ').trim());
+    // tutor-facing French: the model answers and follow-up questions of the ★★★★★ passages, the direct questions after a miss
+    Object.keys(ARA.readingBank).filter(th => Array.isArray(ARA.readingBank[th])).forEach(th => ARA.readingBank[th].forEach(it => [it.t, it.q, it.say, it.why, it.lit && it.lit.q].concat((it.o || []), (it.lit && it.lit.o) || []).forEach(x => x && out.push(FRR.typo(String(x))))));
     const banks = Object.values(ARA.expression.banks).concat(CUR.adventures.map(l => (l.steps.find(s => s.bank) || {}).bank).filter(Boolean));
     const cap1 = (x) => x.charAt(0).toUpperCase() + x.slice(1);
     banks.forEach(bk => bk.who.forEach(w => bk.does.forEach(d => { out.push(FRR.typo(w + ' ' + d.k + '.'));
@@ -816,6 +867,62 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
     });
   });
   ok(['citrouille', 'bonhomme', 'bonbon', 'masque', 'crepe', 'flocon', 'luge', 'couronne'].every(id => L.nouns[id] && L.nouns[id].cat === 'saison' && ARA.art.thingDefs[id]), 'the new seasonal pictures are drawn and never picked by the generators (cat saison)');
+}
+
+
+// ---------- STORY RECALL (2.10): every card is drawn from the text the child read, one defensible order ----------
+{
+  const PH = ARA.phonics, CUR = ARA.curriculum, BANDS = ['k', 'g1', 'g2', 'g3'];
+  const STOP = new Set('les des une est sur dans son ses il elle et au aux du de la le un tu te ton ta tes qui que pour avec mais puis par pas ne plus très tout toute tous elles ils se sa leur leurs ce cette ces on a en y l d c s qu n j m t'.split(' '));
+  const words = (x) => FR_norm(x).split(/[^a-zàâäéèêëîïôöùûüçœ]+/).filter(w => w.length > 2 && !STOP.has(w)).map(w => w.slice(0, 5));
+  function FR_norm(x) { return String(x).toLowerCase().replace(/[’']/g, ' '); }
+  const ORDERW = /^(d’abord|ensuite|enfin|à la fin|pour finir|au début|après|puis|premièrement)\b/i;
+  const sources = [];
+  CUR.lessons.concat(CUR.adventures).forEach(L => L.steps.forEach(st => {
+    const tag = L.id + '/' + st.id;
+    if ((st.type === 'histoire' || st.type === 'questions') && st.texts) BANDS.forEach(b => { const v = [].concat(st.texts[b] || []); v.forEach((t, vi) => {
+      const R = t.recall || (st.recall && (Array.isArray(st.recall[b]) ? st.recall[b][vi % st.recall[b].length] : st.recall[b]));
+      if (!R) return;
+      let before = '';
+      if (R.from) { const f = L.steps.find(x => x.id === R.from); const fv = f && [].concat(f.texts ? f.texts[b] : f.cap[b]); before = fv ? (typeof fv[vi % fv.length] === 'string' ? fv[vi % fv.length] : fv[vi % fv.length].text) : ''; ok(!!before, tag + ' ' + b + ': recall reads from ' + R.from); }
+      sources.push({ tag: tag + ' ' + b + (v.length > 1 ? '#' + vi : ''), b, R, text: (before ? before + ' ' : '') + t.text, kText: t.text, mission: st.id === 'histoire' });
+    }); });
+    if (st.type === 'sequence') BANDS.forEach(b => { const ev = st.events[b]; const list = Array.isArray(ev) ? ev : [ev];
+      const f = st.from && L.steps.find(x => x.id === st.from);
+      list.forEach((R, vi) => { if (!R) return; ok(R.p && Array.isArray(R.cards), tag + ' ' + b + ': recall format');
+        let text = null; if (f) { const fv = [].concat(f.texts ? f.texts[b] : f.cap[b]); const t = fv[vi % fv.length]; text = typeof t === 'string' ? t : t.text; }
+        sources.push({ tag: tag + ' ' + b + (list.length > 1 ? '#' + vi : ''), b, R, text: text, noText: !f }); }); });
+  }));
+  const missions = CUR.lessons.filter(L => L.quest && L.quest.story);
+  ok(missions.length === 30 && missions.every(L => BANDS.every(b => sources.some(x => x.mission && x.tag.indexOf(L.id + '/histoire ' + b) === 0))), 'every mission story ends with a recall at every level (' + missions.length + ')');
+  ['neige', 'halloween', 'mardigras'].forEach(id => ok(BANDS.every(b => sources.some(x => x.tag.indexOf(id + '/') === 0 && x.b === b)) && !CUR.byId[id].steps.some(s => s.type === 'sequence'), id + ': the adventure ends with a recall of its story at every level (no ordering without a text)'));
+  ['u8l1/quiz1', 'u8l2/quiz2', 'u7l1/lecture', 'u7l4/ordre', 'u7l5/ordre'].forEach(t => ok(BANDS.every(b => sources.some(x => x.tag.indexOf(t + ' ' + b) === 0)), t + ': a recall at every level'));
+  let nCards = 0;
+  sources.forEach(x => {
+    const R = x.R, n = R.cards.length; nCards += n;
+    ok(/\?$/.test(R.p) && /souviens/.test(R.p), x.tag + ': a story-specific prompt « Te souviens-tu … ? » (' + R.p + ')');
+    ok(x.b === 'k' ? n === 2 : x.b === 'g1' ? n === 3 : n >= 2 && n <= 4, x.tag + ': ' + n + ' cards for the level');
+    if (x.b === 'k') ok(R.cards.every(c => c.pic || c.scene), x.tag + ': K cards are pictures');
+    ok(R.cards.every(c => !ORDERW.test(c.cap)), x.tag + ': no order word on a card: ' + R.cards.filter(c => ORDERW.test(c.cap)).map(c => c.cap).join(' / '));
+    ok(new Set(R.cards.map(c => c.cap)).size === n, x.tag + ': distinct cards');
+    if (R.why) ok(x.b === 'g3' && R.why.ans >= 0 && R.why.ans < n && /^Quel événement /.test(R.why.q), x.tag + ': the Grade 3 follow-up points at a card');
+    if (x.mission && x.b === 'k') ok(PH.sentences(x.kText).join(' ') === R.cards.map(c => c.cap).join(' '), x.tag + ': the K recap is exactly the two cards: ' + x.kText);
+    if (x.noText) return;
+    // each card ↔ the sentence of the text that shares the most words with it; the sentences must come in order
+    const sents = PH.sentences(x.text).map(words);
+    let prev = -1, bad = [];
+    R.cards.forEach(c => {
+      const cw = words(c.cap); const sc = sents.map(sw => cw.filter(w => sw.indexOf(w) >= 0).length);
+      const best = Math.max.apply(null, sc);
+      const need = Math.max(1, Math.ceil(cw.length * 0.5));
+      const at = sc.findIndex((v, i) => v === best && i > prev);
+      if (best < need || at < 0) bad.push(c.cap + ' (' + best + '/' + cw.length + (at < 0 ? ', out of order' : '') + ')');
+      else prev = at;
+    });
+    ok(!bad.length, x.tag + ': cards drawn from the text, in its order: ' + bad.join(' / '));
+  });
+  ok(sources.length >= 150, 'recall sets checked: ' + sources.length + ' (' + nCards + ' cards)');
+  if (process.env.RECALL_LIST) console.log(sources.map(x => x.tag).join('\n'));
 }
 
 console.log(`\n${checks} checks, ${fails} failures`);

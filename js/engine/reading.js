@@ -30,8 +30,13 @@
     [['detail2', 'Read two details in one phrase'], ['actcol', 'Read a sentence with a detail and act on it'], ['change', 'Act, then notice the one word that changed and act again'], ['who', 'Connect two sentences about two people: who?'], ['infer', 'Infer from two sentences and show the words that say so']],
     [['fix', 'Find the wrong word in a caption'], ['neg', 'Read past « ne… pas » to what really happens'], ['order3', 'Follow three events in order'], ['link2', 'Connect sentences: who has it at the end, what « le / la » stands for'], ['infer', 'Infer from a short passage and show the words that say so']],
     [['truth', 'Pick the one true sentence (the others mix up the details)'], ['count', 'Follow a quantity that changes across sentences'], ['pron2', 'Follow « il » or « elle » between two people'], ['give3', 'Follow an object passed through three people'], ['infer', 'Infer a motive, a cause or by elimination, and prove it']]];
+  /* Grade 3 alternates at every rung between the form above and a question about a short story (content/reading-g3.js):
+     the same demand level, five more kinds of reading. RD.next takes turns (the story first). */
+  RD.ALTS = { 3: [['event', 'Recall an event of a short story (before, after, when …)'], ['meaning', 'Work out what a word means from the story'], ['cause', 'Cause and effect in a short story'], ['support', 'Find the sentence of the story that supports an idea'], ['decide', 'A character’s decision: why, then « Quels mots t’aident à comprendre ? »']] };
+  RD.altAt = (g, r) => { const A = RD.ALTS[U.clamp(g || 0, 0, 3)]; return A && A[U.clamp(r, 0, 4)] ? A[U.clamp(r, 0, 4)][0] : null; };
   RD.GRADES = ['K', 'Grade 1', 'Grade 2', 'Grade 3'];
-  RD.rungsFor = (g) => RD.LADDERS[U.clamp(g || 0, 0, 3)].map(x => ({ form: x[0], en: x[1] }));
+  RD.rungsFor = (g) => RD.LADDERS[U.clamp(g || 0, 0, 3)].map((x, r) => { const a = (RD.ALTS[U.clamp(g || 0, 0, 3)] || [])[r]; return { form: x[0], en: x[1] + (a ? ' — in turn with: ' + a[1].charAt(0).toLowerCase() + a[1].slice(1) : ''), alt: a ? a[0] : null }; });
+  RD.formLabel = (g, form) => { const f = RD.LADDERS[U.clamp(g || 0, 0, 3)].concat(RD.ALTS[U.clamp(g || 0, 0, 3)] || []).find(x => x[0] === form); return f ? f[1] : ''; };
   RD.formAt = (g, r) => RD.LADDERS[U.clamp(g || 0, 0, 3)][U.clamp(r, 0, 4)][0];
   // which grade's ladder a child reads on: the reading level of their settings (today's, when the tutor set one)
   RD.gradeOf = function (s) {
@@ -402,6 +407,21 @@
     return ch;
   }
 
+  // ---------- Grade 3: a short story, one of five kinds of question (content/reading-g3.js) ----------
+  const STORY_EVQ = 'Quels mots t’aident à comprendre ?';
+  function storyQ(kind, theme, rng, o) {
+    const SB = ARA.storyBank || {}, all = SB[theme] || SB.vet || [], key = (it) => 's:' + it.id + ':' + kind;
+    const fresh = all.filter(it => (o.seen || []).indexOf(key(it)) < 0);
+    const it = rng.pick(fresh.length ? fresh : all);
+    if (!it) return linkQ(theme, rng, o, ['truth']);
+    const Q = it.qs[kind], a = shuffleAns(rng, Q.o);
+    const ch = mk(0, 'text', { bank: key(it), story: it.id, text: it.t, q: Q.q, opts: a.list, ans: a.ans, words: it.words || [], say: Q.o[0],
+      lit: { text: it.t, q: it.lit.q, opts: it.lit.o } });
+    if (Q.evp) { const ord = rng.shuffle(Q.evp.map((_, i) => i)); ch.evp = ord.map(i => Q.evp[i][0]); ch.evOk = ord.map(i => !!Q.evp[i][1]); ch.evq = STORY_EVQ; }
+    else if (Q.ev) { ch.ev = Q.ev.slice(); ch.evq = 'Montre la phrase qui le dit.'; }
+    return ch;
+  }
+
   // ---------- every form, and the ladder of each grade ----------
   const detailMode = (theme, rng, o) => { const T = RD.THEMES[theme] || RD.THEMES.vet, m = []; if (T.col && pool(theme, o.tier).some(RD.colourable)) m.push('col'); if (T.num) m.push('num'); return o.mode && o.mode !== 'pos' ? o.mode : m.length ? rng.pick(m) : 'pos'; };
   const FORMS = {
@@ -422,10 +442,16 @@
     truth: (th, rng, o) => linkQ(th, rng, o, ['truth']),
     count: (th, rng, o) => linkQ(th, rng, o, ['count']),
     pron2: (th, rng, o) => linkQ(th, rng, o, ['pron2']),
-    give3: (th, rng, o) => linkQ(th, rng, o, ['give3'])
+    give3: (th, rng, o) => linkQ(th, rng, o, ['give3']),
+    event: (th, rng, o) => storyQ('event', th, rng, o),
+    meaning: (th, rng, o) => storyQ('meaning', th, rng, o),
+    cause: (th, rng, o) => storyQ('cause', th, rng, o),
+    support: (th, rng, o) => storyQ('support', th, rng, o),
+    decide: (th, rng, o) => storyQ('decide', th, rng, o)
   };
   const HOME = {};      // the grade and rung where each form lives (infer: one per grade, from its own passages)
   RD.LADDERS.forEach((L, g) => L.forEach(([f], r) => { if (!HOME[f]) HOME[f] = { g, r }; }));
+  Object.keys(RD.ALTS).forEach(g => RD.ALTS[g].forEach(([f], r) => { if (!HOME[f]) HOME[f] = { g: +g, r }; }));
   /* One question of a named form. o.g = the grade of the child (the ★★★★★ passages are per grade). */
   RD.form = function (name, theme, rng, o) {
     o = o || {};
@@ -437,7 +463,7 @@
   /* One fresh challenge at a rung of the child's own grade. o: { g, tier, avoid, seen, pin, word, spot … } */
   RD.make = function (rung, theme, rng, o) {
     o = o || {}; rung = U.clamp(rung, 0, 4);
-    const g = U.clamp(o.g || 0, 0, 3), ch = RD.form(RD.formAt(g, rung), theme, rng, Object.assign({}, o, { g: g }));
+    const g = U.clamp(o.g || 0, 0, 3), ch = RD.form(o.alt && RD.altAt(g, rung) ? RD.altAt(g, rung) : RD.formAt(g, rung), theme, rng, Object.assign({}, o, { g: g }));
     ch.rung = rung; ch.g = g;
     return ch;
   };
@@ -474,9 +500,12 @@
     const rng = o.rng, theme = o.theme, tier = o.tier || 0, R = RD.ensure(s), rung = RD.rung(s), g = o.g != null ? U.clamp(o.g, 0, 3) : RD.gradeOf(s);
     if (o.last && o.last.miss && !o.last.ch.bridge && !o.last.ch.review) { const b = RD.bridge(o.last.ch, theme, rng, tier); if (b) return b; }
     const seen = R.log.map(e => e.bank).filter(Boolean);
-    const base = { g: g, tier: tier, seen: seen, avoid: R.log.slice(-4).map(e => e.w).filter(Boolean) };
+    // Grade 3 takes turns at each rung: a short story, then the generated form, then a story … (bridges and reviews aside)
+    const prevAt = R.log.filter(e => e.g === g && e.rung === rung && !e.bridge && !e.review).pop();
+    const alt = !!RD.altAt(g, rung) && (!prevAt || prevAt.form !== RD.altAt(g, rung));
+    const base = { g: g, tier: tier, seen: seen, alt: alt, avoid: R.log.slice(-4).map(e => e.w).filter(Boolean) };
     const pin = (o.pins || {})[RD.formAt(g, rung)];      // a lesson's own example for the form at this rung of this grade
-    if (pin && !o.usedPin) { const ch = RD.make(rung, theme, rng, Object.assign(base, pin)); ch.pinned = true; return ch; }
+    if (pin && !o.usedPin) { const ch = RD.make(rung, theme, rng, Object.assign(base, pin, { alt: false })); ch.pinned = true; return ch; }
     const owed = RD.takeOwed(s, rung);
     if (owed) {   // the same skill, a fresh example, a familiar thing
       const ch = RD.make(rung, theme, rng, Object.assign(base, rung === 3 && o.last && o.last.ch.link ? { link: o.last.ch.link } : {}));

@@ -67,7 +67,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
   ok(/Je ne trouve pas mon manteau/.test(await p.textContent('.dl-log')), 'the scene opens on Mamie Jo’s line (the tutor reads it aloud)');
   let s0 = await st();
   const turn = await p.evaluate(() => { const c = ARA.ui.context(), step = c.steps[c.idx]; return step.dlg.lines[ARA.acts.dialogue.next(step, c.holder.stepState[step.id])].kid.map(o => o.ok); });
-  await p.click('.dl-opt[data-i="' + turn.indexOf(true) + '"]'); await p.waitForTimeout(700);
+  await p.click('.dl-opt[data-i="' + turn.indexOf(true) + '"]'); await p.waitForTimeout(1100);
   ok(/Est-ce qu’il est sur la chaise/.test(await p.textContent('.dl-log')) && (await p.$$eval('.dl-line.kid', e => e.length)) === 1, 'a fitting reply appears as the child’s line; Mamie Jo goes on');
   ok((await today('ecoute')).join() === '1,1', 'the reply counts for Listening');
   // two misses on the next turn → the reply is shown and the scene goes on
@@ -78,13 +78,17 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
   await p.click('.dl-opt[data-i="' + bad + '"]'); await p.waitForTimeout(2200);
   ok(/Merci\s*!\s*Il neige/.test(await p.textContent('.dl-log')), 'two misses: a fitting reply is shown and the scene goes on');
   const t3 = await p.evaluate(() => { const c = ARA.ui.context(), step = c.steps[c.idx]; return step.dlg.lines[ARA.acts.dialogue.next(step, c.holder.stepState[step.id])].kid.map(o => o.ok); });
-  await p.click('.dl-opt[data-i="' + t3.indexOf(true) + '"]'); await p.waitForTimeout(700);
+  await p.click('.dl-opt[data-i="' + t3.indexOf(true) + '"]'); await p.waitForTimeout(1100);
   ok(/Vous avez joué la scène/.test(await p.textContent('.dialogue')) && (await st())._done, 'the end of the scene: the step is done');
 
   // « La fin de l’histoire » → « Raconte l’histoire »
   await start('G2', 'u2l1', 'histoire'); await p.waitForTimeout(200);
-  for (let k = 0; k < 2; k++) { const t = (await st('histoire')).t; await p.click('.questions .opt[data-i="' + t.qs[k].ans + '"]'); await p.waitForTimeout(700); }
-  ok(await p.$('.retell') && !(await st('histoire'))._done, 'after the story questions: « Raconte l’histoire » (the step is not done yet)');
+  // the story questions, then the story recall (2.10), then « Raconte l’histoire »
+  const recallInOrder = async () => { const R = (await st('histoire')).R; for (let i = 0; i < R.cards.length; i++) { await p.click('.rc-bank .rc-card[data-i="' + i + '"]'); await p.waitForTimeout(50); } await p.click('.rc-check'); await p.waitForTimeout(1700); };
+  for (let k = 0; k < 2; k++) { const t = (await st('histoire')).t; await p.click('.questions .opt[data-i="' + t.qs[k].ans + '"]'); await p.waitForTimeout(1300); }
+  ok(await p.$('.recall') && !(await st('histoire'))._done, 'after the story questions: the story recall');
+  await recallInOrder();
+  ok(await p.$('.retell') && !(await st('histoire'))._done, 'after the recall: « Raconte l’histoire » (the step is not done yet)');
   ok(await p.$$eval('.rt-card', e => e.length) === 3 && /Le problème, c’est que/.test(await p.textContent('.retell')), 'three picture cues with Grade 2 frames (Au début · Le problème, c’est que · À la fin)');
   await p.evaluate(() => ARA.ui.toggleDrawer()); await p.waitForTimeout(150);
   ok(/Retelling with picture cues/.test(await p.textContent('#drawer')), 'the tutor drawer explains the retelling');
@@ -94,9 +98,15 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
   for (let i = 0; i < 3; i++) { await p.click('.rt-card[data-i="' + i + '"]'); await p.waitForTimeout(80); }
   await p.click('#rt-done'); await p.waitForTimeout(300);
   ok((await st('histoire'))._done, '« J’ai raconté ! » finishes the story step');
-  await start('K', 'u2l1', 'histoire'); await p.waitForTimeout(100);
-  await p.evaluate(() => { const c = ARA.ui.context(); c.holder.stepState.histoire.phase = 'retell'; ARA.ui.renderLessonBody(); });
-  ok(/^1\s*2\s*3$/.test((await p.$$eval('.rt-frame', e => e.map(x => x.textContent.trim()).join(' '))).replace(/\s+/g, ' ').replace(/ /g, ' ')) || (await p.$$eval('.rt-frame b', e => e.length)) === 3, 'K: pictures numbered 1 · 2 · 3, no written frame');
+  // Kindergarten (even with a higher speaking level): no retelling screen, no « D’abord, ___ » frames; the two-picture recall ends the step
+  for (const speak of [0, 2]) {
+    await start('K', 'u2l1', 'histoire'); await p.waitForTimeout(100);
+    await p.evaluate((sp) => { const s = ARA.store.active(); s.settings.speak = sp; ARA.store.save(); ARA.ui.renderLessonBody(); }, speak); await p.waitForTimeout(100);
+    for (let k = 0; k < (await st('histoire')).t.qs.length; k++) { const t = (await st('histoire')).t; await p.click('.questions .opt[data-i="' + (t.qs[k].kind === 'vf' ? (t.qs[k].ans ? 0 : 1) : t.qs[k].ans) + '"]'); await p.waitForTimeout(1300); }
+    ok(await p.$$eval('.rc-bank .rc-card.has-pic', e => e.length) === 2, 'K (speaking level ' + speak + '): the two-picture recall');
+    await recallInOrder();
+    ok((await st('histoire'))._done && !(await p.$('.retell')) && !(await p.$('.rt-frame')), 'K (speaking level ' + speak + '): the step is done, no « Raconte l’histoire » screen, no written frames');
+  }
 
   // phone
   await p.setViewportSize({ width: 390, height: 844 });

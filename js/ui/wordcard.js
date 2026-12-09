@@ -53,7 +53,7 @@
     if (tb && tb.closest(KID)) { e.stopPropagation(); e.preventDefault(); if (UI.wordCardOpen()) close(); UI.trad = !UI.trad; U.$$('.trad-btn').forEach(b => b.classList.toggle('on', !!UI.trad)); return; }
     const w0 = t.closest('.w[data-w]');
     // inside an answer (a tile, or a sentence to pick as evidence) a word is part of the answer, unless « Traduire » is on
-    const inAns = !!(w0 && (w0.closest('.opt') || w0.closest('.sent.ev-on')));
+    const inAns = !!(w0 && (w0.closest('.opt, .rc-card') || w0.closest('.sent.ev-on')));
     const w = inAns && !UI.trad ? null : w0, kidWord = !!(w && w.closest(KID) && !w.closest('.fr'));
     if (UI.wordCardOpen()) {
       if (t.closest('#wordcard')) return;
@@ -62,7 +62,7 @@
     }
     if (kidWord) { e.stopPropagation(); e.preventDefault(); if (inAns) { UI.trad = false; U.$$('.trad-btn').forEach(b => b.classList.remove('on')); } show(w); return; }
     // Traduire is on: a tap beside a word inside an answer does not answer either
-    if (UI.trad && t.closest('.opt, .sent.ev-on') && t.closest(KID) && !t.closest('.sent-zoom')) { e.stopPropagation(); e.preventDefault(); }
+    if (UI.trad && t.closest('.opt, .rc-card, .sent.ev-on') && t.closest(KID) && !t.closest('.sent-zoom')) { e.stopPropagation(); e.preventDefault(); }
   }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   window.addEventListener('resize', close);

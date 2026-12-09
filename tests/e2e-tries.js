@@ -53,14 +53,17 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
 
   // ---- story order ----
   where = await open('G1', 'sequence'); await p.waitForTimeout(250);
-  const rev = await p.evaluate(() => { const c = ARA.ui.context(); const st = c.holder.stepState[c.steps[c.cur.idx].id]; st.slots = st.ev.map((_, k) => st.ev.length - 1 - k); ARA.ui.renderLessonBody(); return st.ev.length; });
-  await p.click('.sequence .check'); await p.waitForTimeout(250);
+  // the story-order step is the recall board (2.10): every card placed in reverse, « Vérifie »
+  const reverse = () => p.evaluate(() => { const c = ARA.ui.context(); const st = c.holder.stepState[c.steps[c.cur.idx].id]; const n = st.R.cards.length;
+    st.rc.slots = st.R.cards.map((_, k) => (st.rc.lock || []).indexOf(k) >= 0 ? k : n - 1 - k); ARA.ui.renderLessonBody(); return n; });
+  const rev = await reverse();
+  await p.click('.rc-check'); await p.waitForTimeout(250);
   st = await state();
-  ok(!st._done && st.slots.some(s => s === null), where + ' sequence: first miss → wrong cards go back');
-  await p.evaluate(() => { const c = ARA.ui.context(); const st = c.holder.stepState[c.steps[c.cur.idx].id]; st.slots = st.ev.map((_, k) => st.ev.length - 1 - k); ARA.ui.renderLessonBody(); });
-  await p.click('.sequence .check'); await p.waitForTimeout(250);
+  ok(!st._done && st.rc.slots.some(s => s == null), where + ' story order: first miss → wrong cards go back');
+  await p.waitForTimeout(300); await reverse();
+  await p.click('.rc-check'); await p.waitForTimeout(250);
   st = await state();
-  ok(st._done && st.shown && st.slots.every((s, k) => s === k), 'sequence: second miss → the right order is shown and the step ends (' + rev + ' cards)');
+  ok(st._done && st.rc.res === 'shown' && st.rc.slots.every((s, k) => s === k) && await p.$('.rc-card.shown'), 'story order: second miss → the right order is shown and the step ends (' + rev + ' cards)');
   ok(st._tries >= 2, 'sequence: counted as two misses (no first-try star)');
 
   // ---- math ----

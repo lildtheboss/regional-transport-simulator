@@ -138,7 +138,7 @@
       const p = st.ps[st.i];
       if (!p) {
         const last = st.ps[st.ps.length - 1];
-        el.innerHTML = `<div class="math m-done">${last ? D[last.pic.type] ? D[last.pic.type](last, blankState(), true) : '' : ''}<p class="q">${W.words(api.byBand(step.done) || 'Bravo ! Tout est prêt pour le spectacle.')}</p></div>`;
+        el.innerHTML = `<div class="math m-done">${last ? D[last.pic.type] ? D[last.pic.type](last, blankState(), true) : '' : ''}<p class="q">${W.words(W.endMsg(api.byBand(step.done) || 'Bravo ! Tout est prêt pour le spectacle.', !st.shown && !st.ps.some(x => x.missed) && !W.anyMiss(st)))}</p></div>`;
         W.bindReadText(el); return;
       }
       const solved = st.phase !== 'q';
@@ -185,12 +185,12 @@
       // ---- answering ----
       const lock = W.roundLock(), at = st.i + ':' + st.phase;
       U.$$('.opt', box).forEach(b => b.addEventListener('click', () => {
-        if (lock.done || st.i + ':' + st.phase !== at) return;
+        if (lock.busy() || st.i + ':' + st.phase !== at) return;
         const o = cur.opts[+b.dataset.i]; if (!o) return;
         W.track(api, st, 'p' + st.i + (ex ? 'x' : ''), [ex ? 'm:explain' : 'm:' + p.kind], !!o.ok);
         if (!ex) W.track(api, st, 'r' + st.i, ['m:read'], !(ARA.skills && ARA.skills.isReadError(o)));
         if (!o.ok) {
-          b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600);
+          lock.hold(); b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600);
           if (!ex) p.missed = true;
           st.hint = o.hint || 'Regarde encore l’image.';
           if (W.spent(st, 'p' + st.i + (ex ? 'x' : ''))) {          // second miss: the answer is shown, then the story goes on

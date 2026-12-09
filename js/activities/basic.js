@@ -89,7 +89,7 @@
       W.bindReadText(el);
       const keys = ACT.pick.keys(step, r), lock = W.roundLock(), round = st.i;
       U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
-        if (lock.done || st.i !== round) return;          // double tap: the round was already answered
+        if (lock.busy() || st.i !== round) return;          // double tap: the round was already answered (or that miss already counted)
         const i = +b.dataset.i;
         W.track(api, st, 'r' + st.i, keys, i === r.ans, r.textOpts || step.gen === 'pickReview' ? null : { rung: [1, 2, 3, 3][api.b] || 1, text: r.text, step: step });
         const finish = (rb, shown) => {
@@ -99,14 +99,14 @@
           st.chosen.push(r.textOpts ? Object.assign({}, r.pic) : r.opts[r.ans]);
           if (step.save) api.setLs(step.save, r.opts ? r.opts[r.ans] : r.pic);
           st.i++;
-          if (!shown) W.toast(true);
+          if (!shown) W.toast(true, W.praise(ACT.pick.answers(step, { rounds: st.rounds, i: round })[0]));
           api.save();
           if (st.i >= st.rounds.length) api.complete();     // credit at once, even if the child leaves during the animation
-          api.later(() => api.rerender(), shown ? 1900 : 650);
+          api.next(shown ? 1900 : 900);
         };
         if (i === r.ans) finish(b, false);
         else {
-          b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong(r.textOpts ? 'Regarde le nom : masculin ou féminin ? un ou plusieurs ?' : 'Relis l’indice.');
+          lock.hold(); b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong(r.textOpts ? 'Regarde le nom : masculin ou féminin ? un ou plusieurs ?' : 'Relis l’indice.');
           if (W.spent(st, 'r' + st.i)) finish(U.$('.opt[data-i="' + r.ans + '"]', el), true);
         }
       }));
@@ -145,17 +145,31 @@
         return Object.assign({}, q, { [key]: ord.map(i => q[key][i]), ans: ans });
       };
       const t = Object.assign({}, t0, { qs: (t0.qs || []).map(mixQ) });
-      return { t: t, i: 0, showText: true };
+      delete t.recall;
+      // a story ends with the recall routine (content/recall.js): the passage is hidden, the events go in order
+      const vi = Array.isArray(v) ? api.ver % v.length : 0, R = t0.recall || W.recallPick(step.recall, api.band, vi);
+      const out = { t: t, i: 0, showText: true };
+      if (R) { const before = R.from ? W.stepText(R.from, api) : ''; Object.assign(out, { R: R, b: api.b, rtext: (before ? before + ' ' : '') + t.text, rc: W.recallInit(R, api.rng) }); }
+      return out;
     },
     render(el, step, st, api) {
       const t = st.t;
       const q = t.qs[st.i];
+      if (!q && st.R) {
+        if (ARA.reading) ARA.reading.current = null;
+        W.recall(el, st.R, st.rc, W.recallHk(api, st, { passage: st.rtext, done: (res) => api.complete({ shown: res === 'shown' }) }));
+        return;
+      }
       let qhtml = '';
       if (q) {
         if (q.kind === 'evidence') qhtml = `<p class="q">${W.words(q.q)}</p><button class="trad-btn" type="button">🔤 Traduire</button><p class="hint">Touche la phrase qui le dit.</p>`;
         else if (q.pics) qhtml = `<p class="q">${W.words(q.q)}</p>` + W.options(q.pics.map(W.qPic));
         else qhtml = `<p class="q">${W.words(q.q)}</p><button class="trad-btn" type="button">🔤 Traduire</button>` + W.options(q.kind === 'vf' ? ['Vrai', 'Faux'] : q.opts, 'text', true);
-      } else qhtml = `<p class="q">Bravo ! Tu as répondu à toutes les questions.</p>`;
+      } else {
+        // the end says what happened: « Bravo » only when every answer was right the first time
+        const all = (st.res || []).length === t.qs.length && st.res.every(Boolean);
+        qhtml = `<p class="q ${all ? 'all-ok' : 'some-miss'}">${W.words(all ? 'Bravo ! Tu as répondu à toutes les questions.' : 'Tu as répondu à toutes les questions.')}</p>`;
+      }
       const sents = ARA.phonics.sentences(t.text);
       const ctx = /^quiz/.test(step.id) ? 'quiz' : null;  // story quizzes (« Les questions ») follow « Sound colours in quizzes »
       const passage = `<div class="passage ${st.showText ? '' : 'collapsed'}">${t.title ? `<h3>${U.esc(t.title)}</h3>` : ''}<div class="readtext rt-${W.soundMode(ctx)}">${sents.map((s, i) => `<span class="sent ${q && q.kind === 'evidence' ? 'ev ev-on' : ''}" data-i="${i}" data-sent="${U.esc(s)}">${W.soundLine(s)}${W.zoomBtn(i)}</span>`).join(' ')}</div></div>`;
@@ -169,60 +183,179 @@
       U.$$('.sent', el).forEach(s => s.addEventListener('click', (e) => {
         if (e.target.closest('.sent-zoom')) { ARA.ui.openFocus(s.dataset.sent); return; }      // the magnifier: sentence view
         if (q && q.kind === 'evidence') {
-          if (lock.done || st.i !== round) return;
+          if (lock.busy() || st.i !== round) return;
           const good = (Array.isArray(q.ev) ? q.ev : [q.ev]).indexOf(+s.dataset.i) >= 0;
           W.track(api, st, 'q' + st.i, [qkey], good, credit);
-          if (good) { s.classList.add('right'); next(); }
+          if (good) { s.classList.add('right'); next(false, 'Oui ! Cette phrase le dit.'); }
           else {
-            s.classList.add('wrong'); setTimeout(() => s.classList.remove('wrong'), 600); api.wrong(q.hint || 'Relis le texte.');
+            lock.hold(); s.classList.add('wrong'); setTimeout(() => s.classList.remove('wrong'), 600); api.wrong(q.hint || 'Relis le texte.');
             if (W.spent(st, 'q' + st.i)) { W.showAnswer(U.$('.sent[data-i="' + (Array.isArray(q.ev) ? q.ev[0] : q.ev) + '"]', el)); next(true); }
           }
         } else if (e.detail === 0) ARA.ui.openFocus(s.dataset.sent);
       }));
-      const next = (shown) => { lock.done = true; if (!shown) W.toast(true); st.i++; api.save(); if (st.i >= t.qs.length) api.complete(); api.later(() => api.rerender(), shown ? 1900 : 600); };
+      // one recorded result per question (first try), and the feedback follows it
+      const next = (shown, msg) => {
+        lock.done = true; (st.res = st.res || [])[st.i] = !shown && !W.missesOf(st, 'q' + st.i);
+        if (!shown) W.toast(true, msg || 'Oui !'); st.i++; api.save(); if (st.i >= t.qs.length && !st.R) api.complete(); api.next(shown ? 1900 : 900);
+      };
+      const said = (i) => q.say || (q.kind === 'vf' ? (i === 0 ? 'Vrai.' : 'Faux.') : q.opts ? q.opts[i] : null);
       U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
-        if (lock.done || st.i !== round) return;
+        if (lock.busy() || st.i !== round) return;
         const i = +b.dataset.i;
         const ok = q.kind === 'vf' ? (i === 0) === !!q.ans : (Array.isArray(q.ans) ? q.ans.indexOf(i) >= 0 : i === q.ans);
         W.track(api, st, 'q' + st.i, [qkey], ok, credit);
-        if (ok) { b.classList.add('right'); next(); }
+        if (ok) { b.classList.add('right'); next(false, W.praise(said(i))); }
         else {
-          b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong(q.hint || 'Relis le texte.');
+          lock.hold(); b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong(q.hint || 'Relis le texte.');
           if (W.spent(st, 'q' + st.i)) { const ri = q.kind === 'vf' ? (q.ans ? 0 : 1) : Array.isArray(q.ans) ? q.ans[0] : q.ans; U.$$('.opt', el).forEach(x => { x.disabled = true; }); W.showAnswer(U.$('.opt[data-i="' + ri + '"]', el)); next(true); }
         }
       }));
     },
-    answers: (step, st) => { const q = st.t.qs[st.i]; return q && q.say ? [q.say] : []; },
+    answers: (step, st) => { const q = st.t.qs[st.i]; if (!q && st.R) return st.R.cards.map(c => c.cap); return q && q.say ? [q.say] : []; },
+    tutorInfo: (step, st) => !st.t.qs[st.i] && st.R ? W.recallInfo(st.R, st.rc, st.b) : (st.R ? '<p class="muted">After the questions: story recall (the passage is hidden; the child orders events from this story).</p>' : ''),
     text: (step, st) => st.t.text
   };
+  // the text a child read in another step of this lesson (its version for this run): the start of a story told in two steps
+  W.stepText = function (id, api) {
+    const c = ARA.ui.context(), sp = c && c.steps.find(x => x.id === id); if (!sp) return '';
+    const v = sp.texts ? U.pickBand(sp.texts, api.band) : sp.cap ? U.pickBand(sp.cap, api.band) : null; if (!v) return '';
+    const t = Array.isArray(v) ? v[api.ver % v.length] : v;
+    return typeof t === 'string' ? t : (t && t.text) || '';
+  };
 
-  // ---------- SEQUENCE (put events in order) ----------
+  /* ---------- STORY RECALL (« Te souviens-tu ? ») ----------
+     At the end of a story the passage is hidden; the child puts short event cards from THAT story in order.
+     R (content): { p: story-specific question, cards: [{ cap, pic | scene }], y: praise (optional), first: cue (optional),
+                    why: { q, ans } (Grade 3 follow-up: « Quel événement a permis à … ? », the choices are the cards) }
+     Tap a card to put it in the next free place, tap a placed card to send it back; « Vérifie » when all are placed.
+     Two tries: the cards already in their place stay, the others go back with a cue about the step that needs work;
+     after the second miss the order is shown (neutral, no praise) and the story goes on. « Relire l’histoire » opens
+     the passage: the tutor view tells an independent recall from one after rereading. Both let the child continue.
+     st.rc = { order, slots, reread, res: 'indep' | 'reread' | 'retry' | 'shown', phase: 'order' | 'why' | 'done' }
+     hk: { b (band index), passage (text or null), save, rerender, wrong(msg), track(ok), done(res), scene(spec) → svg } */
+  const LOW = /^(le|la|les|l’|un|une|des|du|tu|il|elle|ils|elles|on|nous|vous|ce|c’|cette|ses|son|sa|ton|ta|tes|tout|toute|tous|quand|au|aux|dans|sur|avec|après|ensuite|pendant)\b/i;
+  const DAY = /^(Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche)(?=,)/;     // « Mardi, il neige » → « … à la fin, mardi, il neige » (not « Mardi gras »)
+  const low = (c) => { c = FR.typo(c).replace(/[\s\u00a0\u202f]*[.!]+$/, ''); return LOW.test(c) || DAY.test(c) ? c.charAt(0).toLowerCase() + c.slice(1) : c; };
+  W.recallPraise = function (R) {
+    if (R.y) return R.y;
+    const c = R.cards.map(x => x.cap);
+    return c.length === 2 ? 'Oui ! ' + FR.cap(low(c[0])) + ', puis ' + low(c[1]) + '.' : 'Oui ! ' + FR.cap(low(c[0])) + ', et à la fin, ' + low(c[c.length - 1]) + '.';
+  };
+  // « Pas encore. » + who did the first thing: « Essaie de te rappeler ce que Lina a fait en premier. »
+  W.recallFirst = function (R) {
+    if (R.first) return R.first;
+    const c = FR.typo(R.cards[0].cap), names = Object.keys(ARA.characters || {}).map(k => ARA.characters[k].name).concat(['Moustache', 'Biscuit', 'Pompon', 'Lina']);
+    const who = /^Tu /.test(c) ? 'tu as' : (names.find(n => n && c.indexOf(n + ' ') === 0) || '') && (names.find(n => n && c.indexOf(n + ' ') === 0) + ' a');
+    const que = who && /^[aeiouyhàâéèêîïôûœ]/i.test(who) ? 'ce qu’' : 'ce que ';      // ce qu’Inès
+    return 'Pas encore. Essaie de te rappeler ' + (who ? que + who + ' fait en premier.' : 'ce qui arrive en premier dans l’histoire.');
+  };
+  W.recallInit = function (R, rng) {
+    const n = R.cards.length; let order = rng.shuffle(R.cards.map((_, i) => i));
+    if (order.every((x, i) => x === i)) order = order.slice(1).concat(order[0]);       // never already in order
+    return { order: order, slots: [], tries: 0, reread: false, phase: 'order', res: null, wt: 0 };
+  };
+  W.recall = function (el, R, rc, hk) {
+    const n = R.cards.length, k0 = hk.b === 0;
+    const card = (i, cls) => { const e = R.cards[i]; const pic = e.scene ? hk.scene(e.scene) : e.pic ? W.pic(e.pic) : '';
+      return `<button class="rc-card ${cls || ''} ${pic ? 'has-pic' : 'cap-only'}" data-i="${i}">${pic ? `<span class="rc-pic">${pic}</span>` : ''}<span class="rc-cap">${W.words(e.cap)}</span></button>`; };
+    const pass = hk.passage ? `<button class="btn ghost small rc-reread" type="button">${rc.open ? 'Cacher l’histoire' : '📖 Relire l’histoire'}</button>${rc.open ? `<div class="rc-pass">${W.passage(hk.passage)}</div>` : ''}` : '';
+    if (rc.phase === 'why') {
+      el.innerHTML = `<div class="recall rc-why"><p class="rq">${W.words(R.why.q)}</p><button class="trad-btn" type="button">🔤 Traduire</button>${W.textOpts(R.cards.map(c => c.cap))}${pass}</div>`;
+    } else {
+      const done = rc.phase === 'done', inBank = rc.order.filter(i => rc.slots.indexOf(i) < 0);
+      el.innerHTML = `<div class="recall ${done ? 'rc-done' : ''}"><p class="rq">${W.words(R.p + ' ' + (k0 ? 'Touche les images dans l’ordre de l’histoire.' : 'Touche les cartes dans l’ordre de l’histoire.'))}</p>${done ? '' : '<button class="trad-btn" type="button">🔤 Traduire</button>'}` +
+        `<div class="rc-slots n${n}">${R.cards.map((_, k) => `<div class="rc-slot" data-k="${k}"><span class="num">${k + 1}</span>${rc.slots[k] != null ? card(rc.slots[k], 'placed' + ((rc.lock || []).indexOf(k) >= 0 || done ? ' locked' : '') + (done && rc.res === 'shown' ? ' shown' : '')) : ''}</div>`).join('')}</div>` +
+        (done ? '' : `<div class="rc-bank n${n}">${inBank.map(i => card(i)).join('')}</div>` +
+        `<div class="row center-row"><button class="btn big rc-check" ${rc.slots.filter(x => x != null).length < n ? 'disabled' : ''}>Vérifie</button></div>`) + pass + `</div>`;
+    }
+    W.bindPassage(el);
+    const rr = U.$('.rc-reread', el); if (rr) rr.onclick = () => { rc.open = !rc.open; if (rc.open && rc.phase !== 'done') rc.reread = true; hk.save(); hk.rerender(); };
+    if (rc.phase === 'done') return;
+    const lock = W.roundLock();
+    if (rc.phase === 'why') {
+      U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
+        if (lock.busy()) return;
+        const i = +b.dataset.i;
+        if (i === R.why.ans) { lock.done = true; b.classList.add('right'); W.toast(true, W.praise(R.cards[i].cap)); rc.phase = 'done'; hk.save(); hk.done(rc.res); setTimeout(() => { if (el.isConnected) { W.clearToast(); hk.rerender(); } }, 1500); return; }
+        lock.hold(); b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); rc.wt++;
+        if (rc.wt >= W.TRIES) { lock.done = true; U.$$('.opt', el).forEach(x => { x.disabled = true; }); W.showAnswer(U.$('.opt[data-i="' + R.why.ans + '"]', el)); rc.phase = 'done'; rc.whyShown = true; hk.save(); hk.wrong(null); hk.done(rc.res); setTimeout(() => { if (el.isConnected) { W.clearToast(); hk.rerender(); } }, 2200); }
+        else hk.wrong('Pas encore. Relis la question : qu’est-ce qui a rendu cela possible ?');
+      }));
+      return;
+    }
+    // tap a card in the bank: it takes the next free place; tap a placed card (not locked): it goes back
+    U.$$('.rc-bank .rc-card', el).forEach(b => b.addEventListener('click', () => {
+      const k = Array.from({ length: n }, (_, j) => j).find(j => rc.slots[j] == null); if (k == null) return;
+      rc.slots[k] = +b.dataset.i; hk.save(); hk.rerender();
+    }));
+    U.$$('.rc-slot .rc-card:not(.locked)', el).forEach(b => b.addEventListener('click', () => { const k = rc.slots.indexOf(+b.dataset.i); if (k >= 0) rc.slots[k] = null; hk.save(); hk.rerender(); }));
+    const ck = U.$('.rc-check', el);
+    if (ck) ck.addEventListener('click', () => {
+      if (lock.busy()) return;
+      if (rc.slots.filter(x => x != null).length < n) { W.toast('info', 'Place toutes les cartes.'); return; }
+      const right = R.cards.map((_, k) => rc.slots[k] === k), all = right.every(Boolean);
+      hk.track(all && !rc.reread);                                      // the first check is the one recorded
+      if (all) {
+        lock.done = true;
+        rc.res = rc.tries ? 'retry' : rc.reread ? 'reread' : 'indep';
+        U.$$('.rc-slot', el).forEach(x => x.classList.add('right'));
+        W.toast(true, W.recallPraise(R));
+        rc.phase = R.why && hk.b >= 3 ? 'why' : 'done'; rc.lock = R.cards.map((_, k) => k); hk.save();
+        if (rc.phase === 'done') { W.recall(el, R, rc, hk); hk.done(rc.res); }        // credit at once; the board stays a moment
+        setTimeout(() => { if (el.isConnected) { W.clearToast(); hk.rerender(); } }, 1500);
+        return;
+      }
+      lock.hold(); rc.tries++;
+      const firstBad = right.indexOf(false);
+      if (rc.tries >= W.TRIES) {
+        lock.done = true; rc.res = 'shown'; rc.slots = R.cards.map((_, k) => k); rc.phase = R.why && hk.b >= 3 ? 'why' : 'done'; hk.save();
+        hk.wrong(null); W.showAnswer(null, 'Voici l’ordre de l’histoire. Raconte-la avec ton tuteur ou ta tutrice.');
+        const ph = rc.phase; rc.phase = 'done'; W.recall(el, R, rc, hk); rc.phase = ph; hk.save();   // the right order, shown
+        if (ph === 'done') hk.done('shown');
+        setTimeout(() => { if (el.isConnected) { W.clearToast(); hk.rerender(); } }, 2400);
+        return;
+      }
+      // partial: the cards already in their place stay; the message names the step that still needs attention
+      rc.lock = right.map((ok, k) => ok ? k : -1).filter(k => k >= 0);
+      rc.slots = rc.slots.map((x, k) => right[k] ? x : null);
+      const msg = firstBad === 0 ? W.recallFirst(R)
+        : 'Pas encore. ' + (firstBad === 1 ? 'La carte 1 est à sa place.' : 'Les cartes 1 à ' + firstBad + ' sont à leur place.') + ' Qu’est-ce qui arrive ensuite ?';
+      hk.save(); hk.wrong(msg); hk.rerender();
+    });
+  };
+  W.recallInfo = function (R, rc, b) {
+    const RES = { indep: 'Independent recall: the right order on the first check, without rereading.', reread: 'Correct after rereading the story (« Relire l’histoire »).', retry: 'Correct on the second check' + (rc && rc.reread ? ', after rereading.' : '.'), shown: 'Order shown after two checks: retell the story together.' };
+    return `<p><b>Story recall</b> · ${b === 0 ? 'read the prompt aloud' : 'the child reads the prompt'}: « ${U.esc(FR.typo(R.p))} »</p>` +
+      `<p>Order: ${R.cards.map((c, i) => (i + 1) + '. ' + U.esc(FR.typo(c.cap))).join(' · ')}</p>` +
+      (R.why ? `<p>Then: « ${U.esc(FR.typo(R.why.q))} » → <b>${U.esc(FR.typo(R.cards[R.why.ans].cap))}</b></p>` : '') +
+      (rc ? `<p>${rc.res ? '<b>' + RES[rc.res] + '</b>' : rc.reread ? 'The child has reopened the story.' : 'Passage hidden: recalling from memory.'}${rc.whyShown ? ' The follow-up answer was shown.' : ''}</p>` : '');
+  };
+  /* the recall data of one band: one R, or one per version of the text (alternate paths) */
+  W.recallPick = function (src, band, vi) { const v = src && (src[band] || src.all); if (!v) return null; return Array.isArray(v) ? v[(vi || 0) % v.length] || null : v; };
+  W.recallHk = function (api, st, extra) {
+    return Object.assign({ b: api.b, save: api.save, rerender: api.rerender, wrong: (m) => api.wrong(m || 'Pas encore.'),
+      track: (ok) => W.track(api, st, 'recall', ['seq:recall'], ok), scene: (sc) => W.storyScene(api.resolveScene(sc), api.student, api.ls) }, extra || {});
+  };
+
+  // ---------- SEQUENCE: the story order of a lesson, done with the recall routine ----------
+  // step.from: the id of the story step the child just read (its caption is the passage behind « Relire l’histoire »);
+  // step.events[band]: one R, or one per version of that caption.
   ACT.sequence = {
+    passage(step, api) {
+      const c = ARA.ui.context(), from = step.from && c && c.steps.find(x => x.id === step.from); if (!from) return { text: null, vi: 0 };
+      const capV = from.cap ? U.pickBand(from.cap, api.band) : from.texts ? U.pickBand(from.texts, api.band) : null;
+      const vi = Array.isArray(capV) ? api.ver % capV.length : 0, t = Array.isArray(capV) ? capV[vi] : capV;
+      return { text: t && typeof t === 'object' ? t.text : t, vi };
+    },
     init(step, api) {
-      const v = api.byBand(step.events);
-      const ev = Array.isArray(v[0]) ? v[api.ver % v.length] : v;
-      const order = api.rng.shuffle(ev.map((_, i) => i));
-      if (order.every((x, i) => x === i)) order.reverse();
-      return { ev: ev, order: order, slots: ev.map(() => null) };
+      const P = ACT.sequence.passage(step, api), R = W.recallPick(step.events, api.band, P.vi);
+      return { R: R, text: P.text, b: api.b, rc: W.recallInit(R, api.rng) };
     },
     render(el, step, st, api) {
-      const card = (i) => { const e = st.ev[i]; return `<div class="seq-pic">${e.scene ? W.storyScene(api.resolveScene(e.scene), api.student, api.ls) : W.pic(e.pic)}</div>${api.b > 0 || !e.scene ? `<div class="seq-cap rt-${W.soundMode()}">${W.soundLine(e.cap)}</div>` : ''}`; };
-      el.innerHTML = `<div class="sequence"><div class="slots">${st.slots.map((s, k) => `<div class="slot" data-k="${k}"><span class="num">${k + 1}</span>${s != null ? `<div class="seq-card placed" data-i="${s}">${card(s)}</div>` : ''}</div>`).join('')}</div>` +
-        `<div class="seq-bank">${st.order.filter(i => st.slots.indexOf(i) < 0).map(i => `<div class="seq-card" data-i="${i}">${card(i)}</div>`).join('')}</div>` +
-        `<button class="btn check">Vérifie</button></div>`;
-      const box = U.$('.sequence', el);
-      W.dragTap(box, { itemSel: '.seq-bank .seq-card', dropSel: '.slot', onDrop: (it, slot) => { st.slots[+slot.dataset.k] = +it.dataset.i; api.save(); api.rerender(); } });
-      U.$$('.slot .seq-card', el).forEach(c => c.addEventListener('click', (e) => { e.stopPropagation(); const k = st.slots.indexOf(+c.dataset.i); st.slots[k] = null; api.save(); api.rerender(); }));
-      U.$$('.seq-bank .seq-card', el).forEach(c => c.addEventListener('dblclick', () => { const k = st.slots.indexOf(null); if (k >= 0) { st.slots[k] = +c.dataset.i; api.rerender(); } }));
-      U.$('.check', el).addEventListener('click', () => {
-        if (st.slots.some(s => s == null)) { W.toast(false, 'Place toutes les cartes.'); return; }
-        W.track(api, st, 'seq', ['seq'], st.slots.every((s, k) => s === k));
-        if (st.slots.every((s, k) => s === k)) { W.toast(true); api.complete(); }
-        else if (W.spent(st, 'seq')) { st.slots = st.ev.map((_, k) => k); st.shown = true; api.wrong('Regarde l’ordre de l’histoire.'); W.showAnswer(null, 'Voici le bon ordre. Raconte l’histoire.'); api.complete(); api.rerender(); }
-        else { st.slots = st.slots.map((s, k) => s === k ? s : null); api.wrong('Regarde l’ordre de l’histoire.'); api.rerender(); }
-      });
+      W.recall(el, st.R, st.rc, W.recallHk(api, st, { passage: st.text, done: (res) => api.complete({ shown: res === 'shown' }) }));
     },
-    answers: (step, st) => st.ev.map((e, i) => (i === 0 ? 'D’abord, ' : i === st.ev.length - 1 ? 'Enfin, ' : 'Puis, ') + e.cap.charAt(0).toLowerCase() + e.cap.slice(1))
+    tutorInfo: (step, st) => W.recallInfo(st.R, st.rc, st.b),
+    answers: (step, st) => st.R.cards.map(c => c.cap)
   };
 
   // ---------- BUILD: sentence blocks (« Blocs de phrases »: coloured jobs, levels that climb, two tries) ----------

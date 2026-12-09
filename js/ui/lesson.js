@@ -113,6 +113,8 @@
       rerender: () => UI.renderLessonBody(),
       /* Run fn after ms only if the child is still on this same step (not after leaving, jumping or changing screen). */
       later: (fn, ms) => { const g = UI.viewGen; setTimeout(() => { if (UI.viewGen === g) fn(); }, ms); },
+      /* the next question opens after ms: the feedback of the last one goes away with it */
+      next: (ms) => api.later(() => { W.clearToast(); api.rerender(); }, ms),
       item: (key, ok) => { if (ARA.skills) ARA.skills.item(s, key, ok); ARA.progress.record(ARA.progress.ensure(s).items, key, ok); ST.save(); },
       aloud: () => !!(ARA.skills && ARA.skills.aloud(s)),
       saveCreation: (book) => { book.id = U.uid('bk'); book.created = new Date().toISOString(); book.lessonId = c.lesson.id; s.books.push(book); ST.save(); },
@@ -159,10 +161,13 @@
     const result = meta.support ? 'support' : (st._tries || 0) === 0 ? 'first' : 'retry';
     const set = ST.effective(c.s);
     ST.logScreen(c.s, { session: (c.cur || {}).sessionId || lastSession(c.s), lessonId: c.lesson.id, stepId: step.id, title: step.title, skill: step.skill, result: result, tries: st._tries || 0, review: reviewTag(step, st), read: set.read });
-    if (result === 'first' || o.creative) {
+    if ((result === 'first' || o.creative) && !o.shown && !W.shownRecently()) {
       if (ST.awardStar(c.s, c.lesson.id + ':' + step.id + ':' + set.read, step.skill)) UI.starBurst(step.skill);
     }
-    UI.coinPop(ARA.progress.rewardActivity(c.s, c.lesson.id + ':' + step.id, c.side && c.side.from === 'revision' ? 'cabane' : c.lesson.loc, result === 'first' || !!o.creative, set.read));
+    // the step ended on an answer shown after two misses: credit for the work, but no star, no pop, no celebration
+    const quiet = !!o.shown || W.shownRecently();
+    const rw = ARA.progress.rewardActivity(c.s, c.lesson.id + ':' + step.id, c.side && c.side.from === 'revision' ? 'cabane' : c.lesson.loc, !quiet && (result === 'first' || !!o.creative), set.read);
+    if (quiet) UI.renderStars(); else UI.coinPop(rw);
     UI.flagSupport(false);
     const Q = !c.side && c.lesson.quest;
     if (Q && Q.pieces && Q.pieces[step.id]) UI.piecePop(c, step);
@@ -296,13 +301,13 @@
     if (c.side) { ST.active().progress.side = null; ST.save(); UI.closeDrawer(); if (c.side.from === 'extension' || c.side.from === 'review') UI.go('lesson'); else if (c.side.from === 'revision') UI.go('home'); else UI.go('tutor', { tab: 'curriculum' }); return; }
     if (d > 0 && c.idx === c.steps.length - 1) { finishLesson(c); return; }
     c.cur.idx = U.clamp(c.idx + d, 0, c.steps.length - 1);
-    UI.viewGen++;
+    UI.viewGen++; W.clearToast();
     ST.save();
     UI.renderLessonBody();
     const stage = U.$('#stage'); if (stage) stage.scrollTop = 0;
   }
   UI.move = move;
-  UI.jump = function (i) { const c = context(); if (!c || c.side) return; UI.viewGen++; c.cur.idx = i; c.cur.finished = false; ST.save(); UI.renderLessonBody(); };
+  UI.jump = function (i) { const c = context(); if (!c || c.side) return; UI.viewGen++; W.clearToast(); c.cur.idx = i; c.cur.finished = false; ST.save(); UI.renderLessonBody(); };
 
   function finishLesson(c) {
     const lp = c.s.progress.lessons[c.lesson.id] = c.s.progress.lessons[c.lesson.id] || { runs: 1 };

@@ -168,6 +168,7 @@
   }
   function answer(s, q, i, bt) {
     if (!R || R.phase !== 'race' || R.paused || q !== R.q) return;   // q !== R.q: this question was already answered
+    if (Date.now() < (R.hold || 0)) return;                           // a rapid double tap on a wrong answer is one miss
     const ok = i === q.ans;
     if (R.tries === 0) {
       R.asked++; if (ok) R.first++; (q.keys || []).forEach(k => PR.record(s.items, k, ok));
@@ -176,12 +177,12 @@
       if (move < 0) banner('On souffle un peu… ' + stars(R.step));
     }
     if (!ok) {
-      R.tries++; bt.classList.add('wrong'); setTimeout(() => bt.classList.remove('wrong'), 500); W.toast(false);
+      R.tries++; R.hold = Date.now() + 450; bt.classList.add('wrong'); setTimeout(() => bt.classList.remove('wrong'), 500); W.toast(false);
       if (R.tries >= W.TRIES) {     // two tries: the answer is shown, the next question comes, no point
         const rb = bt.parentElement && bt.parentElement.querySelector('.opt[data-i="' + q.ans + '"]');
         if (bt.parentElement) bt.parentElement.querySelectorAll('.opt').forEach(x => { x.disabled = true; });
         W.showAnswer(rb); R.tries = 0; R.q = null; ST.save();
-        setTimeout(() => { if (R && R.phase === 'race') renderQ(s); }, 1500);
+        setTimeout(() => { if (R && R.phase === 'race') { W.clearToast(); renderQ(s); } }, 1500);
       }
       return;
     }

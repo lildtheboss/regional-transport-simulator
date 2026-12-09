@@ -96,9 +96,9 @@
       const go = U.$('#rc-go'); if (go) go.onclick = () => UI.startLesson(CUR.nextLesson(ST.active()));
       if (st.phase !== 'q') return;
       const q = d.q, lock = W.roundLock(), gen = UI.viewGen;
-      const later = (ms) => setTimeout(() => { if (UI.viewGen === gen) { st.phase = 'next'; draw(); } }, ms);
+      const later = (ms) => setTimeout(() => { if (UI.viewGen === gen) { W.clearToast(); st.phase = 'next'; draw(); } }, ms);
       U.$$('.rc-q .opt').forEach(b => b.addEventListener('click', () => {
-        if (lock.done) return;
+        if (lock.busy()) return;
         const i = +b.dataset.i, ok = q.kind === 'vf' ? (i === 0) === !!q.ans : i === q.ans;
         if (st.first == null) {   // first try only, like every other item
           st.first = ok;
@@ -106,7 +106,7 @@
           s.recap.ok = ok; ST.save();
         }
         if (ok) { lock.done = true; b.classList.add('right'); W.toast(true); later(900); return; }
-        b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600);
+        lock.hold(); b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600);
         if (++st.tries >= W.TRIES) {
           lock.done = true;
           const ri = q.kind === 'vf' ? (q.ans ? 0 : 1) : q.ans;

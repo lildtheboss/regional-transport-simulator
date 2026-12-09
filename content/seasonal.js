@@ -4,7 +4,8 @@
      mardigras  « Mardi gras »               20 Jan – 10 Mar  Mamie Jo’s crêpes and the masked parade
    In season, a tile on the home screen opens the adventure; the tutor can open any of them at any time
    (Tutor › Missions). They sit outside the mission path: they never change « Jouer », the map or unlocking.
-   Each one: the story, a speaking moment, story order, a reading with questions at the child's level, and « J’écris »
+   Each one: the story, a speaking moment, a short story to read (2.10: it replaces the old picture order, whose events
+   were never in a text), a reading with questions, then « Te souviens-tu ? » (content/recall.js), and « J’écris »
    with its own word bank. New pictures (cat 'saison', never picked by the generators): citrouille, bonhomme de neige,
    bonbon, masque, crêpe, flocon, luge, couronne. Child-facing French only; no adjective agrees with « tu ». */
 (function (root) {
@@ -66,14 +67,15 @@
         frames: { 0: 'Un bonnet !', 1: 'Je mets un bonnet.', 2: 'Je mets un bonnet et des gants.', 3: 'Je mets un manteau, un bonnet et des gants parce qu’il fait froid.' },
         tutor: { fr: 'Il fait très froid ! Qu’est-ce que tu mets pour sortir ?', en: 'Mime putting each thing on while you say it: « Je mets mon bonnet. » The child names what they put on. Recast one word into a sentence.', follow: 'Et pour les mains ?', answers: ['Je mets un bonnet.', 'Je mets des gants.'],
           easier: 'Point and name: « Un bonnet ! »', harder: 'Two things and a reason with parce que.' } }),
-      St('bonhomme', 'sequence', 'Le bonhomme de neige', 5, {
-        events: {
-          k: [{ cap: 'Il neige.', pic: 'flocon' }, { cap: 'On fait le bonhomme.', pic: 'bonhomme' }, { cap: 'On met le nez.', pic: 'carotte' }],
-          g1: [{ cap: 'Il neige sur la place.', pic: 'flocon' }, { cap: 'Sami fait un bonhomme de neige.', pic: 'bonhomme' }, { cap: 'Il met une carotte pour le nez.', pic: 'carotte' }],
-          g2: [{ cap: 'La neige tombe toute la nuit.', pic: 'flocon' }, { cap: 'Sami fait un gros bonhomme de neige.', pic: 'bonhomme' }, { cap: 'Il met une carotte pour le nez.', pic: 'carotte' }, { cap: 'Pour finir, il donne son écharpe au bonhomme.', pic: 'echarpe:rouge' }],
-          g3: [{ cap: 'Il a neigé toute la nuit.', pic: 'flocon' }, { cap: 'Sami a fait un énorme bonhomme de neige.', pic: 'bonhomme' }, { cap: 'Il a mis une carotte pour faire le nez.', pic: 'carotte' }, { cap: 'Enfin, il a donné son écharpe rouge au bonhomme.', pic: 'echarpe:rouge' }]
+      St('bonhomme', 'questions', 'Le bonhomme de neige', 5, {
+        texts: {
+          k: [{ title: 'Le bonhomme', text: 'Sami fait un bonhomme. Sami met une carotte pour le nez.', qs: [{ q: 'Qu’est-ce que Sami fait ?', pics: ['bonhomme', 'gateau', 'citrouille'], ans: 0 }] }],
+          g1: [{ title: 'Le bonhomme de neige', text: 'Sami fait un bonhomme de neige sur la place. Il met une carotte pour le nez. Le bonhomme a l’air content !', qs: [{ q: 'Qu’est-ce que Sami met pour le nez ?', pics: ['carotte', 'pomme:rouge', 'banane'], ans: 0 }] }],
+          g2: [{ title: 'Le bonhomme de neige', text: 'Toute la nuit, la neige tombe sur le quartier. Le matin, Sami fait un gros bonhomme de neige. Il met une carotte pour le nez. Pour finir, il donne son écharpe au bonhomme.', qs: [{ q: 'Qu’est-ce que Sami donne au bonhomme ?', opts: ['son écharpe', 'son bonnet', 'ses gants'], ans: 0 }] }],
+          g3: [{ title: 'Le bonhomme de neige', text: 'Il a neigé toute la nuit, et la place est toute blanche. Sami roule trois grosses boules de neige et les pose l’une sur l’autre. Il met une carotte pour faire le nez. Enfin, il donne son écharpe rouge au bonhomme.', qs: [{ q: 'Combien de boules de neige Sami roule-t-il ?', opts: ['trois', 'deux', 'quatre'], ans: 0 }] }]
         },
-        tutor: { fr: 'Qu’est-ce qu’on fait d’abord ? Et ensuite ?', en: 'After ordering, retell with D’abord / Ensuite / À la fin. Build a tiny snowman from paper circles if you have time.', follow: 'Et après ?' } }),
+        tutor: { fr: 'Lisons comment Sami fait son bonhomme.', en: 'The story of the snowman, read at the child’s level. At the end of the adventure the child puts events of this story in order from memory (« Te souviens-tu ? »).' } }),
+
       St('lecture', 'questions', 'Après le bonhomme', 5, {
         texts: {
           k: [{ title: 'Le bonhomme', text: 'Le bonhomme a un nez orange.', qs: [{ q: 'Qu’est-ce que c’est ?', pics: ['bonhomme', 'citrouille', 'gateau'], ans: 0 }, { q: 'Le nez est…', opts: ['orange', 'bleu', 'vert'], ans: 0 }] }],
@@ -118,14 +120,15 @@
         frames: { 0: 'Un chat !', 1: 'Je suis un chat.', 2: 'Je suis un chat noir avec un masque.', 3: 'Pour l’Halloween, je suis un chat noir parce que j’aime les chats.' },
         tutor: { fr: 'Pour l’Halloween, qu’est-ce que tu es ?', en: 'Model first: « Moi, je suis un hibou ! » Any animal or character works (« Je suis un chat », « Je suis un pirate »). Nouns only, so it works for any child.', follow: 'Et ton masque, il est de quelle couleur ?', answers: ['Je suis un chat.', 'Je suis un pirate.'],
           easier: 'One word: « Un chat ! »', harder: 'Add colour, a detail and a reason with parce que.' } }),
-      St('citrouille', 'sequence', 'La citrouille', 5, {
-        events: {
-          k: [{ cap: 'On prend une citrouille.', pic: 'citrouille' }, { cap: 'On dessine les yeux.', pic: 'crayon:noir' }, { cap: 'On met une bougie.', pic: 'bougie:jaune' }],
-          g1: [{ cap: 'Lina choisit une grosse citrouille.', pic: 'citrouille' }, { cap: 'Elle dessine les yeux et la bouche.', pic: 'crayon:noir' }, { cap: 'Mamie Jo met une petite bougie dedans.', pic: 'bougie:jaune' }],
-          g2: [{ cap: 'Lina choisit la plus grosse citrouille du marché.', pic: 'citrouille' }, { cap: 'Elle dessine deux yeux et une grande bouche.', pic: 'crayon:noir' }, { cap: 'Mamie Jo met une petite bougie dedans.', pic: 'bougie:jaune' }, { cap: 'Le soir, la citrouille brille devant la porte.', pic: 'i:moon' }],
-          g3: [{ cap: 'Lina a choisi la plus grosse citrouille du marché.', pic: 'citrouille' }, { cap: 'Elle a dessiné deux yeux ronds et une bouche qui sourit.', pic: 'crayon:noir' }, { cap: 'Mamie Jo a mis une petite bougie dedans.', pic: 'bougie:jaune' }, { cap: 'Quand la nuit est tombée, la citrouille a brillé devant la porte.', pic: 'i:moon' }]
+      St('citrouille', 'questions', 'La citrouille', 5, {
+        texts: {
+          k: [{ title: 'La citrouille', text: 'Lina dessine les yeux. Mamie Jo met une bougie.', qs: [{ q: 'Qui dessine les yeux ?', pics: ['lina', 'sami', 'leo'], ans: 0 }] }],
+          g1: [{ title: 'La citrouille', text: 'Lina choisit une grosse citrouille. Elle dessine les yeux et la bouche. Mamie Jo met une petite bougie dedans.', qs: [{ q: 'Qui met la bougie ?', pics: ['mamiejo', 'lina', 'karim'], ans: 0 }] }],
+          g2: [{ title: 'La citrouille', text: 'Lina choisit la plus grosse citrouille du marché. Elle dessine deux yeux et une grande bouche. Mamie Jo met une petite bougie dedans. Le soir, la citrouille brille devant la porte.', qs: [{ q: 'Où brille la citrouille ?', opts: ['devant la porte', 'dans le parc', 'à l’école'], ans: 0 }] }],
+          g3: [{ title: 'La citrouille', text: 'Lina choisit la plus grosse citrouille du marché. Elle dessine deux yeux ronds et une bouche qui sourit. Mamie Jo met une petite bougie dedans. Quand la nuit tombe, la citrouille brille devant la porte.', qs: [{ q: 'Comment est la bouche de la citrouille ?', opts: ['Elle sourit.', 'Elle est triste.', 'Elle est fermée.'], ans: 0 }] }]
         },
-        tutor: { fr: 'Qu’est-ce qu’on fait d’abord ? Et ensuite ?', en: 'After ordering, retell with D’abord / Ensuite / À la fin. Drawing a face on a paper pumpkin is a good hands-on follow-up.', follow: 'Et après ?' } }),
+        tutor: { fr: 'Lisons comment Lina prépare sa citrouille.', en: 'The pumpkin story at the child’s level. At the end of the adventure the child puts events of the evening in order from memory.' } }),
+
       St('lecture', 'questions', 'Des bonbons ou un sort !', 5, {
         texts: {
           k: [{ title: 'Les bonbons', text: 'Monsieur Karim donne des bonbons.', qs: [{ q: 'Qui donne des bonbons ?', pics: ['karim', 'lila', 'leo'], ans: 0 }, { q: 'Qu’est-ce qu’il donne ?', pics: ['bonbon:rouge', 'pomme:rouge', 'os'], ans: 0 }] }],
@@ -165,14 +168,15 @@
           g2: ['Aujourd’hui, c’est Mardi gras ! Mamie Jo fait des crêpes pour tout le quartier. Ce soir, il y a un défilé avec des masques sur la place.'],
           g3: ['Aujourd’hui, c’est Mardi gras, le jour des crêpes et des masques. Mamie Jo veut faire une montagne de crêpes pour les voisins, et ce soir, tout le quartier défile sur la place. Il y a beaucoup de travail !'] },
         tutor: { fr: 'C’est Mardi gras ! Qu’est-ce que Mamie Jo fait ?', en: 'Mardi gras = Shrove Tuesday (pancake day). In France and Quebec: crêpes, masks and parades. Name what you see.', follow: 'Tu aimes les crêpes ?', answers: ['Elle fait des crêpes.', 'J’aime les crêpes !'] } }),
-      St('crepes', 'sequence', 'Les crêpes de Mamie Jo', 5, {
-        events: {
-          k: [{ cap: 'On casse un œuf.', pic: 'oeuf' }, { cap: 'On mélange.', pic: 'bol:jaune' }, { cap: 'On mange une crêpe !', pic: 'crepe' }],
-          g1: [{ cap: 'Mamie Jo casse les œufs.', pic: 'oeuf' }, { cap: 'Elle mélange dans un grand bol.', pic: 'bol:jaune' }, { cap: 'Tout le monde mange une crêpe.', pic: 'crepe' }],
-          g2: [{ cap: 'D’abord, Mamie Jo casse trois œufs.', pic: 'oeuf' }, { cap: 'Ensuite, elle mélange tout dans un grand bol.', pic: 'bol:jaune' }, { cap: 'Elle fait sauter la crêpe dans la poêle.', pic: 'i:pan' }, { cap: 'À la fin, on mange les crêpes avec du sucre.', pic: 'crepe' }],
-          g3: [{ cap: 'D’abord, Mamie Jo a cassé trois œufs.', pic: 'oeuf' }, { cap: 'Ensuite, elle a tout mélangé dans un grand bol.', pic: 'bol:jaune' }, { cap: 'Puis, elle a fait sauter chaque crêpe dans la poêle.', pic: 'i:pan' }, { cap: 'Enfin, les voisins ont mangé les crêpes avec du sucre.', pic: 'crepe' }]
+      St('crepes', 'questions', 'Les crêpes de Mamie Jo', 5, {
+        texts: {
+          k: [{ title: 'Les crêpes', text: 'Mamie Jo casse un œuf. Tout le monde mange une crêpe.', qs: [{ q: 'Qui fait les crêpes ?', pics: ['mamiejo', 'sami', 'leo'], ans: 0 }] }],
+          g1: [{ title: 'Les crêpes', text: 'Mamie Jo casse les œufs. Elle mélange dans un grand bol. Tout le monde mange une crêpe.', qs: [{ q: 'Où Mamie Jo mélange-t-elle ?', opts: ['dans un grand bol', 'dans une tasse', 'dans un panier'], ans: 0 }] }],
+          g2: [{ title: 'Les crêpes de Mamie Jo', text: 'Mamie Jo casse trois œufs. Elle mélange tout dans un grand bol. Elle fait sauter la crêpe dans la poêle. On mange les crêpes avec du sucre.', qs: [{ q: 'Avec quoi mange-t-on les crêpes ?', opts: ['avec du sucre', 'avec du sel', 'avec du fromage'], ans: 0 }] }],
+          g3: [{ title: 'Les crêpes de Mamie Jo', text: 'Ce matin, Mamie Jo a cassé trois œufs. Elle a tout mélangé dans un grand bol. Puis, elle a fait sauter chaque crêpe dans la poêle. Les voisins ont mangé les crêpes avec du sucre.', qs: [{ q: 'Combien d’œufs Mamie Jo a-t-elle cassés ?', opts: ['trois', 'deux', 'six'], ans: 0 }] }]
         },
-        tutor: { fr: 'Qu’est-ce que Mamie Jo fait d’abord ?', en: 'After ordering, retell like a recipe: D’abord… Ensuite… Enfin… Mime « faire sauter » (flip) with an imaginary pan.', follow: 'Et après ?' } }),
+        tutor: { fr: 'Lisons la recette de Mamie Jo.', en: 'The crêpe story at the child’s level. At the end of the adventure the child puts events of the day in order from memory.' } }),
+
       St('masque', 'speak', 'Mon masque', 4, {
         scene: { bg: 'place', people: [{ who: 'self', x: 500 }], items: [{ spec: 'masque:rouge', x: 130, y: 350, w: 100 }, { spec: 'masque:vert', x: 770, y: 350, w: 100 }, { spec: 'couronne', x: 460, y: 120, w: 80 }] },
         frames: { 0: 'Rouge !', 1: 'Mon masque est rouge.', 2: 'Mon masque est rouge et jaune.', 3: 'Pour le défilé, j’ai un masque rouge avec des plumes et une couronne.' },

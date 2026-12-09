@@ -25,18 +25,39 @@
     return A.item(spec, opts || {});
   };
 
-  // Brief French feedback (never spoken aloud — visual only)
+  /* Brief French feedback (never spoken aloud — visual only). ONE rule: what the child sees follows the recorded result.
+     W.toast(true, msg)    praise, green — only for an answer that was right (a specific msg when there is one: W.praise)
+     W.toast(false, msg)   a cue to try again, red
+     W.toast('info', msg)  neutral (the answer shown after the second miss, the ladder going back, a step to finish)
+     After W.showAnswer (the second miss) no praise can appear until the next question opens (W.clearToast), so a
+     late « Bravo ! » from any code path is impossible: the toast stays the neutral « Voici la bonne réponse. ». */
   const GOOD = ['Bravo !', 'Oui !', 'Super !', 'Bien joué !', 'Exact !'];
   const TRY = ['Regarde encore.', 'Relis l’indice.', 'Presque ! Essaie encore.', 'Pas tout à fait.'];
+  W._quiet = 0;
   W.toast = function (ok, msg) {
+    if (ok === true && Date.now() < W._quiet) return;           // the answer was just shown: no praise for this question
     const t = U.$('#toast');
     if (!t) return;
-    t.textContent = FR.typo(msg || (ok ? GOOD[Math.floor(Math.random() * GOOD.length)] : TRY[Math.floor(Math.random() * TRY.length)]));
-    t.className = 'toast show ' + (ok ? 'ok' : 'no');
+    t.textContent = FR.typo(msg || (ok === true ? GOOD[Math.floor(Math.random() * GOOD.length)] : ok === 'info' ? '' : TRY[Math.floor(Math.random() * TRY.length)]));
+    if (!t.textContent) return;
+    t.className = 'toast show ' + (ok === true ? 'ok' : ok === 'info' ? 'info' : 'no');
     clearTimeout(W._tt);
     W._tt = setTimeout(() => { t.className = 'toast'; }, Math.max(1600, 70 * t.textContent.length));   // a hint stays long enough to read
   };
-
+  // a new question is on screen: the last feedback goes away and praise is possible again
+  W.clearToast = function () { W._quiet = 0; clearTimeout(W._tt); const t = U.$('#toast'); if (t) t.className = 'toast'; };
+  // the answer of a question shown after the second miss: was it in the last moments (a step completing now is quiet)?
+  W.shownRecently = () => Date.now() - (W._shownAt || 0) < 2600;
+  // an end panel after a miss keeps its message but drops the praise word (« Bravo ! Le décor est prêt. » → « Le décor est prêt. »)
+  W.endMsg = (msg, allOk) => allOk ? msg : String(msg || '').replace(/^\s*(Bravo|Super|Bien joué|Génial)\s*!\s*/i, '');
+  W.anyMiss = (st) => Object.keys((st && st._mt) || {}).some(k => st._mt[k] > 0);
+  /* Specific praise: « Oui ! » and the answer itself (« Oui : un manteau bleu ! », « Oui ! Il pleut très fort. »). */
+  W.praise = function (ans) {
+    const a = String(ans == null ? '' : ans).trim();
+    if (!a || a.length > 90) return 'Oui !';
+    if (/[.!?…»]$/.test(a)) return 'Oui ! ' + FR.cap(a);
+    return 'Oui : ' + a + ' !';
+  };
   /* Reading text: each sentence is tappable to open the focus reader (tutor phonics tools).
      Returns HTML. */
   /* Reading text: every word is sound-coded (coloured letter groups, silent letters red and crossed out) like
@@ -68,7 +89,8 @@
   /* Answer lock for one drawn round: once a right answer is accepted, further taps (the same picture twice, or a
      second picture) do nothing until the next round is drawn. A wrong answer leaves it open for the retry.
      Usage: const lock = W.roundLock(); … if (lock.done) return; … if (right) lock.done = true; */
-  W.roundLock = () => ({ done: false });
+  /* busy(): the round is answered, or a miss was just counted (a rapid double tap on a wrong answer is ONE miss) */
+  W.roundLock = () => ({ done: false, until: 0, hold() { this.until = Date.now() + 450; }, busy() { return this.done || Date.now() < this.until; } });
   /* TWO TRIES. A child may miss a question once (a hint helps); the second miss on the same question shows the right
      answer and moves on, with no credit (the first attempt is already recorded as a miss). Tapping every choice until
      one works is not possible. W.spent(st, key) counts a miss and says whether the tries are used up. */
@@ -77,7 +99,8 @@
   W.missesOf = (st, key) => (st._mt || {})[key] || 0;
   W.showAnswer = function (elx, msg) {
     if (elx) elx.classList.add('right', 'shown');
-    setTimeout(() => W.toast(false, msg || 'Voici la bonne réponse.'), 0);   // after the miss message
+    W._shownAt = Date.now(); W._quiet = Date.now() + 2600;     // until the next question opens: no praise, no celebration
+    setTimeout(() => W.toast('info', msg || 'Voici la bonne réponse.'), 0);   // after the miss message
   };
   /* Story pictures for short answers (« la lampe », « le garçon »…): the girl is the child's own character, the boy with
      the basket is Sami, the little spectator is Léo. W.storyKey('Le petit garçon.') → 'enfant'; null when there is no picture. */

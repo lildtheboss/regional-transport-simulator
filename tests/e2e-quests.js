@@ -54,7 +54,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
     await start('K', 'u2l1', 'histoire'); await p.waitForTimeout(150);
     const st = await p.evaluate(() => { const c = ARA.ui.context(); return c.holder.stepState.histoire.t; });
     if (k === 0) {
-      ok(/Un camion arrive/.test(st.text) && st.qs.length === 2 && st.qs.every(q => q.pics), 'K: the recap « ' + st.text + ' » with two picture questions');
+      ok(/Un renard arrive au refuge/.test(st.text) && st.qs.length === 2 && st.qs.every(q => q.pics), 'K: the recap « ' + st.text + ' » with two picture questions');
       ok(await p.$('.questions .q-pic svg'), 'the story ends on its own picture (the mission’s ending scene)');
     }
     pos.add(st.qs[0].ans + ',' + st.qs[1].ans);
@@ -62,13 +62,14 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
   ok(pos.size > 1, 'authored answers are shuffled (answer places seen: ' + [...pos].join(' | ') + ')');
   // answer it: right on the first try → comprehension credit, step done
   let st = await p.evaluate(() => ARA.ui.context().holder.stepState.histoire.t);
-  await p.click('.questions .opt[data-i="' + st.qs[0].ans + '"]'); await p.waitForTimeout(700);
+  await p.click('.questions .opt[data-i="' + st.qs[0].ans + '"]'); await p.waitForTimeout(1300);
   st = await p.evaluate(() => ARA.ui.context().holder.stepState.histoire.t);
-  await p.click('.questions .opt[data-i="' + st.qs[1].ans + '"]'); await p.waitForTimeout(700);
-  ok(await p.$('.retell') && !(await p.evaluate(() => !!ARA.ui.context().holder.stepState.histoire._done)), 'K: both story questions answered → « Raconte l’histoire » (picture cues)');
-  for (let i = 0; i < 3; i++) { await p.click('.rt-card[data-i="' + i + '"]'); await p.waitForTimeout(80); }
-  await p.click('#rt-done'); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => !!ARA.ui.context().holder.stepState.histoire._done), 'K: « J’ai raconté ! » → the story step is done');
+  await p.click('.questions .opt[data-i="' + st.qs[1].ans + '"]'); await p.waitForTimeout(1300);
+  ok(await p.$('.recall') && await p.$$eval('.rc-bank .rc-card.has-pic', e => e.length) === 2 && !(await p.evaluate(() => !!ARA.ui.context().holder.stepState.histoire._done)), 'K: both story questions answered → the two-picture story recall');
+  for (let i = 0; i < 2; i++) { await p.click('.rc-bank .rc-card[data-i="' + i + '"]'); await p.waitForTimeout(60); }
+  await p.click('.rc-check'); await p.waitForTimeout(1700);
+  ok(await p.evaluate(() => !!ARA.ui.context().holder.stepState.histoire._done) && !(await p.$('.retell')) && !(await p.$('.rt-frame')),
+    'K: the recall in order → the story step is done; no « Raconte l’histoire » screen, no « D’abord, ___ » frames for Kindergarten');
 
   // Grade 3: inference and evidence (the proving sentence)
   await start('G3', 'u7l4', 'histoire'); await p.waitForTimeout(150);

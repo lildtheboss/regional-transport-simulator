@@ -235,6 +235,24 @@ input.bad { border-color: var(--no); }
 .seq-card .scene { border: none; max-height: 140px; }
 .seq-pic svg { max-height: 120px; margin: 0 auto; }
 .seq-cap { font-size: 1.05em; padding: 4px; }
+/* story recall: tap the cards into numbered places (phones and tablets), « Vérifie », « Relire l’histoire » */
+.recall { display: flex; flex-direction: column; gap: 12px; }
+.rc-slots, .rc-bank { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.rc-slots.n2, .rc-bank.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rc-slot { min-height: 96px; border: 3px dashed var(--ink); border-radius: var(--radius); background: #fff; position: relative; padding: 26px 6px 6px; display: flex; }
+.rc-slot .num { position: absolute; top: 2px; left: 10px; font-weight: 800; font-size: 1.2em; color: var(--violet); }
+.rc-slot.right { border-style: solid; border-color: var(--ok); }
+.rc-bank { min-height: 40px; }
+.rc-card { width: 100%; background: #fffdf5; border: 3px solid var(--ink); border-radius: 14px; padding: 8px 10px; box-shadow: var(--shadow); font: inherit; font-size: 1.05em; text-align: left; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; min-height: 64px; }
+.rc-card.cap-only { justify-content: center; }
+.rc-card .rc-pic { width: 100%; display: block; }
+.rc-card .rc-pic svg { width: 100%; max-height: 130px; }
+.rc-card .rc-cap { line-height: 1.3; }
+.rc-card.placed { background: #fff; }
+.rc-card.locked { border-color: var(--ok); cursor: default; }
+.rc-card.shown { border-style: dashed; }
+.rc-pass { background: #fffbea; border: 2px solid #e8d48a; border-radius: 12px; padding: 10px 12px; }
+.rc-reread { align-self: center; }
 .sequence .check, .build .check, .place .check, .graph .check, .pack .check { align-self: center; }
 .line { min-height: 80px; border: 3px dashed var(--violet); border-radius: var(--radius); background: #fff; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; align-items: center; }
 .tiles { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
@@ -266,6 +284,7 @@ input.bad { border-color: var(--no); }
 .toast.show { opacity: 1; transform: translateX(-50%); }
 .toast.ok { background: var(--ok); }
 .toast.no { background: #b04a4a; }
+.toast.info { background: #4a5468; }   /* neutral: the answer shown after two tries, never green */
 
 /* tutor drawer — overlays the side, off the student activity until opened */
 .drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(440px, 100%); background: #fbfaff; border-left: 4px solid var(--violet); z-index: 80; transform: translateX(105%); transition: transform .25s; display: flex; flex-direction: column; font-size: 16px; box-shadow: -10px 0 30px rgba(0, 0, 0, .15); }

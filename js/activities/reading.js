@@ -76,31 +76,36 @@
     RD.onLook = (w) => { if (cs.phase !== 'done' && cs.look.indexOf(w) < 0) { cs.look.push(w); api.save(); } };
     const lock = W.roundLock();
     const miss = (elx, msg, soft) => {
+      lock.hold();                                    // a rapid second tap is the same miss
       if (!soft) cs.tries++; if (elx) { elx.classList.add('wrong'); setTimeout(() => elx.classList.remove('wrong'), 600); } api.save(); if (soft) W.toast(false, msg); else api.wrong(msg);
       // two tries per question: the second miss shows the answer and moves on (no credit)
       cs.pt = (cs.pt || 0) + 1;
       if (cs.pt >= W.TRIES && !lock.done) {
-        cs.gave = true;
+        cs.gave = true; lock.done = true;
         let rx = null;
         if (cs.phase === 'ev') rx = ch.evp ? U.$('.opt[data-i="' + ch.evOk.indexOf(true) + '"]', box) : U.$('.sent.ev-on[data-i="' + (ch.ev || [])[0] + '"]', o.passage || box);
         else if (ch.kind !== 'act') rx = U.$('.opt[data-i="' + ch.ans + '"]', box);
-        else if (cs.phase === 'q' && cs.sel !== ch.obj) { cs.sel = ch.obj; api.save(); return void W.showAnswer(U.$('.tray-it[data-i="' + ch.obj + '"]', box), 'Voici le bon objet.'); }
+        else if (cs.phase === 'q' && cs.sel !== ch.obj) { lock.done = false; cs.sel = ch.obj; api.save(); return void W.showAnswer(U.$('.tray-it[data-i="' + ch.obj + '"]', box), 'Voici le bon objet.'); }
         else { cs.put = cs.phase === 'change' ? ch.change.goal : ch.goal; rx = U.$('.rd-zone[data-k="' + cs.put + '"]', box); }
         U.$$('.opt', box).forEach(x => { x.disabled = true; });
         W.showAnswer(rx);
         api.later(() => advance(null, true), 1700);
       }
     };
+    /* the praise names what was right; after a shown answer there is none (W.toast refuses it anyway) */
+    const praise = () => cs.phase === 'ev' ? 'Oui ! Ces mots le disent.' : cs.phase === 'change' ? 'Oui ! Tu as vu le mot qui a changé.'
+      : ch.kind === 'act' ? 'Oui ! C’est la bonne place.' : W.praise(RD.answerOf(ch));
     const advance = (elx, shown) => {
       lock.done = true; if (elx) elx.classList.add('right'); cs.pt = 0;
-      if (cs.phase === 'q' && ch.change) { cs.phase = 'change'; api.save(); W.toast(true); api.later(() => o.rerender && o.rerender(), 650); return; }
-      if (cs.phase !== 'ev' && (ch.evp || ch.ev)) { cs.phase = 'ev'; api.save(); W.toast(true); api.later(() => o.rerender && o.rerender(), 650); return; }
-      cs.phase = 'done'; api.save(); if (!shown) W.toast(true);
-      if (o.onDone) o.onDone(cs.tries === 0);
+      if (!shown) W.toast(true, praise());
+      if (cs.phase === 'q' && ch.change) { cs.phase = 'change'; api.save(); api.later(() => { W.clearToast(); o.rerender && o.rerender(); }, shown ? 50 : 900); return; }
+      if (cs.phase !== 'ev' && (ch.evp || ch.ev)) { cs.phase = 'ev'; api.save(); api.later(() => { W.clearToast(); o.rerender && o.rerender(); }, shown ? 50 : 900); return; }
+      cs.phase = 'done'; api.save();
+      if (o.onDone) o.onDone(cs.tries === 0 && !cs.gave);
     };
     RD.current = { ch: ch, cs: cs, api: api, accept: () => { if (cs.phase === 'done') return; cs.byTutor = true; cs.phase = 'done'; api.save(); if (o.onDone) o.onDone(cs.tries === 0); } };
     U.$$('.opt', box).forEach(b => b.addEventListener('click', () => {
-      if (lock.done) return;
+      if (lock.busy()) return;
       const i = +b.dataset.i;
       if (cs.phase === 'ev') { if (ch.evOk[i]) advance(b); else miss(b, 'Cherche les mots qui donnent la réponse.', !!ch.evSoft); return; }
       if (i === ch.ans) advance(b); else miss(b, ch.hint || (ch.kind === 'text' ? 'Relis le texte.' : 'Relis bien.'));
@@ -108,13 +113,13 @@
     // evidence: the sentence itself is the answer (the magnifier still opens the sentence view)
     if (cs.phase === 'ev' && ch.ev && !ch.evp) U.$$('.sent.ev-on', o.passage || box).forEach(s => s.addEventListener('click', (e) => {
       if (e.target.closest('.sent-zoom')) return;
-      e.stopPropagation(); if (lock.done || cs.phase !== 'ev') return;
+      e.stopPropagation(); if (lock.busy() || cs.phase !== 'ev') return;
       if (ch.ev.indexOf(+s.dataset.i) >= 0) advance(s); else miss(s, 'Relis : quelle phrase le dit ?', !!ch.evSoft);
     }));
     if (ch.kind === 'act') {
-      U.$$('.tray-it', box).forEach(b => b.addEventListener('click', () => { if (lock.done) return; cs.sel = +b.dataset.i; U.$$('.tray-it', box).forEach(x => x.classList.toggle('selected', x === b)); const hn = U.$('.rd-hint', box); if (hn) hn.textContent = 'Touche sa place.'; api.save(); }));
+      U.$$('.tray-it', box).forEach(b => b.addEventListener('click', () => { if (lock.busy()) return; cs.sel = +b.dataset.i; U.$$('.tray-it', box).forEach(x => x.classList.toggle('selected', x === b)); const hn = U.$('.rd-hint', box); if (hn) hn.textContent = 'Touche sa place.'; api.save(); }));
       const tap = (z) => {
-        if (lock.done) return;
+        if (lock.busy()) return;
         const k = +z.dataset.k, goal = cs.phase === 'change' ? ch.change.goal : ch.goal;
         if (cs.phase === 'q' && cs.sel == null) { W.toast(false, 'Touche d’abord l’objet.'); return; }
         if (cs.phase === 'q' && cs.sel !== ch.obj) { const t = U.$(`.tray-it[data-i="${cs.sel}"]`, box); cs.sel = null; U.$$('.tray-it', box).forEach(x => x.classList.remove('selected')); miss(t, 'Relis : quel objet ?'); return; }
@@ -139,7 +144,7 @@
     if (ARA.ui.renderStars) ARA.ui.renderStars();
     RD.lastDone = { cid: ch.id, text: ch.text || ch.note || ch.q, res: e.res, help: e.help || (e.res === 'miss' || e.gave ? 'x' : ''), gave: !!e.gave };
     if (e.move > 0) api.later(() => W.toast(true, 'Tu montes ! ' + RD.stars(RD.rung(api.s))), 500);
-    if (e.move < 0) api.later(() => W.toast(true, 'On reprend plus doucement. ' + RD.stars(RD.rung(api.s))), 500);
+    if (e.move < 0) api.later(() => W.toast('info', 'On reprend plus doucement. ' + RD.stars(RD.rung(api.s))), 500);
     return cs.rec;
   };
   /* A reading question of an ordinary lesson activity (pick, questions): the same ladder, the same rules, counted once. */
@@ -149,7 +154,7 @@
     W.readDone(api, o.step, ch, { tries: ok ? 0 : 1, look: RD.takeLooks() }, ok);
   };
   const kindEn = { words: 'match a word to a picture', pics: 'read a word or phrase, pick the picture', act: 'read and act', text: 'read and answer' };
-  const chInfo = W.chInfo = (ch) => { const fm = ch.form && RD.LADDERS[ch.g || 0].find(x => x[0] === ch.form); return `<p><b>${RD.stars(ch.rung)}</b> ${U.esc(RD.GRADES[ch.g || 0])} · ${U.esc(fm ? fm[1] : (RD.rungsFor(ch.g)[ch.rung] || {}).en || '')} · ${kindEn[ch.kind] || ''}${ch.review ? ' · <b>familiar review</b> (does not move the ladder)' : ''}${ch.bridge ? ' · <b>one demand taken away</b> after the last miss (does not move the ladder)' : ''}${ch.callback ? ' · <b>callback</b> to an earlier grade' : ''}${ch.fresh ? ' · fresh example of the same skill' : ''}</p>` +
+  const chInfo = W.chInfo = (ch) => { const fm = ch.form && RD.formLabel(ch.g || 0, ch.form); return `<p><b>${RD.stars(ch.rung)}</b> ${U.esc(RD.GRADES[ch.g || 0])} · ${U.esc(fm ? fm : (RD.rungsFor(ch.g)[ch.rung] || {}).en || '')} · ${kindEn[ch.kind] || ''}${ch.review ? ' · <b>familiar review</b> (does not move the ladder)' : ''}${ch.bridge ? ' · <b>one demand taken away</b> after the last miss (does not move the ladder)' : ''}${ch.callback ? ' · <b>callback</b> to an earlier grade' : ''}${ch.fresh ? ' · fresh example of the same skill' : ''}</p>` +
     `<p>Answer: <b>${U.esc(FR.typo(RD.answerOf(ch)))}</b></p>${ch.why ? `<p class="muted">Then ask: ${U.esc(FR.typo(ch.why))}</p>` : ''}`; };
 
   // ---------- LIRE: the warm-up and exit-check reading moments ----------
@@ -171,7 +176,12 @@
       }
       const dots = `<div class="round-dots">${Array.from({ length: st.n }, (_, i) => `<span class="${i < st.k ? 'on' : i === st.k ? 'cur' : ''}"></span>`).join('')}</div>`;
       const head = `<div class="rd-head"><span class="rd-stars" aria-label="Niveau de lecture">${RD.stars(RD.rung(s))}</span>${dots}</div>`;
-      if (st.k >= st.n) { RD.current = null; el.innerHTML = `<div class="lire">${head}<div class="done-panel rd-done"><p class="rq">Bravo ! Tu as lu ${step.slot === 'exit' ? 'le dernier indice' : 'pour commencer'}.</p><p class="rd-big">${RD.stars(RD.rung(s))}</p></div></div>`; return; }
+      if (st.k >= st.n) {
+        // the end panel says what happened: praise only when every question was right the first time
+        const all = st.hist.length && st.hist.every(x => x.res === 'indep');
+        const msg = (all ? 'Bravo ! ' : '') + 'Tu as lu ' + (step.slot === 'exit' ? 'le dernier indice.' : 'pour commencer.');
+        RD.current = null; el.innerHTML = `<div class="lire">${head}<div class="done-panel rd-done ${all ? 'all-ok' : 'some-miss'}"><p class="rq">${W.words(msg)}</p><p class="rd-big">${RD.stars(RD.rung(s))}</p></div></div>`; return;
+      }
       el.innerHTML = `<div class="lire">${head}<div id="rd-box"></div><p class="rd-tip">Touche un mot pour voir son sens.</p></div>`;
       const ch = st.cur, cs = st.cs;
       W.challenge(U.$('#rd-box', el), ch, cs, api, { rerender: () => api.rerender(), onDone: (ok) => {
@@ -179,7 +189,7 @@
         st.hist.push({ id: ch.id, res: r.res, rung: ch.rung }); st.last = { ch: ch, miss: r.res === 'miss' };
         st.k++; st.cur = null; st.cs = null; api.save();
         if (st.k >= st.n) api.complete();
-        api.later(() => api.rerender(), 900);
+        api.next(cs.gave ? 300 : 900);
       } });
     },
     tutorInfo: (step, st) => st.cur ? chInfo(st.cur) : '<p>Both questions are done.</p>',
@@ -198,12 +208,19 @@
   W.storyRun = function (el, step, st, api, passEl) {
     // the question box of a story / chapter; returns true while a question is open
     const box = U.$('#rd-box', el), q = st.qs[st.qi];
-    if (!q) { RD.current = null; if (st.qs.length || st._done) box.innerHTML = `<p class="rq rd-bravo">Bravo ! Tu as trouvé dans le texte.</p>`; else box.classList.add('hidden'); return false; }
+    if (!q) {
+      RD.current = null;
+      const all = (st.res || []).length === st.qs.length && st.res.every(Boolean);
+      if (st.qs.length || st._done) box.innerHTML = `<p class="rq ${all ? 'rd-bravo' : 'rd-end'}">${W.words(all ? 'Bravo ! Tu as trouvé dans le texte.' : 'Tu as fini les questions.')}</p>`; else box.classList.add('hidden');
+      return false;
+    }
     W.challenge(box, q, st.cs, api, { passage: passEl, rerender: () => api.rerender(), onDone: (ok) => {
+      const gave = !!st.cs.gave;
       W.readDone(api, step, q, st.cs, ok);
+      (st.res = st.res || [])[st.qi] = ok;
       st.qi++; st.cs = {}; api.save();
       if (st.qi >= st.qs.length) api.complete();
-      api.later(() => api.rerender(), 800);
+      api.next(gave ? 300 : 900);
     } });
     return true;
   };
@@ -273,20 +290,20 @@
     if (done) return;
     const lock = W.roundLock();
     U.$$('.opt', el).forEach(b0 => b0.addEventListener('click', () => {
-      let b = b0;
-      if (lock.done) return;
+      let b = b0, shown = false;
+      if (lock.busy()) return;
       const ok = +b.dataset.i === q.ans;
       if (hk.track) hk.track('v' + st.i, ok);
       if (!ok) {
-        st.tries++; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); hk.wrong('Regarde bien les lettres.');
+        lock.hold(); st.tries++; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); hk.wrong('Regarde bien les lettres.');
         if (!W.spent(st, 'v' + st.i)) return;
-        b = U.$('.opt[data-i="' + q.ans + '"]', el); U.$$('.opt', el).forEach(x => { x.disabled = true; }); W.showAnswer(b);
+        b = U.$('.opt[data-i="' + q.ans + '"]', el); U.$$('.opt', el).forEach(x => { x.disabled = true; }); W.showAnswer(b); shown = true;
       }
       lock.done = true; b.classList.add('right');
       const t = U.$('.opt-text', b); if (t) { t.classList.add('rt-sons'); t.innerHTML = ARA.phonics.soundHtml(q.opts[q.ans], ''); }
-      st.i++; W.toast(true); hk.save();
+      st.i++; if (!shown) W.toast(true, W.praise(q.opts[q.ans])); hk.save();
       if (st.i >= st.qs.length) hk.done();
-      setTimeout(() => { if (el.isConnected) hk.rerender(); }, 900);
+      setTimeout(() => { if (el.isConnected) { W.clearToast(); hk.rerender(); } }, shown ? 1900 : 900);
     }));
   };
   W.voyCue = (p) => `<p><b>${U.esc(p.sp)}</b> — ${U.esc(p.cue)}</p><p>Model these words: <b>${U.esc(p.yes.join(' · '))}</b>${p.mute ? ` · silent e: <b>${U.esc(p.mute.join(' · '))}</b>` : ''}. Then the phrase: « ${U.esc(FR.typo(p.phrase))} ».</p>${p.note ? `<p class="muted">${U.esc(p.note)}</p>` : ''}`;

@@ -72,21 +72,21 @@
       const cur = lines[turn];
       el.innerHTML = `<div class="dialogue"><h3 class="dl-title">${U.esc(FR.typo(D.title))}</h3><div class="dl-log">${log}</div>` +
         (cur ? `<div class="dl-turn"><p class="prompt">${W.words('Choisis ta réponse, puis dis-la !')}</p><div class="opts dl-opts">${cur.kid.map((o, i) => `<button class="opt dl-opt" data-i="${i}"><span class="opt-text">${U.esc(FR.typo(o.fr))}</span></button>`).join('')}</div>${st.hint ? `<p class="hint">💡 ${W.words(st.hint)}</p>` : ''}</div>`
-          : `<div class="done-panel"><p class="rq">${W.words('Bravo ! Vous avez joué la scène.')}</p></div>`) + `</div>`;
+          : `<div class="done-panel"><p class="rq">${W.words(W.endMsg('Bravo ! Vous avez joué la scène.', !W.anyMiss(st)))}</p></div>`) + `</div>`;
       const box = U.$('.dl-log', el); if (box) box.scrollTop = box.scrollHeight;
       if (!cur) return;
       const lock = W.roundLock(), at = turn;
       U.$$('.dl-opt', el).forEach(b => b.onclick = () => {
-        if (lock.done || ACT.dialogue.next(step, st) !== at) return;
+        if (lock.busy() || ACT.dialogue.next(step, st) !== at) return;
         const o = cur.kid[+b.dataset.i];
         W.track(api, st, 'd' + turn, ['dlg'], o.ok);
         const go = (shownAns) => {
           lock.done = true; st.said.push(shownAns || o.fr); st.i = turn + 1; st.hint = '';
           if (ACT.dialogue.next(step, st) >= lines.length) api.complete();
-          api.save(); api.later(() => api.rerender(), shownAns ? 1900 : 500);
+          api.save(); api.next(shownAns ? 1900 : 900);
         };
-        if (o.ok) { b.classList.add('right'); W.toast(true); go(); return; }
-        b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600);
+        if (o.ok) { b.classList.add('right'); W.toast(true, W.praise(o.fr)); go(); return; }
+        lock.hold(); b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600);
         st.hint = cur.hint || 'Écoute encore la question.';
         if (W.spent(st, 'd' + turn)) { const ri = cur.kid.findIndex(x => x.ok); W.showAnswer(U.$('.dl-opt[data-i="' + ri + '"]', el)); api.wrong(st.hint); go(cur.kid[ri].fr); return; }
         api.save(); api.wrong(st.hint); api.rerender();
@@ -113,7 +113,10 @@
       ACT.histoire._api = api;
       if (st.phase !== 'retell') {
         // the questions; when they are done, the retelling follows (the step is complete only after it)
-        const qapi = Object.assign({}, api, { complete: () => { st.phase = 'retell'; api.save(); } });
+        // Kindergarten: no retelling screen (no sentence frames to read): the two-picture recall is their retelling,
+        // with the tutor reading the prompt, so the step ends with it
+        const kinder = api.band === 'k' || (api.student && api.student.grade === 'K');
+        const qapi = Object.assign({}, api, { complete: (o) => { if (kinder) return api.complete(o); st.phase = 'retell'; api.save(); } });
         ACT.questions.render(el, step, st, qapi);
         return;
       }
@@ -123,10 +126,10 @@
         <p class="hint">${W.words('Touche chaque image quand tu l’as racontée.')}</p>
         ${st.told.length >= 3 ? `<div class="row center"><button class="btn big" id="rt-done">✓ J’ai raconté !</button></div>` : ''}</div>`;
       U.$$('.rt-card', el).forEach(b => b.onclick = () => { const i = +b.dataset.i; if (st.told.indexOf(i) < 0) st.told.push(i); else st.told = st.told.filter(x => x !== i); api.save(); api.rerender(); });
-      const d = U.$('#rt-done', el); if (d) d.onclick = () => { W.toast(true, 'Bravo !'); api.complete(); api.rerender(); };
+      const d = U.$('#rt-done', el); if (d) d.onclick = () => { W.toast(true, 'Merci ! Tu as raconté l’histoire.'); api.complete(); api.rerender(); };
     },
     answers: (step, st) => st.phase === 'retell' ? [ARA.ui.context().lesson.quest.end] : ACT.questions.answers(step, st),
-    tutorInfo: (step, st) => st.phase === 'retell' ? `<p><b>Retelling with picture cues.</b> The child tells the story in three parts (beginning, the problem and what we did, the end), touching each picture. Then record how it went: the buttons below count toward Speaking &amp; writing.</p>${st.retold ? `<p class="small">Recorded: ${st.retold === 'alone' ? 'retold alone' : 'retold with help'}.</p>` : ''}` : '',
+    tutorInfo: (step, st) => st.phase === 'retell' ? `<p><b>Retelling with picture cues.</b> The child tells the story in three parts (beginning, the problem and what we did, the end), touching each picture. Then record how it went: the buttons below count toward Speaking &amp; writing.</p>${st.retold ? `<p class="small">Recorded: ${st.retold === 'alone' ? 'retold alone' : 'retold with help'}.</p>` : ''}${st.R ? W.recallInfo(st.R, st.rc, st.b) : ''}` : ACT.questions.tutorInfo(step, st),
     tutorButtons: (step, st) => st.phase !== 'retell' ? [] : [
       { id: 'rt-alone', label: 'Retold it alone', fn: (s) => { if (!s.retold) { ACT.histoire._api.item('retell', true); } s.retold = 'alone'; } },
       { id: 'rt-help', label: 'Retold it with help', fn: (s) => { if (!s.retold) { ACT.histoire._api.item('retell', false); } s.retold = 'help'; } }]
