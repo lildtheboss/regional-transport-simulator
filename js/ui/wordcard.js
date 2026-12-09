@@ -68,27 +68,40 @@
   window.addEventListener('resize', close);
   if (U.on) U.on('view', close);
 
-  // ---------- Les voyelles: open it whenever a child needs pronunciation practice ----------
+  // ---------- LES SONS: the child's own sound path (home tile), one sound at a time, in a set order ----------
+  // The missions no longer stop for a sound: this is where sounds are learnt. s.voy[id] = times the sound was finished.
+  UI.voyPath = function (s) {
+    const V = ARA.voyelles, done = (s && s.voy) || {}, path = (V.path || V.order).filter(id => V.byId[id]);
+    const next = path.find(id => !done[id]) || null;
+    return { path: path, done: path.filter(id => done[id]).length, next: next, today: !!(s && s.voyDay === U.today()) };
+  };
   UI.openVoyelles = function (patId) {
-    let v = U.$('#voy'); if (!v) { v = U.h('<div id="voy" class="voy-screen hidden" role="dialog" aria-label="Les voyelles"></div>'); document.body.appendChild(v); }
+    let v = U.$('#voy'); if (!v) { v = U.h('<div id="voy" class="voy-screen hidden" role="dialog" aria-label="Les sons"></div>'); document.body.appendChild(v); }
     const V = ARA.voyelles, F = ARA.soundFamilies || {}, s = ST.active();
     let st = patId && V.byId[patId] ? W.voyInit(V.byId[patId], U.rng(Date.now() >>> 0)) : null, tutor = false;
-    const done = (s && s.voy) || {};
+    const start = (id) => { st = W.voyInit(V.byId[id], U.rng(Date.now() >>> 0)); draw(); };
     const draw = () => {
-      const p = st ? V.byId[st.pat] : null, fin = st && st.i >= st.qs.length;
-      v.innerHTML = `<div class="voy-card"><header class="voy-top"><b>Les voyelles</b>${p ? '<button class="btn small ghost" id="v-all">← Tous les sons</button>' : ''}<span class="grow"></span><button class="tutor-btn" id="v-tutor">Tutor</button><button class="icon-btn" id="v-close" aria-label="Fermer">✕</button></header>` +
-        (tutor ? `<div class="voy-tutor">${p ? W.voyCue(p) : '<p>Pick one sound. The child sees the spelling, <b>you</b> say it, you say it together, then the child finds it in a word and reads it in a phrase. No voice is played and nothing is recorded: it all works with the sound off.</p>'}</div>` : '') +
-        (p ? `<div id="v-body"></div>${fin ? '<div class="row center-row"><button class="btn" id="v-again">Encore !</button><button class="btn ghost" id="v-other">Un autre son</button></div>' : ''}`
-          : `<p class="voy-intro">${W.words('Choisis un son.')}</p><div class="voy-grid">${V.list.map(x => `<button class="voy-chip" data-p="${x.id}" style="--son:${(F[x.fams[0]] || [])[2] || '#0060b4'}"><b>${U.esc(x.sp)}</b><small>${U.esc(x.yes[0])}</small>${done[x.id] ? '<i>✓</i>' : ''}</button>`).join('')}</div>`) + `</div>`;
-      U.$('#v-close', v).onclick = () => { close(); v.classList.add('hidden'); };
+      const p = st ? V.byId[st.pat] : null, fin = st && st.i >= st.qs.length, done = (s && s.voy) || {}, P = UI.voyPath(s);
+      const after = p ? P.path[P.path.indexOf(p.id) + 1] : null, nextUp = fin && (P.next && P.next !== p.id ? P.next : after);
+      const chip = (id, k) => { const x = V.byId[id], cls = done[id] ? 'done' : id === P.next ? 'next' : '';
+        return `<button class="voy-chip ${cls}" data-p="${x.id}" style="--son:${(F[x.fams[0]] || [])[2] || '#0060b4'}"><span class="voy-n">${k + 1}</span><b>${U.esc(x.sp)}</b><small>${U.esc(x.yes[0])}</small>${done[id] ? '<i>✓</i>' : id === P.next ? '<em>À toi !</em>' : ''}</button>`; };
+      v.innerHTML = `<div class="voy-card"><header class="voy-top"><b>Les sons</b>${p ? '<button class="btn small ghost" id="v-all">← Mes sons</button>' : `<span class="voy-count">${P.done} / ${P.path.length}</span>`}<span class="grow"></span><button class="tutor-btn" id="v-tutor">Tutor</button><button class="icon-btn" id="v-close" aria-label="Fermer">✕</button></header>` +
+        (tutor ? `<div class="voy-tutor">${p ? W.voyCue(p) : '<p>The sounds come one at a time, in this order: single vowels, then the accents, then two-letter spellings. The next one is marked « À toi ! ». The child sees the spelling, <b>you</b> say it, you say it together, then the child finds it in words and reads it in a phrase. No voice is played and nothing is recorded. Any sound can be opened again for practice.</p>'}</div>` : '') +
+        (p ? `<div id="v-body"></div>${fin ? `<div class="row center-row">${nextUp ? `<button class="btn big" id="v-next">Le son suivant : « ${U.esc(V.byId[nextUp].sp)} »</button>` : ''}<button class="btn ghost" id="v-again">Encore !</button><button class="btn ghost" id="v-other">Mes sons</button></div>` : ''}`
+          : (P.next ? `<button class="btn huge voy-go" id="v-go"><span>▶ Le son « ${U.esc(V.byId[P.next].sp)} »</span><small>${P.done ? 'Un nouveau son !' : 'Ton premier son !'}</small></button>` : `<p class="voy-intro">${W.words('Bravo ! Tu connais tous les sons.')}</p>`) +
+            `<div class="voy-grid voy-path">${P.path.map(chip).join('')}</div>`) + `</div>`;
+      U.$('#v-close', v).onclick = () => { close(); v.classList.add('hidden'); if (U.$('#app .home')) UI.go('home'); };   // the home tile shows the new count
       U.$('#v-tutor', v).onclick = () => { tutor = !tutor; draw(); };
       const all = U.$('#v-all', v); if (all) all.onclick = () => { st = null; draw(); };
       const ot = U.$('#v-other', v); if (ot) ot.onclick = () => { st = null; draw(); };
-      const ag = U.$('#v-again', v); if (ag) ag.onclick = () => { st = W.voyInit(V.byId[st.pat], U.rng(Date.now() >>> 0)); draw(); };
-      U.$$('.voy-chip', v).forEach(b => b.onclick = () => { st = W.voyInit(V.byId[b.dataset.p], U.rng(Date.now() >>> 0)); draw(); });
+      const go = U.$('#v-go', v); if (go) go.onclick = () => start(P.next);
+      const nx = U.$('#v-next', v); if (nx) nx.onclick = () => start(nextUp);
+      const ag = U.$('#v-again', v); if (ag) ag.onclick = () => start(st.pat);
+      U.$$('.voy-chip', v).forEach(b => b.onclick = () => start(b.dataset.p));
+      W.bindReadText && W.bindReadText(v);
       if (p) W.voy(U.$('#v-body', v), st, { wrong: (m) => W.toast(false, m), save: () => {}, rerender: draw,
         track: (tag, ok) => { if (s && !st['_t' + tag]) { st['_t' + tag] = 1; ARA.progress.record(ARA.progress.ensure(s).items, 'phon:' + p.fams[0], ok); } },
-        done: () => { if (s) { s.voy = s.voy || {}; s.voy[p.id] = (s.voy[p.id] || 0) + 1; ST.save(); } } });
+        done: () => { if (s) { s.voy = s.voy || {}; s.voy[p.id] = (s.voy[p.id] || 0) + 1; s.voyDay = U.today(); ST.save(); } } });
     };
     v.classList.remove('hidden');
     draw();

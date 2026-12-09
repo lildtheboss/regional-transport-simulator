@@ -58,6 +58,8 @@
   ];
   ARA.voyelles = {
     list: P, byId: {}, order: P.map(p => p.id),
+    // « Les sons »: the order a child meets the sounds, one at a time (single vowels first, then the accents, then two-letter spellings)
+    path: ['a', 'i', 'o', 'u', 'e', 'e_aigu', 'e_grave', 'e_circ', 'y', 'ou', 'oi', 'eau', 'on', 'an', 'in', 'er', 'ai'],
     forLesson: {
       u1l1: 'u', u1l2: 'o', u1l3: 'an', u1l4: 'e_aigu',
       u2l1: 'a', u2l2: 'oi', u2l3: 'in', u2l4: 'i',

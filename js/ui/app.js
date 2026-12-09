@@ -69,6 +69,7 @@
     const need = PR.xpNeed(s.level);
     const avail = ST.available(s);
     const tickets = ARA.race.free() ? '' : '🎟 ' + ARA.race.ensure(s).tickets;
+    const vp = UI.voyPath(s);   // « Les sons »: the next sound and how many are done
     app.innerHTML = `<div class="home">
       <header class="home-top"><h1>${logo()}</h1><button class="tutor-btn" id="h-tutor">Tutor ⚙</button></header>
       <div class="students">${ST.list().map(st => `<button class="student ${st.id === s.id ? 'on' : ''}" data-id="${st.id}">${avatarSvg(st)}<b>${U.esc(st.profile.name)}</b><span class="muted">Niv. ${st.level || 1}</span></button>`).join('')}<button class="student add" id="h-add"><span class="plus-big">＋</span><b>Nouveau</b><span class="muted">Écris un prénom</span></button></div>
@@ -79,12 +80,12 @@
           <button class="btn huge" id="h-continue"><span>▶ ${resuming ? 'Continuer' : 'Jouer'}</span><small>${U.esc(nl.title)}${resuming ? ' — étape ' + (cur.idx + 1) : ''}</small></button>
           <div class="home-tiles">
             ${(CUR.adventures || []).filter(l => CUR.inSeason && CUR.inSeason(l)).map(l => `<button class="tile-big season" data-adv="${l.id}"><i>${l.season.icon}</i><b>${U.esc(l.title)}</b>${s.progress.lessons[l.id] && s.progress.lessons[l.id].completedAt ? '<small>✓</small>' : ''}</button>`).join('')}
+            <button class="tile-big sons ${vp.next && !vp.today ? 'glow' : ''}" id="h-voy"><i>🔤</i><b>Les sons</b><small>${vp.next ? '« ' + U.esc(ARA.voyelles.byId[vp.next].sp) + ' » · ' : '✓ '}${vp.done}/${vp.path.length}</small></button>
             <button class="tile-big" id="h-map"><i>🗺</i><b>Mon quartier</b></button>
             <button class="tile-big" id="h-me"><i>🪞</i><b>Mon personnage</b>${avail ? `<small>⭐ ${avail}</small>` : ''}</button>
             <button class="tile-big race-btn" id="h-race"><i>${ARA.race.label(s).icon}</i><b>${ARA.race.label(s).name}</b><small>${tickets}</small></button>
             <button class="tile-big" id="h-books"><i>📚</i><b>Mes livres</b></button>
             <button class="tile-big rev" id="h-rev"><i>🔁</i><b>Révision</b>${due ? `<small>${due}</small>` : ''}</button>
-            <button class="tile-big" id="h-voy"><i>🔤</i><b>Les voyelles</b></button>
           </div>
         </div>
       </div><p class="app-version">Mon petit quartier · version ${U.esc(ARA.VERSION)}</p></div>`;

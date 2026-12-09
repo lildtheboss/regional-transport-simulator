@@ -1027,6 +1027,15 @@ body { background-color: var(--bg); background-image: radial-gradient(circle at 
 .voy-chip { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 96px; padding: 8px 4px; border-radius: 18px; border: 3px solid var(--ink); background: #fff; box-shadow: var(--shadow); }
 .voy-chip b { font-size: 1.7em; line-height: 1.1; color: var(--son); }
 .voy-chip small { color: var(--muted); }
+.voy-count { font-weight: 700; color: var(--muted); margin-left: 8px; }
+.voy-go { display: flex; flex-direction: column; align-items: center; margin: 6px auto 12px; }
+.voy-go small { font-size: .7em; font-weight: 600; }
+.voy-path .voy-chip { padding-top: 20px; }
+.voy-n { position: absolute; top: 3px; left: 8px; font-size: .75em; color: var(--muted); }
+.voy-chip.done { background: #eefbe9; }
+.voy-chip.next { border-color: #ff8a00; box-shadow: 0 0 0 4px #ffd8a8, var(--shadow); }
+.voy-chip em { font-style: normal; font-size: .75em; font-weight: 700; color: #c25e00; }
+.tile-big.sons.glow { border-color: #ff8a00; box-shadow: 0 0 0 4px #ffd8a8, var(--shadow); }
 .voy-chip i { position: absolute; top: 4px; right: 8px; font-style: normal; color: var(--ok); font-weight: 700; }
 .voy-tutor { background: #f3ecff; border: 2px solid var(--violet); border-radius: 14px; padding: 8px 14px; font-size: .95em; }
 .voy-tutor p { margin: 4px 0; }

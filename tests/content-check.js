@@ -585,13 +585,26 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
 {
   const RD = ARA.reading, GL = ARA.gloss, PH = ARA.phonics, V = ARA.voyelles, FRR = ARA.fr;
   // every lesson (and its short route) reads in the warm-up, the middle and the exit check; step ids are unique
+  // « Les sons »: one path through every spelling, each once
+  ok(V.path.length === V.list.length && U.uniq(V.path).length === V.path.length && V.path.every(id => V.byId[id]) && V.path.slice(0, 4).join() === 'a,i,o,u', 'Les sons: the path meets every sound once, single vowels first (' + V.path.join(' ') + ')');
+  // the warm-up reinforces without sameness: the review question changes kind from lesson to lesson,
+  // and the second warm-up question never asks the same kind as the review just before it
+  ['vet', 'ani', 'nour', 'meteo', 'parc', 'fete'].forEach(th => [0, 1, 2, 3].forEach(rung => {
+    const s = { settings: {} }, R = RD.ensure(s); R.rung = rung; R.known = ['bonnet', 'pomme', 'chat', 'manteau', 'ballon', 'chapeau'];
+    let prev = null, rep = 0, same = 0, qs = {};
+    for (let i = 0; i < 12; i++) {
+      const rng = U.rng(i * 131 + rung * 7 + th.length), ch = RD.review(s, th, rng, 0), n = RD.next(s, { rng, theme: th, tier: 0, slot: 'warm', last: { ch, miss: false } });
+      if (ch.mode === prev) rep++; prev = ch.mode; if (n.mode && n.mode === ch.mode) same++; qs[ch.q] = 1;
+    }
+    ok(rep === 0 && same === 0 && Object.keys(qs).length >= 2, 'warm-up ' + th + ' ' + (rung + 1) + '★: varied review questions (' + Object.keys(qs).length + ' wordings, ' + rep + ' repeats, ' + same + ' same as the next)');
+  }));
   CUR.lessons.forEach(l => {
     const ids = l.steps.map(s => s.id);
     ok(U.uniq(ids).length === ids.length, l.id + ': step ids are unique');
-    ok(ids.indexOf('lis1') >= 0 && ids.indexOf('lis1') <= 1 && ids[ids.length - 1] === 'lis2' && ids.indexOf('voy') > 0, l.id + ': reading in the warm-up, « Le son du jour », and the exit check');
-    ok(l.short.indexOf('lis1') >= 0 && l.short.indexOf('voy') > 0 && l.short[l.short.length - 1] === 'lis2', l.id + ': the short route keeps its reading moments');
+    ok(ids.indexOf('lis1') >= 0 && ids.indexOf('lis1') <= 1 && ids[ids.length - 1] === 'lis2' && ids.indexOf('voy') < 0, l.id + ': reading in the warm-up and the exit check; no « Le son du jour » stop in the mission (sounds have their own path)');
+    ok(l.short.indexOf('lis1') >= 0 && l.short.indexOf('voy') < 0 && l.short[l.short.length - 1] === 'lis2', l.id + ': the short route keeps its reading moments');
     ok(l.steps.filter(s => s.type === 'offscreen').every(s => s.readNote), l.id + ': the movement break has a note to read');
-    ok(V.byId[l.steps.find(s => s.id === 'voy').pat], l.id + ': its vowel pattern exists');
+    ok(V.byId[l.sound], l.id + ': its sound (for the tutor drawer) exists');
     ok(RD.THEMES[RD.themeOf(l)], l.id + ': has a reading theme');
     // tied to the lesson, never a formula: each lesson names its own sound (a word of that lesson)
     ok(V.forLesson[l.id] && V.byId[V.forLesson[l.id]], l.id + ': « Le son du jour » is chosen for this lesson (content/voyelles.js forLesson)');

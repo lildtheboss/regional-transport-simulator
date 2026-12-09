@@ -141,11 +141,11 @@
   const WHO = RD.WHO = [{ id: 'sami', n: 'Sami', g: 'm' }, { id: 'ines', n: 'Inès', g: 'f' }, { id: 'leo', n: 'Léo', g: 'm' }, { id: 'mamiejo', n: 'Mamie Jo', g: 'f' }, { id: 'lila', n: 'Madame Lila', g: 'f' }, { id: 'karim', n: 'Monsieur Karim', g: 'm' }];
   const C4 = ['rouge', 'bleu', 'jaune', 'vert'];
   RD.THEMES = {
-    vet: { nouns: ['bonnet', 'manteau', 'pull', 'robe', 'chapeau', 'jupe', 'pantalon', 'bottes', 'echarpe', 'chemise', 'casquette'], col: C4.concat(['noir', 'blanc']), room: 'home', carry: ['bonnet', 'pull', 'chapeau', 'echarpe', 'bottes', 'manteau'] },
-    ani: { nouns: ['chat', 'chien', 'lapin', 'poule', 'canard', 'oiseau', 'souris', 'tortue', 'cheval', 'mouton'], col: ['noir', 'blanc', 'marron', 'gris'], room: 'parc', carry: ['chat', 'chien', 'lapin', 'poule', 'souris', 'tortue'], animal: true },
+    vet: { nouns: ['bonnet', 'manteau', 'pull', 'robe', 'chapeau', 'jupe', 'pantalon', 'bottes', 'echarpe', 'chemise', 'casquette'], num: true, col: C4.concat(['noir', 'blanc']), room: 'home', carry: ['bonnet', 'pull', 'chapeau', 'echarpe', 'bottes', 'manteau'] },
+    ani: { nouns: ['chat', 'chien', 'lapin', 'poule', 'canard', 'oiseau', 'souris', 'tortue', 'cheval', 'mouton'], num: true, col: ['noir', 'blanc', 'marron', 'gris'], room: 'parc', carry: ['chat', 'chien', 'lapin', 'poule', 'souris', 'tortue'], animal: true },
     nour: { nouns: ['pomme', 'banane', 'fraise', 'poire', 'citron', 'carotte', 'tomate', 'gateau', 'baguette', 'fromage'], num: true, room: 'home', carry: ['pomme', 'banane', 'poire', 'citron', 'carotte', 'tomate', 'baguette', 'fromage'] },
-    meteo: { nouns: ['bottes', 'parapluie', 'bonnet', 'chapeau', 'manteau', 'lunettes', 'echarpe', 'gants', 'casquette', 'pull'], col: C4, room: 'home', carry: ['bonnet', 'chapeau', 'parapluie', 'gants', 'bottes', 'casquette'] },
-    parc: { nouns: ['ballon', 'balle', 'chat', 'chien', 'livre', 'oiseau', 'lapin', 'fleur'], col: C4, room: 'parc', carry: ['ballon', 'balle', 'livre', 'chat', 'chien', 'lapin'] },
+    meteo: { nouns: ['bottes', 'parapluie', 'bonnet', 'chapeau', 'manteau', 'lunettes', 'echarpe', 'gants', 'casquette', 'pull'], num: true, col: C4, room: 'home', carry: ['bonnet', 'chapeau', 'parapluie', 'gants', 'bottes', 'casquette'] },
+    parc: { nouns: ['ballon', 'balle', 'chat', 'chien', 'livre', 'oiseau', 'lapin', 'fleur'], num: true, col: C4, room: 'parc', carry: ['ballon', 'balle', 'livre', 'chat', 'chien', 'lapin'] },
     fete: { nouns: ['cadeau', 'ballon', 'bougie', 'gateau', 'fleur', 'livre', 'tasse', 'assiette', 'drapeau', 'crayon'], num: true, col: C4, room: 'home', carry: ['cadeau', 'ballon', 'livre', 'tasse', 'crayon', 'bougie', 'fleur'] }
   };
   const UNIT_THEME = { 1: 'vet', 2: 'ani', 3: 'nour', 4: 'meteo', 5: 'parc', 6: 'fete', 8: 'fete' };
@@ -191,12 +191,12 @@
     const P = pool(theme, o.tier), cand = P.filter(x => (o.avoid || []).indexOf(x) < 0), t = o.word || rng.pick(cand.length ? cand : P);
     const other = o.other || pick2(rng, P, [t])[0] || (t === 'bonnet' ? 'manteau' : 'bonnet');
     const name = (x) => plural(x) ? noun(x).pl : noun(x).sg;
-    if (o.flip == null ? rng() < 0.5 : o.flip) {
+    if (o.flip == null ? (o.notMode === 'pics' ? false : o.notMode === 'words' ? true : rng() < 0.5) : o.flip) {
       const a = shuffleAns(rng, [t, other]);
-      return mk(0, 'pics', { q: 'Quelle image va avec le mot ?', note: name(t), pics: a.list, ans: a.ans, words: [t], text: name(t) });
+      return mk(0, 'pics', { mode: 'pics', q: 'Quelle image va avec le mot ?', note: name(t), pics: a.list, ans: a.ans, words: [t], text: name(t) });
     }
     const a = shuffleAns(rng, [name(t), name(other)]);
-    return mk(0, 'words', { q: 'Quel mot va avec l’image ?', pic: t, opts: a.list, ans: a.ans, words: [t], text: name(t) });
+    return mk(0, 'words', { mode: 'words', q: 'Quel mot va avec l’image ?', pic: t, opts: a.list, ans: a.ans, words: [t], text: name(t) });
   }
 
   // ---------- ★★ one detail in a phrase (a colour, a number, a place) ----------
@@ -211,13 +211,13 @@
     if (mode === 'col' && colN.length) {
       const t = o.word && RD.colourable(o.word) ? o.word : rng.pick(colN), cols = colsFor(theme, t), c = o.c || rng.pick(cols), c2 = rng.pick(cols.filter(x => x !== c));
       const a = shuffleAns(rng, [{ t: t, c: c }, { t: t, c: c2 }]);
-      return mk(1, 'pics', { q: noun(t).cat === 'ani' ? 'Quelle image va avec les mots ?' : quel(t) + ' faut-il prendre ?', note: le({ t: t, c: c }), pics: a.list, ans: a.ans, words: [t], text: le({ t: t, c: c }), part: { c: c } });
+      return mk(1, 'pics', { mode: 'col', q: noun(t).cat === 'ani' || rng() < 0.4 ? 'Quelle image va avec les mots ?' : quel(t) + rng.pick([' faut-il prendre ?', ' faut-il choisir ?']), note: le({ t: t, c: c }), pics: a.list, ans: a.ans, words: [t], text: le({ t: t, c: c }), part: { c: c } });
     }
     if (mode === 'num' && T.num) {
       const t = o.word || rng.pick(P.filter(x => !plural(x))), n = rng.int(1, 3), n2 = n === 1 ? 2 : rng() < 0.5 ? n - 1 : n + 1;
       const a = shuffleAns(rng, [{ t: t, n: n }, { t: t, n: n2 }]);
       const phrase = FR.np({ t: t, n: n }, { det: 'num' });
-      return mk(1, 'pics', { q: 'Quelle image va avec les mots ?', note: phrase, pics: a.list, ans: a.ans, words: [t], text: phrase });
+      return mk(1, 'pics', { mode: 'num', q: 'Quelle image va avec les mots ?', note: phrase, pics: a.list, ans: a.ans, words: [t], text: phrase });
     }
     // a place: the same thing, here or there
     const room = o.room || T.room, R = ROOMS[room], t = o.word || rng.pick(pool(theme, o.tier, 'carry'));
@@ -225,7 +225,7 @@
     const spot2 = others.length ? rng.pick(others) : rng.pick(R.spots.filter(s2 => s2 !== spot && (s2[0] !== spot[0] || s2[1] !== spot[1])));
     const sc = (sp) => ({ scene: { bg: R.bg, landmarks: R.lands.filter(l => l.id === sp[1] || l.id === spot[1] || l.id === spot2[1]).map(l => Object.assign({}, l)), objects: [{ id: 'o', spec: { t: t }, pos: sp[0], land: sp[1] }] } });
     const a = shuffleAns(rng, [sc(spot), sc(spot2)]);
-    return mk(1, 'pics', { q: (plural(t) ? 'Où sont ' : 'Où est ') + le({ t: t }) + ' ?', note: where(room, spot), pics: a.list, ans: a.ans, words: [t], text: where(room, spot), part: { spot: spot } });
+    return mk(1, 'pics', { mode: 'pos', q: (plural(t) ? 'Où sont ' : 'Où est ') + le({ t: t }) + ' ?', note: where(room, spot), pics: a.list, ans: a.ans, words: [t], text: where(room, spot), part: { spot: spot } });
   }
 
   // ---------- ★★★ a full sentence: read and act ----------
@@ -423,7 +423,7 @@
   }
 
   // ---------- every form, and the ladder of each grade ----------
-  const detailMode = (theme, rng, o) => { const T = RD.THEMES[theme] || RD.THEMES.vet, m = []; if (T.col && pool(theme, o.tier).some(RD.colourable)) m.push('col'); if (T.num) m.push('num'); return o.mode && o.mode !== 'pos' ? o.mode : m.length ? rng.pick(m) : 'pos'; };
+  const detailMode = (theme, rng, o) => { const T = RD.THEMES[theme] || RD.THEMES.vet, m = []; if (T.col && pool(theme, o.tier).some(RD.colourable)) m.push('col'); if (T.num) m.push('num'); if (o.mode && o.mode !== 'pos') return o.mode; const m2 = m.filter(x => x !== o.notMode); return m2.length ? rng.pick(m2) : o.notMode && o.notMode !== 'pos' ? 'pos' : m.length ? rng.pick(m) : 'pos'; };
   const FORMS = {
     word: (th, rng, o) => wordQ(th, rng, o),
     detail: (th, rng, o) => detailQ(th, rng, Object.assign({}, o, { mode: detailMode(th, rng, o) })),
@@ -487,9 +487,21 @@
      It is a CALLBACK (a Kindergarten form with a known word, for every grade) and never moves the ladder. */
   RD.review = function (s, theme, rng, tier) {
     const R = RD.ensure(s), P = (RD.THEMES[theme] || RD.THEMES.vet).nouns, known = R.known.filter(w => noun(w));
-    const w = known.length ? rng.pick(known.slice(-12)) : P[0];
-    const inTheme = P.indexOf(w) >= 0 ? theme : Object.keys(RD.THEMES).find(k => RD.THEMES[k].nouns.indexOf(w) >= 0) || theme;
-    const ch = (RD.rung(s) >= 2 && RD.colourable(w)) ? RD.form('detail', inTheme, rng, { tier: tier, mode: 'col', word: w }) : RD.form('word', inTheme, rng, { tier: tier, word: w });
+    // reinforcement without sameness: not the word of the last reviews, and not the same kind of question twice in a row
+    const lastW = (R.revW || []).slice(-3), recent = known.slice(-12), fresh = recent.filter(w => lastW.indexOf(w) < 0);
+    const w = known.length ? rng.pick(fresh.length ? fresh : recent) : rng.pick(P.filter(x => lastW.indexOf(x) < 0).slice(0, 4).concat(P[0]));
+    const inTheme = P.indexOf(w) >= 0 ? theme : Object.keys(RD.THEMES).find(k => RD.THEMES[k].nouns.indexOf(w) >= 0) || theme, T = RD.THEMES[inTheme] || RD.THEMES.vet;
+    const kinds = ['pics', 'words'];
+    if (RD.rung(s) >= 2) {
+      if (T.col && RD.colourable(w)) kinds.push('col');
+      if (T.num && !plural(w) && noun(w).cat !== 'ani') kinds.push('num');
+      if ((T.carry || []).indexOf(w) >= 0) kinds.push('pos');
+    }
+    const own = RD.formAt(RD.gradeOf(s), RD.rung(s)), notOwn = (k) => !(own === 'place' && k === 'pos') && !(own === 'detail' && (k === 'col' || k === 'num'));
+    const lastK = (R.revK || []).slice(-2), open = kinds.filter(k => lastK.indexOf(k) < 0 && notOwn(k)), k = rng.pick(open.length ? open : kinds.filter(x => x !== lastK[lastK.length - 1]));
+    const ch = k === 'pics' || k === 'words' ? RD.form('word', inTheme, rng, { tier: tier, word: w, flip: k === 'pics' })
+      : k === 'pos' ? RD.form('place', inTheme, rng, { tier: tier, word: w }) : RD.form('detail', inTheme, rng, { tier: tier, mode: k, word: w });
+    R.revK = (R.revK || []).concat(ch.mode || k).slice(-4); R.revW = (R.revW || []).concat(w).slice(-4);
     ch.review = true; ch.callback = RD.gradeOf(s) > 0;
     return ch;
   };
@@ -503,7 +515,7 @@
     // Grade 3 takes turns at each rung: a short story, then the generated form, then a story … (bridges and reviews aside)
     const prevAt = R.log.filter(e => e.g === g && e.rung === rung && !e.bridge && !e.review).pop();
     const alt = !!RD.altAt(g, rung) && (!prevAt || prevAt.form !== RD.altAt(g, rung));
-    const base = { g: g, tier: tier, seen: seen, alt: alt, avoid: R.log.slice(-4).map(e => e.w).filter(Boolean) };
+    const base = { g: g, tier: tier, seen: seen, alt: alt, avoid: R.log.slice(-4).map(e => e.w).filter(Boolean), notMode: o.last && o.last.ch.mode || null };
     const pin = (o.pins || {})[RD.formAt(g, rung)];      // a lesson's own example for the form at this rung of this grade
     if (pin && !o.usedPin) { const ch = RD.make(rung, theme, rng, Object.assign(base, pin, { alt: false })); ch.pinned = true; return ch; }
     const owed = RD.takeOwed(s, rung);
@@ -660,8 +672,10 @@
     const mkStep = (id, type, title, extra) => Object.assign({ id: id, type: type, title: title, min: 1, core: true, woven: true, skill: 'lecture', theme: theme, tutor: Object.assign({}, T_LIRE) }, extra || {});
     const warm = mkStep('lis1', 'lire', 'Le premier indice', { slot: 'warm', goal: 'Warm-up reading: one familiar review question, then one at the child’s rung.' });
     const exit = mkStep('lis2', 'lire', 'Le dernier indice', { slot: 'exit', goal: 'Exit check: a fresh written clue to read and act on. Doing it completes the check.' });
-    const voy = pat ? mkStep('voy', 'voy', 'Le son du jour', { pat: pat, min: 2, goal: 'One vowel spelling, used at once in a word. You do the talking; nothing is recorded and no voice is needed.',
-      tutor: { fr: 'Regarde ces lettres. Écoute-moi… À toi !', en: 'You model the sound, the child says it with you, then finds it in a word. Your pronunciation cue is just below.', follow: 'Tu entends ce son dans quel autre mot ?', answers: [] } }) : null;
+    // « Le son du jour » is no longer stopped for inside a mission: sounds have their own path (home › Les sons).
+    // The lesson keeps its sound (l.sound) for the tutor drawer's « Les sons » button.
+    l.sound = pat;
+    const voy = null;
     const iWarm = l.steps.length && /^(speak|place)$/.test(l.steps[0].type) ? 1 : 0;   // right after the lesson's own opening retrieval
     l.steps.splice(iWarm, 0, warm);
     if (voy) { const iStory = l.steps.findIndex(s => s.type === 'story'); l.steps.splice(iStory >= 0 ? iStory + 1 : iWarm + 1, 0, voy); }

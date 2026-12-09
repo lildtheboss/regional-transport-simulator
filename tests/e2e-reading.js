@@ -83,7 +83,7 @@ const goStep = (p, id) => p.evaluate((id) => { const c = ARA.ui.context(); ARA.u
     const p = await open(b, prof);
     await S(p, () => ARA.ui.startLesson('u7l1', { fresh: true, noReview: true }));
     const ids = await S(p, () => ARA.ui.context().steps.map(x => x.id + ':' + x.type));
-    ok(ids[0] === 'warm:speak' && ids[1] === 'lis1:lire' && ids[ids.length - 1] === 'lis2:lire' && ids.indexOf('voy:voy') > 0, prof.key + ': reading is in the warm-up, the middle and the exit check (' + ids.map(x => x.split(':')[0]).join(' › ') + ')');
+    ok(ids[0] === 'warm:speak' && ids[1] === 'lis1:lire' && ids[ids.length - 1] === 'lis2:lire' && !ids.some(x => /:voy$/.test(x)), prof.key + ': reading is in the warm-up and the exit check, with no sound stop in the mission (' + ids.map(x => x.split(':')[0]).join(' › ') + ')');
     const seen = asked[prof.key] = [];
     // warm-up
     await goStep(p, 'lis1');
@@ -113,14 +113,6 @@ const goStep = (p, id) => p.evaluate((id) => { const c = ARA.ui.context(); ARA.u
     ok(si.done && si.next && after.n === before.n + 1, prof.key + ': the answer moves the story on and is recorded once');
     if (prof.key === 'speaker') ok(after.rung === 1 && after.last.move === 1, 'speaker: two independent first-try answers in a row → up one rung (★ → ★★)');
     else ok(after.rung === 4 && after.last.move === 1, 'decoder: two independent first-try answers in a row → up one rung (★★★★ → ★★★★★)');
-    // the vowel of the day, inside the lesson
-    await goStep(p, 'voy');
-    const v0 = await S(p, () => ({ sp: document.querySelector('.voy-sp').textContent, q: document.querySelector('.voy .rq').textContent, opts: Array.from(document.querySelectorAll('.voy .opt-text')).map(x => x.textContent) }));
-    ok(/^Trouve « .+ » dans les mots\.$/.test((await p.locator('.voy .voy-say').textContent()).replace(/\s+/g, ' ').trim()), prof.key + ': under the letter, the line says what to do now: « ' + (await p.locator('.voy .voy-say').textContent()).replace(/\s+/g, ' ').trim() + ' »');
-    ok(v0.sp === 'ou' && /ou/.test(v0.q) && v0.opts.length === 2, prof.key + ': « Le son du jour » (ou): ' + v0.q + ' ' + v0.opts.join(' / '));
-    for (let k = 0; k < 4; k++) { const a = await S(p, () => { const c = ARA.ui.context(), st = c.holder.stepState.voy; return st.i < st.qs.length ? st.qs[st.i].ans : -1; }); if (a < 0) break; await click(p, `.voy .opt[data-i="${a}"]`); await p.waitForTimeout(1000); }
-    si = await stepInfo(p);
-    ok(si.done && await p.locator('.voy-phrase .readtext').count() === 1 && /manteau rouge/.test(await p.locator('.voy-phrase .readtext').textContent()), prof.key + ': finding the sound in words finishes it, then the phrase to read together: « le manteau rouge »');
     // a reading round of an ordinary activity counts too (once)
     await goStep(p, 'ecoute');
     const pk0 = await ladder(p);
@@ -164,7 +156,7 @@ const goStep = (p, id) => p.evaluate((id) => { const c = ARA.ui.context(); ARA.u
       const g3 = await S(p, () => ARA.readingBank.vet.filter(x => x.g === 3).map(x => x.id));
       ok(q.rung === 4 && q.bank && g3.indexOf(q.bank) >= 0 && (q.evp || q.ev), 'decoder: ★★★★★ exit clue is a Grade 3 passage of its own (« ' + q.q + ' »), then the words that helped');
       const last = await cur(p);
-      ok(last && !last.bridge && last.rung === 4 && last.bank !== q.bank && g3.indexOf(last.bank) >= 0, 'decoder: after a right answer the next clue is NOT an easier one: another Grade 3 passage (« ' + (last && last.q) + ' »)');
+      ok(last && !last.bridge && last.rung === 4 && last.bank !== q.bank && (g3.indexOf(last.bank) >= 0 || /^s:/.test(last.bank)), 'decoder: after a right answer the next clue is NOT an easier one: another ★★★★★ question, a passage or (in turn) a short story (« ' + (last && last.q) + ' »)');
       seen.push(await answer(p));
       }
     si = await stepInfo(p);
@@ -288,11 +280,22 @@ const goStep = (p, id) => p.evaluate((id) => { const c = ARA.ui.context(); ARA.u
   ok(await p.locator('#focus .wk-en').count() === 1 && await p.locator('#focus .fw-syl').count() === 1, 'the word workshop shows the English meaning first, then syllables / sounds / silent letters');
   await p.locator('#focus #t-close').click();
 
-  // Les voyelles from home
-  await S(p, () => ARA.ui.go('home'));
+  // Les sons from home: its own path, one sound at a time, in order
+  await S(p, () => { const s = ARA.store.active(); s.voy = {}; s.voyDay = null; ARA.store.save(); ARA.ui.go('home'); });
+  ok(/Les sons/.test(await p.locator('.home-tiles .tile-big:not(.season)').first().textContent()) && /« a » · 0\/17/.test(await p.locator('#h-voy').textContent()) && await p.locator('#h-voy.glow').count() === 1,
+    'home: « Les sons » is the first tile (after a seasonal adventure), shows the next sound (« a ») and 0/17, and glows until a sound is done today');
   await p.click('#h-voy');
-  const chips = await p.locator('#voy .voy-chip').allTextContents();
-  ok(chips.length === 17 && ['a', 'é', 'è', 'ê', 'ou', 'oi', 'on', '-er', 'ai'].every(x => chips.some(c => c.indexOf(x) === 0)), 'Les voyelles opens from home: ' + chips.length + ' spellings (a e é è ê i y o u ou oi au/eau on an/en in/ain -er ai)');
+  const chips = await p.locator('#voy .voy-chip b').allTextContents();
+  ok(chips.slice(0, 4).join() === 'a,i,o,u' && await p.locator('#voy .voy-chip.next[data-p="a"]').count() === 1 && /« a »/.test(await p.locator('#voy #v-go').textContent()), 'Les sons: the path starts a, i, o, u; « a » is marked « À toi ! » with a big ▶ button');
+  await p.click('#voy #v-go');
+  for (let k = 0; k < 6; k++) { const o = await p.$$('#voy .voy-q .opt, #voy .rq ~ .opts .opt, #voy .opt'); if (!o.length || await p.locator('#voy #v-next').count()) break;
+    for (let i = 0; i < o.length; i++) { const el = (await p.$$('#voy .opt'))[i]; if (!el) break; await el.click(); await p.waitForTimeout(550); if (await p.locator('#voy .opt.right').count()) break; }
+    await p.waitForTimeout(1000); }
+  ok(/Le son suivant : « i »/.test((await p.locator('#voy #v-next').textContent().catch(() => '')).replace(/\s+/g, ' ')), 'finishing « a » offers « Le son suivant : « i » »');
+  await p.click('#voy #v-close'); await p.waitForTimeout(200);
+  ok(/« i » · 1\/17/.test(await p.locator('#h-voy').textContent()) && await p.locator('#h-voy.glow').count() === 0, 'back home: the tile now shows « i » and 1/17, and stops glowing for today');
+  await p.click('#h-voy');
+  ok(chips.length === 17 && ['a', 'é', 'è', 'ê', 'ou', 'oi', 'on', '-er', 'ai'].every(x => chips.indexOf(x) >= 0), 'Les voyelles opens from home: ' + chips.length + ' spellings (a e é è ê i y o u ou oi au/eau on an/en in/ain -er ai)');
   await p.click('#voy .voy-chip[data-p="u"]');
   await p.click('#voy #v-tutor');
   ok(/Start with eee, then round your lips/.test(await p.locator('#voy .voy-tutor').textContent()), 'the tutor cue for « u »: “Start with eee, then round your lips…” (tutor view only)');

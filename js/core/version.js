@@ -4,9 +4,13 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.10.0';
+  ARA.VERSION = '2.11.0';
   ARA.RELEASED = '2026-12-09';
   ARA.CHANGELOG = [
+    { v: '2.11.0', date: '2026-12-09',
+      fr: ['Les sons ont leur propre chemin : un son à la fois, dans l’ordre.', 'Le premier indice change de question à chaque mission.'],
+      en: ['« Le son du jour » no longer interrupts missions. Sounds now have their own path on the home screen: the « Les sons » tile comes first, shows the next sound and how many are done (n/17), and glows until today’s sound is practised. The path goes a, i, o, u, e, é, è, ê, y, then ou, oi, eau, on, an, in, er, ai. Finishing a sound offers the next one. The tutor drawer’s « Les sons » button still opens the sound that goes with the lesson.',
+        'The warm-up « Le premier indice » still opens every lesson with a word the child has already read, but the question changes: picture for a word, word for a picture, a colour, a number or a place, never the same kind twice in a row, never the same word as the last reviews, and never the same kind as the child’s own rung question that follows. The colour question has more than one wording, and number phrases (« deux robes », « trois chiens ») now appear in every theme, not only food and the party.'] },
     { v: '2.10.0', date: '2026-12-09',
       fr: ['Te souviens-tu de l’histoire ? Remets les cartes dans l’ordre.', 'La course parle de tes missions.', 'De nouvelles petites histoires pour lire en troisième année.'],
       en: ['Fixed: « Bravo ! » and praise after a wrong answer. Every message now comes from the one recorded result. A wrong answer gets a short French cue and a retry, with no Bravo, no green, no star and no coin pop, not even for a moment. After two misses the answer is shown in grey and the activity goes on quietly. A partial story order names the step that still needs work (« Pas encore. La carte 1 est à sa place. Qu’est-ce qui arrive ensuite ? »). A right answer gets praise that names it (« Oui ! Elle frotte la tache. »), is credited once, and its message is cleared when the next question opens. A fast double tap counts once. The end panels say « Bravo ! » only when every answer was right on the first try. New regression tests cover the screen and the scoring: right then wrong, wrong then retry then right, a wrong order holding all the right cards, shuffled choices, rapid double taps, and a callback after a miss.',

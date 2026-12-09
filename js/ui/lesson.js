@@ -581,7 +581,7 @@
           (rep.helpSentence.length ? `<p><b>Missed a full sentence:</b></p><ul>${li(rep.helpSentence)}</ul>` : '') +
           (rep.looked.length ? `<p><b>Words looked up:</b> ${U.esc(rep.looked.join(', '))}</p>` : '') +
           (rep.owed ? `<p class="muted">${rep.owed} fresh example(s) owed after supported reading.</p>` : '') : '<p class="muted">No reading question answered yet today.</p>')}
-        <button class="btn small" id="d-voy">Open « Les voyelles »</button>
+        <button class="btn small" id="d-voy">Open « Les sons »</button>
       </section>`;
     function rv(k, label, body) { return `<div class="reveal"><button class="chip ${reveal[k] ? 'on' : ''}" data-rv="${k}">${label}</button>${reveal[k] ? `<div class="rv-body">${body}</div>` : ''}</div>`; }
   }
