@@ -181,6 +181,11 @@
     neige: { fr: 'Il neige.', label: 'Il neige', en: 'snowing' },
     frais: { fr: 'Il fait frais.', label: 'Il fait frais', en: 'cool' }
   };
+  // What each weather calls for, as the weather lessons (unit 4) teach it: the right answer of a « Il pleut. » question
+  // is always one of these (the pants also go in the rain, but they are not what the rain calls for).
+  L.wear = { pluie: ['parapluie', 'impermeable', 'bottes'], neige: ['bonnet', 'gants', 'echarpe', 'manteau', 'bottes'],
+    froid: ['manteau', 'bonnet', 'echarpe', 'gants', 'pull'], chaud: ['short', 'sandales', 'tshirt', 'maillot', 'robe'],
+    soleil: ['lunettes', 'casquette', 'chapeau'], frais: ['pull'] };
   L.foodGroups = {
     fruit: { label: 'Les fruits', en: 'fruit' },
     legume: { label: 'Les légumes', en: 'vegetables' },

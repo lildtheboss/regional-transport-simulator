@@ -889,6 +889,16 @@ ARA.curriculum.lessons.forEach(L => (L.steps || []).concat(L.extensions || []).f
   ok(R && R.p && Array.isArray(R.cards) && R.cards.length >= 2 && R.cards.every(c => c.cap), L.id + '/' + st.id + ' ' + b + ': the story order has a prompt and its cards');
 }))));
 
+// weather and clothes, as the weather lessons teach them: « Il pleut. » → umbrella, raincoat or boots (never the pants)
+{
+  const L = ARA.lex;
+  Object.keys(L.weather).forEach(w => { for (let i = 0; i < 30; i++) { const q = ARA.review.build('meteo:' + w, { rng: ARA.util.rng(i * 31 + 7), tier: i % 3, b: i % 4 }); if (!q) continue;
+    ok(L.wear[w].indexOf(q.opts[q.ans].t) >= 0 && q.opts.every((o, k) => k === q.ans || (L.nouns[o.t].weather || []).indexOf(w) < 0) && /\?$/.test(q.text),
+      'weather ' + w + ': « ' + q.text + ' » → ' + q.opts[q.ans].t + ' (what the lesson gives), the others not for that weather: ' + q.opts.map(o => o.t).join(', ')); } });
+  for (let i = 0; i < 40; i++) { const g = ARA.gen.sortWeather({ rng: ARA.util.rng(i + 3), tier: i % 3, b: i % 4 });
+    ok(g.items.every(it => g.bins.some(bn => L.wear[bn.key].indexOf(it.t) >= 0)), 'sort by weather: every thing is something a weather calls for (' + g.items.map(x => x.t).join(', ') + ')'); }
+}
+
 // « La fin de l’histoire », Kindergarten: the picture that answers each question is named in the story itself
 // (a story that never says Biscuit is a dog can't ask « Qui est Biscuit ? »)
 {

@@ -62,13 +62,17 @@
       return { text: 'Qui habite ' + L.habitats[val].fr + ' ?', opts, ans: opts.findIndex(o => o.t === t), keys: [key], say: cap(FR.np({ t }, { det: 'le' })) + ' habite ' + L.habitats[val].fr + '.' };
     }
     if (kind === 'meteo') {
-      const fits = Object.keys(L.nouns).filter(k => L.nouns[k].cat === 'vet' && (L.nouns[k].weather || []).indexOf(val) >= 0);
+      // the right answer is what the weather lessons give for that weather (rain: umbrella, raincoat, boots; never the pants);
+      // the two wrong ones are for the opposite weather and are not worn in this one at all
+      const wear = (L.wear[val] || []).filter(k => L.nouns[k]), easy = wear.filter(k => L.nouns[k].tier <= Math.max(1, ctx.tier || 0));
+      const fits = easy.length ? easy : wear;
       const opposite = { chaud: 'froid', froid: 'chaud', pluie: 'chaud', neige: 'chaud', soleil: 'neige', frais: 'chaud' }[val];
-      const bad = Object.keys(L.nouns).filter(k => L.nouns[k].cat === 'vet' && (L.nouns[k].weather || []).indexOf(val) < 0 && (L.nouns[k].weather || []).indexOf(opposite) >= 0);
+      const bad = (L.wear[opposite] || []).filter(k => L.nouns[k] && (L.nouns[k].weather || []).indexOf(val) < 0);
       if (!fits.length || bad.length < 2) return null;
       const t = r.pick(fits); const c = r.pick(['rouge', 'bleu', 'vert', 'jaune']);
       const opts = r.shuffle([t].concat(r.sample(bad, 2))).map(k => ({ t: k, c }));
-      return { text: L.weather[val].fr, opts, ans: opts.findIndex(o => o.t === t), keys: [key], say: L.weather[val].fr + ' Je porte ' + FR.np({ t, c }, { det: 'un' }) + '.' };
+      const verb = t === 'parapluie' ? 'Je prends ' : 'Je porte ';
+      return { text: L.weather[val].fr + ' Qu’est-ce que tu prends ?', opts, ans: opts.findIndex(o => o.t === t), keys: [key], say: L.weather[val].fr + ' ' + verb + FR.np({ t, c }, { det: 'un' }) + '.' };
     }
     if (kind === 'acc') {
       const g = val[0], pl = val[1] === 'p';

@@ -58,10 +58,11 @@
     const ws = ctx.b >= 2 ? ['chaud', 'froid', 'pluie', 'neige'] : ['chaud', 'froid', 'pluie'];
     const pool = G.nouns({ tier: Math.max(1, ctx.tier) }, 'vet', nn => nn.weather && nn.weather.some(w => ws.indexOf(w) >= 0));
     const items = [];
-    ws.forEach(w => { const c = r.pick(pool.filter(id => L.nouns[id].weather.indexOf(w) >= 0)); if (c && items.indexOf(c) < 0) items.push(c); });
+    ws.forEach(w => { const c = r.pick(pool.filter(id => (L.wear[w] || []).indexOf(id) >= 0)); if (c && items.indexOf(c) < 0) items.push(c); });   // one thing each weather calls for
     const n = [4, 6, 7, 8][ctx.b];
     let guard = 0;
-    while (items.length < n && guard++ < 50) { const c = r.pick(pool); if (items.indexOf(c) < 0) items.push(c); }
+    const typical = pool.filter(id => ws.some(w => (L.wear[w] || []).indexOf(id) >= 0));   // no pants or socks to sort under « Il pleut »
+    while (items.length < n && guard++ < 50) { const c = r.pick(typical); if (items.indexOf(c) < 0) items.push(c); }
     return { bins: ws.map(w => ({ key: w, label: L.weather[w].label, kind: 'weather' })),
       items: r.shuffle(items).map(t => ({ t: t, c: r.pick(['rouge', 'bleu', 'jaune', 'vert', 'violet']) })) };
   };
