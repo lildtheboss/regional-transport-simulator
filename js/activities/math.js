@@ -154,7 +154,8 @@
         : `<div class="m-tiles ${cur.opts.some(o => o.t.length > 16) ? 'long' : ''}">${W.options(cur.opts.map(o => o.t), 'text', true)}</div>`;
       const dots = `<div class="round-dots">${st.ps.map((_, k) => `<span class="${k < st.i ? 'on' : k === st.i ? 'cur' : ''}"></span>`).join('')}</div>`;
       const isLast = st.i === st.ps.length - 1, freshNext = !isLast && st.ps[st.i + 1].fresh;
-      el.innerHTML = `<div class="math">${dots}<div class="m-stage">${pic}${tools}</div><div class="m-talk">` +
+      const doIt = st.phase === 'q' && p.manip ? `<p class="m-do">${/^Touche/.test(p.manip) ? '👆 ' : ''}${W.words(p.manip)}</p>` : '';   // what to do on the picture
+      el.innerHTML = `<div class="math">${dots}<div class="m-stage">${pic}${tools}${doIt}</div><div class="m-talk">` +
         (p.fresh && st.phase === 'q' ? `<p class="m-again">${W.words('Encore un, pour t’entraîner !')}</p>` : '') +
         (solved && st.reveal ? `<p class="m-shown">${W.words('La réponse : ' + st.reveal)}</p>` : '') +
         (solved ? `<p class="m-cons">${W.words(p.cons)}</p>` : `<p class="m-intro">${W.words(p.intro)}</p>`) +

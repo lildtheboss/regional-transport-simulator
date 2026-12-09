@@ -153,7 +153,7 @@
   const LESSON_THEME = { u7l1: 'vet', u7l2: 'ani', u7l3: 'nour', u7l4: 'ani', u7l5: 'meteo', u7l6: 'fete' };
   RD.themeOf = (lesson) => (lesson && (LESSON_THEME[lesson.id] || UNIT_THEME[lesson.unit])) || 'vet';
   const ROOMS = {
-    home: { bg: 'cabane', lands: [{ id: 'L0', t: 'table', c: 'marron', x: 200 }, { id: 'L1', t: 'chaise', c: 'bleu', x: 510 }, { id: 'L2', t: 'panier', x: 810 }], spots: [['sur', 'L0'], ['sous', 'L0'], ['sur', 'L1'], ['sous', 'L1'], ['dans', 'L2']] },
+    home: { bg: 'cabane', lands: [{ id: 'L0', t: 'table', c: 'vert', x: 200 }, { id: 'L1', t: 'chaise', c: 'bleu', x: 510 }, { id: 'L2', t: 'panier', x: 810 }], spots: [['sur', 'L0'], ['sous', 'L0'], ['sur', 'L1'], ['sous', 'L1'], ['dans', 'L2']] },
     parc: { bg: 'parc', lands: [{ id: 'L0', t: 'banc', c: 'vert', x: 200 }, { id: 'L1', t: 'boite', c: 'jaune', x: 510 }, { id: 'L2', t: 'panier', x: 810 }], spots: [['sur', 'L0'], ['sous', 'L0'], ['dans', 'L1'], ['dans', 'L2']] }
   };
   RD.ROOMS = ROOMS;

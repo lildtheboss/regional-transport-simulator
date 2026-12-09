@@ -108,7 +108,7 @@
     renderQ(s);
   }
   function quizDone(s) {
-    R.prize = RC.finishQuiz(s, R.elapsed, R.first, R.asked, R.mi);
+    R.prize = RC.finishQuiz(s, R.elapsed, R.first, R.asked, R.mi); RC.noteCovered(s, R.recent);
     R.place = R.prize.place;
     R.phase = 'end';
     ST.save();
@@ -154,7 +154,7 @@
   const stars = (n) => '★'.repeat(n + 1) + '☆'.repeat(RC.LADDER.length - n - 1);
   function renderQ(s) {
     const box = U.$('#race-q'); if (!box || !R) return;
-    if (!R.q) { R.q = RC.makeQ(s, R.step, R.rng, R.set, R.recent); R.recent.push({ type: R.q.type, text: R.q.text }); }
+    if (!R.q) { R.q = RC.makeQ(s, R.step, R.rng, R.set, R.recent); R.recent.push({ type: R.q.type, text: R.q.text, key: R.q.key || null, covered: !!R.q.covered }); }
     const q = R.q;
     const opts = q.textOpts ? `<div class="agree-pic">${W.pic(q.pic)}</div>` + W.options(q.textOpts, 'text') : W.options(q.opts);
     box.innerHTML = `<div class="readtext-wrap">${W.readText(q.text, 'big', 'quiz')}</div>${opts}`;
@@ -239,7 +239,7 @@
     stopLoop();
     const place = 1 + [1, 2].filter(i => R.done[i] != null && R.done[i] < R.done[0]).length;
     R.place = place;
-    R.prize = RC.finish(s, place, R.done[0], R.right, R.asked, R.mi, R.total);
+    R.prize = RC.finish(s, place, R.done[0], R.right, R.asked, R.mi, R.total); RC.noteCovered(s, R.recent);
     R.phase = 'end';
     ST.save();
     UI.go('course');

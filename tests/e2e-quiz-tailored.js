@@ -1,0 +1,77 @@
+// « Le grand quiz » / « La course » ask about what THIS child met in their own lessons, not random words:
+//   A. a child plays a lesson activity (one miss) → the lesson records what was covered (key, lesson, miss)
+//   B. the quiz that follows asks only about those things, the miss first, and two children who did different
+//      lessons get different quizzes
+//   C. Tutor › Levels shows what the next quiz will ask about, and the log says how many questions came from the lessons
+// Run: python3 tests/serve.py 8765 &  then  node tests/e2e-quiz-tailored.js
+const { chromium } = require('playwright');
+const URL = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
+let fails = 0, checks = 0;
+const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } else console.log('  ✓ ' + m); };
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1100, height: 900 } });
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto(URL); await p.evaluate(() => localStorage.clear()); await p.reload();
+
+  async function playLesson(name, g, lesson, stepId) {
+    await p.evaluate(([name, g, lesson, stepId]) => {
+      const ST = ARA.store, s = ST.add({ name, grade: g, form: 'f' }); ST.setActive(s.id); s.placement.done = true; ST.applySettings(s, ST.presets[g], 'profile'); ST.save();
+      ARA.ui.startLesson(lesson, { fresh: true, noReview: true }); const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(x => x.id === stepId));
+    }, [name, g, lesson, stepId]);
+    await p.waitForTimeout(200);
+    const st = () => p.evaluate((id) => JSON.parse(JSON.stringify(ARA.ui.context().holder.stepState[id])), stepId);
+    let s0 = await st(); const n = s0.rounds.length;
+    for (let i = 0; i < n; i++) {
+      s0 = await st(); const r = s0.rounds[s0.i]; if (!r) break;
+      if (i === 0) { await p.click(`.pick .opt[data-i="${(r.ans + 1) % r.opts.length}"]`); await p.waitForTimeout(550); }   // one miss
+      await p.click(`.pick .opt[data-i="${r.ans}"]`); await p.waitForTimeout(1000);
+    }
+    return p.evaluate(() => { const s = ARA.store.active(); return { id: s.id, covered: JSON.parse(JSON.stringify(s.covered || {})) }; });
+  }
+  async function quiz(n) {
+    await p.evaluate(() => { const s = ARA.store.active(); ARA.store.applySettings(s, { raceStyle: 'quiz' }, 'profile'); ARA.race.ensure(s).tickets = 1; ARA.store.save(); ARA.ui.go('course', { restart: true }); });
+    await p.waitForTimeout(150); await p.click('#c-start'); await p.waitForTimeout(200);
+    const asked = [];
+    for (let i = 0; i < n; i++) {
+      const q = await p.evaluate(() => { const q = ARA.ui.raceState().q; return q && { key: q.key || null, covered: !!q.covered, missed: !!q.missed, text: q.text, ans: q.ans }; });
+      if (!q) break; asked.push(q);
+      await p.click(`#race-q .opt[data-i="${q.ans}"]`); await p.waitForTimeout(900);
+    }
+    // finish the quiz (the log is written at the end)
+    for (let k = 0; k < 20 && await p.evaluate(() => ARA.ui.raceState().phase !== 'end'); k++) { const a = await p.evaluate(() => ARA.ui.raceState().q.ans); await p.click(`#race-q .opt[data-i="${a}"]`); await p.waitForTimeout(900); }
+    return asked;
+  }
+
+  console.log('A. a lesson records what was covered');
+  const A1 = await playLesson('Ana', 'G1', 'u1l1', 'lire');
+  const ka = Object.keys(A1.covered);
+  ok(ka.length >= 2 && ka.every(k => A1.covered[k].L === 'u1l1') && ka.some(k => A1.covered[k].miss > 0), 'u1l1 colour picking → covered: ' + ka.map(k => k + (A1.covered[k].miss ? '(missed)' : '')).join(' '));
+
+  console.log('B. the quiz asks about those things, the miss first');
+  const qa = await quiz(6);
+  const quizzable = ka.filter(k => /^(c|n|pos|num|hab|meteo|acc):/.test(k)), va = await p.evaluate(() => ARA.race.lessonVocab('u1l1'));
+  ok(qa.length === 6 && qa.every(q => q.covered && (quizzable.indexOf(q.key) >= 0 || va.indexOf(q.key) >= 0)) && quizzable.every(k => qa.some(q => q.key === k)),
+    'every quiz question is about Ana’s lesson: first everything she answered there, then other words of that lesson: ' + qa.map(q => q.key + ' « ' + q.text + ' »').join(' · '));
+  ok(qa[0].missed && A1.covered[qa[0].key].miss > 0, 'the first question is the thing Ana missed (' + qa[0].key + ')');
+  const quizCovered = await p.evaluate(() => Object.keys(ARA.store.active().covered || {}).length);
+  ok(quizCovered === ka.length, 'the quiz’s own answers are not added to « covered in lessons »');
+
+  const B1 = await playLesson('Bilal', 'G3', 'u2l1', 'lire');
+  const kb = Object.keys(B1.covered).filter(k => /^(c|n|pos|num|hab|meteo|acc):/.test(k));
+  const qb = await quiz(6);
+  const vb = await p.evaluate(() => ARA.race.lessonVocab('u2l1'));
+  ok(qb.every(q => q.covered && (kb.indexOf(q.key) >= 0 || vb.indexOf(q.key) >= 0)) && kb.every(k => qb.slice(0, 2 * kb.length).some(q => q.key === k)), 'Bilal (Grade 3, the refuge lesson): first what he answered there, then words of that lesson: ' + qb.map(q => q.key).join(' '));
+  ok(qb.map(q => q.key).join() !== qa.map(q => q.key).join(), 'two children, two different quizzes');
+
+  console.log('C. the tutor sees what the quiz asks about');
+  await p.evaluate(() => { ARA.ui.go('home'); ARA.ui.go('tutor', { tab: 'levels' }); }); await p.waitForTimeout(200);
+  const plan = await p.locator('#lv-quizplan').innerText();
+  const labels = await p.evaluate((keys) => keys.map(k => ARA.progress.label(k)), kb.slice(0, 2));
+  ok(/What the next race \/ quiz asks about/.test(plan) && labels.some(l => plan.indexOf(l) >= 0), 'Tutor › Levels lists the child’s own lesson words: ' + plan.slice(0, 160).replace(/\n/g, ' '));
+  ok(/(missed)/.test(plan) && /Last one: \d+\/\d+ questions from the lessons/.test(plan), 'it marks what was missed and how many questions of the last quiz came from the lessons');
+
+  console.log(fails ? fails + ' FAIL / ' + checks : 'all ' + checks + ' passed');
+  if (errs.length) { console.log('page errors', errs); fails++; }
+  await b.close(); process.exit(fails ? 1 : 0);
+})();

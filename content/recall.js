@@ -67,7 +67,7 @@
     g3: 'Léo trouve un petit mot sur la porte.|Tu trouves le bon lapin.|Inès serre Pompon dans ses bras.',
     why: ['Quel événement a permis à Inès de serrer Pompon dans ses bras ?', 1] });
   M('u2l4', 'Te souviens-tu de la journée des devinettes ?', {
-    k: 'Mamie Jo visite le refuge. [mamiejo]|Tu écris une devinette. [i:pencil]',
+    k: 'Mamie Jo visite le refuge. [mamiejo]|Tu écris une devinette sur le chien. [chien:marron]',
     g1: 'Le refuge ouvre ses portes.|Les visiteurs veulent jouer aux devinettes.|Tu écris une devinette.',
     g2: 'Le refuge ouvre ses portes.|Tu lis des devinettes, puis tu écris la tienne.|La boîte à devinettes est pleine.',
     g3: 'Le refuge ouvre ses portes aux visiteurs.|Tu lis quelques devinettes.|Tu écris la tienne avec des détails.|Les visiteurs devinent tous les animaux.' });
@@ -154,7 +154,7 @@
     g2: 'Les invités arrivent.|Tu lis les petits mots et tu trouves la preuve.|La fête continue.',
     g3: 'Les invités arrivent les uns après les autres.|Tu lis chaque petit mot.|Tu partages le goûter en parts égales.|Chaque invité repart content.' });
   M('u6l4', 'Te souviens-tu du livre de la fête ?', {
-    k: 'Mamie Jo regarde ses photos. [mamiejo]|Tu fais un livre. [livre]',
+    k: 'Mamie Jo prend des photos de la fête. [mamiejo]|Tu fais un livre avec les photos. [livre]',
     g1: 'Mamie Jo regarde ses photos.|Tu les remets en ordre.|Tu écris un livre.',
     g2: 'Mamie Jo veut se souvenir de la fête.|Tu remets les photos dans l’ordre.|Le livre rejoint la bibliothèque.',
     g3: 'Mamie Jo étale ses photos sur la table.|Tu regardes les indices sur chaque photo.|Tu écris l’histoire.|Mamie Jo relit souvent ton livre.',
@@ -166,7 +166,7 @@
     g2: 'Mamie Jo veut sortir dans la neige.|Tu cherches chaque chose.|Mamie Jo met son manteau et sort.',
     g3: 'Mamie Jo veut aller au marché.|Tu cherches chaque chose dans la cabane.|Tu trouves le manteau sous Moustache.|Mamie Jo sort dans la neige.' });
   M('u7l2', 'Te souviens-tu de Biscuit, le chien de Sami ?', {
-    k: 'Biscuit court après un écureuil. [chien:marron]|Sami retrouve Biscuit. [sami]',
+    k: 'Sami perd son chien, Biscuit. [chien:marron]|Sami retrouve Biscuit. [sami]',
     g1: 'Sami va au parc avec Biscuit.|Biscuit court après un écureuil.|Tu guides Sami jusqu’à la mare.',
     g2: 'Biscuit court après un écureuil.|Monsieur Paul voit Biscuit près de la mare.|Tu guides Sami.',
     g3: 'Biscuit voit un écureuil et part en courant.|Monsieur Paul laisse un mot à Sami.|Sami tourne au bon endroit et retrouve Biscuit.',

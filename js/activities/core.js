@@ -21,7 +21,7 @@
       const base = spec.person === 'self' ? (ARA.store.active().profile.avatar) : ARA.characters[spec.person];
       return A.person(Object.assign({}, base, { outfit: spec.outfit || base.outfit, expr: spec.expr || 'sourire' }), { vb: '-6 -8 212 312' });
     }
-    if (spec && spec.scene) return A.scene(Object.assign({ bg: 'parc' }, spec.scene)).svg;
+    if (spec && spec.scene) return A.scene(Object.assign({ bg: 'parc', card: true }, spec.scene)).svg;   // an answer card: the things are drawn bigger
     return A.item(spec, opts || {});
   };
 

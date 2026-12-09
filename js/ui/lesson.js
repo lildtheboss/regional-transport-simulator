@@ -115,7 +115,7 @@
       later: (fn, ms) => { const g = UI.viewGen; setTimeout(() => { if (UI.viewGen === g) fn(); }, ms); },
       /* the next question opens after ms: the feedback of the last one goes away with it */
       next: (ms) => api.later(() => { W.clearToast(); api.rerender(); }, ms),
-      item: (key, ok) => { if (ARA.skills) ARA.skills.item(s, key, ok); ARA.progress.record(ARA.progress.ensure(s).items, key, ok); ST.save(); },
+      item: (key, ok) => { if (ARA.skills) ARA.skills.item(s, key, ok); ARA.progress.record(ARA.progress.ensure(s).items, key, ok); ARA.progress.cover(s, key, ok, c.lesson.id); ST.save(); },
       aloud: () => !!(ARA.skills && ARA.skills.aloud(s)),
       saveCreation: (book) => { book.id = U.uid('bk'); book.created = new Date().toISOString(); book.lessonId = c.lesson.id; s.books.push(book); ST.save(); },
       complete: (o) => completeStep(c, step, o || {}),

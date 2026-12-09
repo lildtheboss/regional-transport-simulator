@@ -216,10 +216,10 @@
   LM.arbre = { pos: { dans: [118, 36], devant: [100, 205], derriere: [128, 128], cote: [255, 150] },
     draw: () => `<path d="M84,150 L88,60 L112,60 L116,150 Z" ${S('#7a4a24')}/><circle cx="100" cy="40" r="66" ${S('#3c9a4a')}/><circle cx="70" cy="30" r="26" fill="#4caf50"/><circle cx="130" cy="58" r="22" fill="#4caf50"/>`,
     front: () => `<path d="M60,40 Q100,70 140,44" stroke="#2e7d32" stroke-width="8" fill="none" opacity=".7"/>` };
-  LM.boite = { pos: { dans: [100, 118], devant: [100, 205], derriere: [150, 96], cote: [250, 150] },
+  LM.boite = { rim: 86, pos: { dans: [100, 118], devant: [100, 205], derriere: [150, 96], cote: [250, 150] },
     back: (c) => { const h = A.hex(c || 'marron'); return `<path d="M30,70 L170,70 L170,150 L30,150 Z" fill="${A.shade(h, -0.3)}" stroke="${A.OL}" stroke-width="2.5"/>`; },
     draw: (c) => { const h = A.hex(c || 'marron'); return `<rect x="24" y="86" width="152" height="64" ${S(h)}/><path d="M24,86 L4,64 L30,70 Z M176,86 L196,64 L170,70 Z" ${S(A.shade(h, 0.15))}/>`; } };
-  LM.panier = { pos: { dans: [100, 116], devant: [100, 205], cote: [250, 150] },
+  LM.panier = { rim: 92, pos: { dans: [100, 116], devant: [100, 205], cote: [250, 150] },
     back: () => `<path d="M40,96 Q100,-10 160,96" fill="none" stroke="${A.OL}" stroke-width="7"/><path d="M40,96 Q100,-10 160,96" fill="none" stroke="#c8935a" stroke-width="4"/>`,
     draw: () => `<path d="M24,92 L176,92 L160,150 L40,150 Z" ${S('#c8935a')}/><path d="M30,112 L170,112 M36,132 L164,132" stroke="#8d5a2b" stroke-width="3"/>` };
   LM.fontaine = { pos: { dans: [100, 128], devant: [100, 205], derriere: [150, 100], cote: [262, 150] },
@@ -236,12 +236,13 @@
   A.landmarkIcon = (spec) => A.thing(spec);
 
   /* Render a positional scene.
-     cfg: {bg, landmarks:[{id, t, c, x}], objects:[{id, spec, pos, land, land2, size}], zones: bool, selected}
+     cfg: {bg, landmarks:[{id, t, c, x}], objects:[{id, spec, pos, land, land2, size}], zones: bool, selected, card}
+     card: the scene is one of two or three answer cards (half the width or less), so the things are drawn bigger
      Returns {svg, anchors:[{pos, land, land2, x, y}]} */
   A.sceneLayout = function (cfg) {
-    const ground = 480, sc = cfg.scale || ((cfg.landmarks || []).length >= 3 ? 1.35 : 1.6);
+    const ground = 480, nl = (cfg.landmarks || []).length, sc = cfg.scale || (nl >= 3 ? 1.35 : cfg.card ? (nl === 1 ? 2.2 : 1.9) : 1.6);
     const L = {};
-    (cfg.landmarks || []).forEach(l => { L[l.id] = Object.assign({}, l, { ox: l.x - 100 * sc, oy: ground - 150 * sc }); });
+    (cfg.landmarks || []).forEach(l => { L[l.id] = Object.assign({}, l, { ox: cfg.card ? Math.max(8, Math.min(992 - 200 * sc, l.x - 100 * sc)) : l.x - 100 * sc, oy: ground - 150 * sc }); });   // a card keeps the furniture inside the frame
     const anchor = (pos, landId, land2Id) => {
       const l = L[landId]; if (!l) return null;
       if (pos === 'entre') { const m = L[land2Id]; return m ? [(l.x + m.x) / 2, ground + 18] : null; }
@@ -257,23 +258,28 @@
   };
   A.scene = function (cfg) {
     const lay = A.sceneLayout(cfg);
+    const objs = cfg.objects || [];
     const objSize = (o) => {
       const nn = ARA.lex.nouns[A.parse(o.spec).t];
-      const base = o.size || (nn && nn.cat === 'ani' ? 140 : 84);
+      const ani = nn && nn.cat === 'ani', big = cfg.card ? (objs.length > 1 ? 1.4 : 2) : 1;
+      const base = (o.size || (ani ? 140 : 84)) * big;
       const lt = (lay.L[o.land] || {}).t;
-      if (o.pos === 'sous' && lt === 'chaise') return base * 0.5;
-      return (o.pos === 'sous' || o.pos === 'dans') ? base * 0.62 : o.pos === 'derriere' ? base * 0.8 : base;
+      // under something, the thing still fits under it: a cap from the room under the seat or the table top
+      const room = { chaise: 56, banc: 54, table: 66, toboggan: 60 }[lt];
+      if (o.pos === 'sous') return Math.min(base * (ani ? 0.62 : 0.8), room ? room * lay.sc * (ani ? 1.15 : 1) : 999);
+      return o.pos === 'dans' ? base * (ani ? 0.62 : 0.85) : o.pos === 'derriere' ? base * 0.8 : base;
     };
     const drawObj = (o) => {
       const a = lay.anchor(o.pos, o.land, o.land2); if (!a) return '';
       const w = objSize(o); const spec = A.parse(o.spec);
       const nn = ARA.lex.nouns[spec.t];
-      const h = nn && nn.cat === 'ani' ? w * 100 / 120 : w;
-      return `<g class="sobj" data-obj="${o.id}">${A.place(spec, a[0] - w / 2, a[1] - h + (nn && nn.cat === 'ani' ? h * 0.04 : 0), w)}</g>`;
+      const h = nn && nn.cat === 'ani' ? w * 100 / 120 : w, l = lay.L[o.land], rim = o.pos === 'dans' && l && LM[l.t].rim;
+      // in a basket or a box: more than half of the thing shows above the rim, so it can be seen
+      const y = rim ? Math.min(a[1], l.oy + rim * lay.sc + h * 0.45) : a[1];
+      return `<g class="sobj" data-obj="${o.id}">${A.place(spec, a[0] - w / 2, y - h + (nn && nn.cat === 'ani' ? h * 0.04 : 0), w)}</g>`;
     };
     let out = cfg.bgSvg != null ? cfg.bgSvg : A.background(cfg.bg || 'parc');
     if (cfg.weather) out += A.weather(cfg.weather);
-    const objs = cfg.objects || [];
     Object.values(lay.L).forEach(l => {
       const def = LM[l.t];
       objs.filter(o => o.land === l.id && o.pos === 'derriere').forEach(o => { out += drawObj(o); });

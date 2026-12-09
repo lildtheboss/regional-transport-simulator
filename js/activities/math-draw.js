@@ -33,6 +33,8 @@
     if (P.cubes) {                       // cubes laid end to end along the ribbon
       const n = solved ? P.cubes : m.moved, y = top - uw - 2;
       for (let k = 0; k < n; k++) s += new_(`<rect x="${x0 + k * uw}" y="${y}" width="${uw}" height="${uw}" fill="${k < P.cubes ? '#ffd21a' : '#ffab91'}" stroke="${OL()}" stroke-width="2.5"/>` + (n <= 20 ? txt(x0 + k * uw + uw / 2, y + uw * 0.68, k + 1, '', `style="font-size:${Math.min(28, uw * 0.55)}px"`) : ''), solved);
+      if (!solved && n < P.max) s += `<g class="m-ghost"><rect x="${x0 + n * uw + 3}" y="${y + 3}" width="${uw - 6}" height="${uw - 6}" rx="4" fill="#fff1a8" stroke="#ff8a00" stroke-width="3" stroke-dasharray="7 5"/>` +
+        txt(x0 + n * uw + uw / 2, y + uw * 0.7, '+', '', `style="font-size:${Math.min(34, uw * 0.7)}px;fill:#ff8a00"`) + `</g>`;   // where the next cube goes
       if (!solved) s += `<g class="m-hit" data-inc="1"><rect x="${x0 - 20}" y="${top - uw - 10}" width="${P.max * uw + 40}" height="${uw + 80}" fill="transparent"/></g>`;
     }
     if (P.ruler) {

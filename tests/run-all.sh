@@ -33,3 +33,4 @@ node tests/e2e-safety.js
 node tests/e2e-feedback.js
 node tests/e2e-recall.js
 node tests/e2e-g3-reading.js
+node tests/e2e-quiz-tailored.js

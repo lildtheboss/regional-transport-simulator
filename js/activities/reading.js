@@ -136,6 +136,7 @@
     if (cs.rec) return cs.rec;
     const c = ARA.ui.context();
     const aloud = !!(api.aloud && api.aloud());
+    if (c && !ch.review) (ch.words || []).forEach(w => { if (ARA.lex.nouns[w]) ARA.progress.cover(api.s, 'n:' + w, ok, c.lesson.id); });
     const e = RD.record(api.s, { ch: ch, ok: ok, tries: cs.tries, help: cs.help || (aloud ? 'words' : null), aloud: aloud, look: cs.look, lessonId: c && c.lesson.id, stepId: step.id, by: cs.byTutor ? 'tutor' : 'app' });
     cs.rec = { res: e.res, move: e.move };
     RD.looks = [];

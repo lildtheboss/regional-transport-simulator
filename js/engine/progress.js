@@ -21,6 +21,14 @@
     it.due = it.last + PR.INTERVALS[it.box] * DAY;
     return it;
   };
+  /* WHAT WE TALKED ABOUT: every key the child met in a lesson or a mission (not in the quiz, not in the tutor's
+     tools), with when, in which lesson, and how often it was missed there. The quiz after a mission asks about these. */
+  PR.cover = function (s, key, ok, lessonId) {
+    const cv = s.covered = s.covered || {}, e = cv[key] = cv[key] || { n: 0, miss: 0 };
+    e.n++; if (!ok) { e.miss++; e.missT = Date.now(); } e.t = Date.now(); if (lessonId) e.L = lessonId;
+    const ks = Object.keys(cv); if (ks.length > 400) ks.sort((a, b) => cv[a].t - cv[b].t).slice(0, ks.length - 400).forEach(k => { delete cv[k]; });
+    return e;
+  };
   PR.due = (bag, now) => Object.keys(bag).filter(k => (bag[k].due || 0) <= (now || Date.now())).sort((a, b) => bag[a].box - bag[b].box || (bag[a].due || 0) - (bag[b].due || 0));
 
   PR.areaOf = function (key) {

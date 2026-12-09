@@ -31,6 +31,16 @@ const PIC = { mesure: ['bars', 'bars', 'bars', 'segs'], animaux: ['yard', 'match
     const idx = await open(g, L[kind]); await p.waitForTimeout(250);
     let st = await state(), pr = st.ps[0];
     ok(idx >= 0 && pr.kind === kind && pr.lv === gi && pr.pic.type === PIC[kind][gi], `${L[kind]} ${g}: ${kind} level ${gi} with the ${PIC[kind][gi]} picture`);
+    // the child is told what to do on the picture (it used to be written for nobody)
+    const doIt = await p.$eval('.m-stage .m-do', e => e.innerText.replace(/\s+/g, ' ')).catch(() => '');
+    ok(doIt.indexOf(pr.manip.slice(0, 14)) >= 0, `${g} ${kind}: under the picture « ${doIt.slice(0, 60)} »`);
+    if (pr.pic.cubes) {          // the ribbon starts with no cubes: a dashed cube shows where the first one goes, each tap lays one
+      const cubes = () => p.$$eval('.m-pic rect[fill="#ffd21a"], .m-pic rect[fill="#ffab91"]', r => r.length);
+      ok(await p.$('.m-pic .m-ghost') && await cubes() === 0, `${g} ${kind}: an empty ribbon shows a dashed cube where the first cube goes`);
+      for (let k = 0; k < 3; k++) { await p.click('.m-pic .m-hit', { force: true }); await p.waitForTimeout(60); }
+      ok(await cubes() === 3 && await p.$('.m-pic .m-ghost'), `${g} ${kind}: three taps → three cubes laid end to end, and the next place is shown`);
+      await p.click('.m-tools .m-reset'); await p.waitForTimeout(100);
+    }
     // work on the picture: a tap or a tool changes the work state
     const before = JSON.stringify(st.m);
     const hit = await p.$('.m-pic .m-hit'), tool = await p.$('.m-tools .m-align, .m-tools .m-cj');

@@ -92,6 +92,81 @@
   const POS = ['sous', 'sur', 'devant', 'derriere', 'cote', 'dans'];
   const BUCKETS = [[10, '1-5', '6-10'], [20, '11-20'], [50, '21-50'], [100, '51-100']];
   const bucketFor = (L, rng) => { const ok = BUCKETS.filter(x => x[0] <= L.num); const last = ok[ok.length - 1]; return rng.pick(last.slice(1)); };
+  /* WHAT THE QUIZ ASKS: what this child met in their own lessons and missions (PR.cover → s.covered), not random
+     words. Order: the last session's mission first, then what the child missed in lessons, then the rest of their
+     lessons (older and already well known last). The quiz's own answers never count as « talked about ». */
+  RC.QUIZZABLE = /^(c|n|pos|num|hab|meteo|acc):/;
+  /* The words a lesson talks about: every noun and colour written in its French (story, captions, questions,
+     tutor lines), as review keys. Used after what the child was scored on, so even a short lesson fills a quiz. */
+  const VOCAB = {};
+  RC.lessonVocab = function (id) {
+    if (VOCAB[id]) return VOCAB[id];
+    const LX = ARA.lex, CUR = ARA.curriculum, L = CUR && (CUR.byId[id] || (CUR.adventures || []).find(x => x.id === id));
+    if (!L) return (VOCAB[id] = []);
+    const forms = {};
+    Object.keys(LX.nouns).forEach(k => { const n = LX.nouns[k]; if (k.charAt(0) === '_' || ['vet', 'acc', 'ani', 'nour', 'obj'].indexOf(n.cat) < 0 || (n.tier || 0) > 2) return; [n.sg, n.pl].forEach(f => { if (f) forms[f.toLowerCase()] = 'n:' + k; }); });
+    Object.keys(LX.colors).forEach(k => { const c = LX.colors[k]; if (/ /.test(c.m) || (c.tier || 0) > 1) return; ['m', 'f', 'mp', 'fp'].forEach(g => { if (c[g]) forms[c[g].toLowerCase()] = 'c:' + k; }); });
+    const out = {}, seen = new Set();
+    const walk = (v, key) => { if (v == null || seen.has(v)) return; if (typeof v === 'string') { if (['id', 'type', 'gen', 'en', 'goal', 'skill', 'note', 'help'].indexOf(key) >= 0) return; v.toLowerCase().split(/[^a-zà-ÿœ]+/).forEach(w => { if (forms[w]) out[forms[w]] = (out[forms[w]] || 0) + 1; }); return; }
+      if (typeof v === 'object') { seen.add(v); if (Array.isArray(v)) v.forEach(x => walk(x)); else Object.keys(v).forEach(k => { if (['en', 'goal', 'skill'].indexOf(k) < 0) walk(v[k], k); }); } };
+    walk(L.steps); walk(L.quest);
+    return (VOCAB[id] = Object.keys(out).sort((a, b) => out[b] - out[a] || a.localeCompare(b)));
+  };
+  RC.plan = function (s) {
+    const cv = (s && s.covered) || {}, LX = ARA.lex, items = (s && s.items) || {};
+    const keys = Object.keys(cv).filter(k => RC.QUIZZABLE.test(k) && (k.indexOf('n:') !== 0 || (LX.nouns[k.slice(2)] && !/^_/.test(k.slice(2)) && ['vet', 'acc', 'ani', 'nour', 'obj'].indexOf(LX.nouns[k.slice(2)].cat) >= 0)));
+    if (!keys.length) return [];
+    const last = Math.max(...keys.map(k => cv[k].t || 0)), H = 36e5;
+    const lastL = new Set(keys.filter(k => last - (cv[k].t || 0) < 12 * H).map(k => cv[k].L));     // the last session's lessons
+    const score = (k) => { const e = cv[k], it = items[k] || {};
+      return (lastL.has(e.L) && last - e.t < 12 * H ? 100 : 0) + (e.miss ? 40 + Math.min(20, e.miss * 5) - (e.missT && last - e.missT > 14 * 24 * H ? 20 : 0) : 0)
+        + (it.box ? (5 - it.box) * 4 : 8) - Math.min(30, (last - e.t) / (24 * H)); };
+    const scored = keys.sort((a, b) => score(b) - score(a) || a.localeCompare(b)).map(k => ({ key: k, recent: lastL.has(cv[k].L) && last - cv[k].t < 12 * H, missed: !!cv[k].miss, L: cv[k].L }));
+    // then the words the same lessons talk about (the last session's lessons first), so a short lesson still fills a quiz
+    const Ls = [...lastL].concat([...new Set(keys.map(k => cv[k].L))].filter(L => !lastL.has(L)));
+    const more = [];
+    Ls.forEach(L => RC.lessonVocab(L).forEach(k => { if (!cv[k] && !more.some(m => m.key === k)) more.push({ key: k, recent: lastL.has(L), missed: false, L, text: true }); }));
+    return scored.concat(more.slice(0, Math.max(0, 14 - scored.length)));
+  };
+  /* A covered key, asked at this step's level: from step 3 a bare word is too easy, so a covered thing comes back in a
+     sentence about that same thing (the pull in a colour, the rabbit in a place, the apples counted). */
+  function richQ(key, ctx, step, s) {
+    const RV = ARA.review, LX = ARA.lex, FR = ARA.fr, A = ARA.art, r = ctx.rng, [kind, val] = key.split(':');
+    if (kind === 'c') {
+      // a colour comes back on the thing it described in that lesson (the red pull, not a random red pencil)
+      const cv = (s && s.covered) || {}, L0 = (cv[key] || {}).L;
+      const own = Object.keys(cv).filter(k => k.indexOf('n:') === 0 && cv[k].L === L0).map(k => k.slice(2))
+        .filter(t => LX.nouns[t] && ARA.reading.colourable(t) && LX.nouns[t].cat !== 'ani' && (!LX.nouns[t].colors || LX.nouns[t].colors.indexOf(val) >= 0));
+      if (own.length && LX.colors[val]) {
+        const t = r.pick(own), nn = LX.nouns[t];
+        const pal = Object.keys(LX.colors).filter(c => c !== val && (!nn.colors || nn.colors.indexOf(c) >= 0) && (LX.colors[c].tier || 0) <= Math.max(1, ctx.tier, LX.colors[val].tier || 0) && !/ /.test(LX.colors[c].m));
+        if (pal.length >= 2) {
+          const target = { t, c: val }, opts = r.shuffle([val].concat(r.sample(pal, ctx.b === 0 ? 2 : 3))).map(c => ({ t, c }));
+          return { text: ctx.b === 0 ? FR.np(target, { det: 'un' }) : 'Montre-moi ' + FR.np(target, { det: 'le' }) + '.', opts, ans: opts.findIndex(o => o.c === val), keys: [key, 'n:' + t], say: FR.cap(FR.np(target, { det: 'le' })) + '.' };
+        }
+      }
+      return RV.build(key, ctx);
+    }
+    if (kind !== 'n' || step < 2) return RV.build(key, ctx);
+    const nn = LX.nouns[val]; if (!nn) return null;
+    if (nn.cat === 'ani') {
+      const lms = ['banc', 'table', 'boite', 'arbre'].filter(t => A.landmarks[t]), lmT = r.pick(lms), P = Object.keys(A.landmarks[lmT].pos);
+      const p = r.pick(P), others = r.sample(P.filter(x => x !== p), 2), spec = { t: val, c: nn.colors ? nn.colors[0] : undefined };
+      const lm = { id: 'L', t: lmT, c: LX.nouns[lmT] && LX.nouns[lmT].colors ? LX.nouns[lmT].colors[0] : undefined, x: 500 };
+      const poss = r.shuffle([p].concat(others)), text = FR.cap(FR.np(spec, { det: 'le' })) + ' est ' + FR.pos(p, { t: lmT, c: lm.c }) + '.';
+      return { text, opts: poss.map(x => ({ scene: { bg: 'parc', landmarks: [lm], objects: [{ id: 'o', spec, pos: x, land: 'L' }] } })), ans: poss.indexOf(p), keys: [key, 'pos:' + p], say: text };
+    }
+    if (nn.cat === 'nour') {
+      const n = r.int(2, Math.min(9, Math.max(3, ctx.numMax))), set = new Set([n]); let g = 0;
+      while (set.size < 3 && g++ < 30) { const d = n + r.pick([-2, -1, 1, 2]); if (d >= 1 && d <= 10) set.add(d); }
+      const nums = r.shuffle(Array.from(set)), text = 'Il y a ' + FR.qty(n, val) + '.';
+      return { text, opts: nums.map(k => ({ t: val, n: k })), ans: nums.indexOf(n), keys: [key], say: text };
+    }
+    const pal = Object.keys(LX.colors).filter(c => (!nn.colors || nn.colors.indexOf(c) >= 0) && (LX.colors[c].tier || 0) <= Math.max(1, ctx.tier) && !/ /.test(LX.colors[c].m));
+    if (pal.length < 3 || !ARA.reading.colourable(val)) return RV.build(key, ctx);
+    const cs = r.sample(pal, ctx.b === 0 ? 3 : 4), target = { t: val, c: cs[0] }, opts = r.shuffle(cs).map(c => ({ t: val, c }));
+    return { text: 'Montre-moi ' + FR.np(target, { det: 'le' }) + '.', opts, ans: opts.findIndex(o => o.c === cs[0]), keys: [key, 'c:' + cs[0]], say: FR.cap(FR.np(target, { det: 'le' })) + '.' };
+  }
   RC.makeQ = function (s, step, rng, set, recent) {
     const L = RC.LADDER[Math.max(0, Math.min(RC.LADDER.length - 1, step))];
     const RV = ARA.review, G = ARA.gen, LX = ARA.lex, FR = ARA.fr;
@@ -115,9 +190,21 @@
       meteo: () => RV.build('meteo:' + rng.pick(['chaud', 'froid', 'pluie', 'neige']), ctx),
       habitat: () => RV.build('hab:' + rng.pick(Object.keys(LX.habitats)), ctx)
     };
-    // regularly (every 3rd question on the lower steps, every 4th higher up): something from the child's own
-    // spaced review, at this step's text level. It counts as its kind (colour, number…) so kinds never repeat back to back.
     const FAMILY = { c: 'couleur', n: 'mot', pos: 'position', num: 'nombreMot', hab: 'habitat', meteo: 'meteo', acc: 'accord' };
+    // first: what this child met in their own lessons (the last mission first, then what they missed), one key at a time,
+    // never twice in a quiz, never the same kind twice in a row
+    const asked = recent.map(x => x.key).filter(Boolean), plan = RC.plan(s);
+    // when every covered thing has been asked once, they come back (a new variant: another place, another colour…);
+    // random questions only fill in for a child with very little lesson history (fewer than 3 things)
+    const order = plan.length >= 3 ? plan.filter(it => asked.indexOf(it.key) < 0).concat(plan.filter(it => asked.indexOf(it.key) >= 0).sort((a, b) => asked.lastIndexOf(a.key) - asked.lastIndexOf(b.key))) : plan.filter(it => asked.indexOf(it.key) < 0);
+    for (const it of order) {
+      if (asked.length && asked[asked.length - 1] === it.key) continue;
+      const fam = FAMILY[it.key.split(':')[0]];
+      if (lastTypes.length && lastTypes[lastTypes.length - 1] === fam && order.some(o => FAMILY[o.key.split(':')[0]] !== fam)) continue;
+      try { const q = richQ(it.key, ctx, step, s); if (q && (seen.indexOf(q.text) < 0 || asked.indexOf(it.key) >= 0) && (q.textOpts || (q.opts && q.opts[q.ans]))) { if (q.textOpts) q.ans = q.textOpts.indexOf(q.right); q.type = fam; q.key = it.key; q.covered = true; q.recentL = it.recent; q.missed = it.missed; q.step = step; return q; } } catch (e) { /* next */ }
+    }
+    // a child with little lesson history yet: their spaced review (every 3rd question on the lower steps, every 4th higher up),
+    // otherwise questions of this step's kinds
     if (recent.length % (step >= 3 ? 4 : 3) === 2) {
       // from step 3 on, only kinds whose French gets longer with the level (a bare « Un pull » is too easy up there)
       const due = RV.pickKeys(s, null, 6).filter(k => (step >= 3 ? /^(pos|hab|meteo|acc):/ : step >= 2 ? /^(c|pos|num|hab|meteo|acc):/ : /^(c|n|pos|num|hab|meteo|acc):/).test(k));
@@ -142,6 +229,10 @@
     }
     const q = RV.build('c:rouge', ctx); q.type = 'couleur'; q.step = step; return q;
   };
+  // the race / quiz log says how many questions came from the child's own lessons (for the tutor)
+  RC.noteCovered = function (s, recent) { const e = RC.ensure(s).log.slice(-1)[0]; if (e) { e.fromLessons = (recent || []).filter(x => x.covered).length; e.n = (recent || []).length; } ARA.store.save(); };
+  // for the tutor: what the next quiz will ask about, in order
+  RC.preview = function (s, n) { return RC.plan(s).slice(0, n || 10).map(it => ({ key: it.key, label: ARA.progress.label(it.key), recent: it.recent, missed: it.missed, L: it.L })); };
   // Move on the ladder after an answer (first try only). Returns +1, -1 or 0.
   RC.climb = function (R, firstTryRight) {
     if (firstTryRight) { R.streak++; R.missesHere = 0; if (R.streak >= RC.STEP_UP && R.step < RC.LADDER.length - 1) { R.step++; R.streak = 0; R.maxStep = Math.max(R.maxStep, R.step); return 1; } return 0; }

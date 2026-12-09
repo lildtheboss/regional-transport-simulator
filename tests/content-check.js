@@ -848,6 +848,52 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   ok(nb >= 29, nb + ' inference questions checked for word-spotting');
 }
 
+// La course / Le grand quiz: questions about what THIS child met in their own lessons (PR.cover), not random words
+{
+  const RC = ARA.race, PR = ARA.progress, LX = ARA.lex, rng = U.rng(77);
+  const kid = (cov) => { const k = { id: 'q', items: {}, settings: {} }; PR.ensure(k); cov.forEach(([key, ok, L, daysAgo]) => { PR.cover(k, key, ok, L); k.covered[key].t = Date.now() - (daysAgo || 0) * 864e5; if (!ok) k.covered[key].missT = k.covered[key].t; }); return k; };
+  // the order: the last session's mission first, then what was missed in lessons, then older lessons
+  const k1 = kid([['c:rouge', 1, 'u1l1', 3], ['c:bleu', 0, 'u1l1', 3], ['pos:sous', 1, 'u1l1', 3], ['n:lapin', 1, 'u2l3', 0], ['n:carotte', 0, 'u2l3', 0], ['num:6-10', 1, 'u2l3', 0]]);
+  const pl = RC.plan(k1).map(x => x.key);
+  ok(pl.slice(0, 3).sort().join() === 'n:carotte,n:lapin,num:6-10' && pl[0] === 'n:carotte' && pl[3] === 'c:bleu', 'quiz order: the last mission first (its miss first), then an older miss, then older lessons: ' + pl.join(' '));
+  // a whole quiz at every step: every question from the child's lessons, none random, no key twice in a row
+  [0, 1, 2, 3, 4].forEach(step => { const out = []; for (let i = 0; i < 12; i++) { const q = RC.makeQ(k1, step, rng, {}, out); out.push({ type: q.type, text: q.text, key: q.key, covered: q.covered }); }
+    ok(out.every(x => x.covered && pl.indexOf(x.key) >= 0), 'step ' + (step + 1) + ': 12 quiz questions, all from the child’s lessons (' + out.map(x => x.key).join(' ') + ')');
+    ok(out.every((x, i) => !i || x.key !== out[i - 1].key) && new Set(out.slice(0, Math.min(12, pl.length)).map(x => x.key)).size === Math.min(12, pl.length) && ['n:carotte', 'n:lapin', 'num:6-10', 'c:bleu'].every(k => out.slice(0, 7).some(x => x.key === k)), 'step ' + (step + 1) + ': each thing once before any comes back, never twice in a row; what the child answered comes before the other words of the lessons'); });
+  // the quiz's own answers are not « talked about »
+  const k2 = kid([]); PR.record(k2.items, 'c:violet', true);
+  ok(RC.plan(k2).length === 0 && !(k2.covered || {})['c:violet'], 'a quiz answer (items only) is not counted as covered in a lesson');
+  // every coverable thing makes a fair question at every step: the right choice is the thing asked about
+  const keys = Object.keys(LX.nouns).filter(k => k.charAt(0) !== '_' && ['vet', 'acc', 'ani', 'nour', 'obj'].indexOf(LX.nouns[k].cat) >= 0 && (LX.nouns[k].tier || 0) <= 2).map(k => 'n:' + k)
+    .concat(Object.keys(LX.colors).filter(c => !/ /.test(LX.colors[c].m)).map(c => 'c:' + c), ['pos:sous', 'pos:sur', 'pos:devant', 'pos:derriere', 'pos:cote', 'pos:dans', 'num:1-5', 'num:6-10', 'num:11-20'], Object.keys(LX.habitats).map(h => 'hab:' + h));
+  let built = 0, viaLesson = 0;
+  keys.forEach(key => [0, 2, 4].forEach(step => {
+    const k = kid([['n:pull', 1, 'u1l1', 1], ['c:vert', 1, 'u1l1', 1], [key, 0, 'u2l1', 0]]);
+    const q = RC.makeQ(k, step, rng, {}, []); built++;
+    if (q.key !== key) { ok(false, key + ' step ' + (step + 1) + ': the quiz did not ask about the missed thing of the last mission (got ' + q.key + ')'); return; }
+    viaLesson++;
+    const n = (q.opts || q.textOpts || []).length, right = q.textOpts ? q.textOpts[q.ans] : q.opts[q.ans];
+    if (!(n >= 2 && right && q.text && !/undefined|NaN/.test(q.text))) { ok(false, key + ' step ' + (step + 1) + ': a well-formed question ' + JSON.stringify(q).slice(0, 160)); return; }
+    const [kind, val] = key.split(':'), o = right;
+    const fit = kind === 'n' ? (o.t === val || (o.scene && o.scene.objects[0].spec.t === val))
+      : kind === 'c' ? o.c === val : kind === 'pos' ? (o.scene ? o.scene.objects[0].pos === val : true) : true;
+    if (!fit) ok(false, key + ' step ' + (step + 1) + ': the right choice is not the thing asked about: ' + q.text + ' ' + JSON.stringify(o).slice(0, 120));
+    try { const svg = o.scene ? A.scene(o.scene).svg : A.item(o); if (!svg || /NaN|undefined/.test(svg)) ok(false, key + ': the picture draws'); } catch (e) { ok(false, key + ': the picture draws (' + e.message + ')'); }
+  }));
+  ok(viaLesson === built && built > 300, built + ' quiz questions about a covered thing (every noun, colour, place, number and habitat, steps 1, 3, 5): each asks about that thing and its picture draws');
+}
+
+// « La fin de l’histoire », Kindergarten: the picture that answers each question is named in the story itself
+// (a story that never says Biscuit is a dog can't ask « Qui est Biscuit ? »)
+{
+  const fold = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const NAME = { mamiejo: 'mamie jo', lila: 'lila', leo: 'leo', karim: 'karim', ines: 'ines', paul: 'paul', sami: 'sami', lapin: 'pompon|lapin' };
+  Object.keys(ARA.quests).forEach(id => { const k = ARA.quests[id].story && ARA.quests[id].story.k; if (!k) return;
+    (k.qs || []).filter(q => q.pics).forEach(q => { const a = q.pics[q.ans || 0], key = a.split(':')[0]; if (/^i$/.test(key)) return;
+      const re = new RegExp(NAME[key] || fold(key).slice(0, 5));
+      ok(re.test(fold(k.text)), id + ' K story: « ' + q.q + ' » → ' + a + ' is named in « ' + k.text + ' »'); }); });
+}
+
 // Seasonal mini-adventures: outside the mission path, every step well formed, every picture drawable, seasons valid
 {
   const ADV = CUR.adventures;
