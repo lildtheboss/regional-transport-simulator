@@ -75,7 +75,7 @@ const MONITOR = () => {
   ok((await p.$eval('#btn-next', e => e.disabled)) === true, 'Next is locked until the reading task is done (no auto-advance)');
   for (let r = 0; r < rounds.length; r++) {
     if (r === 0) { await p.tap(`.opt[data-i="${(rounds[0] + 1) % 2}"]`); await p.waitForTimeout(700); }
-    await p.tap(`.opt[data-i="${rounds[r]}"]`); await p.waitForTimeout(800);
+    await p.tap(`.opt[data-i="${rounds[r]}"]`); await p.waitForTimeout(1050);   // a right answer moves on after 0.9 s
   }
   const rec = await p.evaluate(() => ARA.store.active().screen.slice(-1)[0]);
   ok(rec && rec.result === 'retry' && rec.tries === 1, 'on-screen answer logged as “retry” (1 wrong try)');
@@ -173,7 +173,7 @@ const MONITOR = () => {
   await p.click('#h-rev'); await p.waitForTimeout(200);
   const nRounds = await p.evaluate(() => { const c = ARA.ui.context(); return c.holder.stepState._revision.rounds.length; });
   ok(nRounds >= 4, 'review session has ' + nRounds + ' picture/word rounds');
-  for (let r = 0; r < nRounds; r++) { const a = await p.evaluate(() => { const c = ARA.ui.context(); const st = c.holder.stepState._revision; return st.rounds[st.i].ans; }); await p.click(`.opt[data-i="${a}"]`); await p.waitForTimeout(750); }
+  for (let r = 0; r < nRounds; r++) { const a = await p.evaluate(() => { const c = ARA.ui.context(); const st = c.holder.stepState._revision; return st.rounds[st.i].ans; }); await p.click(`.opt[data-i="${a}"]`); await p.waitForTimeout(1050); }
   ok(await p.evaluate(() => Object.keys(ARA.store.active().items).length) >= nRounds, 'every answer updated the spaced-repetition boxes');
   ok(!(await p.locator('#stage').innerText()).match(/\b(the|blue|red|cat)\b/i), 'no English on the student screen');
   await next();
