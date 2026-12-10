@@ -52,9 +52,12 @@
 
   // ---------- a round ----------
   P.newRound = (n) => ({ id: Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), n: n || P.ROUND, k: 0, used: [], hist: [], next: null, ended: null });
-  const freshest = (R) => (a, b) => (R.seen[a.id] ? 1 : 0) - (R.seen[b.id] ? 1 : 0) || (R.seen[a.id] || 0) - (R.seen[b.id] || 0) || (R.last[a.id] || 0) - (R.last[b.id] || 0) || a.rank - b.rank;
+  /* unseen first; among those, a prompt set in the mission's own place (it.ctx) first; then least seen, oldest, bank order */
+  const fits = (it, ctx) => ctx && it.ctx && it.ctx.indexOf(ctx) >= 0 ? 0 : 1;
+  const freshest = (R, ctx) => (a, b) => (R.seen[a.id] ? 1 : 0) - (R.seen[b.id] ? 1 : 0) || fits(a, ctx) - fits(b, ctx) || (R.seen[a.id] || 0) - (R.seen[b.id] || 0) || (R.last[a.id] || 0) - (R.last[b.id] || 0) || a.rank - b.rank;
   /* The next item, or null when the round is over ({ ended: 'done' | 'exhausted' } on the round). o.review: allow
-     items already seen in earlier sessions, least recent first (an intentional review round). */
+     items already seen in earlier sessions, least recent first (an intentional review round). o.ctx: the mission's place
+     (boutique, refuge, marche, place, parc, cabane), so that among equally fresh prompts the one set there comes first. */
   P.pick = function (s, lesson, g, round, o) {
     o = o || {};
     if (round.k >= round.n) { round.ended = 'done'; return null; }
@@ -74,7 +77,7 @@
       want = alt; pool = free(alt); support = P.SUPPORT[alt]; why = 'adjacent';
     }
     if (o.review) pool.sort((a, b) => (R.last[a.id] || 0) - (R.last[b.id] || 0) || a.rank - b.rank);
-    else pool.sort(freshest(R));
+    else pool.sort(freshest(R, o.ctx));
     const it = pool[0];
     if (revisit) R.revisit.splice(R.revisit.indexOf(revisit), 1);
     round.next = null; round.used.push(it.id);
@@ -106,21 +109,30 @@
   };
 
   // ---------- the recurring speaking step in every mission ----------
-  /* One speaking lesson per mission, in turn (only « suite » exists so far; the next two join the rotation). The step
-     goes right after the mission's first story picture, and its minutes come off the longest activities, so the
-     mission keeps its length (45–75 min). */
+  /* One speaking lesson per mission. P.MAP (content/parler-map.js) gives each mission the lesson that fits its story
+     and a line from the story's character that sets up the reason to speak (the « bridge »); a mission not in the map
+     takes the lessons in turn. The step goes right after the mission's first story picture (or after MAP.after), and
+     its minutes come off the longest activities, so the mission keeps its length (45–75 min). */
+  P.MAP = {};
   P.weave = function (L) {
     if (!P.lessons.length || !L || L.steps.some(st => st.type === 'parler')) return;
-    const bank = P.lessons[((L.unit || 1) * 4 + (L.n || 1)) % P.lessons.length];
+    const m = P.MAP[L.id] || {};
+    const bank = P.byId[m.bank] || P.lessons[((L.unit || 1) * 4 + (L.n || 1)) % P.lessons.length];
     const step = { id: 'parler', type: 'parler', lesson: bank.id, title: bank.title, min: 6, core: true, woven: true, skill: 'parole',
-      goal: bank.goal, tutor: { fr: bank.tutorFr, en: bank.tutorEn } };
+      goal: bank.goal, tutor: { fr: bank.tutorFr, en: bank.tutorEn }, ctx: m.ctx || L.loc || null,
+      bridge: m.fr ? { who: m.who, fr: m.fr, en: m.en } : null };
+    const iAfter = m.after ? L.steps.findIndex(st => st.id === m.after) : -1;
     const iStory = L.steps.findIndex(st => st.type === 'story');
     const iWarm = L.steps.findIndex(st => st.id === 'lis1');
-    const at = iStory >= 0 ? iStory + 1 : (iWarm >= 0 ? iWarm + 1 : Math.min(1, L.steps.length));
+    const at = iAfter >= 0 ? iAfter + 1 : iStory >= 0 ? iStory + 1 : (iWarm >= 0 ? iWarm + 1 : Math.min(1, L.steps.length));
     L.steps.splice(at, 0, step);
     let debt = step.min;
     for (let round = 0; round < 4 && debt > 0; round++) L.steps.filter(st => !st.woven).sort((a, b) => b.min - a.min).forEach(st => { if (debt > 0 && st.min >= 5) { st.min--; debt--; } });
-    if (L.short) { const k = L.short.indexOf(L.steps[at - 1] && L.steps[at - 1].id); L.short.splice(k >= 0 ? k + 1 : Math.min(1, L.short.length), 0, 'parler'); }
+    if (L.short) {
+      const prev = L.steps.slice(0, at).reverse().find(st => L.short.indexOf(st.id) >= 0);
+      const k = prev ? L.short.indexOf(prev.id) : -1;
+      L.short.splice(k >= 0 ? k + 1 : Math.min(1, L.short.length), 0, 'parler');
+    }
   };
   P.weaveAll = () => (ARA.curriculum ? ARA.curriculum.lessons : []).forEach(P.weave);
 })(typeof window !== 'undefined' ? window : globalThis);

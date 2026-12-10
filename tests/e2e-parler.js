@@ -17,12 +17,12 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
   const p = await b.newPage({ viewport: { width: 1280, height: 860 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(URL); await p.evaluate(() => { localStorage.clear(); }); await p.reload();
-  const start = (g) => p.evaluate((g) => {
+  const start = (g, les) => p.evaluate(([g, les]) => {
     const ST = ARA.store; const s = ST.add({ name: 'P' + g, grade: g, form: 'm' });
     ST.setActive(s.id); s.placement.done = true; ST.applySettings(s, ST.presets[g], 'profile'); ST.save();
-    ARA.ui.startLesson('u1l1', { fresh: true, noReview: true });
+    ARA.ui.startLesson(les || 'u2l1', { fresh: true, noReview: true });
     const i = ARA.ui.context().steps.findIndex(x => x.type === 'parler'); ARA.ui.jump(i); return s.id;
-  }, g);
+  }, [g, les]);
   const scr = () => p.evaluate(() => { const e = document.querySelector('.parler'); return e ? { id: e.dataset.item, step: +e.dataset.step, support: e.dataset.support, text: e.innerText, prompt: (e.querySelector('.prompt') || {}).innerText, opts: e.querySelectorAll('.pl-opt').length, frame: !!e.querySelector('.frame') } : null; });
   const R = () => p.evaluate(() => { const s = ARA.store.active(), g = ARA.parler.gradeOf(s); return JSON.parse(JSON.stringify(ARA.parler.state(s, 'suite', g))); });
   const st = () => p.evaluate(() => JSON.parse(JSON.stringify(ARA.ui.context().holder.stepState.parler)));
@@ -31,7 +31,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
 
   // ---- the same lesson at K and at Grade 3 ----
   const lens = await p.evaluate(() => ARA.curriculum.lessons.map(l => ({ id: l.id, n: l.steps.filter(s => s.type === 'parler').length, min: ARA.curriculum.minutes(l) })));
-  ok(lens.every(l => l.n === 1 && l.min >= 45 && l.min <= 75), 'every mission has one « Raconte la suite » step and stays 45–75 minutes');
+  ok(lens.every(l => l.n === 1 && l.min >= 45 && l.min <= 75), 'every mission has one speaking-bank step and stays 45–75 minutes');
   await start('G3'); await p.waitForTimeout(200);
   const g3 = await scr();
   await start('K'); await p.waitForTimeout(200);
@@ -110,6 +110,21 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
   ok(await p.locator('.pl-ord.on').count() === 3 && await p.locator('.pl-doll .pic').count() === 1, 'the doll is dressed in that order');
   await p.waitForTimeout(1100);
   ok((await R()).hist.slice(-1)[0].res === 'indep', 'all three in order the first time = independent');
+
+  // ---- the other two lessons, each in a mission whose story fits it, with the character's line ----
+  for (const [les, bank, who] of [['u1l1', 'situation', 'lila'], ['u1l2', 'cherche', null], ['u3l2', 'cherche', null]]) {
+    await start('K', les); await p.waitForTimeout(250);
+    const sc = await scr(), m = await p.evaluate((les) => ARA.parler.MAP[les], les);
+    const loc = await p.evaluate(() => ARA.ui.context().lesson.loc);
+    ok(sc && sc.id.indexOf(bank + '-k') === 0, les + ': « ' + (await p.evaluate((b) => ARA.parler.byId[b].title, bank)) + ' » at K (' + (sc && sc.id) + ')');
+    const br = await p.evaluate(() => { const e = document.querySelector('.pl-bridge'); return e ? { t: e.innerText.trim(), pic: !!e.querySelector('.pl-who .pic, .pl-who svg') } : null; });
+    ok(br && br.pic && br.t.replace(/\s+/g, '') === m.fr.replace(/\s+/g, '') && (!who || m.who === who), les + ': the story line from the mission\'s character « ' + (br && br.t) + ' »');
+    const ctx = await p.evaluate((id) => { const it = ARA.parler.byId[id.split('-')[0]].byId[id]; return it.ctx || []; }, sc.id);
+    const any = await p.evaluate(([b, loc]) => ARA.parler.items(b, 0).some(x => x.step === 1 && (x.ctx || []).indexOf(loc) >= 0), [bank, loc]);
+    ok(!any || ctx.indexOf(loc) >= 0, les + ': the first prompt is set at the mission\'s place (' + loc + ' → ' + ctx.join('/') + ')');
+    const dr = await p.evaluate(() => ARA.acts.parler.tutorInfo(ARA.ui.context().lesson.steps.find(x => x.type === 'parler'), ARA.ui.context().holder.stepState.parler));
+    ok(/In the story/.test(dr), les + ': the drawer says how the prompt fits the story');
+  }
 
   ok(!errs.length, 'no page errors ' + errs.slice(0, 3).join(' | '));
   await b.close();

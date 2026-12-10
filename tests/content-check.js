@@ -1011,21 +1011,24 @@ ARA.curriculum.lessons.forEach(L => (L.steps || []).concat(L.extensions || []).f
 // ---------- SPEAKING BANKS (js/engine/parler.js, content/parler.js) ----------
 {
   const P = ARA.parler, W = ARA.widgets;
-  const bank = P.byId.suite;
-  ok(!!bank && P.lessons.length >= 1, 'speaking bank « suite » is registered');
-  const all = [].concat.apply([], [0, 1, 2, 3].map(g => P.items('suite', g)));
-  ok(new Set(all.map(it => it.id)).size === all.length, 'speaking items: unique ids (' + all.length + ')');
+  ok(['suite', 'cherche', 'situation'].every(id => P.byId[id]) && P.lessons.length === 3, 'the three speaking lessons are registered');
+  const all = [].concat.apply([], P.lessons.map(b => [].concat.apply([], [0, 1, 2, 3].map(g => P.items(b.id, g)))));
+  ok(new Set(all.map(it => it.id)).size === all.length, 'speaking items: unique ids across all banks (' + all.length + ')');
   const ACTS = Object.keys(A.actions || {}), WX = ['soleil', 'chaud', 'froid', 'pluie', 'neige', 'frais'];
+  const PLACES = ['boutique', 'refuge', 'marche', 'place', 'parc', 'cabane'];
   const picOk = (p) => { if (p === '?' || (p && p.scene)) return true; const t = A.parse(p).t; return !!L.nouns[t]; };
   const showOk = (sh) => {
     if (!sh) return true;
     if (sh.scene) return true;
     if (sh.strip) return sh.strip.every(showOk);
-    return (sh.acts || []).every(a => ACTS.indexOf(a) >= 0) && (sh.pics || []).every(picOk) && (!sh.who || !!ARA.characters[sh.who]) && (!sh.wx || WX.indexOf(sh.wx) >= 0);
+    return (sh.acts || []).every(a => ACTS.indexOf(a) >= 0) && (sh.pics || []).every(picOk) && (!sh.who || !!ARA.characters[sh.who]) && (!sh.wx || WX.indexOf(sh.wx) >= 0) && (sh.words || []).every(w => typeof w === 'string' && w.trim());
   };
   const cov = [];
+  P.lessons.forEach(bank => {
+  const B = bank.id;
+  ok(bank.title && bank.goal && bank.tutorFr && bank.tutorEn && [0, 1, 2, 3].every(g => (bank.words[g] || []).length), B + ': title, goal, tutor notes, words per grade');
   [0, 1, 2, 3].forEach(g => {
-    const its = P.items('suite', g), tag = 'suite ' + ['K', 'G1', 'G2', 'G3'][g];
+    const its = P.items(B, g), tag = B + ' ' + ['K', 'G1', 'G2', 'G3'][g];
     ok(its.length > 0 && its.length <= P.MAX, tag + ': 1–20 items (' + its.length + ')');
     const row = [1, 2, 3, 4, 5].map(st => its.filter(it => it.step === st).length);
     cov.push(tag + ': ' + row.map((n, i) => (i + 1) + '★ ' + n).join(' · ') + ' = ' + its.length);
@@ -1035,9 +1038,10 @@ ARA.curriculum.lessons.forEach(L => (L.steps || []).concat(L.extensions || []).f
     ok(new Set(its.map(it => it.model)).size === its.length, tag + ': every item has its own model answer');
     its.forEach(it => {
       const id = it.id;
-      ok(it.grade === g && it.lesson === 'suite' && it.skill === 'parole' && it.step >= 1 && it.step <= 5, id + ': grade, lesson, skill, step');
+      ok(it.grade === g && it.lesson === B && it.skill === 'parole' && it.step >= 1 && it.step <= 5 && id.indexOf(B + '-') === 0, id + ': grade, lesson, skill, step, id prefix');
       ok(['prompt', 'say', 'model', 'crit', 'kind'].every(k => typeof it[k] === 'string' && it[k].trim().length > 1), id + ': prompt, say, model, criterion, kind');
       ok(it.hint && it.hint.fr && it.hint.en, id + ': hint in French and English');
+      ok(!it.ctx || (Array.isArray(it.ctx) && it.ctx.every(c => PLACES.indexOf(c) >= 0)), id + ': ctx names mission places');
       ok(it.step !== 1 || !!(it.choose || it.order), id + ': ★ is checked on screen (choose or order)');
       ok(it.step === 1 || !(it.choose || it.order), id + ': only ★ prompts are tapped');
       ok(!it.choose || (it.choose.ans >= 0 && it.choose.ans < it.choose.opts.length && it.choose.opts.length >= 2 && it.choose.opts.length <= 4), id + ': 2–4 choices, a valid answer');
@@ -1046,18 +1050,33 @@ ARA.curriculum.lessons.forEach(L => (L.steps || []).concat(L.extensions || []).f
       ok(it.step !== 2 || (it.frame && /___/.test(it.frame)), id + ': ★★ has a supported phrase (frame)');
       ok(it.step !== 4 || (it.reveal && it.reveal.say && it.reveal.show && showOk(it.reveal.show)), id + ': ★★★★ has new information to reveal');
       ok(showOk(it.show) && (!it.choose || it.choose.opts.every(showOk)), id + ': every picture exists');
-      ok(!/[A-Za-z]{3,} (the|and|you|with)\b/.test(it.prompt), id + ': the child\'s prompt is French');
-      ok(!/\btu es (prêt|prête|content|contente|fatigué|fatiguée|tout|toute)\b/i.test(it.prompt + ' ' + it.say), id + ': gender-neutral to the child');
+      ok(!/[A-Za-z]{3,} (the|and|you|with)\b/.test(it.prompt + ' ' + (it.frame || '')), id + ': the child\'s prompt is French');
+      ok(!/\btu es (prêt|prête|content|contente|fatigué|fatiguée|tout|toute)\b/i.test(it.prompt + ' ' + it.say + ' ' + (it.frame || '')), id + ': gender-neutral to the child');
+      ok(!/\b(un|le|ce) (écharpe|robe|jupe|chemise|casquette|pomme|fraise|banane|souris)\b/i.test(it.model + ' ' + (it.alt || []).join(' ') + ' ' + (it.frame || '') + ' ' + it.prompt), id + ': articles agree in the model answers');
       try { const h = (it.show && it.show.pics || []).filter(p => p !== '?').map(p => W.pic(p)).join(''); ok(!/undefined|NaN/.test(h), id + ': pictures draw'); } catch (e) { ok(false, id + ': pictures draw — ' + e.message); }
     });
-    // K: 2–4 choices and a few new words; Grade 3 asks for longer, joined sentences
-    if (g === 0) ok(its.every(it => !it.choose || it.choose.opts.length <= 4) && bank.words[0].length <= 3, 'K: 2–4 choices, at most three new words');
+    if (g === 0) ok(its.every(it => !it.choose || it.choose.opts.length <= 4) && bank.words[0].length <= 3, B + ' K: 2–4 choices, at most three new words');
   });
-  const avgLen = (g) => { const its = P.items('suite', g); return its.reduce((a, it) => a + it.model.split(/\s+/).length, 0) / its.length; };
-  ok(avgLen(3) > avgLen(0) * 1.6, 'Grade 3 models are much longer than K models (' + avgLen(0).toFixed(1) + ' → ' + avgLen(3).toFixed(1) + ' words)');
-  ok([0, 1, 2, 3].every(g => P.items('suite', g).some(it => bank.words[g].some(w => it.model.toLowerCase().indexOf(w.toLowerCase()) >= 0))), 'each grade uses its own linking words');
-  ok(P.items('suite', 0).every(it => !/pendant que|pourtant|finalement/.test(it.model)) && P.items('suite', 3).filter(it => /pendant que|pourtant|finalement/i.test(it.model + ' ' + (it.alt || []).join(' '))).length >= 14, 'K never asks for the Grade 3 connectors; Grade 3 uses them throughout');
+  const avgLen = (g) => { const its = P.items(B, g); return its.reduce((a, it) => a + it.model.split(/\s+/).length, 0) / its.length; };
+  ok(avgLen(3) > avgLen(0) * 1.6, B + ': Grade 3 models are much longer than K models (' + avgLen(0).toFixed(1) + ' → ' + avgLen(3).toFixed(1) + ' words)');
+  ok([0, 1, 2, 3].every(g => P.items(B, g).filter(it => bank.words[g].some(w => (it.model + ' ' + (it.frame || '')).toLowerCase().indexOf(w.toLowerCase()) >= 0)).length >= 8), B + ': each grade uses its own target words in most items');
+  });
+  ok(P.items('suite', 0).every(it => !/pendant que|pourtant|finalement/.test(it.model)) && P.items('suite', 3).filter(it => /pendant que|pourtant|finalement/i.test(it.model + ' ' + (it.alt || []).join(' '))).length >= 14, 'suite: K never asks for the Grade 3 connectors; Grade 3 uses them throughout');
+  ok(P.items('situation', 1).filter(it => /prête?\b/.test(it.model)).every(it => !/Sami|Paul/.test(it.model) || !/Sami est prête|Paul est prête/.test(it.model)), 'situation G1: prêt for Sami and Paul, never prête');
   if (process.env.PARLER_COVERAGE) console.log(cov.join('\n'));
+  // each mission: the speaking lesson that fits its story, with a line from its own character
+  CUR.lessons.forEach(l => {
+    const m = P.MAP[l.id], st = l.steps.find(x => x.type === 'parler');
+    ok(m && P.byId[m.bank] && st && st.lesson === m.bank, l.id + ': mapped to a speaking lesson (' + (m && m.bank) + ')');
+    ok(st && st.bridge && ARA.characters[st.bridge.who] && st.bridge.fr && st.bridge.en, l.id + ': a story line from the mission\'s character');
+    ok(st && (st.ctx === l.loc || PLACES.indexOf(st.ctx) >= 0), l.id + ': the step knows the mission\'s place');
+    const iSt = l.steps.indexOf(st), iStory = l.steps.findIndex(x => x.type === 'story');
+    ok(iStory < 0 || iSt === iStory + 1, l.id + ': right after the story picture');
+  });
+  const per = {}; CUR.lessons.forEach(l => { const b = l.steps.find(x => x.type === 'parler').lesson; per[b] = (per[b] || 0) + 1; });
+  ok(Object.keys(per).length === 3 && Object.values(per).every(n => n >= 8), 'the three speaking lessons are spread over the missions (' + JSON.stringify(per) + ')');
+  // context: in a market mission, a market prompt comes first among unseen ones
+  { const s = { id: 'ctx' }, r = P.newRound(4); const c = P.pick(s, 'cherche', 0, r, { ctx: 'marche' }); ok(c && P.byId.cherche.byId[c.id].ctx.indexOf('marche') >= 0, 'the mission\'s place picks a prompt set there first (' + (c && c.id) + ')'); }
   // in every mission and its short route, within 45–75 minutes
   CUR.lessons.forEach(l => {
     ok(l.steps.filter(st => st.type === 'parler').length === 1, l.id + ': one speaking-bank step');

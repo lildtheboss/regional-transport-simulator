@@ -23,6 +23,7 @@
     let h = '';
     if (show.who) h += portrait(show.who);
     if (show.wx) h += `<div class="pl-wx">${A.wxIcon(show.wx)}</div>`;
+    if (show.words) h += show.words.map(w => `<div class="card pl-card pl-word">${W.words(w)}</div>`).join('');
     if (show.acts) h += show.acts.map((a, i) => (i && show.join ? `<span class="pl-join">${show.join === 'avec' ? '+' : '→'}</span>` : '') + `<div class="card pl-card pl-act">${A.action(a)}</div>`).join('');
     if (show.pics) h += show.pics.map((p, i) => one(p, { n: (show.numbered && o.numbered) ? i + 1 : 0, cross: show.cross === i, cls: o.dress && p !== '?' ? 'pl-dress' : '', attr: o.dress && p !== '?' ? `data-w="${U.esc(p)}"` : '' })).join('');
     return o.inner ? `<div class="pl-row inner">${h}</div>` : `<div class="pl-row">${h}</div>`;
@@ -37,7 +38,7 @@
       const g = P.gradeOf(api.s);
       if (!st.round || st.g !== g) { st.g = g; st.round = P.newRound(st.roundLen || P.ROUND); st.cur = null; st.done = null; }
       if (!st.cur && !st.done) {
-        const c = P.pick(api.s, st.lesson, g, st.round, { review: !!st.review });
+        const c = P.pick(api.s, st.lesson, g, st.round, { review: !!st.review, ctx: step.ctx });
         if (c) { c.tries = 0; c.seq = []; c.worn = []; c.revealed = false; st.cur = c; }
         else { st.done = st.round.ended; api.complete(); }
         api.save();
@@ -61,7 +62,7 @@
       const showFrame = it.frame && (sup === 'frame' || sup === 'more');
       let body = '';
       const dress = it.show && it.show.dress;
-      if (it.choose) body = `<div class="opts pl-opts n${it.choose.opts.length}">${it.choose.opts.map((o, i) => `<button class="opt pl-opt" data-i="${i}">${block(Object.assign({ join: 'puis' }, o))}</button>`).join('')}</div>`;
+      if (it.choose) body = (it.show ? block(it.show) : '') + `<div class="opts pl-opts n${it.choose.opts.length}">${it.choose.opts.map((o, i) => `<button class="opt pl-opt" data-i="${i}">${block(Object.assign({ join: 'puis' }, o))}</button>`).join('')}</div>`;
       else if (it.order) {
         const ord = U.rng(U.hash(it.id + '|' + st.round.id)).shuffle(it.order.map((_, i) => i));
         body = `<div class="pl-dollrow">${doll(cur.seq.map(i => it.order[i]))}<div class="pl-row pl-order">${ord.map(i => { const k = cur.seq.indexOf(i);
@@ -72,6 +73,7 @@
       const oral = !it.choose && !it.order;
       el.innerHTML = `<div class="parler" data-item="${it.id}" data-step="${it.step}" data-support="${sup}">
         <div class="rd-head"><span class="rd-stars" aria-label="Étape">${P.STARS[it.step]}</span>${dots}</div>
+        ${step.bridge ? `<div class="pl-bridge">${portrait(step.bridge.who)}<p>${W.words(step.bridge.fr)}</p></div>` : ''}
         <p class="prompt">${W.words(it.prompt)}</p>${body}${rv}${showFrame ? W.frame(it.frame) : ''}
         ${oral ? '<p class="speak-note">Parle avec ton tuteur ou ta tutrice.</p>' : ''}</div>`;
       // ★ a tap: right the first time = independent, right after a miss = with help, two misses = the answer is shown
@@ -155,7 +157,8 @@
         <div class="row">${[1, 2, 3, 4, 5].map(n => `<button class="chip ${R.step === n ? 'on' : ''}" data-plstep="${n}">Start ${n}★</button>`).join('')}</div>`;
       if (!it) return head + (st.done ? `<p>Round over (${st.done === 'exhausted' ? 'no unused prompt left: review offered' : 'all turns played'}).</p>` : '');
       const why = { 'after-help': 'Same step, a different prompt, with LESS help than last time: wait, then point to one picture only.', scaffold: 'Scaffold after a miss: one step lower, frame shown. Model it first.', revisit: 'Revisit: the step missed earlier, in a different context.', adjacent: 'The step’s prompts are used up in this round: a neighbouring step.' }[st.cur.why] || '';
-      return head + `<div class="say"><span class="lab">${it.choose || it.order ? 'Say (then the child touches)' : 'Say'}</span> ${U.esc(FR.typo(it.say))}</div>
+      const br = step.bridge ? `<p class="small"><b>In the story:</b> « ${U.esc(FR.typo(step.bridge.fr))} » <span class="muted">${U.esc(step.bridge.en || '')}</span></p>` : '';
+      return head + br + `<div class="say"><span class="lab">${it.choose || it.order ? 'Say (then the child touches)' : 'Say'}</span> ${U.esc(FR.typo(it.say))}</div>
         ${it.reveal ? `<div class="say"><span class="lab">Then reveal</span> ${U.esc(FR.typo(it.reveal.say))}</div>` : ''}
         <p class="small"><b>${P.STARS[it.step]}</b> ${P.STEP_EN[it.step]} · ${U.esc(it.kind)} · ${U.esc(it.id)}${why ? `<br><i>${U.esc(why)}</i>` : ''}</p>
         <p><b>Success:</b> ${U.esc(it.crit)}</p>

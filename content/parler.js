@@ -282,5 +282,4 @@
     words: { 0: ['et puis'], 1: ['d’abord', 'puis', 'enfin'], 2: ['parce que', 'mais', 'donc'], 3: ['pendant que', 'pourtant', 'finalement'] },
     grades: { 0: K, 1: G1, 2: G2, 3: G3 }
   });
-  P.weaveAll();
 })(typeof window !== 'undefined' ? window : globalThis);
