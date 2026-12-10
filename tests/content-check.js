@@ -1083,6 +1083,75 @@ ARA.curriculum.lessons.forEach(L => (L.steps || []).concat(L.extensions || []).f
     ok(!l.short || l.short.indexOf('parler') >= 0, l.id + ': the speaking step is on the short route');
   });
 
+  // ---------- « Mon histoire rigolote »: choose-your-word silly stories (content/rigolo.js, js/activities/rigolo.js) ----------
+  {
+    const RG = ARA.rigolo, PLACES = ['boutique', 'refuge', 'marche', 'place', 'parc', 'cabane'];
+    ok(RG && RG.stories.length === 12 && PLACES.every(pl => RG.forLoc(pl).length === 2), 'rigolo: two stories for each of the six mission places');
+    ok(Object.keys(RG.VERBS).sort().join() === Object.keys(A.actions).sort().join(), 'rigolo: one verb per action pictogram (' + Object.keys(RG.VERBS).length + ')');
+    ok(new Set(RG.stories.map(t => t.id)).size === 12 && RG.stories.every(t => ARA.characters[t.who] && t.title && t.lv.length === 4), 'rigolo: ids, characters, titles, four levels');
+    const sentStart = (txt) => /^[A-ZÀ-Ý]/.test(txt) && !/[.!?]\s+[a-zà-ÿ]/.test(txt);   // after « ! » a quote may go on: « Miam ! » dit…
+    RG.stories.forEach(t => {
+      const nb = t.lv.map(lv => RG.blanks(lv).length);
+      ok(nb[0] === 1 && nb.every((n, g) => !g || n >= nb[g - 1]) && nb[3] >= 4, t.id + ': K one blank, more at each level, Grade 3 at least four (' + nb.join('/') + ')');
+      ok(t.lv.slice(1).every(lv => RG.blanks(lv).some(b => b[1] === 'c')) && t.lv.slice(2).every(lv => RG.blanks(lv).some(b => b[1] === 'v')), t.id + ': colour adjectives from Grade 1, verbs from Grade 2');
+      t.lv.forEach((lv, g) => {
+        const tag = t.id + ' ' + ['K', 'G1', 'G2', 'G3'][g];
+        const toks = (lv.text.match(/\{\d(?::le)?\}/g) || []);
+        ok(lv.s.every((sl, i) => toks.some(x => x === '{' + (i + 1) + '}')) && toks.every(x => lv.s[+x[1] - 1]), tag + ': every slot is in the text once (and every token has a slot)');
+        ok(toks.every((x, k) => !/:le/.test(x) || toks.slice(0, k).indexOf('{' + x[1] + '}') >= 0), tag + ': a second mention comes after the first');
+        ok(!/\b(de|à|au|aux|du)\s+\{/.test(lv.text), tag + ': no token right after de / à (no contraction to build)');
+        ok(!/\btu es\b|\b(il|elle|ils|elles)\s+(est|sont|a|ont)\b/i.test(lv.text), tag + ': no pronoun or adjective that would need the gender of a chosen word');
+        lv.s.forEach((sl, i) => {
+          if (sl.k === 'v') return ok(sl.p === 'il' || sl.p === 'ils', tag + ' slot ' + (i + 1) + ': il / ils');
+          const pool = RG.pool(sl);
+          ok(pool.length >= 10, tag + ' slot ' + (i + 1) + ': at least 10 words to choose from (' + pool.length + ')');
+          ok(!sl.sg || pool.every(id => !L.nouns[id].pair && !L.nouns[id].plOnly), tag + ' slot ' + (i + 1) + ': a singular subject never gets a plural noun');
+          const vAfter = lv.s.findIndex((x, j) => x.k === 'v' && new RegExp('\\{' + (i + 1) + '(:le)?\\}\\s*\\{' + (j + 1) + '\\}').test(lv.text));
+          if (vAfter >= 0) ok((lv.s[vAfter].p === 'il') === (sl.det === 'un' && !!sl.sg), tag + ' slot ' + (i + 1) + ': the verb agrees with its subject (' + sl.det + ' → ' + lv.s[vAfter].p + ')');
+          ok(!sl.c || pool.every(RG.colourable), tag + ' slot ' + (i + 1) + ': with a colour, every noun is drawn in that colour');
+        });
+        // every word in every blank, with the other blanks filled: correct, agreeing French, capitals, a picture
+        const blanks = RG.blanks(lv), base = {};
+        blanks.forEach(b => { base[b] = RG.options(lv, b, base, 'cc', 0)[0]; });
+        let bad = 0, firstBad = '';
+        blanks.forEach(b => {
+          const all = b[1] === 'n' ? RG.pool(lv.s[+b[0] - 1]) : b[1] === 'c' ? RG.COLOURS : Object.keys(RG.VERBS);
+          all.forEach(x => {
+            const pk = Object.assign({}, base, { [b]: x });
+            if (b[1] === 'n') Object.keys(pk).forEach(k => { if (k !== b && k[1] === 'n' && pk[k] === x) pk[k] = RG.pool(lv.s[+k[0] - 1]).find(y => y !== x); });
+            const txt = RG.plain(lv, pk);
+            let why = '';
+            if (/undefined|NaN|___|\{|\}|  /.test(txt)) why = 'gap';
+            else if (/\b(de|à) (le|les)\b/.test(txt)) why = 'contraction';
+            else if (!sentStart(txt)) why = 'capital';
+            else if (b[1] === 'c') { const sl = lv.s[+b[0] - 1], t0 = pk[b[0] + 'n'], nn = L.nouns[t0], pl = sl.det !== 'un' || nn.pair || nn.plOnly; if (txt.indexOf(FR.color(x, nn.g, pl)) < 0) why = 'agreement'; }
+            else if (b[1] === 'v' && txt.indexOf(RG.verb(x, lv.s[+b[0] - 1].p)) < 0) why = 'verb';
+            if (!why) { try { const h = W.storyScene(RG.scene(t, lv, pk), { profile: { avatar: {} } }); if (/undefined|NaN/.test(h)) why = 'picture'; } catch (e) { why = 'picture ' + e.message; } }
+            if (why) { bad++; if (!firstBad) firstBad = why + ': ' + txt; }
+          });
+        });
+        ok(!bad, tag + ': every choice makes a complete, agreeing story with a picture' + (bad ? ' — ' + bad + ' bad, e.g. ' + firstBad : ''));
+        ok(RG.complete(lv, base) && !RG.complete(lv, {}), tag + ': complete only when every blank is filled');
+      });
+    });
+    // the noun phrase agrees: a few fixed examples
+    const sl1 = { k: 'n', det: 'un' }, slq = { k: 'n', det: 'qty3' }, sld = { k: 'n', det: 'des' };
+    eq(RG.np(sl1, 'pomme', 'vert'), 'une pomme verte', 'rigolo np: une pomme verte');
+    eq(RG.np(sl1, 'pomme', 'vert', 'le'), 'la pomme verte', 'rigolo np: second mention');
+    eq(RG.np(slq, 'poule', 'blanc'), 'trois poules blanches', 'rigolo np: trois poules blanches');
+    eq(RG.np(slq, 'poule', 'blanc', 'le'), 'les poules blanches', 'rigolo np: les poules blanches');
+    eq(RG.np(sld, 'chat', 'orange'), 'des chats orange', 'rigolo np: orange never changes');
+    eq(RG.verb('boire', 'ils'), 'boivent', 'rigolo verb: ils boivent');
+    eq(RG.plain(RG.byId['place-2'].lv[2], { '1n': 'echarpe', '1c': 'vert', '2v': 'nager' }), 'Dans la fontaine, Sami voit une écharpe verte. L’écharpe verte nage dans l’eau ! Sami rit.', 'rigolo: a full story, with the capital and l’');
+    // woven into every mission: before the end-of-story recall, not on the short route, the mission stays 45–75 min
+    CUR.lessons.forEach(l => {
+      const i = l.steps.findIndex(x => x.type === 'rigolo'), iEnd = l.steps.findIndex(x => x.id === 'histoire'), iLis = l.steps.findIndex(x => x.id === 'lis2');
+      ok(l.steps.filter(x => x.type === 'rigolo').length === 1 && (iEnd >= 0 ? i === iEnd - 1 : iLis < 0 || i === iLis - 1), l.id + ': one « Mon histoire rigolote », before the story recall');
+      ok(!l.short || l.short.indexOf('rigolo') < 0, l.id + ': not on the short route');
+      const m = CUR.minutes(l); ok(m >= 45 && m <= 75, l.id + ': 45–75 minutes with the new step (' + m + ')');
+    });
+  }
+
   // ---------- the picker ----------
   const stu = () => ({ id: 't' });
   const play = (s, g, round, res) => { const c = P.pick(s, 'suite', g, round); if (c) P.mark(s, 'suite', g, round, c, res, 'oral'); return c; };
