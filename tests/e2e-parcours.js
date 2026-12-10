@@ -205,7 +205,7 @@ const MONITOR = () => {
   fb = await answer('Porter et pour s’habiller et mettre c’est pour des objets');
   ok(/objects/.test(fb) && /GET dressed/.test(fb) && /A model explanation/.test(fb), 'explaining in my own words: the misconception is caught and a model is shown');
   await p.click('#dq-next', { force: true }); await p.waitForTimeout(100); await dismiss();
-  ok(await p.locator('.sess-step').count() === 10 && /60/.test(await p.locator('.sess-step .sess-time').last().textContent()), 'finishing the practice opens the 60-minute session plan (7 steps + the two reading moments + the story ending, still 60 minutes)');
+  ok(await p.locator('.sess-step').count() === 11 && /60/.test(await p.locator('.sess-step .sess-time').last().textContent()), 'finishing the practice opens the 60-minute session plan (7 steps + the two reading moments + « Raconte la suite » + the story ending, still 60 minutes)');
   const sess = await p.locator('.session').innerText();
   ok(/Word bank/.test(sess) && /Easier:/.test(sess) && /If a child asks/.test(sess) && await p.locator('.reading-all').count() === 2, 'session: word bank, easier / harder, “why?” answers, reading at every level (the reading text and the story ending)');
   await p.screenshot({ path: OUT + '/pc-dire-session.png' });
