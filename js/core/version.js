@@ -4,9 +4,14 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.12.0';
+  ARA.VERSION = '2.13.0';
   ARA.RELEASED = '2026-12-10';
   ARA.CHANGELOG = [
+    { v: '2.13.0', date: '2026-12-10',
+      fr: ['Nouveau : « Mon histoire rigolote ». Tu choisis les mots et l’histoire devient drôle !', 'Deux nouvelles façons de parler : « Trouve ce qu’il te faut » et « Dis-le bien ! ».'],
+      en: ['Two more recurring speaking lessons, each with 20 prompts per grade (four at each of five steps), on the same bank and progression engine as « Raconte la suite »: « Trouve ce qu’il te faut » (asking the question that gets the missing information: Où est… ? at K; qui, où, quand in Grade 1; pourquoi, comment, combien de in Grade 2; quel / quelle / quels / quelles and est-ce que with a follow-up in Grade 3) and « Dis-le bien ! » (everyday French and agreement: un / une + s’il te plaît, prêt / prête for named characters, colour agreement on a new noun, J’ai froid, À qui est cette… ?).',
+        'Each mission now uses the speaking lesson that fits its story, introduced by a line from the mission’s own character (e.g. Madame Lila: « Une commande ! Pose des questions pour savoir ce qu’il faut. »). Prompts set at the mission’s place come first; the drawer says how the prompt fits the story.',
+        'New in every mission, before the story recall: « Mon histoire rigolote ». A short story with missing words: the child picks a noun, a colour adjective and a verb from picture cards, and the story is written with their words, always in correct, agreeing French (une pomme verte, trois poules blanches, les chats dansent). K picks one word; Grade 1 adds a colour; Grades 2–3 name the word class (nom, adjectif, verbe), add verbs and plural subjects. Tap any chosen word to change it, see a picture of the story, save it in « Mon carnet de reporter », or try the place’s other story. The drawer explains each choice (gender, agreement, il / ils) and asks for a read-aloud. Not on the short route; never blocks Continue.'] },
     { v: '2.12.0', date: '2026-12-10',
       fr: ['Nouveau dans chaque mission : « Raconte la suite ». Tu racontes ce qui se passe après !', 'Les questions changent : chaque fois, une nouvelle à essayer.'],
       en: ['« Raconte la suite » (tell what happened next), the first of the three recurring speaking lessons, is now a step in every mission, right after the first story picture (6 minutes taken off the longest activities, so missions stay 45–75 min; it is on the short route too). Its demand follows the Speaking level: K joins two actions with « et puis » (« Je saute et puis je danse »); Grade 1 directs a partner with « d’abord, puis, enfin » (dressing a doll, then a fruit salad, a route, feeding the dog); Grade 2 explains with « parce que, mais, donc » (what to take for the weather, a picnic, a problem at the party or the market); Grade 3 retells with « pendant que, pourtant, finalement », then explains how one changed fact changes the ending.',
