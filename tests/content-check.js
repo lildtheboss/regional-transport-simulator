@@ -1008,5 +1008,120 @@ ARA.curriculum.lessons.forEach(L => (L.steps || []).concat(L.extensions || []).f
   if (process.env.RECALL_LIST) console.log(sources.map(x => x.tag).join('\n'));
 }
 
+// ---------- SPEAKING BANKS (js/engine/parler.js, content/parler.js) ----------
+{
+  const P = ARA.parler, W = ARA.widgets;
+  const bank = P.byId.suite;
+  ok(!!bank && P.lessons.length >= 1, 'speaking bank « suite » is registered');
+  const all = [].concat.apply([], [0, 1, 2, 3].map(g => P.items('suite', g)));
+  ok(new Set(all.map(it => it.id)).size === all.length, 'speaking items: unique ids (' + all.length + ')');
+  const ACTS = Object.keys(A.actions || {}), WX = ['soleil', 'chaud', 'froid', 'pluie', 'neige', 'frais'];
+  const picOk = (p) => { if (p === '?' || (p && p.scene)) return true; const t = A.parse(p).t; return !!L.nouns[t]; };
+  const showOk = (sh) => {
+    if (!sh) return true;
+    if (sh.scene) return true;
+    if (sh.strip) return sh.strip.every(showOk);
+    return (sh.acts || []).every(a => ACTS.indexOf(a) >= 0) && (sh.pics || []).every(picOk) && (!sh.who || !!ARA.characters[sh.who]) && (!sh.wx || WX.indexOf(sh.wx) >= 0);
+  };
+  const cov = [];
+  [0, 1, 2, 3].forEach(g => {
+    const its = P.items('suite', g), tag = 'suite ' + ['K', 'G1', 'G2', 'G3'][g];
+    ok(its.length > 0 && its.length <= P.MAX, tag + ': 1–20 items (' + its.length + ')');
+    const row = [1, 2, 3, 4, 5].map(st => its.filter(it => it.step === st).length);
+    cov.push(tag + ': ' + row.map((n, i) => (i + 1) + '★ ' + n).join(' · ') + ' = ' + its.length);
+    ok(row.every(n => n === 4), tag + ': four prompts at every step (' + row.join('/') + ')');
+    [1, 2, 3, 4, 5].forEach(st => ok(new Set(its.filter(it => it.step === st).map(it => it.kind)).size >= 2, tag + ' ' + st + '★: at least two kinds (a revisit needs a different context)'));
+    ok(new Set(its.map(it => it.prompt + JSON.stringify([it.show, it.choose, it.order]))).size === its.length, tag + ': every item is a different task (not a reshuffle or a name change)');
+    ok(new Set(its.map(it => it.model)).size === its.length, tag + ': every item has its own model answer');
+    its.forEach(it => {
+      const id = it.id;
+      ok(it.grade === g && it.lesson === 'suite' && it.skill === 'parole' && it.step >= 1 && it.step <= 5, id + ': grade, lesson, skill, step');
+      ok(['prompt', 'say', 'model', 'crit', 'kind'].every(k => typeof it[k] === 'string' && it[k].trim().length > 1), id + ': prompt, say, model, criterion, kind');
+      ok(it.hint && it.hint.fr && it.hint.en, id + ': hint in French and English');
+      ok(it.step !== 1 || !!(it.choose || it.order), id + ': ★ is checked on screen (choose or order)');
+      ok(it.step === 1 || !(it.choose || it.order), id + ': only ★ prompts are tapped');
+      ok(!it.choose || (it.choose.ans >= 0 && it.choose.ans < it.choose.opts.length && it.choose.opts.length >= 2 && it.choose.opts.length <= 4), id + ': 2–4 choices, a valid answer');
+      ok(!it.choose || new Set(it.choose.opts.map(o => JSON.stringify(o))).size === it.choose.opts.length, id + ': the choices differ');
+      ok(!it.order || it.order.every(p => L.nouns[A.parse(p).t] && L.nouns[A.parse(p).t].slot), id + ': the order cards are clothes the doll can wear');
+      ok(it.step !== 2 || (it.frame && /___/.test(it.frame)), id + ': ★★ has a supported phrase (frame)');
+      ok(it.step !== 4 || (it.reveal && it.reveal.say && it.reveal.show && showOk(it.reveal.show)), id + ': ★★★★ has new information to reveal');
+      ok(showOk(it.show) && (!it.choose || it.choose.opts.every(showOk)), id + ': every picture exists');
+      ok(!/[A-Za-z]{3,} (the|and|you|with)\b/.test(it.prompt), id + ': the child\'s prompt is French');
+      ok(!/\btu es (prêt|prête|content|contente|fatigué|fatiguée|tout|toute)\b/i.test(it.prompt + ' ' + it.say), id + ': gender-neutral to the child');
+      try { const h = (it.show && it.show.pics || []).filter(p => p !== '?').map(p => W.pic(p)).join(''); ok(!/undefined|NaN/.test(h), id + ': pictures draw'); } catch (e) { ok(false, id + ': pictures draw — ' + e.message); }
+    });
+    // K: 2–4 choices and a few new words; Grade 3 asks for longer, joined sentences
+    if (g === 0) ok(its.every(it => !it.choose || it.choose.opts.length <= 4) && bank.words[0].length <= 3, 'K: 2–4 choices, at most three new words');
+  });
+  const avgLen = (g) => { const its = P.items('suite', g); return its.reduce((a, it) => a + it.model.split(/\s+/).length, 0) / its.length; };
+  ok(avgLen(3) > avgLen(0) * 1.6, 'Grade 3 models are much longer than K models (' + avgLen(0).toFixed(1) + ' → ' + avgLen(3).toFixed(1) + ' words)');
+  ok([0, 1, 2, 3].every(g => P.items('suite', g).some(it => bank.words[g].some(w => it.model.toLowerCase().indexOf(w.toLowerCase()) >= 0))), 'each grade uses its own linking words');
+  ok(P.items('suite', 0).every(it => !/pendant que|pourtant|finalement/.test(it.model)) && P.items('suite', 3).filter(it => /pendant que|pourtant|finalement/i.test(it.model + ' ' + (it.alt || []).join(' '))).length >= 14, 'K never asks for the Grade 3 connectors; Grade 3 uses them throughout');
+  if (process.env.PARLER_COVERAGE) console.log(cov.join('\n'));
+  // in every mission and its short route, within 45–75 minutes
+  CUR.lessons.forEach(l => {
+    ok(l.steps.filter(st => st.type === 'parler').length === 1, l.id + ': one speaking-bank step');
+    ok(!l.short || l.short.indexOf('parler') >= 0, l.id + ': the speaking step is on the short route');
+  });
+
+  // ---------- the picker ----------
+  const stu = () => ({ id: 't' });
+  const play = (s, g, round, res) => { const c = P.pick(s, 'suite', g, round); if (c) P.mark(s, 'suite', g, round, c, res, 'oral'); return c; };
+  // unseen first, in bank order; two independent successes on different prompts → the next step
+  let s = stu(), r = P.newRound(4);
+  const a1 = play(s, 0, r, 'indep'), a2 = play(s, 0, r, 'indep'), a3 = P.pick(s, 'suite', 0, r);
+  ok(a1.id === 'suite-k1a' && a2.id === 'suite-k1b' && a1.step === 1 && a2.step === 1, 'fresh student: the first unseen ★ prompts, in bank order');
+  ok(P.state(s, 'suite', 0).step === 2 && a3.step === 2 && a3.support === 'frame', 'two independent successes on different prompts → ★★ with its frame');
+  // the same prompt twice does not count as two successes
+  s = stu(); P.state(s, 'suite', 0).wins = { 1: ['suite-k1a'] };
+  r = P.newRound(4); r.used = []; const same = { id: 'suite-k1a', step: 1, support: 'model', why: 'level' };
+  P.mark(s, 'suite', 0, r, same, 'indep');
+  ok(P.state(s, 'suite', 0).step === 1, 'the same prompt twice is not two successes');
+  // with help → a different prompt at the same step, with less support
+  s = stu(); P.setStep(s, 'suite', 2, 3); r = P.newRound(4);
+  const h1 = play(s, 2, r, 'help'), h2 = P.pick(s, 'suite', 2, r);
+  ok(h2.step === 3 && h2.id !== h1.id && h2.support === 'less' && h2.why === 'after-help', 'with help → same step, a different prompt, less support');
+  // a miss → the skill one step lower with full support; the missed step comes back later in another context
+  s = stu(); P.setStep(s, 'suite', 3, 3); r = P.newRound(4);
+  const m1 = play(s, 3, r, 'miss'), m2 = play(s, 3, r, 'indep'), m3 = play(s, 3, r, 'indep');
+  ok(m2.step === 2 && m2.support === 'more' && m2.why === 'scaffold', 'a miss → a scaffold one step lower, with the frame');
+  ok(m3.why === 'revisit' && m3.step === 3 && m3.id !== m1.id && P.byId.suite.byId[m3.id].kind !== P.byId.suite.byId[m1.id].kind, 'the missed step comes back later, in a different kind of task');
+  // the revisit survives to the next session when the round ends first
+  s = stu(); P.setStep(s, 'suite', 1, 4); r = P.newRound(1);
+  const v1 = play(s, 1, r, 'miss');
+  ok(P.pick(s, 'suite', 1, r) === null && r.ended === 'done', 'the round ends after its length');
+  s = JSON.parse(JSON.stringify(s)); r = P.newRound(4);
+  const v2 = P.pick(s, 'suite', 1, r);
+  ok(v2.why === 'revisit' && v2.step === 4 && v2.id !== v1.id, 'returning student: the missed step is revisited in the next session (' + v2.id + ')');
+  // returning student: unseen prompts first, across sessions (replay surfaces fresh questions)
+  s = stu(); P.setStep(s, 'suite', 2, 3); r = P.newRound(2);
+  const seen1 = [play(s, 2, r, 'help'), play(s, 2, r, 'help')].map(x => x.id);
+  s = JSON.parse(JSON.stringify(s)); r = P.newRound(2);
+  const seen2 = [play(s, 2, r, 'help'), play(s, 2, r, 'help')].map(x => x.id);
+  ok(seen2.every(id => seen1.indexOf(id) < 0) && new Set(seen1.concat(seen2)).size === 4, 'replay: the next session brings the two unseen ★★★ prompts (' + seen1.join(',') + ' → ' + seen2.join(',') + ')');
+  r = P.newRound(2); const seen3 = play(s, 2, r, 'help');
+  ok(seen3.id === seen1[0], 'when every prompt is seen: the one seen longest ago comes back first');
+  // the top step runs out → an adjacent step; the whole bank used in a round → it ends and offers review
+  s = stu(); P.setStep(s, 'suite', 1, 5); r = P.newRound(6);
+  const t = []; for (let k = 0; k < 6; k++) t.push(play(s, 1, r, 'indep'));
+  ok(t.slice(0, 4).every(x => x.step === 5) && t[4].step === 4 && t[4].why === 'adjacent', 'the ★★★★★ prompts used up in a round → an adjacent step (★★★★)');
+  ok(P.state(s, 'suite', 1).top, 'two ★★★★★ successes: the top step is mastered');
+  s = stu(); r = P.newRound(40); const ids = []; let c;
+  while ((c = play(s, 0, r, 'help'))) ids.push(c.id);
+  ok(r.ended === 'exhausted' && new Set(ids).size === ids.length && ids.length >= 4, 'no unused prompt left → the round ends as « exhausted » (' + ids.length + ' prompts, no duplicate)');
+  r = P.newRound(4); const rv = P.pick(s, 'suite', 0, r, { review: true });
+  ok(rv && rv.id === ids[0], 'a review round brings back the earliest seen prompt first');
+  // a short bank (fewer than 4 per step) and many random rounds: never a duplicate inside a round
+  const short = P.add({ id: 'zz-test', title: 't', skill: 'parole', words: [[], [], [], []], grades: { 0: [{ id: 'zz1', step: 1, kind: 'a' }, { id: 'zz2', step: 2, kind: 'b' }] } });
+  P.lessons.pop(); delete P.byId['zz-test']; P.byId['zz-test'] = short;
+  s = stu(); r = P.newRound(6); const zz = [];
+  while ((c = P.pick(s, 'zz-test', 0, r))) { zz.push(c.id); P.mark(s, 'zz-test', 0, r, c, 'indep'); }
+  ok(zz.join() === 'zz1,zz2' && r.ended === 'exhausted', 'short bank: both items, then the round ends');
+  delete P.byId['zz-test'];
+  let dup = 0; const rr = U.rng(7);
+  for (let k = 0; k < 60; k++) { s = stu(); const g = k % 4; P.setStep(s, 'suite', g, 1 + k % 5); r = P.newRound(6); const u = []; while ((c = play(s, g, r, ['indep', 'help', 'miss'][Math.floor(rr() * 3)]))) u.push(c.id); if (new Set(u).size !== u.length) dup++; }
+  ok(dup === 0, 'random rounds at every grade and step: never the same prompt twice in a round');
+}
+
 console.log(`\n${checks} checks, ${fails} failures`);
 process.exit(fails ? 1 : 0);

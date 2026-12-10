@@ -472,6 +472,7 @@
     const rv = (k, label, body) => body ? `<div class="reveal"><button class="chip ${reveal[k] ? 'on' : ''}" data-rv="${k}">${label}</button>${reveal[k] ? `<div class="rv-body">${body}</div>` : ''}</div>` : '';
     const seg = (name, vals, cur, labels) => `<div class="seg" data-set="${name}">${vals.map((v, i) => `<button class="${String(v) === String(cur) ? 'on' : ''}" data-v="${v}" title="${U.esc(labels ? labels[i] : v)}">${labels ? labels[i] : v}</button>`).join('')}</div>`;
     const steps = c.steps;
+    const own = !!(act.marks && act.marks(step, st));   // the activity takes the marks itself (a speaking bank prompt)
     d.innerHTML = `<div class="drawer-head"><b>Tutor</b> · ${U.esc(s.profile.name)} <span class="muted">(${U.esc(s.profile.grade)})</span><button class="icon-btn" id="d-close" aria-label="Close">✕</button></div>
     <div class="drawer-body">
       <section><h4>${U.esc(step.title || '')} <span class="muted">· ${step.type} · ~${step.min} min · ${U.esc(CUR.skillNames[step.skill] || '')}</span></h4>
@@ -486,9 +487,10 @@
         ${rv('why', 'Why do we say it that way?', t.why ? U.esc(FR.typo(t.why)) + (L.dire && UI.screens.p_dire ? ` <button class="linkish" id="d-dire">More in Mon parcours →</button>` : '') : '')}
         ${(act.tutorButtons ? act.tutorButtons(step, st) : []).map(b => `<button class="btn small" data-tb="${b.id}">${U.esc(b.label)}</button>`).join('')}
       </section>
-      <section class="${step.type === 'speak' ? 'hl' : ''}"><h4>Spoken French (your judgement)</h4>
-        <div class="marks"><button class="mark" data-mark="indep">Independent</button><button class="mark" data-mark="help">With help</button><button class="mark" data-mark="revisit">Revisit</button><button class="mark ghost" data-mark="cont">Just continue</button></div>
-        <p class="muted small">${lastMark(s, L.id, step.id)}</p>
+      <section class="${step.type === 'speak' || own ? 'hl' : ''}"><h4>Spoken French (your judgement)</h4>
+        ${own ? `<p class="small">Mark what you heard for THIS prompt: the mark chooses the next prompt.</p><div class="marks own"><button class="mark" data-mark="indep">Independent</button><button class="mark" data-mark="help">With help</button><button class="mark" data-mark="miss">Try again</button></div>`
+        : `<div class="marks"><button class="mark" data-mark="indep">Independent</button><button class="mark" data-mark="help">With help</button><button class="mark" data-mark="revisit">Revisit</button><button class="mark ghost" data-mark="cont">Just continue</button></div>`}
+        ${own ? '' : `<p class="muted small">${lastMark(s, L.id, step.id)}</p>`}
       </section>
       ${skillsSection(s)}
       ${readingSection(c, step, st)}
@@ -517,9 +519,11 @@
     </div>`;
     U.$('#d-close').onclick = UI.closeDrawer;
     U.$$('[data-rv]', d).forEach(b => b.onclick = () => { reveal[b.dataset.rv] = !reveal[b.dataset.rv]; UI.renderDrawer(); });
+    U.$$('[data-plstep]', d).forEach(b => b.onclick = () => { if (act.setStep) act.setStep(step, st, api, +b.dataset.plstep); ST.save(); UI.renderLessonBody(); UI.renderDrawer(); });
     U.$$('[data-tb]', d).forEach(b => b.onclick = () => { const bt = act.tutorButtons(step, st).find(x => x.id === b.dataset.tb); bt.fn(st); ST.save(); UI.renderLessonBody(); });
     U.$$('[data-mark]', d).forEach(b => b.onclick = () => {
       const mark = b.dataset.mark;
+      if (own) { if (act.mark(step, st, api, mark)) { UI.renderDrawer(); } return; }
       const rv2 = step.type === 'speak' || step.review ? Object.assign({ kind: 'chunk', fr: (step.frames && (step.frames[set.speak] || step.frames.all || step.frames[1])) || (L.featured && L.featured.fr) || '' }, step.review || {}) : null;
       ST.logObs(s, { session: (c.cur || {}).sessionId || lastSession(s), lessonId: L.id, stepId: step.id, title: step.title, mark: mark, review: rv2, speak: set.speak });
       if (mark === 'indep') { if (ST.awardStar(s, L.id + ':' + step.id + ':speak' + set.speak, 'parole')) UI.starBurst('parole'); }

@@ -1274,3 +1274,48 @@ th.sk-h, td.sk-c { border-left: 2px solid #c9c2d6; }
 /* another tab took over: this one is paused (js/core/store.js claimTab) */
 .tab-lock { position: fixed; inset: 0; z-index: 400; background: rgba(45, 42, 50, .7); display: flex; align-items: center; justify-content: center; padding: 16px; }
 .tab-lock-box { background: var(--card, #fff); border-radius: 18px; padding: 24px; max-width: 420px; text-align: center; box-shadow: 0 10px 40px rgba(0, 0, 0, .3); }
+
+/* Speaking bank (« Raconte la suite ») */
+.parler { display: flex; flex-direction: column; gap: 12px; }
+.parler .prompt { font-size: 1.35em; text-align: center; margin: 4px 0; }
+.pl-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
+.pl-row.inner { gap: 4px; flex-wrap: nowrap; }
+.pl-card { width: 130px; height: 130px; position: relative; }
+.pl-card .pic { width: 100%; height: 100%; }
+.pl-act { background: #fffbea; }
+.pl-secret { font-size: 3.5em; font-weight: 700; color: var(--pink); background: repeating-linear-gradient(45deg, #fff, #fff 10px, #fff0f6 10px, #fff0f6 20px); }
+.pl-join { font-size: 2em; font-weight: 700; color: var(--ink); }
+.pl-n { position: absolute; top: -10px; left: -10px; width: 30px; height: 30px; border-radius: 50%; background: var(--pink); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid var(--ink); }
+.pl-cross::before, .pl-cross::after { content: ''; position: absolute; left: 8%; right: 8%; top: 50%; height: 8px; border-radius: 4px; background: #d0342c; opacity: .85; }
+.pl-cross::before { transform: rotate(45deg); }
+.pl-cross::after { transform: rotate(-45deg); }
+.pl-who { width: 110px; height: 110px; }
+.pl-who .pic { width: 100%; height: 100%; }
+.pl-wx { width: 90px; height: 90px; }
+.pl-wx svg { width: 100%; height: 100%; }
+.pl-strip { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.pl-panel { position: relative; min-width: 150px; min-height: 120px; padding: 8px; }
+.pl-panel .pl-card { width: 84px; height: 84px; box-shadow: none; border-width: 2px; }
+.pl-panel .pl-who, .pl-panel .pl-wx { width: 76px; height: 76px; }
+.pl-scene { max-width: 560px; margin: 0 auto; width: 100%; }
+.pl-dollrow { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px; }
+.pl-doll { width: 150px; height: 220px; }
+.pl-doll .pic { width: 100%; height: 100%; }
+.pl-order { max-width: 460px; }
+.pl-ord { cursor: pointer; font: inherit; }
+.pl-ord.on { border-color: var(--green); background: #effaf0; }
+.pl-ord.wrong, .pl-opt.wrong { animation: shake .35s; border-color: #d0342c; }
+.pl-dress { cursor: pointer; }
+.pl-opts .pl-opt { padding: 8px; }
+.pl-opts .pl-row { gap: 4px; flex-wrap: nowrap; }
+.pl-opts .pl-card { width: 92px; height: 92px; box-shadow: none; border-width: 2px; }
+.pl-reveal { position: relative; border: 3px dashed var(--pink); border-radius: 16px; padding: 14px 8px 8px; }
+.pl-new { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: var(--pink); color: #fff; border-radius: 999px; padding: 2px 12px; font-weight: 700; }
+@media (max-width: 520px) {
+  .pl-card { width: 96px; height: 96px; }
+  .pl-opts .pl-card { width: 70px; height: 70px; }
+  .pl-panel { min-width: 120px; }
+}
+.pl-card.wide { width: 260px; height: 170px; }
+.pl-panel .pl-card.wide, .pl-opts .pl-card.wide { width: 240px; height: 155px; }
+.pl-card.wide .pic { object-fit: contain; }

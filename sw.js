@@ -1,5 +1,5 @@
 /* Offline cache: after the first visit over http(s), the whole app works without internet. */
-const CACHE = 'petit-quartier-v37';
+const CACHE = 'petit-quartier-v38';
 const FILES = [
   'js/boot.js',
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icon.svg',
@@ -10,7 +10,7 @@ const FILES = [
   'content/gloss-kids.js', 'content/voyelles.js', 'content/reading-bank.js', 'content/reading-g3.js',
   'js/activities/core.js', 'js/activities/basic.js', 'js/activities/manip.js', 'js/activities/create.js',
   'js/ui/lesson.js', 'js/ui/app.js', 'js/ui/tutor.js', 'js/ui/atelier.js',
-  'content/lexicon.js', 'content/tycoon.js', 'js/engine/progress.js', 'js/engine/skills.js', 'js/engine/review.js', 'js/ui/progress.js', 'js/ui/recap.js', 'js/ui/parent.js', 'content/phonics-overrides.js', 'content/characters.js', 'content/extras.js', 'content/grammar-atelier.js', 'js/core/gloss.js', 'js/engine/adult.js', 'js/activities/adult.js', 'js/ui/parcours.js', 'content/adult/glossary.js', 'content/adult/a-levels.js', 'content/adult/b-levels.js', 'content/adult/c-levels.js', 'content/lessons/u7-on-parle.js', 'content/dire.js', 'js/engine/dire.js', 'js/ui/dire.js', 'js/engine/race.js', 'js/ui/course.js', 'js/core/version.js', 'js/core/sounds.js', 'js/core/blocks.js', 'content/phonics-sounds.js', 'js/activities/story.js', 'js/engine/math.js', 'js/engine/math-units.js', 'js/activities/math.js', 'js/activities/math-draw.js', 'content/lessons/u8-lune.js', 'content/quests.js', 'content/expression.js', 'content/continuity.js', 'content/seasonal.js', 'content/recall.js', 'js/activities/expression.js',
+  'content/lexicon.js', 'content/tycoon.js', 'js/engine/progress.js', 'js/engine/skills.js', 'js/engine/review.js', 'js/ui/progress.js', 'js/ui/recap.js', 'js/ui/parent.js', 'content/phonics-overrides.js', 'content/characters.js', 'content/extras.js', 'content/grammar-atelier.js', 'js/core/gloss.js', 'js/engine/adult.js', 'js/activities/adult.js', 'js/ui/parcours.js', 'content/adult/glossary.js', 'content/adult/a-levels.js', 'content/adult/b-levels.js', 'content/adult/c-levels.js', 'content/lessons/u7-on-parle.js', 'content/dire.js', 'js/engine/dire.js', 'js/ui/dire.js', 'js/engine/race.js', 'js/ui/course.js', 'js/core/version.js', 'js/core/sounds.js', 'js/core/blocks.js', 'content/phonics-sounds.js', 'js/activities/story.js', 'js/engine/math.js', 'js/engine/math-units.js', 'js/activities/math.js', 'js/activities/math-draw.js', 'content/lessons/u8-lune.js', 'content/quests.js', 'content/expression.js', 'content/continuity.js', 'content/seasonal.js', 'content/recall.js', 'js/activities/expression.js', 'js/art/actions.js', 'js/engine/parler.js', 'js/activities/parler.js', 'content/parler.js',
   'content/lessons/u1-boutique.js', 'content/lessons/u2-refuge.js', 'content/lessons/u3-marche.js',
   'content/lessons/u4-sortir.js', 'content/lessons/u5-parc.js', 'content/lessons/u6-fete.js'
 ];
