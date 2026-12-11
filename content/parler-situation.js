@@ -20,16 +20,16 @@
   // =========================== KINDERGARTEN: « …, s’il te plaît » / « Merci ! » ===========================
   const K = [
     // ★ hear the request, give the right card
-    I('k1a', 1, 'clothes', { prompt: 'Écoute. Donne-moi la bonne carte !', say: 'Une robe, s’il te plaît.', model: 'Une robe, s’il te plaît.', ctx: ['boutique'],
+    I('k1a', 1, 'clothes', { prompt: 'Écoute. Touche la bonne carte !', line: true, say: 'Une robe, s’il te plaît.', model: 'Une robe, s’il te plaît.', ctx: ['boutique'],
       choose: { opts: [{ pics: ['robe:rose'] }, { pics: ['pull:bleu'] }], ans: 0 },
       crit: 'Touches the dress. Say « Merci ! » as you take it; they repeat « Merci ! ».', hint: { fr: 'Une robe… comme Madame Lila !', en: 'Point to a dress in a picture book.' } }),
-    I('k1b', 1, 'animal', { prompt: 'Écoute. Donne-moi la bonne carte !', say: 'Un chat, s’il te plaît.', model: 'Un chat, s’il te plaît.', ctx: ['refuge'],
+    I('k1b', 1, 'animal', { prompt: 'Écoute. Touche la bonne carte !', line: true, say: 'Un chat, s’il te plaît.', model: 'Un chat, s’il te plaît.', ctx: ['refuge'],
       choose: { opts: [{ pics: ['chien:marron'] }, { pics: ['chat:gris'] }, { pics: ['lapin:blanc'] }], ans: 1 },
       crit: 'Touches the cat; you say « Merci ! ».', hint: { fr: 'Miaou ! Un chat.', en: 'Meow.' } }),
-    I('k1c', 1, 'food', { prompt: 'Écoute. Donne-moi la bonne carte !', say: 'Une pomme, s’il te plaît.', model: 'Une pomme, s’il te plaît.', ctx: ['marche'],
+    I('k1c', 1, 'food', { prompt: 'Écoute. Touche la bonne carte !', line: true, say: 'Une pomme, s’il te plaît.', model: 'Une pomme, s’il te plaît.', ctx: ['marche'],
       choose: { opts: [{ pics: ['banane'] }, { pics: ['pomme:rouge'] }, { pics: ['carotte'] }], ans: 1 },
       crit: 'Touches the apple.', hint: { fr: 'Une pomme rouge.', en: 'Mime biting an apple.' } }),
-    I('k1d', 1, 'toy', { prompt: 'Écoute. Donne-moi la bonne carte !', say: 'Un ballon, s’il te plaît.', model: 'Un ballon, s’il te plaît.', ctx: ['parc', 'cabane'],
+    I('k1d', 1, 'toy', { prompt: 'Écoute. Touche la bonne carte !', line: true, say: 'Un ballon, s’il te plaît.', model: 'Un ballon, s’il te plaît.', ctx: ['parc', 'cabane'],
       choose: { opts: [{ pics: ['ballon:rouge'] }, { pics: ['balle:bleu'] }], ans: 0 },
       crit: 'Touches the balloon (not the ball): listen to « un ballon » vs « une balle ».', hint: { fr: 'Un ballon vole dans le ciel.', en: 'Mime holding a balloon string.' } }),
     // ★★ ask with the frame, then say « Merci ! »
@@ -81,16 +81,16 @@
   // =========================== GRADE 1: « Je suis prête / Je suis prêt », « Et toi ? », « s’il vous plaît » ===========================
   const G1 = [
     // ★ listen: who said it? (« prête » ends with a /t/ sound, « prêt » does not); te or vous?
-    I('g1-1a', 1, 'pret', { prompt: 'Écoute. Qui parle ?', say: 'Je suis prête !', model: 'Je suis prête ! (Inès)', ctx: ['place'],
+    I('g1-1a', 1, 'pret', { prompt: 'Lis. Qui parle ?', line: true, voice: 'anon', say: 'Je suis prête !', model: 'Je suis prête ! (Inès)', ctx: ['place'],
       choose: { opts: [{ who: 'ines' }, { who: 'sami' }], ans: 0 },
       crit: 'Touches Inès: « prête » (with the /t/) describes a girl or woman speaking.', hint: { fr: 'Prê-te… on entend le « t ».', en: 'Say it twice, stressing the final t.' } }),
-    I('g1-1b', 1, 'pret', { prompt: 'Écoute. Qui parle ?', say: 'Je suis prêt !', model: 'Je suis prêt ! (Paul)', ctx: ['parc'],
+    I('g1-1b', 1, 'pret', { prompt: 'Lis. Qui parle ?', line: true, voice: 'anon', say: 'Je suis prêt !', model: 'Je suis prêt ! (Paul)', ctx: ['parc'],
       choose: { opts: [{ who: 'paul' }, { who: 'ines' }], ans: 0 },
       crit: 'Touches Paul: « prêt » (no /t/ sound) describes a boy or man speaking.', hint: { fr: 'Prêt… pas de « t » à la fin.', en: 'Contrast with « prête ».' } }),
-    I('g1-1c', 1, 'politeness', { prompt: 'Écoute. À qui je parle ?', say: 'Une baguette, s’il vous plaît.', model: 'Une baguette, s’il vous plaît. (Monsieur Karim)', ctx: ['marche'],
+    I('g1-1c', 1, 'politeness', { prompt: 'Lis. À qui est-ce que je parle ?', line: true, voice: 'self', say: 'Une baguette, s’il vous plaît.', model: 'Une baguette, s’il vous plaît. (Monsieur Karim)', ctx: ['marche'],
       choose: { opts: [{ who: 'karim' }, { who: 'sami' }], ans: 0 },
       crit: 'Touches Monsieur Karim: « s’il vous plaît » is for an adult we do not know well.', hint: { fr: 'Vous… pour un adulte.', en: 'Bow slightly as you say it.' } }),
-    I('g1-1d', 1, 'politeness', { prompt: 'Écoute. À qui je parle ?', say: 'Une pomme, s’il te plaît.', model: 'Une pomme, s’il te plaît. (Inès)', ctx: ['marche', 'place'],
+    I('g1-1d', 1, 'politeness', { prompt: 'Lis. À qui est-ce que je parle ?', line: true, voice: 'self', say: 'Une pomme, s’il te plaît.', model: 'Une pomme, s’il te plaît. (Inès)', ctx: ['marche', 'place'],
       choose: { opts: [{ who: 'mamiejo' }, { who: 'ines' }], ans: 1 },
       crit: 'Touches Inès, a friend: « s’il te plaît » is for a friend.', hint: { fr: 'Te… pour un ami.', en: 'Wave casually as you say it.' } }),
     // ★★ complete the phrase for the speaker
@@ -143,16 +143,16 @@
   // =========================== GRADE 2: colour agreement with the noun, « J’ai froid » ===========================
   const G2 = [
     // ★ hear the noun AND its colour
-    I('g2-1a', 1, 'colour', { prompt: 'Écoute. Touche ce que je cherche.', say: 'Je cherche une écharpe verte.', model: 'Je cherche une écharpe verte.', ctx: ['boutique'],
+    I('g2-1a', 1, 'colour', { prompt: 'Lis. Touche ce que {who} cherche.', line: true, say: 'Je cherche une écharpe verte.', model: 'Je cherche une écharpe verte.', ctx: ['boutique'],
       choose: { opts: [{ pics: ['echarpe:vert'] }, { pics: ['sacados:vert'] }, { pics: ['echarpe:rouge'] }], ans: 0 },
       crit: 'Touches the green scarf: the right thing AND the right colour.', hint: { fr: 'Une écharpe… verte.', en: 'Say the colour slowly.' } }),
-    I('g2-1b', 1, 'colour', { prompt: 'Écoute. Touche ce que je cherche.', say: 'Je cherche un sac à dos vert.', model: 'Je cherche un sac à dos vert.', ctx: ['boutique', 'place'],
+    I('g2-1b', 1, 'colour', { prompt: 'Lis. Touche ce que {who} cherche.', line: true, say: 'Je cherche un sac à dos vert.', model: 'Je cherche un sac à dos vert.', ctx: ['boutique', 'place'],
       choose: { opts: [{ pics: ['sacados:jaune'] }, { pics: ['casquette:vert'] }, { pics: ['sacados:vert'] }], ans: 2 },
       crit: 'Touches the green backpack.', hint: { fr: 'Un sac à dos… vert.', en: 'Mime putting on a backpack.' } }),
-    I('g2-1c', 1, 'feeling', { prompt: 'Écoute. Qu’est-ce que je prends ?', say: 'J’ai froid !', model: 'J’ai froid ! Je prends mon manteau.', ctx: ['place'],
+    I('g2-1c', 1, 'feeling', { prompt: 'Lis. Qu’est-ce que {who} prend ?', line: true, say: 'J’ai froid !', model: 'J’ai froid ! Je prends mon manteau.', ctx: ['place'],
       choose: { opts: [{ pics: ['manteau:bleu'] }, { pics: ['maillot:bleu'] }], ans: 0 },
       crit: 'Touches the coat. « J’ai froid » is the same for everyone.', hint: { fr: 'Brrr ! J’ai froid.', en: 'Shiver.' } }),
-    I('g2-1d', 1, 'feeling', { prompt: 'Écoute. Qu’est-ce que je prends ?', say: 'J’ai chaud !', model: 'J’ai chaud ! Je prends mon short.', ctx: ['place', 'parc'],
+    I('g2-1d', 1, 'feeling', { prompt: 'Lis. Qu’est-ce que {who} prend ?', line: true, say: 'J’ai chaud !', model: 'J’ai chaud ! Je prends mon short.', ctx: ['place', 'parc'],
       choose: { opts: [{ pics: ['bonnet:rouge'] }, { pics: ['short:orange'] }], ans: 1 },
       crit: 'Touches the shorts.', hint: { fr: 'Pfff, j’ai chaud !', en: 'Fan yourself.' } }),
     // ★★ the colour follows the noun
@@ -204,10 +204,10 @@
   // =========================== GRADE 3: lost property, « À qui est… ? », gris / grise / gris / grises ===========================
   const G3 = [
     // ★ who owns it (listening) / which spelling (print)
-    I('g3-1a', 1, 'owner', { prompt: 'Écoute. Touche la bonne image.', say: 'Les gants gris sont à Sami.', model: 'Les gants gris sont à Sami.', ctx: ['place'],
+    I('g3-1a', 1, 'owner', { prompt: 'Lis. Touche la bonne image.', line: true, say: 'Les gants gris sont à Sami.', model: 'Les gants gris sont à Sami.', ctx: ['place'],
       choose: { opts: [{ who: 'sami', pics: ['gants:gris'] }, { who: 'sami', pics: ['echarpe:gris'] }], ans: 0 },
       crit: 'Touches Sami with the grey gloves.', hint: { fr: 'Les gants…', en: 'Mime pulling on gloves.' } }),
-    I('g3-1b', 1, 'owner', { prompt: 'Écoute. Touche la bonne image.', say: 'L’écharpe grise est à Inès.', model: 'L’écharpe grise est à Inès.', ctx: ['place'],
+    I('g3-1b', 1, 'owner', { prompt: 'Lis. Touche la bonne image.', line: true, say: 'L’écharpe grise est à Inès.', model: 'L’écharpe grise est à Inès.', ctx: ['place'],
       choose: { opts: [{ who: 'paul', pics: ['echarpe:gris'] }, { who: 'ines', pics: ['echarpe:gris'] }], ans: 1 },
       crit: 'Touches Inès with the grey scarf.', hint: { fr: 'À Inès…', en: 'Say the owner’s name slowly.' } }),
     I('g3-1c', 1, 'spelling', { prompt: 'Lis. Quelle phrase va avec l’image ?', say: 'Lis les deux. Laquelle est bien écrite ?', model: 'une écharpe grise', show: { pics: ['echarpe:gris'] }, ctx: ['boutique'],

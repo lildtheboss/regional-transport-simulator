@@ -20,16 +20,16 @@
   // =========================== KINDERGARTEN: « et puis » ===========================
   const K = [
     // ★ understand a model: the tutor acts and says it; the child touches the matching strip
-    I('k1a', 1, 'move', { prompt: 'Écoute et regarde. Touche la bonne image.', say: 'Je saute et puis je danse.', model: 'Je saute et puis je danse.',
+    I('k1a', 1, 'move', { prompt: 'Écoute et regarde. Touche la bonne image.', line: true, say: 'Je saute et puis je danse.', model: 'Je saute et puis je danse.',
       choose: { opts: [{ acts: ['sauter', 'danser'] }, { acts: ['danser', 'sauter'] }], ans: 0 },
       crit: 'Touches the strip in the order you acted it (recognition). Then say it together while doing it.', hint: { fr: 'Qu’est-ce que je fais d’abord ? Je saute !', en: 'Act it again slowly and pause on « et puis ».' } }),
-    I('k1b', 1, 'move', { prompt: 'Écoute et regarde. Touche la bonne image.', say: 'Je tourne et puis je tape des mains.', model: 'Je tourne et puis je tape des mains.',
+    I('k1b', 1, 'move', { prompt: 'Écoute et regarde. Touche la bonne image.', line: true, say: 'Je tourne et puis je tape des mains.', model: 'Je tourne et puis je tape des mains.',
       choose: { opts: [{ acts: ['taper', 'tourner'] }, { acts: ['tourner', 'taper'] }], ans: 1 },
       crit: 'Touches the strip in the order you acted it.', hint: { fr: 'Regarde : je tourne… et puis ?', en: 'Do the first action, freeze, then the second.' } }),
-    I('k1c', 1, 'food', { prompt: 'Écoute. Touche la bonne image.', say: 'Je mange et puis je bois.', model: 'Je mange et puis je bois.',
+    I('k1c', 1, 'food', { prompt: 'Écoute. Touche la bonne image.', line: true, say: 'Je mange et puis je bois.', model: 'Je mange et puis je bois.',
       choose: { opts: [{ acts: ['manger', 'boire'] }, { acts: ['manger', 'dormir'] }], ans: 0 },
       crit: 'Finds the strip with both actions (the second one is what differs).', hint: { fr: 'Je mange… et puis je bois. Où est « je bois » ?', en: 'Mime drinking from a cup on « je bois ».' } }),
-    I('k1d', 1, 'bedtime', { prompt: 'Écoute. Touche la bonne image.', say: 'Je lis et puis je dors.', model: 'Je lis et puis je dors.',
+    I('k1d', 1, 'bedtime', { prompt: 'Écoute. Touche la bonne image.', line: true, say: 'Je lis et puis je dors.', model: 'Je lis et puis je dors.',
       choose: { opts: [{ acts: ['dessiner', 'dormir'] }, { acts: ['lire', 'dormir'] }], ans: 1 },
       crit: 'Finds the strip with both actions (the first one is what differs).', hint: { fr: 'D’abord, je lis. Où est le livre ?', en: 'Mime opening a book on « je lis ».' } }),
     // ★★ complete a supported phrase: the pictures in order and a frame
@@ -77,16 +77,16 @@
   // =========================== GRADE 1: « d’abord, puis, enfin » ===========================
   const G1 = [
     // ★ the tutor gives the directions; the child touches the clothes in that order (the doll gets dressed)
-    I('g1-1a', 1, 'cold', { prompt: 'Écoute. Touche les vêtements dans l’ordre.', say: 'D’abord, mets le pantalon. Puis, mets le pull. Enfin, mets le bonnet.', model: 'D’abord, mets le pantalon. Puis, mets le pull. Enfin, mets le bonnet.',
+    I('g1-1a', 1, 'cold', { prompt: 'Lis. Touche les vêtements dans l’ordre.', line: true, say: 'D’abord, mets le pantalon. Puis, mets le pull. Enfin, mets le bonnet.', model: 'D’abord, mets le pantalon. Puis, mets le pull. Enfin, mets le bonnet.',
       order: ['pantalon:bleu', 'pull:rouge', 'bonnet:jaune'], show: { doll: true },
       crit: 'Touches the three clothes in the order heard (recognition of d’abord / puis / enfin).', hint: { fr: 'D’abord… le pantalon !', en: 'Repeat one direction at a time, stressing the linking word.' } }),
-    I('g1-1b', 1, 'outing', { prompt: 'Écoute. Touche les vêtements dans l’ordre.', say: 'D’abord, mets les chaussettes. Puis, mets les chaussures. Enfin, mets le chapeau.', model: 'D’abord, mets les chaussettes. Puis, mets les chaussures. Enfin, mets le chapeau.',
+    I('g1-1b', 1, 'outing', { prompt: 'Lis. Touche les vêtements dans l’ordre.', line: true, say: 'D’abord, mets les chaussettes. Puis, mets les chaussures. Enfin, mets le chapeau.', model: 'D’abord, mets les chaussettes. Puis, mets les chaussures. Enfin, mets le chapeau.',
       order: ['chaussettes:blanc', 'chaussures:rouge', 'chapeau:vert'], show: { doll: true },
       crit: 'Touches socks, shoes, hat in that order.', hint: { fr: 'Qu’est-ce qu’on met d’abord ?', en: 'Ask « d’abord ? » before each tap.' } }),
-    I('g1-1c', 1, 'snow', { prompt: 'Écoute. Touche les vêtements dans l’ordre.', say: 'D’abord, mets le manteau. Puis, mets l’écharpe. Enfin, mets les gants.', model: 'D’abord, mets le manteau. Puis, mets l’écharpe. Enfin, mets les gants.',
+    I('g1-1c', 1, 'snow', { prompt: 'Lis. Touche les vêtements dans l’ordre.', line: true, say: 'D’abord, mets le manteau. Puis, mets l’écharpe. Enfin, mets les gants.', model: 'D’abord, mets le manteau. Puis, mets l’écharpe. Enfin, mets les gants.',
       order: ['manteau:bleu', 'echarpe:jaune', 'gants:rouge'], show: { doll: true },
       crit: 'Touches coat, scarf, gloves in that order.', hint: { fr: 'Puis… l’écharpe !', en: 'Hold up one finger, two, three as you say each word.' } }),
-    I('g1-1d', 1, 'summer', { prompt: 'Écoute. Touche les vêtements dans l’ordre.', say: 'D’abord, mets le t-shirt. Puis, mets le short. Enfin, mets les sandales.', model: 'D’abord, mets le t-shirt. Puis, mets le short. Enfin, mets les sandales.',
+    I('g1-1d', 1, 'summer', { prompt: 'Lis. Touche les vêtements dans l’ordre.', line: true, say: 'D’abord, mets le t-shirt. Puis, mets le short. Enfin, mets les sandales.', model: 'D’abord, mets le t-shirt. Puis, mets le short. Enfin, mets les sandales.',
       order: ['tshirt:vert', 'short:orange', 'sandales:marron'], show: { doll: true },
       crit: 'Touches T-shirt, shorts, sandals in that order.', hint: { fr: 'Enfin… les sandales !', en: 'Stress « enfin » = the last one.' } }),
     // ★★ the child gives the directions with a frame; the tutor dresses the doll exactly as told
@@ -150,16 +150,16 @@
   // =========================== GRADE 2: « parce que, mais, donc » ===========================
   const G2 = [
     // ★ hear a reason, touch the picture that fits
-    I('g2-1a', 1, 'explain', { prompt: 'Écoute. Quelle image va avec la phrase ?', say: 'Sami prend son manteau parce qu’il fait froid.', model: 'Sami prend son manteau parce qu’il fait froid.',
+    I('g2-1a', 1, 'explain', { prompt: 'Lis. Quelle image va avec la phrase ?', line: true, say: 'Sami prend son manteau parce qu’il fait froid.', model: 'Sami prend son manteau parce qu’il fait froid.',
       choose: { opts: [{ who: 'sami', wx: 'chaud' }, { who: 'sami', wx: 'froid' }], ans: 1 },
       crit: 'Touches the cold picture: the reason after « parce que ». Then ask « Pourquoi ? » and let them answer.', hint: { fr: 'Pourquoi un manteau ? Parce qu’il fait…', en: 'Shiver on « froid ».' } }),
-    I('g2-1b', 1, 'explain', { prompt: 'Écoute. Quelle image va avec la phrase ?', say: 'Inès prend son parapluie parce qu’il pleut.', model: 'Inès prend son parapluie parce qu’il pleut.',
+    I('g2-1b', 1, 'explain', { prompt: 'Lis. Quelle image va avec la phrase ?', line: true, say: 'Inès prend son parapluie parce qu’il pleut.', model: 'Inès prend son parapluie parce qu’il pleut.',
       choose: { opts: [{ who: 'ines', wx: 'pluie' }, { who: 'ines', wx: 'soleil' }], ans: 0 },
       crit: 'Touches the rain picture.', hint: { fr: 'Un parapluie… parce qu’il…', en: 'Tap fingers like rain.' } }),
-    I('g2-1c', 1, 'result', { prompt: 'Écoute. Quelle image va avec la phrase ?', say: 'Il fait beau, donc Léo met son short.', model: 'Il fait beau, donc Léo met son short.',
+    I('g2-1c', 1, 'result', { prompt: 'Lis. Quelle image va avec la phrase ?', line: true, say: 'Il fait beau, donc Léo met son short.', model: 'Il fait beau, donc Léo met son short.',
       choose: { opts: [{ who: 'leo', pics: ['manteau:vert'] }, { who: 'leo', pics: ['short:bleu'] }], ans: 1 },
       crit: 'Touches the shorts: the result after « donc ».', hint: { fr: 'Il fait beau, donc… le short ou le manteau ?', en: 'Stress « donc » = so.' } }),
-    I('g2-1d', 1, 'contrast', { prompt: 'Écoute. Quelle image va avec la phrase ?', say: 'Mamie Jo veut nager, mais il neige.', model: 'Mamie Jo veut nager, mais il neige.',
+    I('g2-1d', 1, 'contrast', { prompt: 'Lis. Quelle image va avec la phrase ?', line: true, say: 'Mamie Jo veut nager, mais il neige.', model: 'Mamie Jo veut nager, mais il neige.',
       choose: { opts: [{ who: 'mamiejo', wx: 'neige' }, { who: 'mamiejo', wx: 'chaud' }], ans: 0 },
       crit: 'Touches the snow: « mais » brings the problem.', hint: { fr: 'Elle veut nager, mais… il neige !', en: 'Say « mais » with a sad face.' } }),
     // ★★ finish a reason, a result or a « mais »
@@ -207,16 +207,16 @@
   // =========================== GRADE 3: « pendant que, pourtant, finalement » ===========================
   const G3 = [
     // ★ hear a short scene, touch the picture that shows it
-    I('g3-1a', 1, 'same-time', { prompt: 'Écoute. Quelle image va avec l’histoire ?', say: 'Pendant que Sami lit, le chat dort.', model: 'Pendant que Sami lit, le chat dort.',
+    I('g3-1a', 1, 'same-time', { prompt: 'Lis. Quelle image va avec l’histoire ?', line: true, say: 'Pendant que Sami lit, le chat dort.', model: 'Pendant que Sami lit, le chat dort.',
       choose: { opts: [{ acts: ['lire', 'dormir'], join: 'puis' }, { acts: ['lire', 'dormir'], join: 'avec' }], ans: 1 },
       crit: 'Touches « at the same time » (+) rather than « one after the other » (→): the meaning of « pendant que ».', hint: { fr: 'En même temps ? Ou l’un après l’autre ?', en: '+ = at the same time; → = then.' } }),
-    I('g3-1b', 1, 'contrast', { prompt: 'Écoute. Quelle image va avec l’histoire ?', say: 'Il pleut. Pourtant, Inès sort sans parapluie.', model: 'Il pleut. Pourtant, Inès sort sans parapluie.',
+    I('g3-1b', 1, 'contrast', { prompt: 'Lis. Quelle image va avec l’histoire ?', line: true, say: 'Il pleut. Pourtant, Inès sort sans parapluie.', model: 'Il pleut. Pourtant, Inès sort sans parapluie.',
       choose: { opts: [{ who: 'ines', wx: 'pluie', pics: ['parapluie:rouge'] }, { who: 'ines', wx: 'pluie' }], ans: 1 },
       crit: 'Touches Inès with NO umbrella: « pourtant » brings the surprise.', hint: { fr: 'Pourtant… c’est une surprise !', en: '« Pourtant » = and yet.' } }),
-    I('g3-1c', 1, 'ending', { prompt: 'Écoute. Quelle image va avec l’histoire ?', say: 'Le chien cherche son os partout. Finalement, il le trouve sous la chaise.', model: 'Finalement, il le trouve sous la chaise.',
+    I('g3-1c', 1, 'ending', { prompt: 'Lis. Quelle image va avec l’histoire ?', line: true, say: 'Le chien cherche son os partout. Finalement, il le trouve sous la chaise.', model: 'Finalement, il le trouve sous la chaise.',
       choose: { opts: [{ pics: [place('os', 'sur', 'table')] }, { pics: [place('os', 'sous', 'chaise')] }], ans: 1 },
       crit: 'Touches the bone under the chair: what happens « finalement ».', hint: { fr: 'Finalement, où est l’os ?', en: '« Finalement » = in the end.' } }),
-    I('g3-1d', 1, 'contrast', { prompt: 'Écoute. Quelle image va avec l’histoire ?', say: 'Le marché ferme bientôt. Pourtant, Monsieur Karim a encore beaucoup de pommes.', model: 'Pourtant, Monsieur Karim a encore beaucoup de pommes.',
+    I('g3-1d', 1, 'contrast', { prompt: 'Lis. Quelle image va avec l’histoire ?', line: true, say: 'Le marché ferme bientôt. Pourtant, Monsieur Karim a encore beaucoup de pommes.', model: 'Pourtant, Monsieur Karim a encore beaucoup de pommes.',
       choose: { opts: [{ who: 'karim', pics: ['panier'] }, { who: 'karim', pics: ['pomme#6'] }], ans: 1 },
       crit: 'Touches the many apples: the surprise after « pourtant ».', hint: { fr: 'Il a encore beaucoup de… ?', en: 'Count a few apples together.' } }),
     // ★★ complete the scene with a frame

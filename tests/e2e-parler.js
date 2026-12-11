@@ -117,7 +117,7 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
     const sc = await scr(), m = await p.evaluate((les) => ARA.parler.MAP[les], les);
     const loc = await p.evaluate(() => ARA.ui.context().lesson.loc);
     ok(sc && sc.id.indexOf(bank + '-k') === 0, les + ': « ' + (await p.evaluate((b) => ARA.parler.byId[b].title, bank)) + ' » at K (' + (sc && sc.id) + ')');
-    const br = await p.evaluate(() => { const e = document.querySelector('.pl-bridge'); return e ? { t: e.innerText.trim(), pic: !!e.querySelector('.pl-who .pic, .pl-who svg') } : null; });
+    const br = await p.evaluate(() => { const e = document.querySelector('.pl-bridge'); return e ? { t: (e.querySelector('.pl-ctx') || e.querySelector('p')).innerText.trim(), pic: !!e.querySelector('.pl-who .pic, .pl-who svg') } : null; });
     ok(br && br.pic && br.t.replace(/\s+/g, '') === m.fr.replace(/\s+/g, '') && (!who || m.who === who), les + ': the story line from the mission\'s character « ' + (br && br.t) + ' »');
     const ctx = await p.evaluate((id) => { const it = ARA.parler.byId[id.split('-')[0]].byId[id]; return it.ctx || []; }, sc.id);
     const any = await p.evaluate(([b, loc]) => ARA.parler.items(b, 0).some(x => x.step === 1 && (x.ctx || []).indexOf(loc) >= 0), [bank, loc]);
@@ -125,6 +125,21 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
     const dr = await p.evaluate(() => ARA.acts.parler.tutorInfo(ARA.ui.context().lesson.steps.find(x => x.type === 'parler'), ARA.ui.context().holder.stepState.parler));
     ok(/In the story/.test(dr), les + ': the drawer says how the prompt fits the story');
   }
+
+  // ---- a ★ prompt never depends on a hidden line: its line is on screen, said by the mission's character ----
+  const bub = async (g, les, id) => { await start(g, les); await p.waitForTimeout(200);
+    await p.evaluate((id) => { const c = ARA.ui.context(), st = c.holder.stepState.parler, it = ARA.parler.byId[st.lesson].byId[id]; st.cur = { id, step: 1, support: 'cues', why: 'level', tries: 0, seq: [], worn: [], revealed: false }; ARA.ui.renderLessonBody(); }, id);
+    await p.waitForTimeout(150);
+    return p.evaluate(() => { const e = document.querySelector('.parler'); return { say: (e.querySelector('.pl-say') || {}).innerText, prompt: e.querySelector('.prompt').innerText, anon: !!e.querySelector('.pl-anon'), merged: !!e.querySelector('.pl-bridge.has-say') }; }); };
+  let bb = await bub('G2', 'u1l1', 'situation-g2-1b');
+  ok(/Je cherche un sac à dos vert/.test(bb.say) && bb.merged && /Touche ce que Madame Lila cherche/.test(bb.prompt), 'G2 ★: Madame Lila\'s line is on screen (« ' + bb.say + ' »), and the prompt names her');
+  bb = await bub('K', 'u1l2', 'cherche-k1a');
+  ok(/Où est le chat/.test(bb.say) && /^Écoute/.test(bb.prompt), 'K ★: the line is on screen for the tutor to read aloud');
+  bb = await bub('G1', 'u1l1', 'situation-g1-1a');
+  ok(/Je suis prête/.test(bb.say) && bb.anon && !bb.merged, '« Qui parle ? »: the speaker is hidden (a « ? »)');
+  await p.evaluate(() => { const st = ARA.ui.context().holder.stepState.parler; st.cur = { id: 'situation-g1-4a', step: 4, support: 'cues', why: 'level', tries: 0, seq: [], worn: [], revealed: true }; ARA.ui.renderLessonBody(); });
+  await p.waitForTimeout(150);
+  ok(/Inès n’a pas ses chaussures/.test(await p.textContent('.pl-reveal')), '★★★★: the new information is written in the « Nouveau ! » panel');
 
   ok(!errs.length, 'no page errors ' + errs.slice(0, 3).join(' | '));
   await b.close();

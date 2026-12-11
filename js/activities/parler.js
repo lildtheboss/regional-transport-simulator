@@ -30,7 +30,22 @@
   }
   const doll = (worn) => `<div class="pl-doll">${A.person(Object.assign({}, DOLL, { outfit: worn || [] }), { vb: '-6 -8 212 312' })}</div>`;
 
+  /* who says the ★ line on screen: the mission's character, the child (« À qui est-ce que je parle ? ») or nobody
+     visible (« Qui parle ? ») */
+  const speaker = (step, it) => it.voice === 'anon' || it.voice === 'self' ? it.voice : (step.bridge && ARA.characters[step.bridge.who] ? step.bridge.who : 'lila');
+  const face = (who) => who === 'anon' ? '<div class="pl-who pl-anon">?</div>'
+    : who === 'self' ? `<div class="pl-who">${A.person(Object.assign({}, (ST.active().profile || {}).avatar || DOLL, { expr: 'sourire' }), { vb: '40 0 120 120' })}</div>` : portrait(who);
   ACT.parler = {
+    /* the child's instruction; {who} = the name of the character speaking (« Touche ce que Madame Lila cherche. ») */
+    prompt(step, it) { const w = speaker(step, it); return it.prompt.replace(/\{who\}/g, ARA.characters[w] ? ARA.characters[w].name : 'mon ami'); },
+    /* the mission's character introduces the step; a ★ prompt's line is on screen, said by its speaker: the tutor reads
+       it aloud at K, the child reads it from Grade 1 (no hidden instruction) */
+    lines(step, it) {
+      const br = step.bridge, w = it.line ? speaker(step, it) : null;
+      const say = w ? `<p class="pl-say">${W.words(it.say)}</p>` : '';
+      if (br && w === br.who) return `<div class="pl-bridge has-say">${portrait(br.who)}<div class="pl-bub"><p class="pl-ctx">${W.words(br.fr)}</p>${say}</div></div>`;
+      return (br ? `<div class="pl-bridge">${portrait(br.who)}<p>${W.words(br.fr)}</p></div>` : '') + (w ? `<div class="pl-bridge pl-line">${face(w)}<div class="pl-bub">${say}</div></div>` : '');
+    },
     free: true,
     init: (step) => ({ lesson: step.lesson || 'suite', round: null, cur: null, g: null, done: null }),
     /* the next prompt: a new round when there is none (or the Speaking level changed), then P.pick */
@@ -69,12 +84,12 @@
           return `<button class="card pl-card pl-ord ${k >= 0 ? 'on' : ''}" data-o="${i}">${W.pic(it.order[i])}${k >= 0 ? `<span class="pl-n">${k + 1}</span>` : ''}</button>`; }).join('')}</div></div>`;
       } else if (it.show && it.show.doll) body = `<div class="pl-dollrow">${doll(cur.worn)}${block(it.show, { numbered, dress })}</div>`;
       else body = block(it.show, { numbered });
-      const rv = it.reveal && cur.revealed ? `<div class="pl-reveal"><span class="pl-new">Nouveau !</span>${block(it.reveal.show, { numbered: true })}</div>` : '';
+      const rv = it.reveal && cur.revealed ? `<div class="pl-reveal"><span class="pl-new">Nouveau !</span>${/[A-Za-z]{3,} (the|and|you|it)\b|\(/.test(it.reveal.say) ? '' : `<p class="pl-rvsay">${W.words(it.reveal.say)}</p>`}${block(it.reveal.show, { numbered: true })}</div>` : '';
       const oral = !it.choose && !it.order;
       el.innerHTML = `<div class="parler" data-item="${it.id}" data-step="${it.step}" data-support="${sup}">
         <div class="rd-head"><span class="rd-stars" aria-label="Étape">${P.STARS[it.step]}</span>${dots}</div>
-        ${step.bridge ? `<div class="pl-bridge">${portrait(step.bridge.who)}<p>${W.words(step.bridge.fr)}</p></div>` : ''}
-        <p class="prompt">${W.words(it.prompt)}</p>${body}${rv}${showFrame ? W.frame(it.frame) : ''}
+        ${ACT.parler.lines(step, it, api)}
+        <p class="prompt">${W.words(ACT.parler.prompt(step, it))}</p>${body}${rv}${showFrame ? W.frame(it.frame) : ''}
         ${oral ? '<p class="speak-note">Parle avec ton tuteur ou ta tutrice.</p>' : ''}</div>`;
       // ★ a tap: right the first time = independent, right after a miss = with help, two misses = the answer is shown
       if (it.choose) {
@@ -158,8 +173,8 @@
       if (!it) return head + (st.done ? `<p>Round over (${st.done === 'exhausted' ? 'no unused prompt left: review offered' : 'all turns played'}).</p>` : '');
       const why = { 'after-help': 'Same step, a different prompt, with LESS help than last time: wait, then point to one picture only.', scaffold: 'Scaffold after a miss: one step lower, frame shown. Model it first.', revisit: 'Revisit: the step missed earlier, in a different context.', adjacent: 'The step’s prompts are used up in this round: a neighbouring step.' }[st.cur.why] || '';
       const br = step.bridge ? `<p class="small"><b>In the story:</b> « ${U.esc(FR.typo(step.bridge.fr))} » <span class="muted">${U.esc(step.bridge.en || '')}</span></p>` : '';
-      return head + br + `<div class="say"><span class="lab">${it.choose || it.order ? 'Say (then the child touches)' : 'Say'}</span> ${U.esc(FR.typo(it.say))}</div>
-        ${it.reveal ? `<div class="say"><span class="lab">Then reveal</span> ${U.esc(FR.typo(it.reveal.say))}</div>` : ''}
+      return head + br + `<div class="say"><span class="lab">${it.line ? (g === 0 ? 'On screen: read the bubble aloud, then the child touches' : 'On screen: the child reads the bubble (help with a word if needed), then touches') : it.choose || it.order ? 'Say (then the child touches)' : 'Say'}</span> ${U.esc(FR.typo(it.say))}</div>
+        ${it.reveal ? `<div class="say"><span class="lab">Then reveal (« Reveal » also shows it on screen)</span> ${U.esc(FR.typo(it.reveal.say))}</div>` : ''}
         <p class="small"><b>${P.STARS[it.step]}</b> ${P.STEP_EN[it.step]} · ${U.esc(it.kind)} · ${U.esc(it.id)}${why ? `<br><i>${U.esc(why)}</i>` : ''}</p>
         <p><b>Success:</b> ${U.esc(it.crit)}</p>
         <p><b>Model:</b> « ${U.esc(FR.typo(it.model))} »${(it.alt || []).length ? `<br><span class="muted">Also fine: ${it.alt.map(a => '« ' + U.esc(FR.typo(a)) + ' »').join(' · ')}</span>` : ''}</p>

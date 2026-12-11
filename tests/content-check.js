@@ -1043,6 +1043,12 @@ ARA.curriculum.lessons.forEach(L => (L.steps || []).concat(L.extensions || []).f
       ok(it.hint && it.hint.fr && it.hint.en, id + ': hint in French and English');
       ok(!it.ctx || (Array.isArray(it.ctx) && it.ctx.every(c => PLACES.indexOf(c) >= 0)), id + ': ctx names mission places');
       ok(it.step !== 1 || !!(it.choose || it.order), id + ': ★ is checked on screen (choose or order)');
+      ok(it.step !== 1 || it.line || !/Écoute|écoute/.test(it.prompt), id + ': a ★ « Écoute » prompt shows its line on screen (nothing hidden in the drawer)');
+      ok(!it.line || (g === 0 ? /^Écoute/.test(it.prompt) : /^Lis/.test(it.prompt)), id + ': the line is heard at K (the tutor reads it) and read from Grade 1');
+      ok(!it.line || !/[A-Za-z]{3,} (the|and|you|it)\b|\(|WRONG/.test(it.say), id + ': the on-screen line is French only');
+      ok(!/\{who\}/.test(it.prompt) || (it.line && !it.voice), id + ': {who} names the character saying the line');
+      ok(!it.voice || ['anon', 'self'].indexOf(it.voice) >= 0, id + ': voice is anon or self');
+      ok(!it.reveal || !/[A-Za-z]{3,} (the|and|you|it)\b|\(|WRONG/.test(it.reveal.say) || it.step === 4, id + ': reveal line');
       ok(it.step === 1 || !(it.choose || it.order), id + ': only ★ prompts are tapped');
       ok(!it.choose || (it.choose.ans >= 0 && it.choose.ans < it.choose.opts.length && it.choose.opts.length >= 2 && it.choose.opts.length <= 4), id + ': 2–4 choices, a valid answer');
       ok(!it.choose || new Set(it.choose.opts.map(o => JSON.stringify(o))).size === it.choose.opts.length, id + ': the choices differ');

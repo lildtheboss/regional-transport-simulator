@@ -16,16 +16,16 @@
   // =========================== KINDERGARTEN: « Où est… ? » / « Ici ! » ===========================
   const K = [
     // ★ hear the question, touch what it asks about
-    I('k1a', 1, 'animal', { prompt: 'Écoute. Touche !', say: 'Où est le chat ?', model: 'Où est le chat ?', ctx: ['parc'],
+    I('k1a', 1, 'animal', { prompt: 'Écoute. Touche !', line: true, say: 'Où est le chat ?', model: 'Où est le chat ?', ctx: ['parc'],
       choose: { opts: [{ pics: ['chat:gris'] }, { pics: ['chien:marron'] }], ans: 0 },
       crit: 'Touches the cat. Then they say « Ici ! » as they touch it.', hint: { fr: 'Le chat… miaou ! Où est le chat ?', en: 'Meow as a cue.' } }),
-    I('k1b', 1, 'animal', { prompt: 'Écoute. Touche !', say: 'Où est le lapin ?', model: 'Où est le lapin ?', ctx: ['refuge'],
+    I('k1b', 1, 'animal', { prompt: 'Écoute. Touche !', line: true, say: 'Où est le lapin ?', model: 'Où est le lapin ?', ctx: ['refuge'],
       choose: { opts: [{ pics: ['poisson:orange'] }, { pics: ['lapin:blanc'] }, { pics: ['souris:gris'] }], ans: 1 },
       crit: 'Touches the rabbit among three animals, and says « Ici ! ».', hint: { fr: 'Le lapin a de grandes oreilles.', en: 'Make rabbit ears with your fingers.' } }),
-    I('k1c', 1, 'food', { prompt: 'Écoute. Touche !', say: 'Où est la pomme ?', model: 'Où est la pomme ?', ctx: ['marche'],
+    I('k1c', 1, 'food', { prompt: 'Écoute. Touche !', line: true, say: 'Où est la pomme ?', model: 'Où est la pomme ?', ctx: ['marche'],
       choose: { opts: [{ pics: ['banane'] }, { pics: ['pomme:rouge'] }, { pics: ['fraise'] }], ans: 1 },
       crit: 'Touches the apple and says « Ici ! ».', hint: { fr: 'La pomme est rouge.', en: 'Point to something red in the room.' } }),
-    I('k1d', 1, 'place', { prompt: 'Écoute. Touche la bonne image.', say: 'Où est le chat ? Le chat est sous la chaise !', model: 'Le chat est sous la chaise.', ctx: ['parc', 'cabane'],
+    I('k1d', 1, 'place', { prompt: 'Écoute. Touche la bonne image.', line: true, say: 'Où est le chat ? Le chat est sous la chaise !', model: 'Le chat est sous la chaise.', ctx: ['parc', 'cabane'],
       choose: { opts: [{ pics: [place('chat', 'sous', 'chaise')] }, { pics: [place('chat', 'sur', 'table')] }], ans: 0 },
       crit: 'Touches the cat UNDER the chair (understands the answer to « Où est… ? »).', hint: { fr: 'Sous… en bas !', en: 'Put your hand under a real chair.' } }),
     // ★★ ask with the frame (a real card is hidden under a cup or behind your back)
@@ -78,16 +78,16 @@
   // =========================== GRADE 1: « qui, où, quand » ===========================
   const G1 = [
     // ★ the question word tells what kind of answer to touch: a person, a place, a time
-    I('g1-1a', 1, 'qui', { prompt: 'Écoute la question. Touche la réponse.', say: 'Qui vient à la fête ?', model: 'Qui vient à la fête ? Inès !', ctx: ['cabane'],
+    I('g1-1a', 1, 'qui', { prompt: 'Lis la question. Touche la réponse.', line: true, say: 'Qui vient à la fête ?', model: 'Qui vient à la fête ? Inès !', ctx: ['cabane'],
       choose: { opts: [{ who: 'ines' }, { words: ['sur la place'] }, { words: ['samedi'] }], ans: 0 },
       crit: 'Touches the person: « qui » asks for a person.', hint: { fr: 'Qui ? Une personne !', en: 'Point to people in the room.' } }),
-    I('g1-1b', 1, 'ou', { prompt: 'Écoute la question. Touche la réponse.', say: 'Où est la fête ?', model: 'Où est la fête ? Sur la place !', ctx: ['cabane'],
+    I('g1-1b', 1, 'ou', { prompt: 'Lis la question. Touche la réponse.', line: true, say: 'Où est la fête ?', model: 'Où est la fête ? Sur la place !', ctx: ['cabane'],
       choose: { opts: [{ who: 'sami' }, { words: ['sur la place'] }, { words: ['dimanche'] }], ans: 1 },
       crit: 'Touches the place: « où » asks for a place.', hint: { fr: 'Où ? Un endroit !', en: 'Point around the room.' } }),
-    I('g1-1c', 1, 'quand', { prompt: 'Écoute la question. Touche la réponse.', say: 'Quand est le marché ?', model: 'Quand est le marché ? Le matin !', ctx: ['marche'],
+    I('g1-1c', 1, 'quand', { prompt: 'Lis la question. Touche la réponse.', line: true, say: 'Quand est le marché ?', model: 'Quand est le marché ? Le matin !', ctx: ['marche'],
       choose: { opts: [{ who: 'karim' }, { words: ['au marché'] }, { words: ['le matin'] }], ans: 2 },
       crit: 'Touches the time: « quand » asks for a time.', hint: { fr: 'Quand ? Le matin, le soir…', en: 'Point to a clock or a window.' } }),
-    I('g1-1d', 1, 'quand', { prompt: 'Écoute la question. Touche la réponse.', say: 'Quand mange le lapin ?', model: 'Quand mange le lapin ? À midi !', ctx: ['refuge'],
+    I('g1-1d', 1, 'quand', { prompt: 'Lis la question. Touche la réponse.', line: true, say: 'Quand mange le lapin ?', model: 'Quand mange le lapin ? À midi !', ctx: ['refuge'],
       choose: { opts: [{ who: 'leo' }, { words: ['dans la cage'] }, { words: ['à midi'] }], ans: 2 },
       crit: 'Touches « à midi » (a time).', hint: { fr: 'Quand ? À quelle heure ?', en: 'Tap your wrist like a watch.' } }),
     // ★★ complete the question
@@ -139,16 +139,16 @@
   // =========================== GRADE 2: « pourquoi, comment, combien de » ===========================
   const G2 = [
     // ★ the answer that fits the question word
-    I('g2-1a', 1, 'combien', { prompt: 'Écoute la question. Touche la réponse.', say: 'Combien de pommes pour le pique-nique ? Quatre !', model: 'Combien de pommes ? Quatre pommes.', ctx: ['parc'],
+    I('g2-1a', 1, 'combien', { prompt: 'Lis la question. Touche la réponse.', line: true, say: 'Combien de pommes pour le pique-nique ? Quatre !', model: 'Combien de pommes ? Quatre pommes.', ctx: ['parc'],
       choose: { opts: [{ pics: ['pomme#4'] }, { pics: ['pomme#2'] }], ans: 0 },
       crit: 'Touches the four apples (« combien de » = how many).', hint: { fr: 'Combien ? Compte !', en: 'Count on your fingers.' } }),
-    I('g2-1b', 1, 'comment', { prompt: 'Écoute la question. Touche la réponse.', say: 'Comment est-ce qu’on va au parc ? À pied !', model: 'Comment est-ce qu’on va au parc ? À pied.', ctx: ['parc'],
+    I('g2-1b', 1, 'comment', { prompt: 'Lis la question. Touche la réponse.', line: true, say: 'Comment est-ce qu’on va au parc ? À pied !', model: 'Comment est-ce qu’on va au parc ? À pied.', ctx: ['parc'],
       choose: { opts: [{ acts: ['marcher'] }, { acts: ['nager'] }], ans: 0 },
       crit: 'Touches walking (« comment » = how).', hint: { fr: 'À pied : on marche !', en: 'Walk on the spot.' } }),
-    I('g2-1c', 1, 'pourquoi', { prompt: 'Écoute la question. Touche la réponse.', say: 'Pourquoi est-ce que Léo prend une couverture ? Parce que le chien a froid.', model: 'Parce que le chien a froid.', ctx: ['refuge'],
+    I('g2-1c', 1, 'pourquoi', { prompt: 'Lis la question. Touche la réponse.', line: true, say: 'Pourquoi est-ce que Léo prend une couverture ? Parce que le chien a froid.', model: 'Parce que le chien a froid.', ctx: ['refuge'],
       choose: { opts: [{ pics: ['chien:marron'], wx: 'froid' }, { pics: ['chien:marron'], wx: 'chaud' }], ans: 0 },
       crit: 'Touches the cold picture (« pourquoi » asks for a reason).', hint: { fr: 'Pourquoi ? Parce qu’il a…', en: 'Shiver.' } }),
-    I('g2-1d', 1, 'combien', { prompt: 'Écoute la question. Touche la réponse.', say: 'Combien de gâteaux pour la fête ? Trois !', model: 'Combien de gâteaux ? Trois gâteaux.', ctx: ['cabane'],
+    I('g2-1d', 1, 'combien', { prompt: 'Lis la question. Touche la réponse.', line: true, say: 'Combien de gâteaux pour la fête ? Trois !', model: 'Combien de gâteaux ? Trois gâteaux.', ctx: ['cabane'],
       choose: { opts: [{ pics: ['gateau#3'] }, { pics: ['gateau#5'] }], ans: 0 },
       crit: 'Touches the three cakes.', hint: { fr: 'Un, deux, trois…', en: 'Count slowly.' } }),
     // ★★ complete the question
@@ -209,7 +209,7 @@
     I('g3-1c', 1, 'quelles', { prompt: 'Lis. Quelle question va avec l’image ?', say: 'Lis les deux questions pour les chaussures.', model: 'Quelles chaussures ?', show: { pics: ['chaussures:rouge'] }, ctx: ['boutique'],
       choose: { opts: [{ words: ['Quel chaussures ?'] }, { words: ['Quelles chaussures ?'] }], ans: 1 },
       crit: 'Chooses « Quelles » (des chaussures: feminine plural).', hint: { fr: 'Une chaussure… des chaussures.', en: 'Feminine and plural: -les + s.' } }),
-    I('g3-1d', 1, 'est-ce que', { prompt: 'Écoute. Touche l’image où la réponse est « oui ».', say: 'Est-ce que le chat est sous la chaise ?', model: 'Est-ce que le chat est sous la chaise ? Oui !', ctx: ['parc', 'cabane'],
+    I('g3-1d', 1, 'est-ce que', { prompt: 'Lis la question. Touche l’image où la réponse est « oui ».', line: true, say: 'Est-ce que le chat est sous la chaise ?', model: 'Est-ce que le chat est sous la chaise ? Oui !', ctx: ['parc', 'cabane'],
       choose: { opts: [{ pics: [place('chat', 'sur', 'table')] }, { pics: [place('chat', 'sous', 'chaise')] }], ans: 1 },
       crit: 'Touches the picture where the answer to the « est-ce que » question is yes.', hint: { fr: 'Est-ce que… ? Oui ou non ?', en: '« Est-ce que » turns a sentence into a yes/no question.' } }),
     // ★★ complete the question

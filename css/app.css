@@ -1365,3 +1365,10 @@ th.sk-h, td.sk-c { border-left: 2px solid #c9c2d6; }
   .rg-act { width: 64px; height: 64px; }
 }
 .rg-nw { white-space: nowrap; }
+.pl-bridge .pl-bub { display: flex; flex-direction: column; gap: 4px; }
+.pl-bridge.has-say .pl-ctx { font-size: .95em; color: var(--muted); margin: 0; }
+.pl-say { font-size: 1.45em; font-weight: 700; margin: 0; }
+.pl-line { background: #fff; border-color: var(--violet); }
+.pl-anon { display: flex; align-items: center; justify-content: center; font-size: 2.2em; font-weight: 700; color: var(--violet); background: #f2ecff; border-radius: 50%; }
+.pl-rvsay { font-size: 1.3em; font-weight: 700; text-align: center; margin: 4px 0 8px; }
+@media (max-width: 600px) { .pl-say { font-size: 1.2em; } }
