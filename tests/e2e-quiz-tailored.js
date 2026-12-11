@@ -71,6 +71,29 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
   ok(/What the next race \/ quiz asks about/.test(plan) && labels.some(l => plan.indexOf(l) >= 0), 'Tutor › Levels lists the child’s own lesson words: ' + plan.slice(0, 160).replace(/\n/g, ' '));
   ok(/(missed)/.test(plan) && /Last one: \d+\/\d+ questions from the lessons/.test(plan), 'it marks what was missed and how many questions of the last quiz came from the lessons');
 
+  console.log('D. the quiz asks about what the child just did in the mission: its speaking prompt, their own story, the story questions');
+  await p.evaluate(() => { const ST = ARA.store, s = ST.add({ name: 'Chloé', grade: 'G2', form: 'f' }); ST.setActive(s.id); s.placement.done = true; ST.applySettings(s, ST.presets.G2, 'profile'); ST.save();
+    ARA.ui.startLesson('u1l1', { fresh: true, noReview: true }); const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(x => x.id === 'parler')); });
+  await p.waitForTimeout(250);
+  const said = await p.evaluate(() => { const st = ARA.ui.context().holder.stepState.parler, it = ARA.parler.byId.situation.byId[st.cur.id]; return { ans: it.choose.ans, say: it.say, id: it.id }; });
+  await p.click(`.pl-opt[data-i="${said.ans}"]`); await p.waitForTimeout(400);
+  await p.evaluate(() => { const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(x => x.id === 'rigolo')); }); await p.waitForTimeout(250);
+  for (let i = 0; i < 8 && await p.locator('.rg-tile').count(); i++) { await p.locator('.rg-tile').nth(1).click(); await p.waitForTimeout(150); }
+  const mine = await p.evaluate(() => { const st = ARA.ui.context().holder.stepState.rigolo; return st.picks; });
+  await p.evaluate(() => { const c = ARA.ui.context(); ARA.ui.jump(c.steps.findIndex(x => x.id === 'histoire')); }); await p.waitForTimeout(250);
+  for (let i = 0; i < 4; i++) {
+    const a = await p.evaluate(() => { const st = ARA.ui.context().holder.stepState.histoire, q = st && st.t.qs[st.i]; return q ? (q.kind === 'vf' ? (q.ans ? 0 : 1) : q.ans) : null; });
+    if (a == null) break; await p.click(`.questions .opt[data-i="${a}"]`); await p.waitForTimeout(1100);
+  }
+  const work = await p.evaluate(() => ARA.store.active().work.map(e => e.kind));
+  ok(work.indexOf('parler') >= 0 && work.indexOf('rigolo') >= 0 && work.filter(k => k === 'q').length >= 2, 'the mission logs what the child did: ' + work.join(' '));
+  const qd = await quiz(8);
+  const mq = qd.filter(q => /^mq:/.test(q.key || ''));
+  ok(qd.slice(0, mq.length).every(q => /^mq:/.test(q.key)) && mq.length >= 5, 'the quiz starts with what Chloé just did (' + mq.length + '): ' + qd.map(q => q.text.slice(0, 50)).join(' · '));
+  ok(mq.some(q => q.text.indexOf(said.say) >= 0 && /Madame Lila/.test(q.text)), 'her speaking prompt comes back, with Madame Lila saying it (« ' + said.say + ' »)');
+  ok(mq.some(q => /^Ton histoire : .*…/.test(q.text)) && mq.some(q => /^Ton histoire : .*…/.test(q.text) && q.text.indexOf('Madame Lila met') >= 0), 'her own silly story comes back (« Ton histoire : Madame Lila met … »), picks ' + JSON.stringify(mine));
+  ok(qd.slice(mq.length).every(q => q.covered && /^(n|c|pos|num):/.test(q.key || '')), 'then only the words of that mission');
+
   console.log(fails ? fails + ' FAIL / ' + checks : 'all ' + checks + ' passed');
   if (errs.length) { console.log('page errors', errs); fails++; }
   await b.close(); process.exit(fails ? 1 : 0);

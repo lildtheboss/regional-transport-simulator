@@ -1372,3 +1372,9 @@ th.sk-h, td.sk-c { border-left: 2px solid #c9c2d6; }
 .pl-anon { display: flex; align-items: center; justify-content: center; font-size: 2.2em; font-weight: 700; color: var(--violet); background: #f2ecff; border-radius: 50%; }
 .pl-rvsay { font-size: 1.3em; font-weight: 700; text-align: center; margin: 4px 0 8px; }
 @media (max-width: 600px) { .pl-say { font-size: 1.2em; } }
+/* the quiz after a mission: a speaking prompt's answer cards sit inside the quiz buttons (one frame, full size) */
+#race-q .opt .pl-row { display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: wrap; }
+#race-q .opt .pl-card { border: 0; box-shadow: none; background: none; padding: 0; width: auto; height: auto; min-width: 0; }
+#race-q .opt .pl-card svg, #race-q .opt .pl-act svg { width: 104px; height: 104px; }
+#race-q .opt .pl-row:has(> :nth-child(2)) .pl-card svg { width: 74px; height: 74px; }
+#race-q .opt .pl-word { font-size: 1.15em; font-weight: 700; }

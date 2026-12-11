@@ -196,6 +196,7 @@
       // one recorded result per question (first try), and the feedback follows it
       const next = (shown, msg) => {
         lock.done = true; (st.res = st.res || [])[st.i] = !shown && !W.missesOf(st, 'q' + st.i);
+        if (q && q.kind !== 'evidence' && !Array.isArray(q.ans)) ARA.progress.did(api.s, { kind: 'q', id: step.id + ':' + st.i, q: { q: q.q, pics: q.pics, opts: q.opts, kind: q.kind, ans: q.ans } });
         if (!shown) W.toast(true, msg || 'Oui !'); st.i++; api.save(); if (st.i >= t.qs.length && !st.R) api.complete(); api.next(shown ? 1900 : 900);
       };
       const said = (i) => q.say || (q.kind === 'vf' ? (i === 0 ? 'Vrai.' : 'Faux.') : q.opts ? q.opts[i] : null);

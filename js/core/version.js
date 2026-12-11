@@ -4,9 +4,12 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.13.1';
+  ARA.VERSION = '2.13.2';
   ARA.RELEASED = '2026-12-11';
   ARA.CHANGELOG = [
+    { v: '2.13.2', date: '2026-12-11',
+      fr: ['Le grand quiz parle de ta mission : l’histoire, ton histoire rigolote et ce que tu as dit.'],
+      en: ['« Le grand quiz » / « La course » now start with what the child just did in their last mission, instead of clothes and colours. In order, mixed: the story questions they answered (« Quel était le problème ? »), their own silly story with the word they chose hidden (« Ton histoire : Madame Lila met … sur sa tête. Qu’est-ce que tu as choisi ? », their choice among two others that also fit; and their colour), and the speaking prompts they had, with the character saying the line and the same answer cards (« Madame Lila : « Je cherche une écharpe verte. » Touche ce que Madame Lila cherche. »). After those come only the words of that same mission; older missions now stay out unless the last session was very short. Each mission keeps a small log of this per child (story questions, speaking prompts, the finished silly story). Tutor › Levels lists what the next quiz will ask, these first.'] },
     { v: '2.13.1', date: '2026-12-11',
       fr: ['Les histoires rigolotes sont de vraies petites histoires, et chaque mot a du sens.', 'Quand il faut écouter, la phrase est aussi écrite dans une bulle.'],
       en: ['« Mon histoire rigolote » rewritten: each of the 12 stories is now a real little story at every level (a beginning, something happens, an ending), e.g. Madame Lila puts a hat on for the shop’s fashion show, a mouse is hiding inside it and dances on her head. Each blank now offers only words that fit its sentence (hats and bowls on a head, animals for what animals do, verbs that make sense in that place), so the story stays silly but always makes sense. Some blanks are just a colour for a given thing (« un bol … », « son parapluie … »). The picture follows the story: Madame Lila wears the hat the child chose, the animal sits on her head or under Inès’s umbrella, the rain falls from the sky.',

@@ -36,6 +36,7 @@
   const face = (who) => who === 'anon' ? '<div class="pl-who pl-anon">?</div>'
     : who === 'self' ? `<div class="pl-who">${A.person(Object.assign({}, (ST.active().profile || {}).avatar || DOLL, { expr: 'sourire' }), { vb: '40 0 120 120' })}</div>` : portrait(who);
   ACT.parler = {
+    block: block,   // an answer card (pictures, actions, a character, words), also used by the quiz
     /* the child's instruction; {who} = the name of the character speaking (« Touche ce que Madame Lila cherche. ») */
     prompt(step, it) { const w = speaker(step, it); return it.prompt.replace(/\{who\}/g, ARA.characters[w] ? ARA.characters[w].name : 'mon ami'); },
     /* the mission's character introduces the step; a ★ prompt's line is on screen, said by its speaker: the tutor reads

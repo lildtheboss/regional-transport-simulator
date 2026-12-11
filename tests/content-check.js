@@ -876,11 +876,44 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
   // the order: the last session's mission first, then what was missed in lessons, then older lessons
   const k1 = kid([['c:rouge', 1, 'u1l1', 3], ['c:bleu', 0, 'u1l1', 3], ['pos:sous', 1, 'u1l1', 3], ['n:lapin', 1, 'u2l3', 0], ['n:carotte', 0, 'u2l3', 0], ['num:6-10', 1, 'u2l3', 0]]);
   const pl = RC.plan(k1).map(x => x.key);
-  ok(pl.slice(0, 3).sort().join() === 'n:carotte,n:lapin,num:6-10' && pl[0] === 'n:carotte' && pl[3] === 'c:bleu', 'quiz order: the last mission first (its miss first), then an older miss, then older lessons: ' + pl.join(' '));
+  ok(pl.slice(0, 3).sort().join() === 'n:carotte,n:lapin,num:6-10' && pl[0] === 'n:carotte' && ['c:rouge', 'c:bleu', 'pos:sous'].every(k => pl.indexOf(k) < 0) && pl.length >= 6,
+    'quiz order: the last mission only (its miss first, then the words it used); an older mission stays out: ' + pl.join(' '));
+  { const kS = kid([['c:rouge', 1, 'u1l1', 3], ['c:bleu', 0, 'u1l1', 3], ['n:lapin', 1, 'u9x', 0]]), p2 = RC.plan(kS).map(x => x.key);
+    ok(p2[0] === 'n:lapin' && p2.indexOf('c:bleu') > 0, 'a very short last session: older lessons fill in (' + p2.join(' ') + ')'); }
   // a whole quiz at every step: every question from the child's lessons, none random, no key twice in a row
   [0, 1, 2, 3, 4].forEach(step => { const out = []; for (let i = 0; i < 12; i++) { const q = RC.makeQ(k1, step, rng, {}, out); out.push({ type: q.type, text: q.text, key: q.key, covered: q.covered }); }
     ok(out.every(x => x.covered && pl.indexOf(x.key) >= 0), 'step ' + (step + 1) + ': 12 quiz questions, all from the child’s lessons (' + out.map(x => x.key).join(' ') + ')');
-    ok(out.every((x, i) => !i || x.key !== out[i - 1].key) && new Set(out.slice(0, Math.min(12, pl.length)).map(x => x.key)).size === Math.min(12, pl.length) && ['n:carotte', 'n:lapin', 'num:6-10', 'c:bleu'].every(k => out.slice(0, 7).some(x => x.key === k)), 'step ' + (step + 1) + ': each thing once before any comes back, never twice in a row; what the child answered comes before the other words of the lessons'); });
+    ok(out.every((x, i) => !i || x.key !== out[i - 1].key) && new Set(out.slice(0, Math.min(12, pl.length)).map(x => x.key)).size === Math.min(12, pl.length) && ['n:carotte', 'n:lapin', 'num:6-10'].every(k => out.slice(0, 6).some(x => x.key === k)), 'step ' + (step + 1) + ': each thing once before any comes back, never twice in a row; what the child answered comes before the other words of the mission'); });
+  // what the child just DID in the mission comes first: its story questions, their own silly story, its speaking prompts
+  { const k3 = kid([['n:pull', 1, 'u1l1', 0], ['c:rouge', 1, 'u1l1', 0], ['n:robe', 1, 'u1l1', 0]]);
+    k3.progress = { current: { lessonId: 'u1l1' } };
+    const RGt = ARA.rigolo.byId['boutique-1'];
+    PR.did(k3, { kind: 'q', id: 'histoire:0', q: { q: 'Qui as-tu aidé ?', pics: ['lila', 'leo', 'karim'], ans: 0 } });
+    PR.did(k3, { kind: 'q', id: 'histoire:1', q: { q: 'À la fin, la boutique est fermée.', kind: 'vf', ans: false } });
+    PR.did(k3, { kind: 'rigolo', id: RGt.id, g: 2, picks: { '1n': 'casquette', '1c': 'vert', '2n': 'souris', '3v': 'dormir' } });
+    PR.did(k3, { kind: 'parler', id: 'situation-g2-1b', bank: 'situation' });
+    const out = []; for (let i = 0; i < 8; i++) { const q = RC.makeQ(k3, 2, rng, {}, out); out.push({ type: q.type, text: q.text, key: q.key, q: q }); }
+    const ms = out.filter(x => x.type === 'mission');
+    ok(ms.length === 6 && out.slice(0, 6).every(x => x.type === 'mission') && out.slice(6).every(x => /^(n|c):/.test(x.key)), 'quiz: the 6 things the child just did come first (2 story questions, 3 from their own story, 1 speaking prompt), then the mission\'s words: ' + out.map(x => x.key).join(' '));
+    const rq = ms.find(x => /Ton histoire : Madame Lila met … sur sa tête/.test(x.text)), sq = ms.find(x => /« Je cherche un sac à dos vert\. » Touche ce que Madame Lila cherche/.test(x.text)), vf = ms.find(x => x.q.textOpts && x.q.textOpts.length === 2);
+    ok(rq && rq.q.opts[rq.q.ans] === 'casquette:vert' && sq && sq.q.opts[sq.q.ans].html === ARA.acts.parler.block({ pics: ['sacados:vert'] }) && vf && vf.q.textOpts[vf.q.ans] === 'Faux',
+      'quiz: their own story (the green cap they chose), the speaking line with its speaker, the story true/false, each with the right answer');
+    ok(RC.preview(k3, 4).every(x => x.mission), 'Tutor › Levels: the preview lists what the child just did first'); }
+  // every ★ prompt with cards and every story question of every mission can come back in the quiz, with its answer
+  { let n = 0, bad = [];
+    const kq = kid([]); kq.progress = { current: { lessonId: 'u1l1' } };
+    ['suite', 'cherche', 'situation'].forEach(b => [0, 1, 2, 3].forEach(g => ARA.parler.items(b, g).filter(it => it.step === 1 && it.choose).forEach(it => {
+      kq.work = []; PR.did(kq, { kind: 'parler', id: it.id, bank: b }); const q = RC.missionQs(kq, rng)[0]; n++;
+      if (!q || q.opts.length !== it.choose.opts.length || q.opts[q.ans].html !== ARA.acts.parler.block(it.choose.opts[it.choose.ans]) || /\{|undefined|^(Lis|Écoute)/.test(q.text)) bad.push(it.id);
+    })));
+    CUR.lessons.forEach(l => l.steps.filter(st => st.texts && (st.type === 'histoire' || st.type === 'questions')).forEach(st => Object.values(st.texts).forEach(v => (Array.isArray(v) ? v : [v]).forEach(t => (t.qs || []).forEach((q, i) => {
+      if (q.kind === 'evidence' || Array.isArray(q.ans)) return;
+      kq.work = []; kq.progress.current.lessonId = l.id; PR.did(kq, { kind: 'q', id: st.id + ':' + i, q: q }); const x = RC.missionQs(kq, rng)[0]; n++;
+      const right = x && (x.textOpts ? x.right : x.opts && x.opts[x.ans]);
+      const want = q.kind === 'vf' ? (q.ans ? 'Vrai' : 'Faux') : q.pics ? ARA.widgets.qPic(q.pics[q.ans]) : q.opts[q.ans];
+      if (!x || JSON.stringify(right) !== JSON.stringify(want)) bad.push(l.id + ':' + st.id + ':' + q.q);
+    })))));
+    ok(!bad.length && n > 200, 'quiz: all ' + n + ' ★ card prompts and story questions come back with the same right answer' + (bad.length ? ' — ' + bad.slice(0, 4).join(' | ') : '')); }
   // the quiz's own answers are not « talked about »
   const k2 = kid([]); PR.record(k2.items, 'c:violet', true);
   ok(RC.plan(k2).length === 0 && !(k2.covered || {})['c:violet'], 'a quiz answer (items only) is not counted as covered in a lesson');
@@ -1162,6 +1195,18 @@ ARA.curriculum.lessons.forEach(L => (L.steps || []).concat(L.extensions || []).f
         else (sl.fix ? [sl.fix] : RG.pool(sl)).forEach(id => { out(RG.np(sl, id, null)); out(RG.np(sl, id, null, 'le')); });
       }); }); });
       ok(!miss.size, 'rigolo: every word in the stories has a word card' + (miss.size ? ' — missing: ' + [...miss].join(', ') : '')); }
+    // the quiz after a mission asks about the child's own story: one question per chosen thing and colour, the word
+    // hidden once, the child's choice among others that fit
+    { let bad = 0, n = 0, eg = '';
+      RG.stories.forEach(t => t.lv.forEach((lv, g) => {
+        const pk = {}; RG.blanks(lv).forEach(b => { pk[b] = RG.options(lv, b, pk, 'qz' + g, 0)[0]; });
+        const qs = RG.quizQs({ id: t.id, g: g, picks: pk, L: 'x' }, U.rng(g + 7));
+        const want = RG.blanks(lv).filter(b => b[1] !== 'v').length;
+        n += qs.length;
+        if (qs.length !== want) { bad++; eg = eg || t.id + ' ' + g + ': ' + qs.length + '/' + want; }
+        qs.forEach(q => { const i = q.text.indexOf('…'); if (i < 0 || q.text.indexOf('…', i + 1) >= 0 || /undefined|\s\s|\s[.,]|[^\s][!?]/.test(q.text) || q.opts.length !== 3 || new Set(q.opts).size !== 3 || q.ans < 0) { bad++; eg = eg || q.text; } });
+      }));
+      ok(!bad, 'rigolo → quiz: every story gives one question per chosen thing and colour, the word hidden once, three different cards (' + n + ')' + (bad ? ' — e.g. ' + eg : '')); }
     // woven into every mission: before the end-of-story recall, not on the short route, the mission stays 45–75 min
     CUR.lessons.forEach(l => {
       const i = l.steps.findIndex(x => x.type === 'rigolo'), iEnd = l.steps.findIndex(x => x.id === 'histoire'), iLis = l.steps.findIndex(x => x.id === 'lis2');

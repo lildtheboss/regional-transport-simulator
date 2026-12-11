@@ -64,10 +64,10 @@
       const i = +m[1], slot = lv.s[i - 1], again = !!m[2];
       if (slot.k === 'v') { const v = picks[i + 'v']; out.push(v ? { s: RG.verb(v, slot.p), b: i + 'v', w: 'v' } : { blank: i + 'v', w: 'v' }); continue; }
       const t = slot.fix || picks[i + 'n'], c = picks[i + 'c'];
-      if (again) { out.push(t && (!slot.c || c) ? { s: RG.np(slot, t, c, 'le'), echo: true } : { ghost: true }); continue; }
+      if (again) { out.push(t && (!slot.c || c) ? { s: RG.np(slot, t, c, 'le'), echo: true, sl: i } : { ghost: true }); continue; }
       if (!t) { out.push({ blank: i + 'n', w: 'n' }); if (slot.c) out.push({ blank: i + 'c', w: 'c', wait: true }); continue; }
       const bare = RG.np(slot, t, null);
-      out.push(slot.fix ? { s: bare } : { s: bare, b: i + 'n', w: 'n' });
+      out.push(slot.fix ? { s: bare, sl: i } : { s: bare, b: i + 'n', w: 'n', sl: i });
       if (slot.c) {
         if (c) { const full = RG.np(slot, t, c); out.push({ s: ' ' }, { s: full.slice(bare.length).trim(), b: i + 'c', w: 'c' }); }
         else { out.push({ s: ' ' }, { blank: i + 'c', w: 'c' }); }
@@ -130,6 +130,37 @@
     return { bg: t.loc, people: [who],
       items: items.map((it, k) => ({ spec: it.spec, x: it.many ? xs[k] - 150 : xs[k], y: it.many ? 300 : 400, w: it.many ? 300 : 160 })).concat(fixed) };
   };
+  /* For the quiz after the mission: the child's own story comes back. One question per chosen thing (« Ton histoire :
+     Madame Lila met … sur sa tête. Qu’est-ce que tu as choisi ? », their thing among two others that also fit) and per
+     chosen colour (the same thing in three colours). */
+  RG.quizQs = function (e, rng) {
+    const t = RG.byId[e.id], picks = (e && e.picks) || {};
+    if (!t) return [];
+    const lv = RG.level(t, e.g), out = [];
+    if (!RG.complete(lv, picks)) return [];
+    const used = Object.keys(picks).filter(k => k[1] === 'n').map(k => picks[k]);
+    RG.blanks(lv).forEach(b => {
+      if (b[1] === 'v') return;
+      const i = +b[0], slot = lv.s[i - 1], t0 = slot.fix || picks[i + 'n'], c = picks[i + 'c'];
+      const txt = RG.pieces(lv, picks).map(p => {
+        if (p.s == null) return '';
+        if (b[1] === 'n') { if (p.b === i + 'n' || (p.echo && p.sl === i)) return '…'; if (p.b === i + 'c') return ''; }
+        else { if (p.b === i + 'c') return '…'; if (p.echo && p.sl === i) return FR.cap(RG.np(slot, t0, null, 'le')) + ' …'; }
+        return p.s;
+      }).join('').replace(/\s+/g, ' ').replace(/ ([.,])/g, '$1').trim();
+      const sent = (txt.match(/[^.!?]*…[^.!?]*[.!?]+( ?»)?/) || [])[0];
+      if (!sent) return;
+      let specs;
+      if (b[1] === 'n') {
+        const others = rng.shuffle(RG.pool(slot).filter(x => x !== t0 && used.indexOf(x) < 0)).slice(0, 2);
+        if (others.length < 2) return;
+        specs = [t0].concat(others).map(x => x + (c ? ':' + c : ''));
+      } else specs = [c].concat(rng.shuffle(RG.COLOURS.filter(x => x !== c)).slice(0, 2)).map(x => t0 + ':' + x);
+      const opts = rng.shuffle(specs.slice());
+      out.push({ text: 'Ton histoire : ' + sent.trim() + ' Qu’est-ce que tu as choisi ?', opts: opts, ans: opts.indexOf(specs[0]), key: 'mq:' + e.L + ':rigolo:' + b, say: FR.cap(RG.np(slot, t0, c)) + '.', what: 'rigolo' });
+    });
+    return out;
+  };
   RG.storyFor = function (L, st) {
     const list = RG.forLoc(L && L.loc);
     return list.length ? list[((st.t | 0) % list.length + list.length) % list.length] : RG.stories[0];
@@ -189,6 +220,8 @@
       el.innerHTML = `<div class="rigolo" data-story="${t.id}" data-g="${g}" data-done="${done ? 1 : 0}">
         <h3 class="rg-title">${W.words(t.title)}</h3><div class="rg-text">${text}</div>${body}</div>`;
       if (done && !st.made[key]) { st.made[key] = 1; api.save(); api.complete({ creative: true }); }
+      // the quiz after the mission asks about the child's own story (the words as they are now)
+      if (done && st.logged !== JSON.stringify(picks)) { st.logged = JSON.stringify(picks); ARA.progress.did(api.s, { kind: 'rigolo', id: t.id, g: g, picks: Object.assign({}, picks) }); api.save(); }
       U.$$('.rg-blank, .rg-pick', el).forEach(b => b.onclick = () => { if (!ready(b.dataset.b)) return; st.cur = b.dataset.b; api.save(); api.rerender(); });
       U.$$('.rg-tile', el).forEach(b => b.onclick = () => {
         picks[cur] = b.dataset.x;

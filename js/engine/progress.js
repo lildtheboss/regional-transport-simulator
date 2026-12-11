@@ -29,6 +29,18 @@
     const ks = Object.keys(cv); if (ks.length > 400) ks.sort((a, b) => cv[a].t - cv[b].t).slice(0, ks.length - 400).forEach(k => { delete cv[k]; });
     return e;
   };
+  /* WHAT THE CHILD JUST DID in a mission, for the quiz that follows: the story questions they answered, the speaking
+     prompts they had, the silly story they wrote (kind 'q' | 'parler' | 'rigolo'). The same thing done again replaces
+     the older entry. Kept per child, the last 80. */
+  PR.did = function (s, e) {
+    const P = s && s.progress; if (!P) return null;
+    const L = e.L || (P.side && P.side.lessonId) || (P.current && P.current.lessonId); if (!L) return null;
+    const w = s.work = s.work || [], k = w.findIndex(x => x.L === L && x.kind === e.kind && x.id === e.id);
+    if (k >= 0) w.splice(k, 1);
+    const out = Object.assign({}, e, { L: L, t: Date.now() }); w.push(out);
+    if (w.length > 80) w.splice(0, w.length - 80);
+    return out;
+  };
   PR.due = (bag, now) => Object.keys(bag).filter(k => (bag[k].due || 0) <= (now || Date.now())).sort((a, b) => bag[a].box - bag[b].box || (bag[a].due || 0) - (bag[b].due || 0));
 
   PR.areaOf = function (key) {

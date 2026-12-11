@@ -90,6 +90,7 @@
     if (!it) return { advanced: false, step: R.step };
     const now = Date.now();
     R.seen[it.id] = (R.seen[it.id] || 0) + 1; R.last[it.id] = now;
+    if (ARA.progress && ARA.progress.did) ARA.progress.did(s, { kind: 'parler', id: it.id, bank: lesson });
     R.hist.push({ id: it.id, step: it.step, res: res, how: how || 'oral', t: now, why: cur.why }); if (R.hist.length > 200) R.hist.shift();
     round.hist.push({ id: it.id, step: it.step, res: res, support: cur.support, why: cur.why }); round.k++;
     let advanced = false;

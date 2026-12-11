@@ -156,7 +156,7 @@
     const box = U.$('#race-q'); if (!box || !R) return;
     if (!R.q) { R.q = RC.makeQ(s, R.step, R.rng, R.set, R.recent); R.recent.push({ type: R.q.type, text: R.q.text, key: R.q.key || null, covered: !!R.q.covered }); }
     const q = R.q;
-    const opts = q.textOpts ? `<div class="agree-pic">${W.pic(q.pic)}</div>` + W.options(q.textOpts, 'text') : W.options(q.opts);
+    const opts = q.textOpts ? (q.pic ? `<div class="agree-pic">${W.pic(q.pic)}</div>` : '') + W.options(q.textOpts, 'text') : W.options(q.opts);
     box.innerHTML = `<div class="readtext-wrap">${W.readText(q.text, 'big', 'quiz')}</div>${opts}`;
     R.qStart = Date.now();
     U.$$('.opt', box).forEach(bt => bt.addEventListener('click', () => answer(s, q, +bt.dataset.i, bt)));
