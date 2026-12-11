@@ -4,9 +4,14 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.13.0';
-  ARA.RELEASED = '2026-12-10';
+  ARA.VERSION = '2.13.1';
+  ARA.RELEASED = '2026-12-11';
   ARA.CHANGELOG = [
+    { v: '2.13.1', date: '2026-12-11',
+      fr: ['Les histoires rigolotes sont de vraies petites histoires, et chaque mot a du sens.', 'Quand il faut écouter, la phrase est aussi écrite dans une bulle.'],
+      en: ['« Mon histoire rigolote » rewritten: each of the 12 stories is now a real little story at every level (a beginning, something happens, an ending), e.g. Madame Lila puts a hat on for the shop’s fashion show, a mouse is hiding inside it and dances on her head. Each blank now offers only words that fit its sentence (hats and bowls on a head, animals for what animals do, verbs that make sense in that place), so the story stays silly but always makes sense. Some blanks are just a colour for a given thing (« un bol … », « son parapluie … »). The picture follows the story: Madame Lila wears the hat the child chose, the animal sits on her head or under Inès’s umbrella, the rain falls from the sky.',
+        'Speaking lessons, ★ prompts: the sentence the child has to understand (« Je cherche un sac à dos vert. ») is now shown on screen in a speech bubble from the character who says it, instead of only in the tutor drawer. The prompt names that character (« Lis. Touche ce que Madame Lila cherche. »). Kindergarten still listens (the tutor reads the bubble aloud); from Grade 1 the child reads it. After the answer, the reveal shows the model sentence on screen too.',
+        'The story lines that introduce the speaking lessons no longer promise a specific object that the prompts then do not use (« On range la boutique avant l’ouverture ! Aide-moi, et parle bien. »).'] },
     { v: '2.13.0', date: '2026-12-10',
       fr: ['Nouveau : « Mon histoire rigolote ». Tu choisis les mots et l’histoire devient drôle !', 'Deux nouvelles façons de parler : « Trouve ce qu’il te faut » et « Dis-le bien ! ».'],
       en: ['Two more recurring speaking lessons, each with 20 prompts per grade (four at each of five steps), on the same bank and progression engine as « Raconte la suite »: « Trouve ce qu’il te faut » (asking the question that gets the missing information: Où est… ? at K; qui, où, quand in Grade 1; pourquoi, comment, combien de in Grade 2; quel / quelle / quels / quelles and est-ce que with a follow-up in Grade 3) and « Dis-le bien ! » (everyday French and agreement: un / une + s’il te plaît, prêt / prête for named characters, colour agreement on a new noun, J’ai froid, À qui est cette… ?).',

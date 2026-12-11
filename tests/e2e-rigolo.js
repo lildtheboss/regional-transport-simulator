@@ -49,8 +49,13 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
   await tap(fem >= 0 ? fem : 0); s = await scr();
   const col = s.tiles;
   ok(col.length === 8 && await p.locator('.rg-tiles.k-c').count() === 1, 'then the colour: eight colour cards (' + col.join(', ') + ')');
-  if (fem >= 0) ok(col.some(t => /^(verte|noire|grise|blanche|violette|bleue)$/.test(t)), 'the colour cards agree with the feminine noun (verte, blanche…)');
-  await tap(0); s = await scr();
+  const want = await p.evaluate(() => { const RG = ARA.rigolo, st = ARA.ui.context().holder.stepState.rigolo, lv = RG.level(RG.storyFor(ARA.ui.context().lesson, st), st.g);
+    const b = RG.blanks(lv).find(x => x[1] === 'c' && !st.picks[x]), sl = lv.s[+b[0] - 1], t = sl.fix || st.picks[b[0] + 'n'];
+    return [...document.querySelectorAll('.rg-tile')].map(e => ARA.fr.color(e.dataset.x, ARA.lex.nouns[t].g, RG.plural(sl, t))); });
+  ok(want.length === 8 && want.every((w, k) => col[k] === w), 'the colour cards agree with their noun (' + col.slice(0, 3).join(', ') + ')');
+  await tap(0);
+  for (let i = 0; i < 4 && !(await p.locator('.rg-tiles.k-v').count()); i++) await tap(0);   // any other blanks before the verb
+  s = await scr();
   ok(s.tiles.length === 6 && await p.locator('.rg-tiles.k-v .rg-pic svg').count() === 6, 'then the verb: six action cards with pictograms');
   const verbs = await p.evaluate(() => { const st = ARA.ui.context().holder.stepState.rigolo, t = ARA.rigolo.storyFor(ARA.ui.context().lesson, st), lv = ARA.rigolo.level(t, st.g); const b = ARA.rigolo.blanks(lv).find(x => x[1] === 'v'); return lv.s[+b[0] - 1].p; });
   ok(s.tiles.every(t => verbs === 'ils' ? /ent\b/.test(t) : !/ent\b/.test(t)), 'the verbs agree with their subject (' + verbs + ': ' + s.tiles.slice(0, 3).join(', ') + ')');

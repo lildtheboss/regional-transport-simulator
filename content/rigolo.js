@@ -4,13 +4,19 @@
    (le chat danse, les chats dansent). Every combination is correct French. Many of them are silly, and that is the idea.
 
    A story belongs to a mission place (L.loc): two stories per place, four levels each (K, G1, G2, G3 by Reading level).
+   Each level is a real little story (a beginning, something happens, an ending); the child's words make it silly, but
+   every sentence still makes sense, because each blank offers only words that fit there (o.opts / V(p, opts)).
    Text tokens: {1} = slot 1 with its own determiner; {1:le} = slot 1 again with the definite article (a second mention:
    « un chat… Le chat… »). A slot is
-     N(det, pool, o): a noun blank. det 'un' | 'des' | 'qty3' (trois…). pool 'any' | 'ani' | 'nour' | 'obj' | 'vet'.
+     N(det, pool, o): a noun blank. det 'un' | 'des' | 'qty3' (trois…) | 'son' (son parapluie, ses bottes).
+                      o.opts: the nouns offered (else every noun of pool 'any' | 'ani' | 'nour' | 'obj' | 'vet').
+                      o.fix: the noun is given (« un bol ») and only its colour is a blank.
                       o.c: a colour blank goes with it (it agrees with the noun); then only nouns whose picture
                       takes the colour are offered (the picture always matches the words). o.sg: the noun must be singular (a
                       singular verb follows), so pairs and plural-only nouns (des chaussures, des lunettes) are left out.
-     V(p): a verb blank, conjugated for p 'il' (one subject) or 'ils' (more than one).
+                      o.wear: the character wears it in the picture (a hat on Madame Lila's head, Inès's umbrella).
+                      o.at: where the picture puts it: 'head' (on the character's head), 'near' (beside them), 'sky' (falling).
+     V(p, opts): a verb blank, conjugated for p 'il' (one subject) or 'ils' (more than one); opts: the verbs that fit.
    Template rules (content-check enforces them): no token straight after « de » / « à » (no du / au contractions);
    no pronoun that refers back to a chosen noun (its gender is unknown); the child is never the subject of an adjective. */
 (function (root) {
@@ -19,7 +25,7 @@
   const RG = ARA.rigolo = ARA.rigolo || {};
 
   const N = (det, pool, o) => Object.assign({ k: 'n', det: det, pool: pool }, o || {});
-  const V = (p) => ({ k: 'v', p: p });
+  const V = (p, opts) => ({ k: 'v', p: p, opts: opts });
   const T = (id, loc, who, title, lv) => ({ id: id, loc: loc, who: who, title: title, lv: lv });
 
   RG.POOLS = { ani: ['ani'], nour: ['nour'], obj: ['obj'], vet: ['vet'], any: ['ani', 'nour', 'obj', 'vet', 'saison'] };
@@ -41,98 +47,156 @@
     v: ['Choisis une action !', 'Choisis une action !', 'Choisis un verbe !', 'Choisis un verbe !']
   };
 
+  /* Word lists for the blanks: each one is chosen so that every word makes the sentence a real (if silly) story. */
+  const HEAD = ['chapeau', 'bonnet', 'casquette', 'noeud', 'fleur', 'bol', 'couronne'];
+  const HEADC = ['chapeau', 'bonnet', 'casquette', 'noeud', 'fleur', 'bol', 'assiette'];
+  const HAT = ['chapeau', 'bonnet', 'casquette', 'bol', 'panier', 'boite'];
+  const HATC = ['chapeau', 'bonnet', 'casquette', 'bol', 'boite', 'tasse'];
+  const SMALL = ['chat', 'souris', 'lapin', 'oiseau', 'grenouille', 'herisson', 'ecureuil', 'tortue'];
+  const SMALLC = ['chat', 'souris', 'lapin', 'oiseau', 'poule', 'canard', 'perroquet', 'chien'];
+  const PETS = ['chat', 'chien', 'lapin', 'cochon', 'mouton', 'poule', 'canard', 'tortue', 'herisson', 'cheval'];
+  const PETSC = ['chat', 'chien', 'lapin', 'souris', 'poule', 'canard', 'cheval', 'perroquet', 'oiseau'];
+  const WINDOW = ['robe', 'chapeau', 'manteau', 'pull', 'echarpe', 'jupe', 'parapluie', 'chemise'];
+  const FEET = ['chaussures', 'bottes', 'sandales', 'gants', 'chaussettes', 'baskets'];
+  const FRUIT = ['pomme', 'banane', 'fraise', 'poire', 'citron', 'orangeF', 'carotte', 'tomate'];
+  const SNACK = ['pomme', 'banane', 'gateau', 'baguette', 'fromage', 'poire', 'biscuit', 'oeuf'];
+  const FOOD = ['croquettes', 'carotte', 'pomme', 'biscuit', 'fraise', 'graines', 'fromage', 'noisette'];
+  const BONE = ['os', 'pomme', 'carotte', 'biscuit', 'gateau', 'banane', 'fromage', 'oeuf'];
+  const STALL = ['fleur', 'ballon', 'bougie', 'tasse', 'assiette', 'bol', 'crayon', 'cahier'];
+  const SOUP = ['carotte', 'tomate', 'pomme', 'banane', 'fraise', 'citron', 'poire', 'fromage'];
+  const RAIN = ['fleur', 'bonbon', 'pomme', 'fraise', 'ballon', 'flocon', 'banane', 'biscuit'];
+  const RAINC = ['fleur', 'bonbon', 'ballon', 'pomme', 'balle', 'noeud', 'cadeau', 'bougie'];
+  const WATER = ['poisson', 'canard', 'grenouille', 'tortue', 'balle', 'ballon', 'chapeau', 'livre'];
+  const SWIM = ['canard', 'chien', 'poisson', 'grenouille', 'tortue', 'cheval', 'chat', 'cochon'];
+  const SWIMC = ['canard', 'chien', 'poisson', 'cheval', 'chat', 'lapin', 'poule', 'perroquet'];
+  const TOSS = ['balle', 'ballon', 'chapeau', 'casquette', 'bonnet', 'livre', 'drapeau'];
+  const PLAY = ['balle', 'ballon', 'chien', 'chat', 'lapin', 'livre', 'drapeau'];
+  const CLIMB = ['chat', 'ecureuil', 'souris', 'perroquet', 'hibou', 'chien', 'herisson', 'cochon'];
+  const CLIMBC = ['chat', 'souris', 'perroquet', 'chien', 'lapin', 'oiseau', 'poule', 'cheval'];
+  const DECO = ['guirlande', 'ballon', 'drapeau', 'fleur', 'bougie', 'noeud', 'ruban'];
+  const CAKE = ['gateau', 'crepe', 'baguette', 'fromage', 'biscuit', 'pomme', 'banane', 'poire'];
+  const WOOD = ['ours', 'renard', 'hibou', 'lapin', 'herisson', 'ecureuil', 'tortue', 'grenouille'];
+  const HOME = ['niche', 'panier', 'boite', 'buisson', 'arbre', 'jardin'];
+  const COSY = ['couverture', 'livre', 'balle', 'bougie', 'bol', 'fleur', 'ballon'];
+  const GIFT = ['couverture', 'balle', 'ballon', 'bol', 'livre', 'cadeau', 'fleur'];
+  // verbs that fit the place where the action happens
+  const ON = ['sauter', 'danser', 'chanter', 'dormir', 'tourner', 'manger', 'taper'];   // sur la tête, sur la table, sur la couverture
+  const MOVE = ['sauter', 'courir', 'danser', 'tourner', 'marcher', 'chanter'];          // partout, autour de la table, dans la forêt
+  const NIGHT = ['dormir', 'danser', 'sauter', 'chanter', 'tourner', 'dessiner', 'lire'];// dans la vitrine, la nuit
+  const PARTY = ['danser', 'chanter', 'taper', 'sauter', 'tourner', 'manger'];          // à la fête
+  const POOL = ['nager', 'sauter', 'danser', 'tourner', 'courir', 'marcher'];           // dans la fontaine
+
   RG.stories = [
     // ---------------- la boutique (Madame Lila) ----------------
-    T('boutique-1', 'boutique', 'lila', 'Le chapeau rigolo', [
-      { text: 'Madame Lila met {1} sur sa tête !', s: [N('un', 'any', { sg: true })] },
-      { text: 'Madame Lila met {1} sur sa tête. Tout le monde rit !', s: [N('un', 'any', { sg: true, c: true })] },
-      { text: 'Madame Lila met {1} sur sa tête. Oh ! {1:le} {2} ! Tout le monde rit.', s: [N('un', 'any', { sg: true, c: true }), V('il')] },
-      { text: 'Pour le défilé, Madame Lila met {1} sur sa tête et {2} dans son sac. Soudain, {1:le} {3} ! Les clients applaudissent.',
-        s: [N('un', 'any', { sg: true, c: true }), N('des', 'any', { c: true }), V('il')] }
+    T('boutique-1', 'boutique', 'lila', 'Le chapeau de Madame Lila', [
+      { text: 'Aujourd’hui, Madame Lila met {1} sur sa tête. Tout le monde rit !', s: [N('un', null, { sg: true, wear: true, opts: HEAD })] },
+      { text: 'C’est la fête de la boutique ! Madame Lila met {1} sur sa tête. Les clients disent : « C’est joli ! »',
+        s: [N('un', null, { sg: true, c: true, wear: true, opts: HEADC })] },
+      { text: 'C’est le défilé de la boutique. Madame Lila met {1} sur sa tête. Mais {2} se cache dedans ! {2:le} {3} sur la tête de Madame Lila. Tout le monde rit.',
+        s: [N('un', null, { sg: true, c: true, wear: true, opts: HATC }), N('un', null, { sg: true, at: 'head', opts: SMALL }), V('il', ON)] },
+      { text: 'C’est le défilé de la boutique. Madame Lila met {1} sur sa tête. Mais {2} se cachent dedans ! {2:le} {3} sur la tête de Madame Lila. À la fin, Madame Lila donne {4} aux animaux. Tout le monde applaudit !',
+        s: [N('un', null, { sg: true, c: true, wear: true, opts: HATC }), N('qty3', null, { c: true, at: 'head', opts: SMALLC }), V('ils', ON), N('des', null, { opts: FOOD })] }
     ]),
-    T('boutique-2', 'boutique', 'lila', 'La vitrine magique', [
-      { text: 'Dans la vitrine, il y a {1} !', s: [N('un', 'any')] },
-      { text: 'Dans la vitrine, il y a {1} et {2}.', s: [N('un', 'any', { c: true }), N('un', 'vet')] },
-      { text: 'Dans la vitrine, il y a {1}. La nuit, {1:le} {2} ! Le matin, Madame Lila trouve {3}.',
-        s: [N('un', 'any', { sg: true, c: true }), V('il'), N('un', 'vet')] },
-      { text: 'Dans la vitrine, il y a {1}. La nuit, {1:le} {2} ! Le matin, Madame Lila trouve {3} sur le tapis. Quelle surprise !',
-        s: [N('qty3', 'ani', { c: true }), V('ils'), N('des', 'any', { c: true })] }
+    T('boutique-2', 'boutique', 'lila', 'La vitrine', [
+      { text: 'Madame Lila décore sa vitrine. Elle met {1} dans la vitrine. C’est beau !', s: [N('un', null, { opts: WINDOW.concat(['bottes']) })] },
+      { text: 'Madame Lila décore sa vitrine. Elle met {1} et {2}. Les passants disent : « C’est beau ! »',
+        s: [N('un', null, { c: true, opts: WINDOW }), N('des', null, { opts: FEET })] },
+      { text: 'Le soir, Madame Lila ferme la boutique. Dans la vitrine, il y a {1}. La nuit, {2} entre par la fenêtre. {2:le} {3} dans la vitrine ! Le matin, Madame Lila rit.',
+        s: [N('un', null, { c: true, opts: WINDOW }), N('un', null, { sg: true, opts: PETS }), V('il', NIGHT)] },
+      { text: 'Le soir, Madame Lila ferme la boutique. Dans la vitrine, il y a {1} et {2}. La nuit, {3} entrent par la fenêtre. {3:le} {4} dans la vitrine ! Le matin, Madame Lila dit : « Bonjour, les amis ! »',
+        s: [N('un', null, { c: true, opts: WINDOW }), N('des', null, { c: true, opts: FEET }), N('qty3', null, { opts: PETS }), V('ils', NIGHT)] }
     ]),
     // ---------------- le refuge (Léo) ----------------
     T('refuge-1', 'refuge', 'leo', 'Le repas du refuge', [
-      { text: 'Léo donne {1} au chien !', s: [N('un', 'any')] },
-      { text: 'Léo donne {1} au chien. Le chien est content !', s: [N('un', 'any', { c: true })] },
-      { text: 'Léo donne {1} au lapin. Le lapin {2} ! Léo rit.', s: [N('un', 'any', { c: true }), V('il')] },
-      { text: 'Ce matin, Léo donne {1} aux lapins. Les lapins {2} ! Puis {3} arrive dans le refuge. Quelle journée !',
-        s: [N('des', 'any', { c: true }), V('ils'), N('un', 'ani', { sg: true, c: true })] }
+      { text: 'C’est l’heure du repas au refuge. Léo donne {1} au chien. Miam !', s: [N('un', null, { sg: true, opts: BONE })] },
+      { text: 'C’est l’heure du repas au refuge. Léo prend {1}. Il met {2} dedans. Le chien est content !',
+        s: [N('un', null, { fix: 'bol', c: true }), N('des', null, { opts: FOOD })] },
+      { text: 'C’est l’heure du repas au refuge. Léo met {1} dans {2} pour le chien. Mais {3} arrive en premier ! {3:le} mange tout. Puis {3:le} {4} sur le tapis. Le chien attend encore son repas !',
+        s: [N('des', null, { opts: FOOD }), N('un', null, { fix: 'bol', c: true }), N('un', null, { sg: true, opts: PETS }), V('il', ['dormir', 'danser', 'sauter', 'tourner', 'chanter', 'marcher'])] },
+      { text: 'C’est l’heure du repas au refuge. Léo met {1} dans {2} pour les chiens. Mais {3} arrivent en premier ! {3:le} mangent tout. Puis {3:le} {4} sur le tapis. Les chiens attendent encore leur repas !',
+        s: [N('des', null, { opts: FOOD }), N('des', null, { fix: 'bol', c: true }), N('qty3', null, { c: true, opts: PETSC }), V('ils', ['dormir', 'danser', 'sauter', 'tourner', 'chanter', 'marcher'])] }
     ]),
     T('refuge-2', 'refuge', 'leo', 'Un nouvel ami', [
-      { text: 'Au refuge, il y a {1} !', s: [N('un', 'ani')] },
-      { text: 'Au refuge, Léo a {1}. C’est un nouvel ami !', s: [N('un', 'ani', { c: true })] },
-      { text: 'Au refuge, Léo trouve {1} dans une boîte. {1:le} {2} ! Léo dit : « Bienvenue ! »', s: [N('un', 'ani', { sg: true, c: true }), V('il')] },
-      { text: 'Au refuge, Léo trouve {1} dans une boîte. {1:le} {2} toute la nuit ! Le matin, Léo leur donne {3}.',
-        s: [N('qty3', 'ani', { c: true }), V('ils'), N('des', 'obj', { c: true })] }
+      { text: 'Un camion arrive au refuge. Dedans, il y a {1} ! Léo dit : « Bienvenue ! »', s: [N('un', null, { opts: PETS })] },
+      { text: 'Un camion arrive au refuge. Dedans, il y a {1}. Léo lui donne {2}. Bienvenue !',
+        s: [N('un', null, { c: true, opts: PETSC }), N('un', null, { opts: GIFT })] },
+      { text: 'Un camion arrive au refuge. Léo ouvre la porte. Oh ! {1} sort du camion. {1:le} {2} partout dans le refuge ! Léo lui donne {3}. Bienvenue !',
+        s: [N('un', null, { sg: true, c: true, opts: PETSC }), V('il', MOVE), N('un', null, { opts: GIFT })] },
+      { text: 'Un camion arrive au refuge. Léo ouvre la porte. Oh ! {1} sortent du camion. {1:le} {2} partout dans le refuge ! Léo leur donne {3} et {4}. Le soir, tout le monde dort.',
+        s: [N('qty3', null, { c: true, opts: PETSC }), V('ils', MOVE), N('des', null, { c: true, opts: GIFT.filter(x => x !== 'cadeau') }), N('des', null, { opts: FOOD })] }
     ]),
     // ---------------- le marché (Monsieur Karim, Mamie Jo) ----------------
     T('marche-1', 'marche', 'karim', 'Le stand de Monsieur Karim', [
-      { text: 'Monsieur Karim vend {1} !', s: [N('un', 'any')] },
-      { text: 'Monsieur Karim vend {1}. Les clients achètent {2}.', s: [N('un', 'any', { c: true }), N('des', 'nour')] },
-      { text: 'Au marché, Monsieur Karim vend {1}. Tout à coup, {1:le} {2} ! Les clients rient.', s: [N('un', 'any', { sg: true, c: true }), V('il')] },
-      { text: 'Au marché, Monsieur Karim vend {1} et {2}. Tout à coup, {2:le} {3} sur la table ! Monsieur Karim dit : « Revenez ! »',
-        s: [N('un', 'any', { c: true }), N('qty3', 'ani', { c: true }), V('ils')] }
+      { text: 'Au marché, Monsieur Karim vend {1}. Les clients achètent tout !', s: [N('des', null, { opts: FRUIT })] },
+      { text: 'Au marché, Monsieur Karim vend {1} et {2}. Les clients disent : « Merci ! »',
+        s: [N('des', null, { c: true, opts: STALL }), N('des', null, { opts: FRUIT })] },
+      { text: 'Au marché, Monsieur Karim vend {1}. Tout à coup, {2} saute sur la table ! {2:le} {3} entre {1:le}. Monsieur Karim rit.',
+        s: [N('des', null, { c: true, opts: STALL }), N('un', null, { sg: true, opts: ['chat', 'chien', 'poule', 'canard', 'lapin', 'ecureuil', 'perroquet', 'grenouille'] }), V('il', ['danser', 'tourner', 'courir', 'marcher', 'manger', 'dormir', 'chanter'])] },
+      { text: 'Au marché, Monsieur Karim vend {1} et {2}. Tout à coup, {3} sautent sur la table ! {3:le} {4} entre les fruits. Monsieur Karim rit et donne une fraise à chaque animal.',
+        s: [N('des', null, { c: true, opts: STALL }), N('des', null, { opts: FRUIT }), N('qty3', null, { c: true, opts: CLIMBC }), V('ils', ['danser', 'tourner', 'courir', 'marcher', 'manger', 'dormir', 'chanter'])] }
     ]),
     T('marche-2', 'marche', 'mamiejo', 'La soupe de Mamie Jo', [
-      { text: 'Mamie Jo fait une soupe avec {1} !', s: [N('un', 'any')] },
-      { text: 'Mamie Jo fait une soupe avec {1} et {2}. Miam !', s: [N('un', 'any', { c: true }), N('un', 'any')] },
-      { text: 'Mamie Jo fait une soupe avec {1}. Dans la soupe, {1:le} {2} ! « Miam ! » dit Mamie Jo.', s: [N('un', 'any', { sg: true, c: true }), V('il')] },
-      { text: 'Mamie Jo fait une soupe avec {1} et {2}. Dans la soupe, {1:le} {3} ! Mamie Jo goûte : « C’est délicieux ! »',
-        s: [N('des', 'any', { c: true }), N('un', 'any'), V('ils')] }
+      { text: 'Au marché, Mamie Jo fait une soupe avec {1}. Miam !', s: [N('des', null, { opts: SOUP })] },
+      { text: 'Au marché, Mamie Jo fait une soupe avec {1}. Elle met la soupe dans {2}. Miam !',
+        s: [N('des', null, { opts: SOUP }), N('un', null, { fix: 'bol', c: true })] },
+      { text: 'Au marché, Mamie Jo fait une soupe avec {1}. Elle met la soupe dans {2}. Mais {3} arrive ! {3:le} {4} autour de la table. Mamie Jo dit : « Tu veux goûter ? »',
+        s: [N('des', null, { opts: SOUP }), N('un', null, { fix: 'bol', c: true }), N('un', null, { sg: true, opts: PETS }), V('il', MOVE)] },
+      { text: 'Au marché, Mamie Jo fait une soupe avec {1}. Elle met la soupe dans {2}. Mais {3} arrivent ! {3:le} {4} autour de la table. Mamie Jo dit : « Vous voulez goûter ? » Tout le monde mange.',
+        s: [N('des', null, { opts: SOUP }), N('un', null, { fix: 'bol', c: true }), N('qty3', null, { c: true, opts: PETSC }), V('ils', MOVE)] }
     ]),
     // ---------------- la place (Inès, Sami) ----------------
     T('place-1', 'place', 'ines', 'Une drôle de pluie', [
-      { text: 'Sur la place, il pleut {1} !', s: [N('des', 'any')] },
-      { text: 'Sur la place, il pleut {1} ! Inès ouvre son parapluie.', s: [N('des', 'any', { c: true })] },
-      { text: 'Sur la place, il pleut {1} ! Inès ouvre son parapluie. Sous le parapluie, {2} {3} !',
-        s: [N('des', 'any'), N('un', 'ani', { sg: true, c: true }), V('il')] },
-      { text: 'Ce matin, sur la place, il pleut {1} ! Inès ouvre son parapluie. Sous le parapluie, {2} {3}. Quelle drôle de journée !',
-        s: [N('des', 'any', { c: true }), N('qty3', 'ani', { c: true }), V('ils')] }
+      { text: 'Sur la place, il pleut {1} ! Inès rit.', s: [N('des', null, { at: 'sky', opts: RAIN })] },
+      { text: 'Sur la place, il pleut {1} ! Vite, Inès ouvre {2}.', s: [N('des', null, { at: 'sky', opts: RAIN }), N('son', null, { fix: 'parapluie', c: true, wear: true })] },
+      { text: 'Sur la place, il pleut {1} ! Vite, Inès ouvre {2}. Sous le parapluie, il y a {3}. {3:le} {4} avec Inès. Quelle drôle de pluie !',
+        s: [N('des', null, { at: 'sky', opts: RAIN }), N('son', null, { fix: 'parapluie', c: true, wear: true }), N('un', null, { sg: true, at: 'near', opts: SMALL }), V('il', ['danser', 'chanter', 'sauter', 'tourner', 'marcher', 'taper'])] },
+      { text: 'Sur la place, il pleut {1} ! Vite, Inès ouvre {2}. Sous le parapluie, il y a {3}. {3:le} {4} avec Inès. Puis la pluie s’arrête, et tout le monde ramasse {1:le} !',
+        s: [N('des', null, { c: true, at: 'sky', opts: RAINC }), N('son', null, { fix: 'parapluie', c: true, wear: true }), N('qty3', null, { c: true, at: 'near', opts: SMALLC }), V('ils', ['danser', 'chanter', 'sauter', 'tourner', 'marcher', 'taper'])] }
     ]),
     T('place-2', 'place', 'sami', 'La fontaine', [
-      { text: 'Dans la fontaine, il y a {1} !', s: [N('un', 'any')] },
-      { text: 'Dans la fontaine, Sami voit {1}. Quelle surprise !', s: [N('un', 'any', { c: true })] },
-      { text: 'Dans la fontaine, Sami voit {1}. {1:le} {2} dans l’eau ! Sami rit.', s: [N('un', 'any', { sg: true, c: true }), V('il')] },
-      { text: 'Dans la fontaine, Sami voit {1}. {1:le} {2} dans l’eau ! Puis Sami trouve {3} sur le banc. Quelle surprise !',
-        s: [N('qty3', 'any', { c: true }), V('ils'), N('un', 'any', { c: true })] }
+      { text: 'Sami regarde dans la fontaine. Il voit {1} dans l’eau !', s: [N('un', null, { opts: WATER })] },
+      { text: 'Sami joue près de la fontaine avec {1}. Plouf ! {1:le} tombe dans l’eau.', s: [N('un', null, { sg: true, c: true, opts: TOSS })] },
+      { text: 'Sami joue près de la fontaine avec {1}. Plouf ! {1:le} tombe dans l’eau. Mais {2} arrive. {2:le} {3} dans la fontaine et rapporte {1:le} à Sami. Merci !',
+        s: [N('un', null, { sg: true, c: true, opts: TOSS }), N('un', null, { sg: true, opts: SWIM }), V('il', POOL)] },
+      { text: 'Sami joue près de la fontaine avec {1}. Plouf ! {1:le} tombe dans l’eau. Mais {2} arrivent. {2:le} {3} dans la fontaine et rapportent {1:le} à Sami. Pour dire merci, Sami leur donne {4}.',
+        s: [N('un', null, { sg: true, c: true, opts: TOSS }), N('qty3', null, { c: true, opts: SWIMC }), V('ils', POOL), N('des', null, { opts: FOOD })] }
     ]),
     // ---------------- le parc (Monsieur Paul) ----------------
     T('parc-1', 'parc', 'paul', 'Le pique-nique', [
-      { text: 'Au parc, Monsieur Paul mange {1} !', s: [N('un', 'any')] },
-      { text: 'Au parc, Monsieur Paul mange {1}. Il boit du lait.', s: [N('un', 'any', { c: true })] },
-      { text: 'Au parc, Monsieur Paul fait un pique-nique avec {1}. Après le repas, {1:le} {2} sur l’herbe !', s: [N('un', 'any', { sg: true, c: true }), V('il')] },
-      { text: 'Au parc, Monsieur Paul fait un pique-nique avec {1}. Il apporte {2}. Après le repas, {1:le} {3} sur l’herbe !',
-        s: [N('qty3', 'ani', { c: true }), N('des', 'any', { c: true }), V('ils')] }
+      { text: 'Au parc, Monsieur Paul fait un pique-nique. Il mange {1}. Miam !', s: [N('un', null, { sg: true, opts: SNACK })] },
+      { text: 'Au parc, Monsieur Paul fait un pique-nique. Il met {1} sur l’herbe. Il mange {2}. Miam !',
+        s: [N('un', null, { fix: 'couverture', c: true }), N('un', null, { sg: true, opts: SNACK })] },
+      { text: 'Au parc, Monsieur Paul fait un pique-nique. Il met {1} sur l’herbe. Il mange {2}. Mais {3} arrive ! {3:le} {4} sur la couverture. Monsieur Paul partage son repas.',
+        s: [N('un', null, { fix: 'couverture', c: true }), N('un', null, { sg: true, opts: SNACK }), N('un', null, { sg: true, opts: PETS }), V('il', ON)] },
+      { text: 'Au parc, Monsieur Paul fait un pique-nique. Il met {1} sur l’herbe. Il apporte {2}. Mais {3} arrivent ! {3:le} {4} sur la couverture. Monsieur Paul partage son repas avec tout le monde.',
+        s: [N('un', null, { fix: 'couverture', c: true }), N('des', null, { opts: SNACK }), N('qty3', null, { c: true, opts: PETSC }), V('ils', ON)] }
     ]),
-    T('parc-2', 'parc', 'paul', 'Le toboggan', [
-      { text: 'Sur le toboggan, il y a {1} !', s: [N('un', 'any')] },
-      { text: 'Sur le toboggan, il y a {1}. Youpi !', s: [N('un', 'any', { c: true })] },
-      { text: 'Sur le toboggan, il y a {1}. En bas, {1:le} {2} ! Monsieur Paul rit.', s: [N('un', 'any', { sg: true, c: true }), V('il')] },
-      { text: 'Au parc, {1} glissent sur le toboggan. En bas, {1:le} {2} ! Puis {3} arrive avec un ballon. Monsieur Paul rit.',
-        s: [N('qty3', 'any', { c: true }), V('ils'), N('un', 'ani', { sg: true, c: true })] }
+    T('parc-2', 'parc', 'paul', 'Dans l’arbre', [
+      { text: 'Au parc, Monsieur Paul joue avec {1}. Youpi !', s: [N('un', null, { opts: PLAY })] },
+      { text: 'Au parc, Monsieur Paul lance {1} très haut. Oh non ! {1:le} tombe dans l’arbre.', s: [N('un', null, { sg: true, c: true, opts: TOSS })] },
+      { text: 'Au parc, Monsieur Paul lance {1} très haut. Oh non ! {1:le} tombe dans l’arbre. Alors {2} grimpe dans l’arbre. {2:le} {3} sur une branche, puis rapporte {1:le}. Bravo !',
+        s: [N('un', null, { sg: true, c: true, opts: TOSS }), N('un', null, { sg: true, opts: CLIMB }), V('il', ['danser', 'sauter', 'chanter', 'tourner', 'dormir', 'marcher'])] },
+      { text: 'Au parc, Monsieur Paul lance {1} très haut. Oh non ! {1:le} tombent dans l’arbre. Alors {2} grimpent dans l’arbre. {2:le} {3} sur une branche, puis rapportent {1:le}. Monsieur Paul leur donne {4}. Bravo !',
+        s: [N('des', null, { c: true, opts: TOSS }), N('qty3', null, { c: true, opts: CLIMBC }), V('ils', ['danser', 'sauter', 'chanter', 'tourner', 'dormir', 'marcher']), N('des', null, { opts: FOOD })] }
     ]),
     // ---------------- la cabane (Mamie Jo) ----------------
     T('cabane-1', 'cabane', 'mamiejo', 'La fête dans la cabane', [
-      { text: 'Pour la fête, Mamie Jo prépare {1} !', s: [N('un', 'any')] },
-      { text: 'Pour la fête, Mamie Jo prépare {1}. Les amis arrivent !', s: [N('un', 'any', { c: true })] },
-      { text: 'Pour la fête, Mamie Jo prépare {1}. Tout à coup, {1:le} {2} sur la table ! Les amis applaudissent.', s: [N('un', 'any', { sg: true, c: true }), V('il')] },
-      { text: 'Pour la fête, Mamie Jo prépare {1} et {2}. Tout à coup, {2:le} {3} sur la table ! Les amis applaudissent. Quelle fête !',
-        s: [N('un', 'any', { c: true }), N('qty3', 'any', { c: true }), V('ils')] }
+      { text: 'C’est la fête dans la cabane ! Mamie Jo décore la cabane avec {1}.', s: [N('des', null, { opts: DECO })] },
+      { text: 'C’est la fête dans la cabane ! Mamie Jo décore la cabane avec {1}. Sur la table, il y a {2}. Les amis arrivent !',
+        s: [N('des', null, { c: true, opts: DECO }), N('un', null, { sg: true, opts: CAKE })] },
+      { text: 'C’est la fête dans la cabane ! Mamie Jo décore la cabane avec {1}. Les amis arrivent avec {2}. Tout le monde {3} !',
+        s: [N('des', null, { c: true, opts: DECO }), N('un', null, { fix: 'cadeau', c: true }), V('il', PARTY)] },
+      { text: 'C’est la fête dans la cabane ! Mamie Jo décore la cabane avec {1}. Sur la table, il y a {2}. Mais qui frappe à la porte ? Ce sont {3} ! {3:le} {4} avec tout le monde. Quelle fête !',
+        s: [N('des', null, { c: true, opts: DECO }), N('un', null, { sg: true, opts: CAKE }), N('qty3', null, { c: true, opts: PETSC }), V('ils', PARTY)] }
     ]),
     T('cabane-2', 'cabane', 'mamiejo', 'L’histoire du soir', [
-      { text: 'Dans le livre de Mamie Jo, il y a {1} !', s: [N('un', 'ani')] },
-      { text: 'Le soir, Mamie Jo lit une histoire. Dans l’histoire, il y a {1}.', s: [N('un', 'any', { c: true })] },
-      { text: 'Le soir, Mamie Jo lit une histoire. Dans l’histoire, {1} {2} dans la forêt. Fin !', s: [N('un', 'ani', { sg: true, c: true }), V('il')] },
-      { text: 'Le soir, Mamie Jo lit une histoire. Dans l’histoire, {1} {2} dans la forêt. Le roi cherche {3} partout. Fin !',
-        s: [N('qty3', 'ani', { c: true }), V('ils'), N('un', 'any', { c: true })] }
+      { text: 'Le soir, Mamie Jo lit une histoire. Dans l’histoire, il y a {1}. Bonne nuit !', s: [N('un', null, { opts: WOOD })] },
+      { text: 'Le soir, Mamie Jo lit une histoire. Dans l’histoire, il y a {1}. {1:le} cherche une maison. Bonne nuit !',
+        s: [N('un', null, { sg: true, c: true, opts: PETSC })] },
+      { text: 'Le soir, Mamie Jo lit une histoire. Dans l’histoire, {1} cherche une maison. {1:le} {2} dans la forêt. Enfin, {1:le} trouve {3}. C’est sa nouvelle maison ! Fin.',
+        s: [N('un', null, { sg: true, c: true, opts: PETSC }), V('il', MOVE), N('un', null, { opts: HOME })] },
+      { text: 'Le soir, Mamie Jo lit une histoire. Dans l’histoire, {1} cherchent une maison. {1:le} {2} dans la forêt. Enfin, {1:le} trouvent {3}. Dedans, il y a {4}. C’est leur nouvelle maison ! Fin.',
+        s: [N('qty3', null, { c: true, opts: PETSC }), V('ils', MOVE), N('un', null, { opts: HOME }), N('des', null, { c: true, opts: COSY })] }
     ])
   ];
   RG.byId = {};

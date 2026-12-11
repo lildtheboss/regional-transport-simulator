@@ -24,7 +24,6 @@
     });
     return out;
   };
-  const plural = (slot, nn, det) => det !== 'un' || !!nn.pair || !!nn.plOnly;
   /* the noun phrase of a slot. det: the slot's own ('un' | 'des' | 'qty3') or 'le' for a second mention */
   RG.np = function (slot, t, c, det) {
     det = det || slot.det;
@@ -32,7 +31,7 @@
     if (c) spec.c = c;
     if (det === 'le') {
       if (slot.det === 'qty3') { spec.n = 3; return FR.np(spec, { det: 'le' }); }
-      return FR.np(spec, { det: slot.det === 'des' ? 'les' : 'le' });
+      return FR.np(spec, { det: slot.det === 'des' ? 'les' : 'le' });   // un / son → le, des → les
     }
     if (det === 'qty3') { spec.n = 3; return FR.np(spec, { det: 'num' }); }
     return FR.np(spec, { det: det });
@@ -48,8 +47,13 @@
   };
   RG.pool = function (slot) {
     const N = ARA.lex.nouns, cats = RG.POOLS[slot.pool] || RG.POOLS.any;
-    return Object.keys(N).filter(id => id[0] !== '_' && cats.indexOf(N[id].cat) >= 0 && N[id].pl && !(slot.sg && (N[id].pair || N[id].plOnly)) && (!slot.c || RG.colourable(id)));
+    const fits = (id) => N[id] && N[id].pl && !(slot.sg && (N[id].pair || N[id].plOnly)) && (!slot.c || RG.colourable(id));
+    if (slot.opts) return slot.opts.filter(fits);
+    return Object.keys(N).filter(id => id[0] !== '_' && cats.indexOf(N[id].cat) >= 0 && fits(id));
   };
+  /* the verbs a verb blank offers: the ones that fit its sentence (else all thirteen) */
+  RG.vpool = (slot) => (slot.opts || Object.keys(RG.VERBS)).filter(v => RG.VERBS[v]);
+  RG.plural = (slot, id) => { const nn = ARA.lex.nouns[id] || {}; return slot.det === 'des' || slot.det === 'qty3' || !!nn.pair || !!nn.plOnly; };
   /* the story as pieces: plain text, a chosen word (b = its blank), a second mention, or an empty blank */
   RG.pieces = function (lv, picks) {
     const out = [], re = /\{(\d)(:le)?\}/g;
@@ -89,25 +93,42 @@
       const used = Object.keys(picks).filter(k => k[1] === 'n' && k !== b).map(k => picks[k]);
       all = rng.shuffle(RG.pool(slot)).filter(id => used.indexOf(id) < 0);
     } else if (kind === 'c') all = rng.shuffle(RG.COLOURS.slice());
-    else all = rng.shuffle(Object.keys(RG.VERBS));
+    else all = rng.shuffle(RG.vpool(slot));
     const n = kind === 'c' ? 8 : PAGE, k = ((page | 0) * n) % Math.max(1, all.length);
     const pg = all.slice(k, k + n);
     return pg.length < n ? pg.concat(all.slice(0, n - pg.length).filter(x => pg.indexOf(x) < 0)) : pg;
   };
   /* the picture of the story: the place, its character, the chosen things in their colours */
+  const SKY = [[360, 40], [520, 110], [680, 30], [840, 100], [440, 190], [760, 200]];
   RG.scene = function (t, lv, picks) {
-    const items = [];
+    const items = [], fixed = [], ch = ARA.characters[t.who] || {}, outfit = (ch.outfit || []).slice();
+    let dressed = false;
     lv.s.forEach((slot, j) => {
       if (slot.k !== 'n') return;
       const id = slot.fix || picks[(j + 1) + 'n'];
       if (!id) return;
       const nn = ARA.lex.nouns[id], c = picks[(j + 1) + 'c'];
+      // worn by the character (Madame Lila's hat, Inès's umbrella): it takes the place of what they wore there
+      if (slot.wear && nn.slot) {
+        const at = outfit.findIndex(o => (ARA.lex.nouns[o.split(':')[0]] || {}).slot === nn.slot);
+        const w = id + (c ? ':' + c : '');
+        if (at >= 0) outfit[at] = w; else outfit.push(w);
+        dressed = true; return;
+      }
       const many = !(nn.pair || nn.plOnly) && (slot.det === 'qty3' ? 3 : slot.det === 'des' ? 2 : 0);
-      items.push({ spec: id + (c ? ':' + c : '') + (many ? '#' + many : ''), many: many });
+      const spec = id + (c ? ':' + c : '');
+      // where the story puts it: on the character's head, beside them (under the umbrella), falling from the sky
+      const at = slot.at || (slot.wear ? 'head' : null);
+      if (at === 'sky') { SKY.forEach(([x, y]) => fixed.push({ spec: spec, x: x, y: y, w: 74 })); return; }
+      if (at === 'head') { fixed.push(many ? { spec: spec + '#' + many, x: 80, y: 72, w: 220 } : { spec: spec, x: 136, y: nn.cat === 'ani' ? 80 : 92, w: 108 }); return; }
+      if (at === 'near') { fixed.push(many ? { spec: spec + '#' + many, x: 290, y: 330, w: 260 } : { spec: spec, x: 300, y: 380, w: 120 }); return; }
+      items.push({ spec: spec + (many ? '#' + many : ''), many: many });
     });
     const xs = [[600], [480, 800], [420, 640, 860]][Math.max(0, items.length - 1)] || [500];
-    return { bg: t.loc, people: [{ who: t.who, x: 190, h: 320 }],
-      items: items.map((it, k) => ({ spec: it.spec, x: it.many ? xs[k] - 150 : xs[k], y: it.many ? 300 : 400, w: it.many ? 300 : 160 })) };
+    const who = { who: t.who, x: 190, h: 320 };
+    if (dressed) who.outfit = outfit;
+    return { bg: t.loc, people: [who],
+      items: items.map((it, k) => ({ spec: it.spec, x: it.many ? xs[k] - 150 : xs[k], y: it.many ? 300 : 400, w: it.many ? 300 : 160 })).concat(fixed) };
   };
   RG.storyFor = function (L, st) {
     const list = RG.forLoc(L && L.loc);

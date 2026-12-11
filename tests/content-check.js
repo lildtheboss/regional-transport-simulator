@@ -1108,12 +1108,14 @@ ARA.curriculum.lessons.forEach(L => (L.steps || []).concat(L.extensions || []).f
         ok(!/\b(de|à|au|aux|du)\s+\{/.test(lv.text), tag + ': no token right after de / à (no contraction to build)');
         ok(!/\btu es\b|\b(il|elle|ils|elles)\s+(est|sont|a|ont)\b/i.test(lv.text), tag + ': no pronoun or adjective that would need the gender of a chosen word');
         lv.s.forEach((sl, i) => {
-          if (sl.k === 'v') return ok(sl.p === 'il' || sl.p === 'ils', tag + ' slot ' + (i + 1) + ': il / ils');
+          if (sl.k === 'v') return ok((sl.p === 'il' || sl.p === 'ils') && (!sl.opts || sl.opts.every(v => RG.VERBS[v])) && RG.vpool(sl).length >= 6, tag + ' slot ' + (i + 1) + ': il / ils, at least six verbs that fit');
+          if (sl.fix) return ok(L.nouns[sl.fix] && sl.c && RG.colourable(sl.fix), tag + ' slot ' + (i + 1) + ': a given noun (' + sl.fix + ') with a colour blank, drawn in that colour');
           const pool = RG.pool(sl);
-          ok(pool.length >= 10, tag + ' slot ' + (i + 1) + ': at least 10 words to choose from (' + pool.length + ')');
+          ok(sl.opts ? pool.length === sl.opts.length && pool.length >= (g ? 6 : 6) : pool.length >= 10, tag + ' slot ' + (i + 1) + ': ' + (sl.opts ? 'every listed word fits (' + sl.opts.filter(x => pool.indexOf(x) < 0).join(', ') + '), at least six' : 'at least 10 words to choose from') + ' (' + pool.length + ')');
+          ok(!sl.wear || pool.every(id => L.nouns[id].slot || L.nouns[id].cat !== 'vet'), tag + ' slot ' + (i + 1) + ': a worn thing has its place on the body');
           ok(!sl.sg || pool.every(id => !L.nouns[id].pair && !L.nouns[id].plOnly), tag + ' slot ' + (i + 1) + ': a singular subject never gets a plural noun');
           const vAfter = lv.s.findIndex((x, j) => x.k === 'v' && new RegExp('\\{' + (i + 1) + '(:le)?\\}\\s*\\{' + (j + 1) + '\\}').test(lv.text));
-          if (vAfter >= 0) ok((lv.s[vAfter].p === 'il') === (sl.det === 'un' && !!sl.sg), tag + ' slot ' + (i + 1) + ': the verb agrees with its subject (' + sl.det + ' → ' + lv.s[vAfter].p + ')');
+          if (vAfter >= 0) ok((lv.s[vAfter].p === 'il') === ((sl.det === 'un' || sl.det === 'son') && !!sl.sg), tag + ' slot ' + (i + 1) + ': the verb agrees with its subject (' + sl.det + ' → ' + lv.s[vAfter].p + ')');
           ok(!sl.c || pool.every(RG.colourable), tag + ' slot ' + (i + 1) + ': with a colour, every noun is drawn in that colour');
         });
         // every word in every blank, with the other blanks filled: correct, agreeing French, capitals, a picture
@@ -1121,7 +1123,7 @@ ARA.curriculum.lessons.forEach(L => (L.steps || []).concat(L.extensions || []).f
         blanks.forEach(b => { base[b] = RG.options(lv, b, base, 'cc', 0)[0]; });
         let bad = 0, firstBad = '';
         blanks.forEach(b => {
-          const all = b[1] === 'n' ? RG.pool(lv.s[+b[0] - 1]) : b[1] === 'c' ? RG.COLOURS : Object.keys(RG.VERBS);
+          const all = b[1] === 'n' ? RG.pool(lv.s[+b[0] - 1]) : b[1] === 'c' ? RG.COLOURS : RG.vpool(lv.s[+b[0] - 1]);
           all.forEach(x => {
             const pk = Object.assign({}, base, { [b]: x });
             if (b[1] === 'n') Object.keys(pk).forEach(k => { if (k !== b && k[1] === 'n' && pk[k] === x) pk[k] = RG.pool(lv.s[+k[0] - 1]).find(y => y !== x); });
@@ -1130,7 +1132,7 @@ ARA.curriculum.lessons.forEach(L => (L.steps || []).concat(L.extensions || []).f
             if (/undefined|NaN|___|\{|\}|  /.test(txt)) why = 'gap';
             else if (/\b(de|à) (le|les)\b/.test(txt)) why = 'contraction';
             else if (!sentStart(txt)) why = 'capital';
-            else if (b[1] === 'c') { const sl = lv.s[+b[0] - 1], t0 = pk[b[0] + 'n'], nn = L.nouns[t0], pl = sl.det !== 'un' || nn.pair || nn.plOnly; if (txt.indexOf(FR.color(x, nn.g, pl)) < 0) why = 'agreement'; }
+            else if (b[1] === 'c') { const sl = lv.s[+b[0] - 1], t0 = sl.fix || pk[b[0] + 'n'], nn = L.nouns[t0], pl = RG.plural(sl, t0); if (txt.indexOf(FR.color(x, nn.g, pl)) < 0) why = 'agreement'; }
             else if (b[1] === 'v' && txt.indexOf(RG.verb(x, lv.s[+b[0] - 1].p)) < 0) why = 'verb';
             if (!why) { try { const h = W.storyScene(RG.scene(t, lv, pk), { profile: { avatar: {} } }); if (/undefined|NaN/.test(h)) why = 'picture'; } catch (e) { why = 'picture ' + e.message; } }
             if (why) { bad++; if (!firstBad) firstBad = why + ': ' + txt; }
@@ -1148,7 +1150,18 @@ ARA.curriculum.lessons.forEach(L => (L.steps || []).concat(L.extensions || []).f
     eq(RG.np(slq, 'poule', 'blanc', 'le'), 'les poules blanches', 'rigolo np: les poules blanches');
     eq(RG.np(sld, 'chat', 'orange'), 'des chats orange', 'rigolo np: orange never changes');
     eq(RG.verb('boire', 'ils'), 'boivent', 'rigolo verb: ils boivent');
-    eq(RG.plain(RG.byId['place-2'].lv[2], { '1n': 'echarpe', '1c': 'vert', '2v': 'nager' }), 'Dans la fontaine, Sami voit une écharpe verte. L’écharpe verte nage dans l’eau ! Sami rit.', 'rigolo: a full story, with the capital and l’');
+    eq(RG.plain(RG.byId['place-2'].lv[2], { '1n': 'balle', '1c': 'vert', '2n': 'canard', '3v': 'nager' }), 'Sami joue près de la fontaine avec une balle verte. Plouf ! La balle verte tombe dans l’eau. Mais un canard arrive. Le canard nage dans la fontaine et rapporte la balle verte à Sami. Merci !', 'rigolo: a full story, with capitals');
+    eq(RG.plain(RG.byId['place-1'].lv[1], { '1n': 'fleur', '2c': 'jaune' }), 'Sur la place, il pleut des fleurs ! Vite, Inès ouvre son parapluie jaune.', 'rigolo: a given noun with its colour (son parapluie jaune)');
+    eq(RG.plain(RG.byId['boutique-1'].lv[2], { '1n': 'casquette', '1c': 'vert', '2n': 'souris', '3v': 'dormir' }), 'C’est le défilé de la boutique. Madame Lila met une casquette verte sur sa tête. Mais une souris se cache dedans ! La souris dort sur la tête de Madame Lila. Tout le monde rit.', 'rigolo: the hat story makes sense');
+    { const sc = RG.scene(RG.byId['boutique-1'], RG.byId['boutique-1'].lv[1], { '1n': 'chapeau', '1c': 'rouge' });
+      ok(sc.people[0].outfit && sc.people[0].outfit.indexOf('chapeau:rouge') >= 0 && !sc.items.length, 'rigolo picture: Madame Lila wears the red hat (not a hat floating beside her)'); }
+    // every word the child can tap in a story (the text, every noun phrase and verb offered) has a word card
+    { const GLS = ARA.gloss, miss = new Set(), out = (x) => GLS.tokens(x).forEach(tk => { if (tk.w && !GLS.lookup(tk.w)) miss.add(tk.w); });
+      RG.stories.forEach(t => { out(t.title); t.lv.forEach(lv => { out(lv.text.replace(/\{[^}]*\}/g, ' ')); lv.s.forEach(sl => {
+        if (sl.k === 'v') RG.vpool(sl).forEach(v => out(RG.verb(v, sl.p)));
+        else (sl.fix ? [sl.fix] : RG.pool(sl)).forEach(id => { out(RG.np(sl, id, null)); out(RG.np(sl, id, null, 'le')); });
+      }); }); });
+      ok(!miss.size, 'rigolo: every word in the stories has a word card' + (miss.size ? ' — missing: ' + [...miss].join(', ') : '')); }
     // woven into every mission: before the end-of-story recall, not on the short route, the mission stays 45–75 min
     CUR.lessons.forEach(l => {
       const i = l.steps.findIndex(x => x.type === 'rigolo'), iEnd = l.steps.findIndex(x => x.id === 'histoire'), iLis = l.steps.findIndex(x => x.id === 'lis2');
