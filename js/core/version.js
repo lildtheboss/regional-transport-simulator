@@ -4,9 +4,12 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.13.2';
-  ARA.RELEASED = '2026-12-11';
+  ARA.VERSION = '2.13.3';
+  ARA.RELEASED = '2026-12-15';
   ARA.CHANGELOG = [
+    { v: '2.13.3', date: '2026-12-15',
+      fr: ['Sur un téléphone, les réponses de « Parle » tiennent dans l’écran.'],
+      en: ['Bug check: every mission, at every reading level, every step opened on a phone screen, the tutor drawer opened, the answers tapped, then the quiz played (tools/crawl.js), plus the whole test suite. One bug found and fixed: in the speaking step on a phone, answers made of two cards (two actions, a character with the weather) and picture-scene answers were wider than the screen, so the page scrolled sideways (up to 548 px on a 390 px phone). They now take the whole row. No page errors anywhere. New check: tests/e2e-phone.js (all 240 speaking prompts fit a phone).'] },
     { v: '2.13.2', date: '2026-12-11',
       fr: ['Le grand quiz parle de ta mission : l’histoire, ton histoire rigolote et ce que tu as dit.'],
       en: ['« Le grand quiz » / « La course » now start with what the child just did in their last mission, instead of clothes and colours. In order, mixed: the story questions they answered (« Quel était le problème ? »), their own silly story with the word they chose hidden (« Ton histoire : Madame Lila met … sur sa tête. Qu’est-ce que tu as choisi ? », their choice among two others that also fit; and their colour), and the speaking prompts they had, with the character saying the line and the same answer cards (« Madame Lila : « Je cherche une écharpe verte. » Touche ce que Madame Lila cherche. »). After those come only the words of that same mission; older missions now stay out unless the last session was very short. Each mission keeps a small log of this per child (story questions, speaking prompts, the finished silly story). Tutor › Levels lists what the next quiz will ask, these first.'] },

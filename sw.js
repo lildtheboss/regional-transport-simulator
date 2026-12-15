@@ -1,5 +1,5 @@
 /* Offline cache: after the first visit over http(s), the whole app works without internet. */
-const CACHE = 'petit-quartier-v41';
+const CACHE = 'petit-quartier-v42';
 const FILES = [
   'js/boot.js',
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icon.svg',
