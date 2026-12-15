@@ -1378,3 +1378,12 @@ th.sk-h, td.sk-c { border-left: 2px solid #c9c2d6; }
 #race-q .opt .pl-card svg, #race-q .opt .pl-act svg { width: 104px; height: 104px; }
 #race-q .opt .pl-row:has(> :nth-child(2)) .pl-card svg { width: 74px; height: 74px; }
 #race-q .opt .pl-word { font-size: 1.15em; font-weight: 700; }
+/* phone width: a speaking answer made of a strip (two actions, a character with the weather…) takes the whole row,
+   so two strips never push the page sideways */
+@media (max-width: 520px) {
+  .opts.pl-opts:has(.pl-opt .pl-row > :nth-child(2)), .opts.pl-opts:has(.pl-card.wide) { grid-template-columns: minmax(0, 1fr); }
+  .pl-opts .pl-opt { min-width: 0; }
+}
+@media (max-width: 520px) {
+  .pl-card.wide, .pl-panel .pl-card.wide, .pl-opts .pl-card.wide { width: min(240px, calc(100vw - 72px)); height: auto; aspect-ratio: 26 / 17; }
+}
