@@ -894,11 +894,30 @@ const lvBefore = fake.level; PR.gainXP(fake, 1000); ok(fake.level > lvBefore && 
     PR.did(k3, { kind: 'parler', id: 'situation-g2-1b', bank: 'situation' });
     const out = []; for (let i = 0; i < 8; i++) { const q = RC.makeQ(k3, 2, rng, {}, out); out.push({ type: q.type, text: q.text, key: q.key, q: q }); }
     const ms = out.filter(x => x.type === 'mission');
-    ok(ms.length === 6 && out.slice(0, 6).every(x => x.type === 'mission') && out.slice(6).every(x => /^(n|c):/.test(x.key)), 'quiz: the 6 things the child just did come first (2 story questions, 3 from their own story, 1 speaking prompt), then the mission\'s words: ' + out.map(x => x.key).join(' '));
-    const rq = ms.find(x => /Ton histoire : Madame Lila met … sur sa tête/.test(x.text)), sq = ms.find(x => /« Je cherche un sac à dos vert\. » Touche ce que Madame Lila cherche/.test(x.text)), vf = ms.find(x => x.q.textOpts && x.q.textOpts.length === 2);
+    ok(out.slice(0, 6).every(x => x.type === 'mission') && new Set(out.slice(0, 6).map(x => x.key)).size === 6 && out.slice(6).every(x => /^mq:/.test(x.key) || ['n:pull', 'c:rouge', 'n:robe'].indexOf(x.key) >= 0),
+      'quiz: the 6 things the child just did come first (2 story questions, 3 from their own story, 1 speaking prompt), then only what they answered in that mission (no other words): ' + out.map(x => x.key).join(' '));
+    const rq = ms.find(x => /Ton histoire : Madame Lila met ___ sur sa tête/.test(x.text)), sq = ms.find(x => /« Je cherche un sac à dos vert\. » Touche ce que Madame Lila cherche/.test(x.text)), vf = ms.find(x => x.q.textOpts && x.q.textOpts.length === 2);
     ok(rq && rq.q.opts[rq.q.ans] === 'casquette:vert' && sq && sq.q.opts[sq.q.ans].html === ARA.acts.parler.block({ pics: ['sacados:vert'] }) && vf && vf.q.textOpts[vf.q.ans] === 'Faux',
       'quiz: their own story (the green cap they chose), the speaking line with its speaker, the story true/false, each with the right answer');
     ok(RC.preview(k3, 4).every(x => x.mission), 'Tutor › Levels: the preview lists what the child just did first'); }
+  // the activities' tap rounds come back exactly as they were (same words, same choices, same answer), one activity
+  // after another; after a mission nothing the child did not answer there is asked (no other words, no new task)
+  { const k4 = kid([['n:lapin', 1, 'u2l1', 0], ['c:blanc', 1, 'u2l1', 0], ['pos:sous', 1, 'u2l1', 0], ['n:carotte', 0, 'u1l1', 2]]);
+    k4.progress = { current: { lessonId: 'u2l1' } };
+    PR.did(k4, { kind: 'round', id: 'lire:r0', act: 'pick', r: { text: 'Cet animal saute.', opts: [{ t: 'lapin' }, { t: 'poisson' }, { t: 'oiseau' }], ans: 0, keys: ['n:lapin'] } });
+    PR.did(k4, { kind: 'round', id: 'lire:r1', act: 'pick', r: { text: 'Cet animal nage.', opts: [{ t: 'lapin' }, { t: 'poisson' }, { t: 'oiseau' }], ans: 1, keys: ['n:poisson'] } });
+    PR.did(k4, { kind: 'round', id: 'tri:i0', act: 'sort', r: { text: 'Où est-ce que ça va ?', pic: { t: 'canard' }, textOpts: ['la mare', 'la forêt'], right: 'la mare', keys: ['hab:mare'] } });
+    PR.did(k4, { kind: 'round', id: 'compte:c0', act: 'pack', r: { text: 'Combien ?', pic: { t: 'pomme', n: 4 }, textOpts: ['3', '4', '5'], right: '4', keys: ['num:1-5'] } });
+    const mq = RC.missionQs(k4, rng);
+    const r0 = mq.find(q => q.key === 'mq:u2l1:round:lire:r0'), r1 = mq.find(q => q.key === 'mq:u2l1:round:lire:r1'), so = mq.find(q => q.key === 'mq:u2l1:round:tri:i0'), co = mq.find(q => q.key === 'mq:u2l1:round:compte:c0');
+    ok(mq.length === 4 && r0 && r0.opts[r0.ans].t === 'lapin' && r1 && r1.opts[r1.ans].t === 'poisson' && so && so.right === 'la mare' && so.pic.t === 'canard' && co && co.right === '4' && co.pic.n === 4
+      && mq[1].act !== mq[0].act, 'quiz: the activities\' rounds come back with the same words, choices and answer, one activity after another: ' + mq.map(q => q.key).join(' '));
+    const out = []; for (let i = 0; i < 10; i++) { const q = RC.makeQ(k4, 3, rng, {}, out); out.push({ type: q.type, text: q.text, key: q.key, q }); }
+    ok(out.slice(0, 4).every(x => x.type === 'mission') && out.every(x => /^mq:/.test(x.key) || ['n:lapin', 'c:blanc', 'pos:sous'].indexOf(x.key) >= 0) && out.every((x, i) => !i || x.key !== out[i - 1].key),
+      'quiz after a mission: its rounds first, then only what was answered in it (never the older lesson\'s carrot, never a word only seen): ' + out.map(x => x.key).join(' '));
+    const cb = out.find(x => x.key === 'c:blanc');
+    ok(!cb || (/^De quelle couleur est le lapin \?$/.test(cb.text) && cb.q.pic.t === 'lapin' && cb.q.textOpts[cb.q.ans] === 'blanc'), 'quiz after a mission: a colour comes back on the animal it described, not on a random thing' + (cb ? ' (' + cb.text + ')' : ''));
+    ok(RC.preview(k4, 6).slice(0, 4).every(x => x.mission && /^activity \(/.test(x.label)), 'Tutor › Levels: the preview names the activity of each round'); }
   // every ★ prompt with cards and every story question of every mission can come back in the quiz, with its answer
   { let n = 0, bad = [];
     const kq = kid([]); kq.progress = { current: { lessonId: 'u1l1' } };
@@ -1204,9 +1223,9 @@ ARA.curriculum.lessons.forEach(L => (L.steps || []).concat(L.extensions || []).f
         const want = RG.blanks(lv).filter(b => b[1] !== 'v').length;
         n += qs.length;
         if (qs.length !== want) { bad++; eg = eg || t.id + ' ' + g + ': ' + qs.length + '/' + want; }
-        qs.forEach(q => { const i = q.text.indexOf('…'); if (i < 0 || q.text.indexOf('…', i + 1) >= 0 || /undefined|\s\s|\s[.,]|[^\s][!?]/.test(q.text) || q.opts.length !== 3 || new Set(q.opts).size !== 3 || q.ans < 0) { bad++; eg = eg || q.text; } });
+        qs.forEach(q => { const i = q.text.indexOf('___'); if (i < 0 || q.text.indexOf('___', i + 1) >= 0 || /…|\.\.|undefined|\s\s|\s[.,]|[^\s][!?]|: (Il|Elle|Ils|Elles|Mais|Alors|Puis) /.test(q.text) || q.opts.length !== 3 || new Set(q.opts).size !== 3 || q.ans < 0) { bad++; eg = eg || q.text; } });
       }));
-      ok(!bad, 'rigolo → quiz: every story gives one question per chosen thing and colour, the word hidden once, three different cards (' + n + ')' + (bad ? ' — e.g. ' + eg : '')); }
+      ok(!bad, 'rigolo → quiz: every story gives one question per chosen thing and colour, the word hidden once as « ___ », a sentence that starts with « Il », « Mais »… comes with the one before, three different cards (' + n + ')' + (bad ? ' — e.g. ' + eg : '')); }
     // woven into every mission: before the end-of-story recall, not on the short route, the mission stays 45–75 min
     CUR.lessons.forEach(l => {
       const i = l.steps.findIndex(x => x.type === 'rigolo'), iEnd = l.steps.findIndex(x => x.id === 'histoire'), iLis = l.steps.findIndex(x => x.id === 'lis2');

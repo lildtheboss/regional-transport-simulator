@@ -97,6 +97,8 @@
           U.$$('.opt', el).forEach(x => { x.disabled = x !== rb; });
           if (shown) W.showAnswer(rb); else rb.classList.add('right');
           st.chosen.push(r.textOpts ? Object.assign({}, r.pic) : r.opts[r.ans]);
+          W.played(api, step, 'r' + round, r.textOpts ? { text: r.text, pic: r.pic, textOpts: r.textOpts, right: r.right, keys, say: ACT.pick.answers(step, { rounds: st.rounds, i: round })[0] }
+            : { text: r.text, opts: r.opts, ans: r.ans, keys, say: ACT.pick.answers(step, { rounds: st.rounds, i: round })[0] }, W.missesOf(st, 'r' + round) > 0);
           if (step.save) api.setLs(step.save, r.opts ? r.opts[r.ans] : r.pic);
           st.i++;
           if (!shown) W.toast(true, W.praise(ACT.pick.answers(step, { rounds: st.rounds, i: round })[0]));
@@ -466,6 +468,7 @@
         const goods = [st.answer].concat(st.alts);
         const good = goods.some(g => g.length === words.length && g.every((w, k) => w === words[k]));
         W.track(api, st, 'build', ['build'], good);
+        if (!st._kept) { st._kept = 1; ACT.build.keep(step, st, api, !good); }
         const P = blocsP(api);
         if (good) {
           st.out = 'win'; BL.next(P, st.missed === 0, false); ARA.store.save();
@@ -484,6 +487,18 @@
         if (st.picked[k] >= 0) st.picked[k] = null;
         st.retry = k; api.save(); api.wrong(msg); api.rerender();
       };
+    },
+    // for the quiz: the picture and the sentence that goes with it, among the same sentence with an extra block in it
+    keep(step, st, api, miss) {
+      const s = st.s, pic = s.pic && s.pic.item ? s.pic.item : s.pic && s.pic.scene ? { scene: { bg: s.pic.bg || 'parc', landmarks: s.pic.landmarks, objects: s.pic.objects } } : null;
+      if (!pic) return;
+      const say = (ts) => FR.typo(ts.join(' ').replace(/\s+([.,!?])/g, '$1')), right = say(st.answer), others = [];
+      st.bank.filter(x => x.extra).forEach(x => { const k = st.roles.indexOf(x.role); if (k < 0) return; const t = say(st.answer.map((a, j) => j === k ? x.t : a)); if (t !== right && others.indexOf(t) < 0 && others.length < 2) others.push(t); });
+      // a step with several pictures: the other sentences of the step are wrong for this picture too
+      const sib = step.sentences ? [].concat(api.byBand(step.sentences) || []).filter(x => x && x.tiles && x !== s && !(x.pic && s.pic && JSON.stringify(x.pic) === JSON.stringify(s.pic))) : [];
+      sib.forEach(x => { const t = say(x.tiles); if (t !== right && others.indexOf(t) < 0 && others.length < 2) others.push(t); });
+      if (!others.length) return;
+      W.played(api, step, 'build', { text: 'Quelle phrase va avec l’image ?', pic, textOpts: api.rng.shuffle([right].concat(others)), right, keys: ['build'], say: right }, miss);
     },
     tutorInfo(step, st) {
       const R = BL.ROLES, lv = ['🌱 first block given, coloured slots, no extra block', '🌼 coloured slots, one extra block', '🌟 coloured slots, every extra block', '📖 numbered slots only, subject and verb separate: put the words in order'][st.tier];

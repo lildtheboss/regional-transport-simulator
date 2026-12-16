@@ -142,13 +142,24 @@
     return null;
   }
   const W2 = (p) => ARA.widgets.qPic(p);
+  // a tap round of an activity (a picture to choose, things to count, a card to sort, a list to fill, a sentence to
+  // build, an outfit, a place): the same words and the same choices, in a new order
+  function roundQ(e) {
+    const r = e.r || {}, key = 'mq:' + e.L + ':round:' + e.id;
+    if (!r.text) return null;
+    const q = { text: r.text, key, keys: r.keys || [], say: r.say, what: 'round', act: e.act, step: String(e.id).split(':')[0], shuffle: true, missedThere: !!e.miss };
+    if (r.textOpts) { if (r.textOpts.indexOf(r.right) < 0) return null; return Object.assign(q, { textOpts: r.textOpts.slice(), right: r.right, pic: r.pic }); }
+    if (!r.opts || !r.opts[r.ans]) return null;
+    return Object.assign(q, { opts: r.opts.slice(), ans: r.ans });
+  }
   RC.missionQs = function (s, rng) {
     const work = (s && s.work) || [], out = [];
     RC.lastWork(s).forEach(L => {
-      const mine = work.filter(e => e.L === L), story = [], speak = [], silly = [];
+      const mine = work.filter(e => e.L === L), story = [], speak = [], silly = [], rounds = {};
       mine.forEach(e => {
         try {
-          if (e.kind === 'q') { const q = storyQ(e); if (q) story.push(q); }
+          if (e.kind === 'round') { const q = roundQ(e); if (q) (rounds[q.step] = rounds[q.step] || []).push(q); }
+          else if (e.kind === 'q') { const q = storyQ(e); if (q) story.push(q); }
           else if (e.kind === 'parler') { const it = ((ARA.parler.byId[e.bank] || {}).byId || {})[e.id], q = speakQ(it, L, rng); if (q) speak.push(q); }
           else if (e.kind === 'rigolo' && ARA.rigolo && ARA.rigolo.quizQs) silly.push(...ARA.rigolo.quizQs(e, rng));
         } catch (err) { /* skip this one */ }
@@ -158,9 +169,13 @@
         const bank = mine.find(e => e.kind === 'parler').bank, Ld = ARA.curriculum.byId[L], g = ARA.parler.gradeOf(s);
         ARA.parler.items(bank, g).filter(it => it.step === 1 && it.choose && (!it.ctx || !Ld || it.ctx.indexOf(Ld.loc) >= 0)).slice(0, 2).forEach(it => { const q = speakQ(it, L, rng); if (q) speak.push(q); });
       }
-      story.forEach(q => { if (q.shuffle) { const n = (q.opts || q.textOpts).length, ord = rng.shuffle(Array.from({ length: n }, (_, i) => i)); if (q.opts) { q.opts = ord.map(i => q.opts[i]); q.ans = ord.indexOf(q.ans); } else q.textOpts = ord.map(i => q.textOpts[i]); } });
-      const lists = [story, silly, speak];
-      for (let k = 0; lists.some(x => x.length); k++) { const x = lists[k % 3]; if (x.length) out.push(x.shift()); }
+      // the activities' rounds: one from each activity in turn (not all the sorting first)
+      const acts = Object.keys(rounds).map(k => rounds[k]), tap = [];
+      for (let k = 0; acts.some(x => x.length); k++) { const x = acts[k % acts.length]; if (x.length) tap.push(x.shift()); }
+      tap.sort((a, b) => (b.missedThere ? 1 : 0) - (a.missedThere ? 1 : 0));   // what the child missed there first
+      story.concat(tap).forEach(q => { if (q.shuffle) { const n = (q.opts || q.textOpts).length, ord = rng.shuffle(Array.from({ length: n }, (_, i) => i)); if (q.opts) { q.opts = ord.map(i => q.opts[i]); q.ans = ord.indexOf(q.ans); } else q.textOpts = ord.map(i => q.textOpts[i]); } });
+      const lists = [story, tap, silly, speak];
+      for (let k = 0; lists.some(x => x.length); k++) { const x = lists[k % lists.length]; if (x.length) out.push(x.shift()); }
     });
     return out;
   };
@@ -169,6 +184,12 @@
     const keys = Object.keys(cv).filter(k => RC.QUIZZABLE.test(k) && (k.indexOf('n:') !== 0 || (LX.nouns[k.slice(2)] && !/^_/.test(k.slice(2)) && ['vet', 'acc', 'ani', 'nour', 'obj'].indexOf(LX.nouns[k.slice(2)].cat) >= 0)));
     // the missions the child just worked in (their story, speaking, own story) count as the last session too
     const work = (s && s.work) || [], wLast = work.length ? work[work.length - 1].t : 0, worked = RC.lastWork(s);
+    // after a mission: only what the child answered in it (the latest mission first), never words they only saw
+    if (worked.length && keys.every(k => (cv[k].t || 0) - wLast < 12 * H)) {
+      const mine = keys.filter(k => worked.indexOf(cv[k].L) >= 0 && wLast - (cv[k].t || 0) < 12 * H);
+      return mine.sort((a, b) => worked.indexOf(cv[a].L) - worked.indexOf(cv[b].L) || (cv[b].miss ? 1 : 0) - (cv[a].miss ? 1 : 0) || a.localeCompare(b))
+        .map(k => ({ key: k, recent: true, missed: !!cv[k].miss, L: cv[k].L, exact: true }));
+    }
     if (!keys.length) return worked.reduce((a, L) => a.concat(RC.lessonVocab(L).filter(k => !a.some(m => m.key === k)).map(k => ({ key: k, recent: true, missed: false, L, text: true }))), []).slice(0, 14);
     const last = Math.max(wLast, ...keys.map(k => cv[k].t || 0));
     const lastL = new Set(keys.filter(k => last - (cv[k].t || 0) < 12 * H).map(k => cv[k].L).concat(last - wLast < 12 * H ? worked : []));     // the last session's lessons
@@ -203,9 +224,18 @@
           return { text: ctx.b === 0 ? FR.np(target, { det: 'un' }) : 'Montre-moi ' + FR.np(target, { det: 'le' }) + '.', opts, ans: opts.findIndex(o => o.c === val), keys: [key, 'n:' + t], say: FR.cap(FR.np(target, { det: 'le' })) + '.' };
         }
       }
+      if (ctx.exact) {
+        // the colour of an animal of that lesson (« De quelle couleur est le lapin ? »), never a random thing in it
+        const ani = Object.keys(cv).filter(k => k.indexOf('n:') === 0 && cv[k].L === L0).map(k => k.slice(2)).filter(t => LX.nouns[t] && LX.nouns[t].cat === 'ani' && (LX.nouns[t].colors || []).indexOf(val) >= 0 && LX.nouns[t].colors.length >= 3);
+        if (!ani.length || !LX.colors[val]) return null;
+        const t = r.pick(ani), nn = LX.nouns[t], cs = [val].concat(r.sample(nn.colors.filter(c => c !== val && LX.colors[c] && !/ /.test(LX.colors[c].m)), 2));
+        if (cs.length < 3) return null;
+        const words = r.shuffle(cs.map(c => FR.color(c, nn.g, false))), right = FR.color(val, nn.g, false);
+        return { text: 'De quelle couleur est ' + FR.np({ t }, { det: 'le' }) + ' ?', pic: { t, c: val }, textOpts: words, right, keys: [key, 'n:' + t], say: FR.cap(FR.np({ t, c: val }, { det: 'le' })) + '.' };
+      }
       return RV.build(key, ctx);
     }
-    if (kind !== 'n' || step < 2) return RV.build(key, ctx);
+    if (kind !== 'n' || step < 2 || ctx.exact) return RV.build(key, ctx);
     const nn = LX.nouns[val]; if (!nn) return null;
     if (nn.cat === 'ani') {
       const lms = ['banc', 'table', 'boite', 'arbre'].filter(t => A.landmarks[t]), lmT = r.pick(lms), P = Object.keys(A.landmarks[lmT].pos);
@@ -251,22 +281,35 @@
     const FAMILY = { c: 'couleur', n: 'mot', pos: 'position', num: 'nombreMot', hab: 'habitat', meteo: 'meteo', acc: 'accord' };
     // first: what this child met in their own lessons (the last mission first, then what they missed), one key at a time,
     // never twice in a quiz, never the same kind twice in a row
-    const asked = recent.map(x => x.key).filter(Boolean), plan = RC.plan(s);
-    // first, what the child just did in the mission (its story, their own story, its speaking prompts)
-    for (const q of RC.missionQs(s, rng)) {
-      if (asked.indexOf(q.key) >= 0 || seen.indexOf(q.text) >= 0) continue;
-      if (q.textOpts) q.ans = q.textOpts.indexOf(q.right);
-      if (q.textOpts ? q.textOpts[q.ans] == null : !(q.opts && q.opts[q.ans])) continue;
-      return Object.assign(q, { type: 'mission', covered: true, recentL: true, missed: false, step: step });
-    }
+    const asked = recent.map(x => x.key).filter(Boolean), plan = RC.plan(s), mq = RC.missionQs(s, rng);
+    const mission = (q) => { if (q.textOpts) q.ans = q.textOpts.indexOf(q.right); if (q.textOpts ? q.textOpts[q.ans] == null : !(q.opts && q.opts[q.ans])) return null; return Object.assign(q, { type: 'mission', covered: true, recentL: true, missed: !!q.missedThere, step: step }); };
+    // first, what the child just did in the mission, as it was asked there (its story, its activities' rounds, their
+    // own story, its speaking prompts)
+    for (const q of mq) { if (asked.indexOf(q.key) < 0 && mission(q)) return q; }
+    const fromPlan = (it, again) => {
+      const fam = FAMILY[it.key.split(':')[0]];
+      try { const q = richQ(it.key, Object.assign({}, ctx, { exact: !!it.exact }), step, s); if (q && (again || seen.indexOf(q.text) < 0) && (q.textOpts || (q.opts && q.opts[q.ans]))) { if (q.textOpts) q.ans = q.textOpts.indexOf(q.right); q.type = fam; q.key = it.key; q.covered = true; q.recentL = it.recent; q.missed = it.missed; q.step = step; return q; } } catch (e) { /* next */ }
+      return null;
+    };
     // when every covered thing has been asked once, they come back (a new variant: another place, another colour…);
     // random questions only fill in for a child with very little lesson history (fewer than 3 things)
-    const order = plan.length >= 3 ? plan.filter(it => asked.indexOf(it.key) < 0).concat(plan.filter(it => asked.indexOf(it.key) >= 0).sort((a, b) => asked.lastIndexOf(a.key) - asked.lastIndexOf(b.key))) : plan.filter(it => asked.indexOf(it.key) < 0);
+    // (a word the mission's own questions already asked as it was met is not asked again in another form)
+    const mqKeys = new Set([].concat(...mq.map(q => q.keys || [])));
+    const fresh = plan.filter(it => asked.indexOf(it.key) < 0 && !(it.exact && mqKeys.has(it.key))), byAge = (k) => asked.lastIndexOf(k);
+    const order = mq.length || plan.length < 3 ? fresh : fresh.concat(plan.filter(it => asked.indexOf(it.key) >= 0).sort((a, b) => byAge(a.key) - byAge(b.key)));
     for (const it of order) {
       if (asked.length && asked[asked.length - 1] === it.key) continue;
       const fam = FAMILY[it.key.split(':')[0]];
       if (lastTypes.length && lastTypes[lastTypes.length - 1] === fam && order.some(o => FAMILY[o.key.split(':')[0]] !== fam)) continue;
-      try { const q = richQ(it.key, ctx, step, s); if (q && (seen.indexOf(q.text) < 0 || asked.indexOf(it.key) >= 0) && (q.textOpts || (q.opts && q.opts[q.ans]))) { if (q.textOpts) q.ans = q.textOpts.indexOf(q.right); q.type = fam; q.key = it.key; q.covered = true; q.recentL = it.recent; q.missed = it.missed; q.step = step; return q; } } catch (e) { /* next */ }
+      const q = fromPlan(it, asked.indexOf(it.key) >= 0); if (q) return q;
+    }
+    // after a mission, once all of it was asked: the same questions again, the longest ago first (never new words)
+    if (mq.length) {
+      const back = mq.map(q => ({ key: q.key, q })).concat(plan.map(it => ({ key: it.key, it }))).filter(x => asked.indexOf(x.key) >= 0).sort((a, b) => byAge(a.key) - byAge(b.key));
+      for (const x of back) {
+        if (asked[asked.length - 1] === x.key && back.length > 1) continue;
+        const q = x.q ? mission(x.q) : fromPlan(x.it, true); if (q) return q;
+      }
     }
     // a child with little lesson history yet: their spaced review (every 3rd question on the lower steps, every 4th higher up),
     // otherwise questions of this step's kinds
@@ -298,9 +341,11 @@
   RC.noteCovered = function (s, recent) { const e = RC.ensure(s).log.slice(-1)[0]; if (e) { e.fromLessons = (recent || []).filter(x => x.covered).length; e.n = (recent || []).length; } ARA.store.save(); };
   // for the tutor: what the next quiz will ask about, in order
   RC.preview = function (s, n) {
-    const WHAT = { q: 'story question', rigolo: 'their own silly story', parler: 'speaking prompt' };
-    const mq = RC.missionQs(s, ARA.util.rng(1)).map(q => ({ key: q.key, label: WHAT[q.what] + ': ' + q.text.replace(/ Qu’est-ce que tu as choisi \?$/, ''), recent: true, missed: false, mission: true }));
-    return mq.concat(RC.plan(s).map(it => ({ key: it.key, label: ARA.progress.label(it.key), recent: it.recent, missed: it.missed, L: it.L }))).slice(0, n || 10);
+    const WHAT = { q: 'story question', rigolo: 'their own silly story', parler: 'speaking prompt', round: 'activity' };
+    const ACTS = { pick: 'picture choice', pack: 'counting', sort: 'sorting', build: 'sentence blocks', dress: 'dressing', place: 'placing' };
+    const all = RC.missionQs(s, ARA.util.rng(1)), mqKeys = new Set([].concat(...all.map(q => q.keys || [])));
+    const mq = all.map(q => ({ key: q.key, label: (q.what === 'round' ? 'activity (' + (ACTS[q.act] || q.act) + ')' : WHAT[q.what]) + ': ' + q.text.replace(/ Qu’est-ce que tu as choisi \?$/, ''), recent: true, missed: !!q.missedThere, mission: true }));
+    return mq.concat(RC.plan(s).filter(it => !(it.exact && mqKeys.has(it.key))).map(it => ({ key: it.key, label: ARA.progress.label(it.key), recent: it.recent, missed: it.missed, L: it.L }))).slice(0, n || 10);
   };
   // Move on the ladder after an answer (first try only). Returns +1, -1 or 0.
   RC.climb = function (R, firstTryRight) {

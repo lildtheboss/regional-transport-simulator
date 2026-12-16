@@ -37,6 +37,7 @@
           const home = st.bins.find(x => SORT_TEST[x.kind](it, x.key)) || b;
           const k = { color: 'c:' + it.c, hab: 'hab:' + home.key, weather: 'meteo:' + home.key, group: 'n:' + it.t, accord: 'acc:' + it.g + (it.pl ? 'p' : 's'), legs: 'n:' + it.t, type: 'n:' + it.t, cat: 'n:' + it.t }[b.kind];
           W.track(api, st, 'i' + it.id, [k], SORT_TEST[b.kind](it, b.key));
+          if (st.bins.length >= 2 && st.bins.length <= 4 && st.bins.filter(x => SORT_TEST[x.kind](it, x.key)).length === 1) W.played(api, step, 'i' + it.id, { text: st.textCards ? '« ' + it.text + ' » : où est-ce que ça va ?' : 'Où est-ce que ça va ?', pic: { t: it.t, c: it.c, n: it.n }, textOpts: st.bins.map(x => x.label), right: home.label, keys: [k] }, W.missesOf(st, 'i' + it.id) > 0 || !SORT_TEST[b.kind](it, b.key));
           if (SORT_TEST[b.kind](it, b.key)) {
             st.placed[it.id] = b.key; api.save();
             if (Object.keys(st.placed).length === st.items.length) { W.toast(true); api.complete(); } else W.toast(true);
@@ -101,6 +102,7 @@
       U.$('.check', el).addEventListener('click', () => {
         const res = ACT.dress.check(st);
         W.track(api, st, 'dress', ['det:outfit'].concat(st.need.map(n => 'n:' + n.t)).concat(st.need.filter(n => n.c).map(n => 'c:' + n.c)), res.ok);
+        if (!st._kept && st.need.length && !st.clue.any && !st.clue.avoid && !st.clue.min) { st._kept = 1; ACT.dress.keep(step, st, api, !res.ok); }
         if (res.ok) { st.ok = true; if (step.save) api.setLs(step.save, st.worn.slice()); W.toast(true, res.msg || 'Bravo !'); api.complete(); api.rerender(); }
         else {
           api.wrong(res.msg);
@@ -112,6 +114,17 @@
           }
         }
       });
+    },
+    // for the quiz: the clue, the outfit it asks for, and the same outfit with one thing of the clue changed
+    keep(step, st, api, miss) {
+      const who = step.who && step.who !== 'self' ? step.who : 'self', base = st.need.slice(), r = api.rng, alts = [];
+      st.need.forEach((n, k) => {
+        const other = st.wardrobe.find(w => w.t === n.t && w.c !== n.c && !alts.some(a => A.key(a[k]) === A.key(w))) || st.wardrobe.find(w => w.t !== n.t && L.nouns[w.t].slot === L.nouns[n.t].slot && !st.need.some(x => x.t === w.t));
+        if (other && alts.length < 2) alts.push(base.map((x, j) => j === k ? other : x));
+      });
+      if (alts.length < 2) return;
+      const opts = r.shuffle([base].concat(alts)).map(o => ({ person: who, outfit: o }));
+      W.played(api, step, 'dress', { text: st.clue.text, opts, ans: opts.findIndex(o => o.outfit === base), keys: ['det:outfit'].concat(st.need.map(n => 'n:' + n.t)) }, miss);
     },
     check(st) {
       const c = st.clue;
@@ -177,6 +190,8 @@
           const key = (l) => l.k || l.t;
           const ok = d.list.every(l => (st.basket[key(l)] || 0) === l.n) && Object.keys(st.basket).every(t => d.list.some(l => key(l) === t));
           d.list.forEach((l, li) => W.track(api, st, 'l' + li, ['num:' + ARA.progress.numBucket(l.n), 'n:' + l.t].concat(l.c ? ['c:' + l.c] : []), (st.basket[key(l)] || 0) === l.n));
+          d.list.forEach((l, li) => { if (l.n > 12) return; const ns = [l.n].concat(api.rng.shuffle([l.n - 2, l.n - 1, l.n + 1, l.n + 2].filter(n => n >= 1 && n <= 12)).slice(0, 2)), opts = api.rng.shuffle(ns).map(n => Object.assign({ t: l.t, n }, l.c ? { c: l.c } : {}));
+            W.played(api, step, 'l' + li, { text: FR.cap(l.words) + '.', opts, ans: opts.findIndex(o => o.n === l.n), keys: ['num:' + ARA.progress.numBucket(l.n), 'n:' + l.t].concat(l.c ? ['c:' + l.c] : []), say: FR.cap(l.words) + '.' }, W.missesOf(st, 'list') > 0 || (st.basket[key(l)] || 0) !== l.n); });
           if (ok) { if (step.save) api.setLs(step.save, d.list.map(l => Object.assign({ t: l.t, n: l.n }, l.c ? { c: l.c } : {}))); W.toast(true); api.complete(); }
           else {
             const extra = Object.keys(st.basket).find(t => !d.list.some(l => key(l) === t));
@@ -196,6 +211,7 @@
         U.$$('.opt', el).forEach(b => b.addEventListener('click', () => {
           if (lock.busy() || st.i !== round) return;
           W.track(api, st, 'c' + st.i, ['num:' + ARA.progress.numBucket(r.spec.n), 'n:' + r.spec.t], +b.dataset.i === r.ans);
+          W.played(api, step, 'c' + round, { text: FR.typo(api.byBand(step.prompt) || 'Combien ?'), pic: r.spec, textOpts: r.labels, right: r.labels[r.ans], keys: ['num:' + ARA.progress.numBucket(r.spec.n), 'n:' + r.spec.t], say: r.say }, W.missesOf(st, 'c' + round) > 0 || +b.dataset.i !== r.ans);
           if (+b.dataset.i === r.ans) { lock.done = true; b.classList.add('right'); W.toast(true, W.praise(String(r.spec.n))); st.i++; api.save(); if (st.i >= d.rounds.length) api.complete(); api.next(900); }
           else {
             lock.hold(); b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); api.wrong('Compte encore. Touche chaque objet avec ton doigt.');
@@ -316,6 +332,7 @@
         }
         const bad = (t) => { const p = st.pos[t.obj]; return !p || p.pos !== t.pos || p.land !== t.land || (t.land2 && p.land2 !== t.land2); };
         d.tasks.forEach((t, ti) => { if (st.pos[t.obj]) W.track(api, st, 't' + ti, ['pos:' + t.pos].concat(d.tasks.length > 1 ? ['route'] : []), !bad(t)); });
+        if (!st._kept && d.text && st.mode !== 'hide') { st._kept = 1; ACT.place.keep(step, st, api, bad); }
         const wrong = d.tasks.find(bad);
         if (!wrong) { W.toast(true); api.complete(); return; }
         const p = st.pos[wrong.obj];
@@ -328,7 +345,23 @@
         api.wrong(FR.cap(FR.pron(d.objects.find(o => o.id === wrong.obj).spec.t)) + ' est ' + FR.pos(p.pos, lm(p.land), p.land2 ? lm(p.land2) : null) + '. Relis l’indice !');
       });
     },
-    answers: (step, st) => st.mode === 'hide' ? [st.sentence || ''] : (st.d.say || [])
+    answers: (step, st) => st.mode === 'hide' ? [st.sentence || ''] : (st.d.say || []),
+    // for the quiz: the clue that was read, and for each animal three pictures of where it could be (the others where
+    // the clue puts them)
+    keep(step, st, api, bad) {
+      const d = st.d, r = api.rng, at = (t) => ({ pos: t.pos, land: t.land, land2: t.land2 });
+      const home = d.tasks.map(t => Object.assign({}, d.objects.find(o => o.id === t.obj), at(t))).filter(o => o.spec);
+      d.tasks.forEach((t, ti) => {
+        if (t.land2 || ti > 2) return;
+        const lm = d.landmarks.find(x => x.id === t.land), o = d.objects.find(x => x.id === t.obj), P = lm && A.landmarks[lm.t] ? Object.keys(A.landmarks[lm.t].pos) : [];
+        if (!o || P.indexOf(t.pos) < 0) return;
+        const free = P.filter(x => x !== t.pos && !home.some(h => h.id !== o.id && h.land === t.land && h.pos === x && !h.land2));
+        if (free.length < 2) return;
+        const poss = r.shuffle([t.pos].concat(r.sample(free, 2)));
+        const opts = poss.map(x => ({ scene: { bg: step.bg || d.bg || 'parc', landmarks: d.landmarks, objects: home.map(h => h.id === o.id ? Object.assign({}, h, { pos: x, land: t.land, land2: undefined }) : h) } }));
+        W.played(api, step, 't' + ti, { text: d.tasks.length > 1 ? d.text + ' Où est ' + FR.np(o.spec, { det: 'le' }) + ' ?' : d.text, opts, ans: poss.indexOf(t.pos), keys: ['pos:' + t.pos] }, bad(t));
+      });
+    }
   };
 
   // ---------- ROUTE (follow linked clues through the park) ----------

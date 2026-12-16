@@ -15,6 +15,14 @@
     (keys || []).filter(Boolean).forEach(k => api.item(k, ok));
     if (read && W.readCredit) W.readCredit(api, st, tag, ok, read);   // a reading question also moves the reading ladder (once)
   };
+  /* WHAT THE CHILD JUST DID, kept for the quiz after the mission: one tap round as a quiz question, the same words and
+     the same choices (q: { text, opts + ans | textOpts + right [+ pic], keys, say }; miss: the child missed it there).
+     The quiz asks it again as it was, the missed ones first. */
+  W.played = function (api, step, tag, q, miss) {
+    if (!q || !q.text || !api || !api.s || !ARA.progress || !ARA.progress.did) return;
+    if (q.textOpts ? q.textOpts.indexOf(q.right) < 0 : !(q.opts && q.opts[q.ans])) return;
+    try { ARA.progress.did(api.s, { kind: 'round', id: (step.id || step.type) + ':' + tag, act: step.type, miss: !!miss, r: JSON.parse(JSON.stringify(q)) }); } catch (e) { /* not kept */ }
+  };
   W.pic = function (spec, opts) {
     if (typeof spec === 'string' && /^i:/.test(spec)) return `<span class="ico-pic">${A.icon(spec.slice(2))}</span>`;   // the custom icon set
     if (spec && spec.person) {

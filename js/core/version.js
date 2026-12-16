@@ -4,9 +4,12 @@
 (function (root) {
   'use strict';
   const ARA = root.ARA = root.ARA || {};
-  ARA.VERSION = '2.13.3';
-  ARA.RELEASED = '2026-12-15';
+  ARA.VERSION = '2.13.4';
+  ARA.RELEASED = '2026-12-16';
   ARA.CHANGELOG = [
+    { v: '2.13.4', date: '2026-12-16',
+      fr: ['Le grand quiz pose les questions de ta mission, comme dans la mission.'],
+      en: ['The quiz after a mission now asks exactly what the child just did there, in the same form. New: every tap round of the activities is kept and asked again with the same words, the same pictures and the same right answer: picture choices, counting, shopping lists, sorting, sentence blocks, outfits and places (what the child missed there comes first). Before, these came back in a different form (a rabbit answered in a picture choice came back as « Le lapin blanc est derrière le banc vert »), and words the child only saw in the mission text were added (« Montre-moi le bonnet blanc » after an animal mission). Now, after the mission’s own questions, only other things the child answered in that mission can come up, never a word they only saw; a colour comes back on the animal it described (« De quelle couleur est le lapin ? »). When everything was asked, the same questions come back, the longest ago first. Their silly story: the hidden word is now « ___ » (no more « un bol …. »), and a sentence that starts with « Il », « Mais »… comes with the sentence before it, so it makes sense on its own. Tutor › Levels lists each round with its activity.'] },
     { v: '2.13.3', date: '2026-12-15',
       fr: ['Sur un téléphone, les réponses de « Parle » tiennent dans l’écran.'],
       en: ['Bug check: every mission, at every reading level, every step opened on a phone screen, the tutor drawer opened, the answers tapped, then the quiz played (tools/crawl.js), plus the whole test suite. One bug found and fixed: in the speaking step on a phone, answers made of two cards (two actions, a character with the weather) and picture-scene answers were wider than the screen, so the page scrolled sideways (up to 548 px on a 390 px phone). They now take the whole row. No page errors anywhere. New check: tests/e2e-phone.js (all 240 speaking prompts fit a phone).'] },

@@ -144,12 +144,16 @@
       const i = +b[0], slot = lv.s[i - 1], t0 = slot.fix || picks[i + 'n'], c = picks[i + 'c'];
       const txt = RG.pieces(lv, picks).map(p => {
         if (p.s == null) return '';
-        if (b[1] === 'n') { if (p.b === i + 'n' || (p.echo && p.sl === i)) return '…'; if (p.b === i + 'c') return ''; }
-        else { if (p.b === i + 'c') return '…'; if (p.echo && p.sl === i) return FR.cap(RG.np(slot, t0, null, 'le')) + ' …'; }
+        if (b[1] === 'n') { if (p.b === i + 'n' || (p.echo && p.sl === i)) return '___'; if (p.b === i + 'c') return ''; }
+        else { if (p.b === i + 'c') return '___'; if (p.echo && p.sl === i) return FR.cap(RG.np(slot, t0, null, 'le')) + ' ___'; }
         return p.s;
       }).join('').replace(/\s+/g, ' ').replace(/ ([.,])/g, '$1').trim();
-      const sent = (txt.match(/[^.!?]*…[^.!?]*[.!?]+( ?»)?/) || [])[0];
-      if (!sent) return;
+      // the sentence with the blank, and the one before it when it needs it to make sense (« Il met ___ dedans. »)
+      const sents = txt.match(/[^.!?]+[.!?]+( ?»)?/g) || [], k = sents.findIndex(x => x.indexOf('___') >= 0);
+      if (k < 0) return;
+      const needs = (x) => /^(Il|Elle|Ils|Elles|On|Mais|Puis|Alors|Et|Après|Dedans|Là|Ça|Ce|Cela|Lui|Eux|Son|Sa|Ses|Leur|Leurs|Le voilà|La voilà)\b/.test(x) || /\b(leur|lui)\b/.test(x) || x.split(/\s+/).length < 5;
+      let j = k; while (j > 0 && k - j < 3 && needs(sents[j].trim())) j--;
+      const sent = sents.slice(j, k + 1).map(x => x.trim()).join(' ');
       let specs;
       if (b[1] === 'n') {
         const others = rng.shuffle(RG.pool(slot).filter(x => x !== t0 && used.indexOf(x) < 0)).slice(0, 2);

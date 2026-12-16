@@ -21,20 +21,21 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
     }, [name, g, lesson, stepId]);
     await p.waitForTimeout(200);
     const st = () => p.evaluate((id) => JSON.parse(JSON.stringify(ARA.ui.context().holder.stepState[id])), stepId);
-    let s0 = await st(); const n = s0.rounds.length;
+    let s0 = await st(); const n = s0.rounds.length, done = [];
     for (let i = 0; i < n; i++) {
       s0 = await st(); const r = s0.rounds[s0.i]; if (!r) break;
+      done.push({ text: r.text, right: JSON.stringify(r.textOpts ? r.right : r.opts[r.ans]) });
       if (i === 0) { await p.click(`.pick .opt[data-i="${(r.ans + 1) % r.opts.length}"]`); await p.waitForTimeout(550); }   // one miss
       await p.click(`.pick .opt[data-i="${r.ans}"]`); await p.waitForTimeout(1000);
     }
-    return p.evaluate(() => { const s = ARA.store.active(); return { id: s.id, covered: JSON.parse(JSON.stringify(s.covered || {})) }; });
+    return Object.assign(await p.evaluate(() => { const s = ARA.store.active(); return { id: s.id, covered: JSON.parse(JSON.stringify(s.covered || {})) }; }), { rounds: done });
   }
   async function quiz(n) {
     await p.evaluate(() => { const s = ARA.store.active(); ARA.store.applySettings(s, { raceStyle: 'quiz' }, 'profile'); ARA.race.ensure(s).tickets = 1; ARA.store.save(); ARA.ui.go('course', { restart: true }); });
     await p.waitForTimeout(150); await p.click('#c-start'); await p.waitForTimeout(200);
     const asked = [];
     for (let i = 0; i < n; i++) {
-      const q = await p.evaluate(() => { const q = ARA.ui.raceState().q; return q && { key: q.key || null, covered: !!q.covered, missed: !!q.missed, text: q.text, ans: q.ans }; });
+      const q = await p.evaluate(() => { const q = ARA.ui.raceState().q; return q && { key: q.key || null, covered: !!q.covered, missed: !!q.missed, text: q.text, ans: q.ans, right: JSON.stringify(q.textOpts ? q.textOpts[q.ans] : q.opts[q.ans]) }; });
       if (!q) break; asked.push(q);
       await p.click(`#race-q .opt[data-i="${q.ans}"]`); await p.waitForTimeout(900);
     }
@@ -51,9 +52,11 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
   console.log('B. the quiz asks about those things, the miss first');
   const qa = await quiz(6);
   const quizzable = ka.filter(k => /^(c|n|pos|num|hab|meteo|acc):/.test(k)), va = await p.evaluate(() => ARA.race.lessonVocab('u1l1'));
-  ok(qa.length === 6 && qa.every(q => q.covered && (quizzable.indexOf(q.key) >= 0 || va.indexOf(q.key) >= 0)) && quizzable.every(k => qa.some(q => q.key === k)),
-    'every quiz question is about Ana’s lesson: first everything she answered there, then other words of that lesson: ' + qa.map(q => q.key + ' « ' + q.text + ' »').join(' · '));
-  ok(qa[0].missed && A1.covered[qa[0].key].miss > 0, 'the first question is the thing Ana missed (' + qa[0].key + ')');
+  const rounds = qa.filter(q => /^mq:u1l1:round:lire:r\d$/.test(q.key));
+  ok(qa.length === 6 && qa.every(q => q.covered && (/^mq:u1l1:round:lire:/.test(q.key) || quizzable.indexOf(q.key) >= 0)) && new Set(rounds.map(q => q.key)).size === A1.rounds.length && qa.slice(0, A1.rounds.length).every(q => /^mq:/.test(q.key)) && va.every(k => quizzable.indexOf(k) >= 0 || qa.every(q => q.key !== k)),
+    'every quiz question is a round Ana did in the lesson, asked again as it was (then only what she answered there, never another word of the lesson): ' + qa.map(q => q.key + ' « ' + q.text + ' »').join(' · '));
+  ok(A1.rounds.every(r => qa.some(q => q.text === r.text && q.right === r.right)), 'each round comes back with the same words and the same right answer');
+  ok(qa[0].missed && qa[0].text === A1.rounds[0].text, 'the first question is the round Ana missed (« ' + qa[0].text + ' »)');
   const quizCovered = await p.evaluate(() => Object.keys(ARA.store.active().covered || {}).length);
   ok(quizCovered === ka.length, 'the quiz’s own answers are not added to « covered in lessons »');
 
@@ -61,15 +64,14 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
   const kb = Object.keys(B1.covered).filter(k => /^(c|n|pos|num|hab|meteo|acc):/.test(k));
   const qb = await quiz(6);
   const vb = await p.evaluate(() => ARA.race.lessonVocab('u2l1'));
-  ok(qb.every(q => q.covered && (kb.indexOf(q.key) >= 0 || vb.indexOf(q.key) >= 0)) && kb.every(k => qb.slice(0, 2 * kb.length).some(q => q.key === k)), 'Bilal (Grade 3, the refuge lesson): first what he answered there, then words of that lesson: ' + qb.map(q => q.key).join(' '));
+  ok(qb.every(q => q.covered && (/^mq:u2l1:round:lire:/.test(q.key) || kb.indexOf(q.key) >= 0)) && B1.rounds.every(r => qb.some(q => q.text === r.text && q.right === r.right)) && !qb.some(q => vb.indexOf(q.key) >= 0 && kb.indexOf(q.key) < 0), 'Bilal (Grade 3, the refuge lesson): the rounds he did, as they were, then only what he answered there: ' + qb.map(q => q.key).join(' '));
   ok(qb.map(q => q.key).join() !== qa.map(q => q.key).join(), 'two children, two different quizzes');
 
   console.log('C. the tutor sees what the quiz asks about');
   await p.evaluate(() => { ARA.ui.go('home'); ARA.ui.go('tutor', { tab: 'levels' }); }); await p.waitForTimeout(200);
   const plan = await p.locator('#lv-quizplan').innerText();
-  const labels = await p.evaluate((keys) => keys.map(k => ARA.progress.label(k)), kb.slice(0, 2));
-  ok(/What the next race \/ quiz asks about/.test(plan) && labels.some(l => plan.indexOf(l) >= 0), 'Tutor › Levels lists the child’s own lesson words: ' + plan.slice(0, 160).replace(/\n/g, ' '));
-  ok(/(missed)/.test(plan) && /Last one: \d+\/\d+ questions from the lessons/.test(plan), 'it marks what was missed and how many questions of the last quiz came from the lessons');
+  ok(/What the next race \/ quiz asks about/.test(plan) && B1.rounds.every(r => plan.indexOf('activity (picture choice): ' + r.text) >= 0), 'Tutor › Levels lists the rounds the child just did: ' + plan.slice(plan.indexOf('):') + 2, plan.indexOf('):') + 200).replace(/\n/g, ' '));
+  ok(/\(missed\)/.test(plan) && /Last one: \d+\/\d+ questions from the lessons/.test(plan), 'it marks what was missed and how many questions of the last quiz came from the lessons');
 
   console.log('D. the quiz asks about what the child just did in the mission: its speaking prompt, their own story, the story questions');
   await p.evaluate(() => { const ST = ARA.store, s = ST.add({ name: 'Chloé', grade: 'G2', form: 'f' }); ST.setActive(s.id); s.placement.done = true; ST.applySettings(s, ST.presets.G2, 'profile'); ST.save();
@@ -91,8 +93,8 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.log('FAIL', m); } el
   const mq = qd.filter(q => /^mq:/.test(q.key || ''));
   ok(qd.slice(0, mq.length).every(q => /^mq:/.test(q.key)) && mq.length >= 5, 'the quiz starts with what Chloé just did (' + mq.length + '): ' + qd.map(q => q.text.slice(0, 50)).join(' · '));
   ok(mq.some(q => q.text.indexOf(said.say) >= 0 && /Madame Lila/.test(q.text)), 'her speaking prompt comes back, with Madame Lila saying it (« ' + said.say + ' »)');
-  ok(mq.some(q => /^Ton histoire : .*…/.test(q.text)) && mq.some(q => /^Ton histoire : .*…/.test(q.text) && q.text.indexOf('Madame Lila met') >= 0), 'her own silly story comes back (« Ton histoire : Madame Lila met … »), picks ' + JSON.stringify(mine));
-  ok(qd.slice(mq.length).every(q => q.covered && /^(n|c|pos|num):/.test(q.key || '')), 'then only the words of that mission');
+  ok(mq.some(q => /^Ton histoire : .*___/.test(q.text)) && mq.some(q => /^Ton histoire : .*___/.test(q.text) && q.text.indexOf('Madame Lila met') >= 0) && !qd.some(q => /…|\.\./.test(q.text)), 'her own silly story comes back (« Ton histoire : Madame Lila met ___ »), picks ' + JSON.stringify(mine));
+  ok(qd.slice(mq.length).every(q => q.covered && /^(n|c|pos|num):/.test(q.key || '')), 'then only what she answered in that mission');
 
   console.log(fails ? fails + ' FAIL / ' + checks : 'all ' + checks + ' passed');
   if (errs.length) { console.log('page errors', errs); fails++; }
